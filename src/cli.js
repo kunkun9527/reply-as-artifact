@@ -192,8 +192,8 @@ const VIDEO_FORMAT = `Video draft format (am video)
 title: TCP three-way handshake
 subtitle: Why three steps      # optional, subtitle on the title card
 file: tcp-handshake            # optional: the file name, as in a page draft
-theme: blueprint               # blueprint: drawing style (auto picks it; follows the theme in am config) | shadcn: cards | 3b1b: dark
-mode: light                    # light | dark (blueprint + dark is a dark-blue drawing)
+theme: auto                    # auto (default): claude | blueprint: drawing style | shadcn: cards | 3b1b: dark
+mode: light                    # light | dark (3b1b is always dark)
 ---
 > Title-card narration (optional; without it the title card stays for 2.4 seconds)
 
@@ -1188,7 +1188,7 @@ function cmdList({ print, fail, themes }) {
   print('  video   explainer video: render with am video, see am help video');
   print('\nThemes (theme):');
   const note = (t) => (t.user ? ' (yours)' : t.scope.includes('page') ? '' : ' (video only)');
-  print('  auto      claude for pages (default); video selection is unchanged');
+  print('  auto      claude for pages and videos (default)');
   for (const t of new Map([...themes.list('page'), ...themes.list('video')].map((t) => [t.name, t])).values()) print(`  ${t.name.padEnd(10)}${t.summary}${note(t)}`);
   print('\nComponents (fence language):');
   for (const c of COMPONENTS.values()) print(`  ${c.name.padEnd(10)}${c.summary}`);

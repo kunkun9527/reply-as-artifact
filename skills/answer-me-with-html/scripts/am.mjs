@@ -13577,7 +13577,7 @@ var ConfigError = class extends Error {
 };
 var CONFIG_KEYS = Object.freeze({
   open: { type: "bool", default: true, label: "Open the page in the browser after it is made" },
-  theme: { type: "enum", choices: CHOICES.theme, default: AUTO, label: "Default theme (auto: Claude for pages, Blueprint for video)" },
+  theme: { type: "enum", choices: CHOICES.theme, default: AUTO, label: "Default theme (auto: Claude for pages and videos)" },
   mode: { type: "enum", choices: CHOICES.mode, default: "auto", label: "Default light/dark mode" },
   style: { type: "enum", choices: CHOICES.style, default: "80", label: "STE writing-check strictness" },
   scale: { type: "number", min: SCALE.min, max: SCALE.max, step: SCALE.step, default: 1, label: "Text size on the page (1 = default, 1.2 = 20% larger; diagrams and charts grow with it)" },
@@ -16546,8 +16546,8 @@ var VIDEO_FORMAT = `Video draft format (am video)
 title: TCP three-way handshake
 subtitle: Why three steps      # optional, subtitle on the title card
 file: tcp-handshake            # optional: the file name, as in a page draft
-theme: blueprint               # blueprint: drawing style (auto picks it; follows the theme in am config) | shadcn: cards | 3b1b: dark
-mode: light                    # light | dark (blueprint + dark is a dark-blue drawing)
+theme: auto                    # auto (default): claude | blueprint: drawing style | shadcn: cards | 3b1b: dark
+mode: light                    # light | dark (3b1b is always dark)
 ---
 > Title-card narration (optional; without it the title card stays for 2.4 seconds)
 
@@ -17421,7 +17421,7 @@ function cmdList({ print, fail, themes: themes2 }) {
   print("  video   explainer video: render with am video, see am help video");
   print("\nThemes (theme):");
   const note2 = (t) => t.user ? " (yours)" : t.scope.includes("page") ? "" : " (video only)";
-  print("  auto      claude for pages (default); video selection is unchanged");
+  print("  auto      claude for pages and videos (default)");
   for (const t of new Map([...themes2.list("page"), ...themes2.list("video")].map((t2) => [t2.name, t2])).values()) print(`  ${t.name.padEnd(10)}${t.summary}${note2(t)}`);
   print("\nComponents (fence language):");
   for (const c of COMPONENTS.values()) print(`  ${c.name.padEnd(10)}${c.summary}`);
