@@ -1,6 +1,8 @@
 // Chinese controlled writing: light-verb constructions (use the following verb directly), empty clichés (replace with concrete facts) and non-approved words (with the approved form).
 // The non-approved words are the part of the Simplified Technical Chinese word list (https://github.com/mzopedia/simplified-technical-chinese) that is almost never wrong:
 // typos, quantities without a number, 以上/以下/以内 after a number, one meaning one word. Context-dependent entries are left out.
+export const ZH_PLAIN_FIX = Object.freeze({ from: '进行优化', to: '优化' });
+
 export const ZH_LIGHT_VERBS = Object.freeze([
   { re: /进行(?![中时])了?([一-龥]{2})/g, label: '进行' },
   { re: /(?:加以|予以)([一-龥]{2})/g, label: '加以/予以' },

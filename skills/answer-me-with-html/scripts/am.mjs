@@ -3082,13 +3082,13 @@ function parseColor(value) {
   if (!fn2) return null;
   const parts = fn2[2].split(/[\s,/]+/).filter(Boolean);
   if (parts.length < 3 || parts.length > 4) return null;
-  const num = (s2, scale) => s2.endsWith("%") ? parseFloat(s2) / 100 * scale : parseFloat(s2);
-  const alpha = parts[3] === void 0 ? 1 : num(parts[3], 1);
+  const num2 = (s2, scale) => s2.endsWith("%") ? parseFloat(s2) / 100 * scale : parseFloat(s2);
+  const alpha = parts[3] === void 0 ? 1 : num2(parts[3], 1);
   if (fn2[1].toLowerCase().startsWith("rgb")) {
-    const rgb = parts.slice(0, 3).map((s2) => num(s2, 255));
+    const rgb = parts.slice(0, 3).map((s2) => num2(s2, 255));
     return [...rgb, alpha].some(Number.isNaN) ? null : [...rgb, alpha];
   }
-  const [h, s, l3] = [parseFloat(parts[0]), num(parts[1], 1), num(parts[2], 1)];
+  const [h, s, l3] = [parseFloat(parts[0]), num2(parts[1], 1), num2(parts[2], 1)];
   if ([h, s, l3, alpha].some(Number.isNaN)) return null;
   const k = (n) => (n + h / 30) % 12;
   const f2 = (n) => l3 - s * Math.min(l3, 1 - l3) * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
@@ -6618,7 +6618,7 @@ note A, C: note across several participants
     return `<figure class="am-diagram am-seq">${layout(model, { num: /\bnum\b/.test(args), id: uid(), ui, dir })}</figure>`;
   }
 };
-function layout({ participants: ps, steps: steps2 }, { num, id, ui, dir = "ltr" }) {
+function layout({ participants: ps, steps: steps2 }, { num: num2, id, ui, dir = "ltr" }) {
   const idx = new Map(ps.map((p, i) => [p, i]));
   const actorW = ps.map((p) => Math.max(measure(p, FS) + 28, 84));
   const gaps = ps.slice(1).map((_2, i) => (actorW[i] + actorW[i + 1]) / 2 + 28);
@@ -6629,7 +6629,7 @@ function layout({ participants: ps, steps: steps2 }, { num, id, ui, dir = "ltr" 
     if (s.kind === "msg") {
       msgs++;
       const lines2 = s.label ? wrap(s.label, LABEL_MAX, FS) : [];
-      const width2 = Math.max(0, ...lines2.map((l3) => measure(l3, FS))) + (num ? 2 * (10 + 7 * String(msgs).length) : 22);
+      const width2 = Math.max(0, ...lines2.map((l3) => measure(l3, FS))) + (num2 ? 2 * (10 + 7 * String(msgs).length) : 22);
       const a = idx.get(s.from);
       const b2 = idx.get(s.to);
       if (a === b2) {
@@ -6666,7 +6666,7 @@ function layout({ participants: ps, steps: steps2 }, { num, id, ui, dir = "ltr" 
       n++;
       const cls = `am-edge${s.dashed ? " am-edge--dashed" : ""}`;
       const marker = ` marker-end="url(#${id}-arrow)"`;
-      const step = num ? `<text class="am-step" x="${f(X2(xs[s.a]) + dx * (s.b >= s.a ? 6 : -6))}" y="${f(y2 + s.lines.length * LH - 6)}" text-anchor="${s.b >= s.a ? "start" : "end"}">${n}</text>` : "";
+      const step = num2 ? `<text class="am-step" x="${f(X2(xs[s.a]) + dx * (s.b >= s.a ? 6 : -6))}" y="${f(y2 + s.lines.length * LH - 6)}" text-anchor="${s.b >= s.a ? "start" : "end"}">${n}</text>` : "";
       if (s.a === s.b) {
         const x = X2(xs[s.a]);
         const labelX = x + dx * 40;
@@ -11625,6 +11625,7 @@ var EN_WORDS3 = Object.freeze({
 });
 
 // src/lint/wordlist.zh.js
+var ZH_PLAIN_FIX = Object.freeze({ from: "\u8FDB\u884C\u4F18\u5316", to: "\u4F18\u5316" });
 var ZH_LIGHT_VERBS = Object.freeze([
   { re: /进行(?![中时])了?([一-龥]{2})/g, label: "\u8FDB\u884C" },
   { re: /(?:加以|予以)([一-龥]{2})/g, label: "\u52A0\u4EE5/\u4E88\u4EE5" },
@@ -13518,6 +13519,132 @@ ${lightboxShell(ui, body.includes('class="am-diagram'))}${sourceTag(source)}
 </body>
 </html>
 `;
+}
+
+// src/autofix.js
+var english = Object.freeze(["utilize", "utilise"]);
+var { from: chinese, to: chineseFix } = ZH_PLAIN_FIX;
+var grouped = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
+var num = (cell) => cell.replace(/^(\s*)([+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?)(\s*)$/, (_2, a, digits, b2) => a + digits.replaceAll(",", "") + b2);
+var AUTOFIX_HELP = `Automatic corrections in am render and page am patch:
+- Drop thousands commas from chart data cells, limits values and limits, and bare numeric stats values. Only groups of exactly three digits after a comma qualify (1,234.5 \u2192 1234.5). Labels, series names, notes and ambiguous comma spellings stay as written.
+- In plain prose with STE enabled: ${english.join(" / ")} \u2192 use (English; letter case kept) and ${chinese} \u2192 ${chineseFix} (Chinese). No edits inside code, math, quotations or Markdown markup.
+- Each edit prints fixed: L<line> <old text> \u2192 <new text>. The page embeds the corrected draft without rewriting the input file. Other errors and warnings still need the author.`;
+function autofixPageDraft(source, { defaults: defaults2, choices, style, previousLanguage, range } = {}) {
+  if (!/(?:\d,\d|utili[sz]e)/i.test(source) && !source.includes(chinese)) return { source, fixes: [] };
+  let doc2;
+  try {
+    ({ doc: doc2 } = parseDocLoose(source, { defaults: defaults2, choices }));
+  } catch (error) {
+    if (!(error instanceof ParseError)) throw error;
+    return { source, fixes: [] };
+  }
+  const chunks = source.split(/(\r\n|\n|\r)/);
+  const fixes = [];
+  const apply = (line, before, replacement, column) => {
+    if (range && (line < range.first || line > range.last)) return;
+    const i = (line - 1) * 2;
+    const original = chunks[i];
+    const bom = i === 0 && original.startsWith("\uFEFF") ? "\uFEFF" : "";
+    if (original.slice(bom.length) !== before) return;
+    chunks[i] = bom + replacement;
+    fixes.push(...column);
+  };
+  const language = resolveLanguage({ declared: doc2.meta.lang, previous: previousLanguage, text: source });
+  const base = language.tag.split("-")[0];
+  const active = (style ?? doc2.meta.style) !== "off" && ["en", "zh", "ja"].includes(base);
+  const allowChinese = (!language.declared || base === "zh") && base !== "ja";
+  for (const block2 of [...doc2.intro, ...doc2.panels.flatMap((panel) => panel.blocks)]) {
+    if (block2.type === "fence") {
+      for (const row of numberRows(block2)) apply(block2.line + row.line, row.raw, row.replacement, row.fixes);
+    } else if (active) {
+      for (const row of proseRows(block2, allowChinese)) apply(row.line, row.raw, row.replacement, row.fixes);
+    }
+  }
+  return { source: chunks.join(""), fixes };
+}
+function numberRows(block2) {
+  if (!["chart", "stats", "limits"].includes(block2.lang) || !/\d,\d/.test(block2.text)) return [];
+  const rows = contentLines(block2.text).map(({ raw, text: text2, line }) => {
+    const cells = raw.split("|");
+    const fixes = [];
+    const note2 = (a, b2) => fixes.push({ line: block2.line + line, before: a.trim(), after: b2.trim() });
+    const normalize2 = (s) => {
+      const fixed2 = num(s);
+      if (block2.lang === "limits" && !Number.isFinite(Number(fixed2))) return s;
+      if (fixed2 !== s) note2(s, fixed2);
+      return fixed2;
+    };
+    if (block2.lang === "chart") {
+      if (cells.length >= 2) for (let i = 1; i < cells.length; i++) cells[i] = normalize2(cells[i]);
+    } else if (block2.lang === "limits" && cells.length >= 2) {
+      const parts = cells[1].split("/");
+      if (parts.length <= 2 && parts.every((s) => /^(?:max\s+)?-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/i.test(s.trim()))) {
+        cells[1] = parts.map((s) => s.replace(/^(\s*(?:max\s+)?)(.*)$/i, (_2, prefix, value) => prefix + normalize2(value))).join("/");
+      }
+    } else if (block2.lang === "stats" && (cells.length === 2 || cells.length === 3)) {
+      cells[0] = cells[0].replace(/^(\s*\*?)(.*)$/, (_2, prefix, value) => prefix + normalize2(value));
+    }
+    return { raw, text: text2, line, replacement: cells.join("|"), fixes };
+  });
+  if (block2.lang === "chart" && rows[0]?.fixes.length) {
+    try {
+      const { type } = parseOptions(block2.args);
+      const candidates = rows.map((row) => row.replacement);
+      try {
+        parseChart([rows[0].raw, ...candidates.slice(1)].join("\n"), type);
+        rows[0].fixes = [];
+      } catch (error) {
+        if (!(error instanceof ComponentError)) throw error;
+        const fields2 = rows[0].text.split("|").slice(1).map((s) => s.trim());
+        if (!fields2.every((s) => grouped.test(s) || /^[+-]?\d+(?:\.\d+)?$/.test(s))) rows[0].fixes = [];
+        else parseChart(candidates.join("\n"), type);
+      }
+    } catch (error) {
+      if (!(error instanceof ComponentError)) throw error;
+      rows[0].fixes = [];
+    }
+  }
+  return rows.filter((row) => row.fixes.length);
+}
+var prosePattern = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_.-])(?:${english.join("|")})(?![\\p{L}\\p{M}\\p{N}_-])|${chinese}`, "giu");
+function* proseRows(block2, allowChinese) {
+  if (!/utili[sz]e/i.test(block2.text) && !block2.text.includes(chinese)) return;
+  let offset = 0;
+  let line = block2.line;
+  for (const token of w.lex(block2.text)) {
+    if (!block2.text.startsWith(token.raw, offset)) return;
+    offset += token.raw.length;
+    if (token.type !== "paragraph" || !token.tokens.every((part) => part.type === "text")) {
+      line += token.raw.split("\n").length - 1;
+      continue;
+    }
+    const lines = token.raw.split("\n");
+    if (!/["'“”‘’「」『』«»„<>\[\]`~*_$|\\/@{}=]/u.test(token.raw)) {
+      for (const [index, raw] of lines.entries()) {
+        const sourceLine = line + index;
+        const fixes = [];
+        const replacement = raw.replace(prosePattern, (before, position) => {
+          let after;
+          if (before === chinese) {
+            if (!allowChinese || isJapanese(raw)) return before;
+            after = chineseFix;
+          } else {
+            const lower = before.toLowerCase();
+            after = EN_WORDS3[lower];
+            if (before === lower.toUpperCase()) after = after.toUpperCase();
+            else if (before === lower[0].toUpperCase() + lower.slice(1)) after = after[0].toUpperCase() + after.slice(1);
+            else if (before !== lower) return before;
+            if (/^(?:\.\w|\()/.test(raw.slice(position + before.length))) return before;
+          }
+          fixes.push({ line: sourceLine, before, after });
+          return after;
+        });
+        if (fixes.length) yield { line: sourceLine, raw, replacement, fixes };
+      }
+    }
+    line += lines.length - 1;
+  }
 }
 
 // src/theme-market.js
@@ -15804,7 +15931,7 @@ ${text2}`);
   if (doc2.panels.length !== 1) throw new PatchError("The new panel draft must contain exactly one ## panel");
   return { text: text2, looksLikeHeading };
 }
-function replacePanel(source, query, replacement) {
+function replacePanel(source, query, replacement, onReplace) {
   const doc2 = parseDoc(source);
   const panel = findPanel(doc2, query);
   const idx = doc2.panels.indexOf(panel);
@@ -15815,6 +15942,7 @@ function replacePanel(source, query, replacement) {
   const section = looksLikeHeading ? text2 : `${lines[start]}
 ${text2.replace(/^\n+/, "")}`;
   const newLines = section.replace(/\n$/, "").split("\n");
+  onReplace?.({ first: start + 1, last: start + newLines.length });
   return [...lines.slice(0, start), ...newLines, ...lines.slice(end)].join("\n");
 }
 
@@ -16461,7 +16589,9 @@ A -> B
 - Any other fence language is a code block; \`\`\`ts src=path lines=18-30 quotes real code from a file; see am help code.
 - Reports: - [ ] Task | Person | Due, [[label|ok]], and table cells like risk:high. See am help task, tag and risk.
 - Reading: ### Title {fold where=path:line}, consecutive ### Title {tab}, or {tabs} after code fences. See am help fold and tabs.
-- For the component list see am list; for one component's syntax see am help <component>.`;
+- For the component list see am list; for one component's syntax see am help <component>.
+
+${AUTOFIX_HELP}`;
 var DRAFT_HELP = {
   task: "task \u2014 GFM task checklist\n\n- [ ] Add a test | Devon | Mar 21\n- [x] Ship the fix | Mira\n\nUse optional owner and due date fields. Checked state is local to the open page.",
   tag: "tag \u2014 Inline chip\n\n[[Ready]] or [[In review|warn]]. Optional tones: ok, warn, err, accent. In a Markdown table, both | and \\| work between the text and tone.",
@@ -16722,6 +16852,7 @@ async function cmdRender(src, opts, ctx, baseDir, from) {
     return 2;
   }
   const { theme, mode, style } = config.values;
+  src = fixPageDraft(src, { theme, mode, style }, opts.style, ctx);
   await loadMath(src);
   let result;
   try {
@@ -16739,6 +16870,11 @@ async function cmdRender(src, opts, ctx, baseDir, from) {
   const held = !opts.open && hasRetryWarnings(result) && shouldOpen(opts, ctx.env, config.values);
   if (held) print(`  Not opened because of the warnings; to render again, add --replace ${written}`);
   return finish(written, held ? { ...opts, "no-open": true } : opts, config, ctx);
+}
+function fixPageDraft(src, defaults2, style, ctx, previousLanguage, range) {
+  const { source, fixes } = autofixPageDraft(src, { defaults: defaults2, style, choices: { theme: ctx.themes.choices("page") }, previousLanguage, range });
+  for (const fix of fixes) ctx.print(`fixed: L${fix.line} ${fix.before} \u2192 ${fix.after}`);
+  return source;
 }
 var updateFor = (config, { env, io }) => pageUpdate(readState(amHome(env)), VERSION, io.scriptPath, env, config.values);
 var hasWarnings = (result) => hasRetryWarnings(result) || (result.stats.componentWarnings ?? []).length > 0 || (result.stats.htmlWarnings ?? []).length > 0;
@@ -16927,9 +17063,11 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
     fail(`\u2717 Cannot read the new panel draft: ${e.message}`);
     return 2;
   }
-  let patched;
+  let patched, range;
   try {
-    patched = replacePanel(source, opts.panel, replacement);
+    patched = replacePanel(source, opts.panel, replacement, (lines) => {
+      range = lines;
+    });
   } catch (e) {
     if (!(e instanceof PatchError)) return reportError(e, fail);
     fail(`\u2717 ${e.message}`);
@@ -16962,7 +17100,8 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
       if (opts["audio-map"] === void 0 && !validVoice(voice, fail)) return 2;
       result = await buildVideo(patched, voice, { ...opts, theme: overrides.theme, mode: overrides.mode, style: overrides.style, previousLanguage: page.lang }, config, ctx);
     } else {
-      result = renderDoc(patched, overrides, { theme, mode, style }, { themes: ctx.themes, previousLanguage: page.lang, baseDir: cwd, codeDir: cwd, knownImages: readEmbeddedImages(html), knownCode: readEmbeddedCode(html), update: updateFor(config, ctx), closeAfter: config.values.close_after_reply, commentsOpen: config.values.comments_open, colophon: config.values.colophon, scale: page.scale });
+      const fixed2 = fixPageDraft(patched, { theme, mode, style }, overrides.style, ctx, page.lang, range);
+      result = renderDoc(fixed2, overrides, { theme, mode, style }, { themes: ctx.themes, previousLanguage: page.lang, baseDir: cwd, codeDir: cwd, knownImages: readEmbeddedImages(html), knownCode: readEmbeddedCode(html), update: updateFor(config, ctx), closeAfter: config.values.close_after_reply, commentsOpen: config.values.comments_open, colophon: config.values.colophon, scale: page.scale });
     }
   } catch (e) {
     if (e instanceof TtsError) {

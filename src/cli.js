@@ -7,6 +7,7 @@ import { join, resolve, relative, isAbsolute, dirname, basename, extname, sep } 
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { renderDoc, RenderError, LintError } from './render.js';
+import { AUTOFIX_HELP, autofixPageDraft } from './autofix.js';
 import { parseDoc, ParseError, DraftErrors, CHOICES, VOICES, frontmatterValue } from './parse.js';
 import { lintDoc, formatWarning } from './lint/ste.js';
 import { resolveLanguage } from './language.js';
@@ -107,7 +108,9 @@ A -> B
 - Any other fence language is a code block; \`\`\`ts src=path lines=18-30 quotes real code from a file; see am help code.
 - Reports: - [ ] Task | Person | Due, [[label|ok]], and table cells like risk:high. See am help task, tag and risk.
 - Reading: ### Title {fold where=path:line}, consecutive ### Title {tab}, or {tabs} after code fences. See am help fold and tabs.
-- For the component list see am list; for one component's syntax see am help <component>.`;
+- For the component list see am list; for one component's syntax see am help <component>.
+
+${AUTOFIX_HELP}`;
 
 const DRAFT_HELP = {
   task: 'task — GFM task checklist\n\n- [ ] Add a test | Devon | Mar 21\n- [x] Ship the fix | Mira\n\nUse optional owner and due date fields. Checked state is local to the open page.',
@@ -370,6 +373,7 @@ async function cmdRender(src, opts, ctx, baseDir, from) {
     return 2;
   }
   const { theme, mode, style } = config.values;
+  src = fixPageDraft(src, { theme, mode, style }, opts.style, ctx);
   await loadMath(src);
   let result;
   try {
@@ -389,6 +393,12 @@ async function cmdRender(src, opts, ctx, baseDir, from) {
   const held = !opts.open && hasRetryWarnings(result) && shouldOpen(opts, ctx.env, config.values);
   if (held) print(`  Not opened because of the warnings; to render again, add --replace ${written}`);
   return finish(written, held ? { ...opts, 'no-open': true } : opts, config, ctx);
+}
+
+function fixPageDraft(src, defaults, style, ctx, previousLanguage, range) {
+  const { source, fixes } = autofixPageDraft(src, { defaults, style, choices: { theme: ctx.themes.choices('page') }, previousLanguage, range });
+  for (const fix of fixes) ctx.print(`fixed: L${fix.line} ${fix.before} → ${fix.after}`);
+  return source;
 }
 
 // The new-version button for the page, from the version the background check last saw (src/update.js).
@@ -608,9 +618,9 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
     fail(`✗ Cannot read the new panel draft: ${e.message}`);
     return 2;
   }
-  let patched;
+  let patched, range;
   try {
-    patched = replacePanel(source, opts.panel, replacement);
+    patched = replacePanel(source, opts.panel, replacement, (lines) => { range = lines; });
   } catch (e) {
     if (!(e instanceof PatchError)) return reportError(e, fail);
     fail(`✗ ${e.message}`);
@@ -649,7 +659,8 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
       // Video pages also keep the original page's theme, mode and STE strictness (e.g. 3b1b / --style off); this command's arguments win.
       result = await buildVideo(patched, voice, { ...opts, theme: overrides.theme, mode: overrides.mode, style: overrides.style, previousLanguage: page.lang }, config, ctx);
     } else {
-      result = renderDoc(patched, overrides, { theme, mode, style }, { themes: ctx.themes, previousLanguage: page.lang, baseDir: cwd, codeDir: cwd, knownImages: readEmbeddedImages(html), knownCode: readEmbeddedCode(html), update: updateFor(config, ctx), closeAfter: config.values.close_after_reply, commentsOpen: config.values.comments_open, colophon: config.values.colophon, scale: page.scale });
+      const fixed = fixPageDraft(patched, { theme, mode, style }, overrides.style, ctx, page.lang, range);
+      result = renderDoc(fixed, overrides, { theme, mode, style }, { themes: ctx.themes, previousLanguage: page.lang, baseDir: cwd, codeDir: cwd, knownImages: readEmbeddedImages(html), knownCode: readEmbeddedCode(html), update: updateFor(config, ctx), closeAfter: config.values.close_after_reply, commentsOpen: config.values.comments_open, colophon: config.values.colophon, scale: page.scale });
     }
   } catch (e) {
     if (e instanceof TtsError) {
