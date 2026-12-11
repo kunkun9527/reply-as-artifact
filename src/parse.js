@@ -311,13 +311,13 @@ function fenceClose(lines, openIdx, mark) {
 /**
  * The close of a `:::` block. A block may hold another one, as an ask preview does, so nested opens and closes balance before the
  * outer close; a ``` fence inside the block hides its `:::` lines from the count, like it does at the top level. A lone ``` line
- * with no close stays text, as it did before blocks could nest. Inside an ask block a preview is opaque: its raw html or svg may
- * write `:::` lines, and ask's own preview rule (the next bare `:::` at the same indent) is what ends it.
+ * with no close stays text, as it did before blocks could nest. Inside an ask or compare block a preview is opaque: its raw html or svg may
+ * write `:::` lines, and their shared preview rule (the next bare `:::` at the same indent) is what ends it.
  */
 function findColonClose(lines, openIdx, marker, name) {
   const stack = [marker.length];
   for (let j = openIdx + 1; j < lines.length; j++) {
-    if (name === 'ask') {
+    if (name === 'ask' || name === 'compare') {
       const end = previewEnd(lines, j);
       if (end !== -1) {
         j = end;

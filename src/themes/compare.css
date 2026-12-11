@@ -1,0 +1,19 @@
+/* Comparison cards are self-contained; all palette colors follow the active page theme. */
+.am-compare { margin-block: 12px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(160px, calc((100% - (var(--am-compare-count) - 1) * 12px) / var(--am-compare-count)))), 1fr)); }
+.am-compare-option { min-width: 0; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); overflow-wrap: anywhere; transition: border-color 140ms ease, background-color 140ms ease; }
+.am-compare-option--preferred { border-color: var(--accent); }
+.am-compare-option h3 { margin: 0 0 5px; font: 500 var(--am-fs-heading)/1.25 var(--head-font, var(--font-sans)); color: var(--ink); }
+.am-compare-recommended, .am-compare-label { display: inline-block; margin: 0 5px 5px 0; padding: 2px 7px; border-radius: 999px; font: var(--am-fs-fine)/1.45 var(--font-mono); }
+.am-compare-recommended { color: var(--accent); background: var(--accent-bg); }
+.am-compare-label { color: var(--ink-2); background: var(--fill); }
+.am-compare-points { list-style: none; margin: 7px 0; padding: 0; }
+.am-compare-points li { display: flex; align-items: baseline; gap: 7px; margin-block: 3px; }
+.am-compare-mark { flex: none; width: 1em; color: var(--ink-2); }
+.am-compare-pro .am-compare-mark { color: var(--ok); }
+.am-compare-con .am-compare-mark { color: var(--err); }
+.am-compare-description > :first-child { margin-block-start: 6px; }
+.am-compare-description > :last-child { margin-block-end: 6px; }
+.am-compare-preview { margin-block-start: 8px; }
+@media (max-width: 700px) { .am-compare { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce), print { .am-compare-option { transition: none; } }
+@media print { .am-compare-option { break-inside: avoid; } }

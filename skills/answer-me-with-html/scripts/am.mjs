@@ -828,6 +828,7 @@ var TABLE_CSS = `.am-table-controls { margin: 0 0 8px; }
   .am-table-sort::after { content: none !important; }
 }
 `;
+var COMPARE_CSS = "/* Comparison cards are self-contained; all palette colors follow the active page theme. */\n.am-compare { margin-block: 12px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(160px, calc((100% - (var(--am-compare-count) - 1) * 12px) / var(--am-compare-count)))), 1fr)); }\n.am-compare-option { min-width: 0; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); overflow-wrap: anywhere; transition: border-color 140ms ease, background-color 140ms ease; }\n.am-compare-option--preferred { border-color: var(--accent); }\n.am-compare-option h3 { margin: 0 0 5px; font: 500 var(--am-fs-heading)/1.25 var(--head-font, var(--font-sans)); color: var(--ink); }\n.am-compare-recommended, .am-compare-label { display: inline-block; margin: 0 5px 5px 0; padding: 2px 7px; border-radius: 999px; font: var(--am-fs-fine)/1.45 var(--font-mono); }\n.am-compare-recommended { color: var(--accent); background: var(--accent-bg); }\n.am-compare-label { color: var(--ink-2); background: var(--fill); }\n.am-compare-points { list-style: none; margin: 7px 0; padding: 0; }\n.am-compare-points li { display: flex; align-items: baseline; gap: 7px; margin-block: 3px; }\n.am-compare-mark { flex: none; width: 1em; color: var(--ink-2); }\n.am-compare-pro .am-compare-mark { color: var(--ok); }\n.am-compare-con .am-compare-mark { color: var(--err); }\n.am-compare-description > :first-child { margin-block-start: 6px; }\n.am-compare-description > :last-child { margin-block-end: 6px; }\n.am-compare-preview { margin-block-start: 8px; }\n@media (max-width: 700px) { .am-compare { grid-template-columns: minmax(0, 1fr); } }\n@media (prefers-reduced-motion: reduce), print { .am-compare-option { transition: none; } }\n@media print { .am-compare-option { break-inside: avoid; } }\n";
 var DIFF_CSS = "/* Diff block (only on pages that have one): red and green lines, a hunk row, and two gutters, old and new, drawn from data-o / data-n.\n   The hues are fixed and mixed into the theme's own --fill and --ink, so they read as green and red in every theme, light and dark. */\n.am-codeblock--diff { --diff-add: #1f9d4d; --diff-del: #d1344a; }\n.am-code-stat { display: inline-flex; gap: 6px; flex: none; font: var(--am-fs-small)/1.3 var(--font-mono); }\n.am-code-stat-add { color: color-mix(in srgb, var(--diff-add) 75%, var(--ink)); }\n.am-code-stat-del { color: color-mix(in srgb, var(--diff-del) 75%, var(--ink)); }\n.am-code--diff .am-ln { display: flex; padding: 0 14px 0 0; }\n.am-code--diff:not(.am-code--dnum) .am-ln { padding-left: 14px; }\n.am-code--dnum .am-ln::before, .am-code--dnum .am-ln::after {\n  flex: none; box-sizing: content-box; width: 3.5ch; padding: 0 6px; text-align: right; color: var(--ink-3);\n  user-select: none; -webkit-user-select: none;\n}\n.am-code--dnum .am-ln::before { content: attr(data-o); order: -2; }\n.am-code--dnum .am-ln::after { content: attr(data-n); order: -1; margin-right: 10px; }\n.am-ln--add { background: color-mix(in srgb, var(--diff-add) 14%, var(--fill)); }\n.am-ln--del { background: color-mix(in srgb, var(--diff-del) 14%, var(--fill)); }\n.am-ln--add::before, .am-ln--add::after { background: color-mix(in srgb, var(--diff-add) 28%, var(--fill)); }\n.am-ln--del::before, .am-ln--del::after { background: color-mix(in srgb, var(--diff-del) 28%, var(--fill)); }\n.am-code--diff .am-ln--hl { box-shadow: none; }\n.am-code--diff .am-ln--hl::before { box-shadow: inset 3px 0 0 var(--accent); }\n.am-code--diff .am-ln--ctx.am-ln--hl { background: var(--accent-bg); }\n.am-code--diff .am-ln--hunk { display: block; min-height: 0; padding: 1px 14px; font-size: var(--am-fs-fine); color: var(--ink-3); background: color-mix(in srgb, var(--accent) 8%, var(--fill)); }\n.am-code--dnum .am-ln--hunk::before, .am-code--dnum .am-ln--hunk::after { content: none; }\n.am-code--diff .am-ln--meta { display: none; }\n/* Long lines wrap, so a change at the end of a long prose line is on screen. A row with word marks keeps its text in .am-ln-text. */\n.am-code--diff code { min-width: 0; }\n.am-code--diff .am-ln { white-space: pre-wrap; overflow-wrap: anywhere; }\n.am-code--dnum .am-ln::before, .am-code--dnum .am-ln::after { white-space: pre; }\n.am-ln-text { flex: 1 1 auto; min-width: 0; }\n/* Word marks: the words that changed inside a - / + pair. */\n.am-code--diff del, .am-code--diff ins { color: var(--ink); border-radius: 2px; }\n.am-code--diff del {\n  background: color-mix(in srgb, var(--diff-del) 34%, var(--fill));\n  text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--diff-del) 80%, var(--ink));\n}\n.am-code--diff ins { background: color-mix(in srgb, var(--diff-add) 34%, var(--fill)); text-decoration: none; }\n/* Forced colors (high contrast) drop backgrounds, so added words get an underline there. */\n@media (forced-colors: active) { .am-code--diff ins { text-decoration: underline; } }\n";
 var DELTA_CSS = `/* Change markers (only on pages that have one). Only the Changes view (.am-view-changes) draws change styling: colors, strike-through, faded items
    and badges. Before and After look like a plain diagram, and the items that do not exist in the view are hidden.
@@ -1940,6 +1941,7 @@ var zh_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "\u56FE\u8868", data: "\u6570\u636E", value: "\u6570\u503C", share: "\u5360\u6BD4" },
     api: { path: "\u8DEF\u5F84\u53C2\u6570", query: "\u67E5\u8BE2\u53C2\u6570", headers: "\u8BF7\u6C42\u5934", request: "\u8BF7\u6C42", response: "\u54CD\u5E94", field: "\u5B57\u6BB5", type: "\u7C7B\u578B", description: "\u8BF4\u660E", requirement: "\u5FC5\u586B\u6027", required: "\u5FC5\u586B", optional: "\u53EF\u9009" },
+    recommended: "\u63A8\u8350",
     table: { filter: "\u7B5B\u9009\u8868\u683C", risk: { low: "\u4F4E", med: "\u4E2D", high: "\u9AD8" } },
     steps: { prev: "\u2190 \u4E0A\u4E00\u6B65", next: "\u4E0B\u4E00\u6B65 \u2192", count: "\u7B2C {n} \u6B65\uFF0C\u5171 {m} \u6B65\uFF1A{item}", hint: "\u70B9\u8282\u70B9\u6216\u884C\u53F7\uFF1B\u2190 \u2192 \u5207\u6362\uFF0CEsc \u53D6\u6D88", hintExplain: "\u70B9\u8282\u70B9\u6216\u8BB2\u89E3\uFF1B\u2190 \u2192 \u5207\u6362\uFF0CEsc \u53D6\u6D88", bar: "\u6B65\u9AA4\u63A7\u5236", idle: "\u5171 {m} \u6B65", node: "\u7B2C {n} \u6B65\uFF1A{item}", list: "\u6B65\u9AA4", line: "\u7B2C {n} \u884C", lines: "\u7B2C {from}-{to} \u884C" },
     explorer: { play: "\u64AD\u653E", stop: "\u505C\u6B62", documentView: "\u6587\u6863\u89C6\u56FE", explorerView: "\u6D4F\u89C8\u89C6\u56FE", related: "\u76F8\u5173\u8282\u70B9", items: "\u6761\u76EE", back: "\u8FD4\u56DE\u5217\u8868", incoming: "\u6D41\u5165", outgoing: "\u6D41\u51FA", twoWay: "\u53CC\u5411", zoomIn: "\u653E\u5927", zoomOut: "\u7F29\u5C0F", fit: "\u9002\u5E94\u7A97\u53E3", collapse: "\u6536\u8D77\u4FA7\u680F", expand: "\u5C55\u5F00\u4FA7\u680F", resize: "\u8C03\u6574\u4FA7\u680F\u5BBD\u5EA6", selected: "\u5DF2\u9009\u4E2D\uFF1A{name}", cleared: "\u5DF2\u53D6\u6D88\u9009\u62E9", open: "\u6253\u5F00", openNamed: "\u6253\u5F00 {title}", breadcrumb: "\u5C42\u7EA7\u8DEF\u5F84", opened: "\u5DF2\u6253\u5F00\u5C42\u7EA7 {id}\uFF1A{title}" }
@@ -2044,6 +2046,7 @@ var zh_Hant_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "\u5716\u8868", data: "\u8CC7\u6599", value: "\u6578\u503C", share: "\u5360\u6BD4" },
     api: { path: "\u8DEF\u5F91\u53C3\u6578", query: "\u67E5\u8A62\u53C3\u6578", headers: "\u8ACB\u6C42\u6A19\u982D", request: "\u8ACB\u6C42", response: "\u56DE\u61C9", field: "\u6B04\u4F4D", type: "\u578B\u5225", description: "\u8AAA\u660E", requirement: "\u5FC5\u586B\u6027", required: "\u5FC5\u586B", optional: "\u9078\u586B" },
+    recommended: "\u63A8\u85A6",
     table: { filter: "\u7BE9\u9078\u8868\u683C", risk: { low: "\u4F4E", med: "\u4E2D", high: "\u9AD8" } },
     steps: { prev: "\u2190 \u4E0A\u4E00\u6B65", next: "\u4E0B\u4E00\u6B65 \u2192", count: "\u7B2C {n} \u6B65\uFF0C\u5171 {m} \u6B65\uFF1A{item}", hint: "\u9EDE\u7BC0\u9EDE\u6216\u884C\u865F\uFF1B\u2190 \u2192 \u5207\u63DB\uFF0CEsc \u53D6\u6D88", hintExplain: "\u9EDE\u7BC0\u9EDE\u6216\u8B1B\u89E3\uFF1B\u2190 \u2192 \u5207\u63DB\uFF0CEsc \u53D6\u6D88", bar: "\u6B65\u9A5F\u63A7\u5236", idle: "\u5171 {m} \u6B65", node: "\u7B2C {n} \u6B65\uFF1A{item}", list: "\u6B65\u9A5F", line: "\u7B2C {n} \u884C", lines: "\u7B2C {from}-{to} \u884C" },
     explorer: { play: "\u64AD\u653E", stop: "\u505C\u6B62", documentView: "\u6587\u4EF6\u6AA2\u8996", explorerView: "\u700F\u89BD\u6AA2\u8996", related: "\u76F8\u95DC\u7BC0\u9EDE", items: "\u9805\u76EE", back: "\u8FD4\u56DE\u6E05\u55AE", incoming: "\u6D41\u5165", outgoing: "\u6D41\u51FA", twoWay: "\u96D9\u5411", zoomIn: "\u653E\u5927", zoomOut: "\u7E2E\u5C0F", fit: "\u7B26\u5408\u8996\u7A97", collapse: "\u6536\u5408\u5074\u6B04", expand: "\u5C55\u958B\u5074\u6B04", resize: "\u8ABF\u6574\u5074\u6B04\u5BEC\u5EA6", selected: "\u5DF2\u9078\u53D6\uFF1A{name}", cleared: "\u5DF2\u53D6\u6D88\u9078\u53D6", open: "\u958B\u555F", openNamed: "\u958B\u555F {title}", breadcrumb: "\u5C64\u7D1A\u8DEF\u5F91", opened: "\u5DF2\u958B\u555F\u5C64\u7D1A {id}\uFF1A{title}" }
@@ -2142,6 +2145,7 @@ var en_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "Chart", data: "Data", value: "Value", share: "Share" },
     api: { path: "Path parameters", query: "Query parameters", headers: "Headers", request: "Request", response: "Response", field: "Field", type: "Type", description: "Description", requirement: "Requirement", required: "Required", optional: "Optional" },
+    recommended: "Recommended",
     table: { filter: "Filter table", risk: { low: "Low", med: "Medium", high: "High" } },
     steps: { prev: "\u2190 Previous", next: "Next \u2192", count: "Step {n} of {m}: {item}", hint: "Click an item or a line number; \u2190 \u2192 to move, Esc to clear", hintExplain: "Click an item or a step; \u2190 \u2192 to move, Esc to clear", bar: "Step controls", idle: "{m} steps", node: "Step {n}: {item}", list: "Steps", line: "Line {n}", lines: "Lines {from}-{to}" },
     explorer: { play: "Play", stop: "Stop", documentView: "Document view", explorerView: "Explorer view", related: "Related nodes", items: "Items", back: "Back to the list", incoming: "incoming", outgoing: "outgoing", twoWay: "two-way", zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit", collapse: "Collapse the sidebar", expand: "Expand the sidebar", resize: "Resize the sidebar", selected: "Selected: {name}", cleared: "Selection cleared", open: "Open", openNamed: "Open {title}", breadcrumb: "Breadcrumb", opened: "Opened level {id}: {title}" }
@@ -2246,6 +2250,7 @@ var ja_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "\u30B0\u30E9\u30D5", data: "\u30C7\u30FC\u30BF", value: "\u5024", share: "\u5272\u5408" },
     api: { path: "\u30D1\u30B9\u30D1\u30E9\u30E1\u30FC\u30BF\u30FC", query: "\u30AF\u30A8\u30EA\u30D1\u30E9\u30E1\u30FC\u30BF\u30FC", headers: "\u30D8\u30C3\u30C0\u30FC", request: "\u30EA\u30AF\u30A8\u30B9\u30C8", response: "\u30EC\u30B9\u30DD\u30F3\u30B9", field: "\u30D5\u30A3\u30FC\u30EB\u30C9", type: "\u578B", description: "\u8AAC\u660E", requirement: "\u5FC5\u9808\u30FB\u4EFB\u610F", required: "\u5FC5\u9808", optional: "\u4EFB\u610F" },
+    recommended: "\u63A8\u5968",
     table: { filter: "\u8868\u3092\u7D5E\u308A\u8FBC\u3080", risk: { low: "\u4F4E", med: "\u4E2D", high: "\u9AD8" } },
     steps: { prev: "\u2190 \u524D\u3078", next: "\u6B21\u3078 \u2192", count: "\u30B9\u30C6\u30C3\u30D7 {n} / {m}\uFF1A{item}", hint: "\u9805\u76EE\u304B\u884C\u756A\u53F7\u3092\u30AF\u30EA\u30C3\u30AF\u3002\u2190 \u2192 \u3067\u79FB\u52D5\u3001Esc \u3067\u89E3\u9664", hintExplain: "\u9805\u76EE\u304B\u89E3\u8AAC\u3092\u30AF\u30EA\u30C3\u30AF\u3002\u2190 \u2192 \u3067\u79FB\u52D5\u3001Esc \u3067\u89E3\u9664", bar: "\u30B9\u30C6\u30C3\u30D7\u306E\u64CD\u4F5C", idle: "\u5168 {m} \u30B9\u30C6\u30C3\u30D7", node: "\u30B9\u30C6\u30C3\u30D7 {n}\uFF1A{item}", list: "\u30B9\u30C6\u30C3\u30D7", line: "{n} \u884C\u76EE", lines: "{from}-{to} \u884C\u76EE" },
     explorer: { play: "\u518D\u751F", stop: "\u505C\u6B62", documentView: "\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\u8868\u793A", explorerView: "\u30A8\u30AF\u30B9\u30D7\u30ED\u30FC\u30E9\u30FC\u8868\u793A", related: "\u95A2\u9023\u30CE\u30FC\u30C9", items: "\u9805\u76EE", back: "\u4E00\u89A7\u306B\u623B\u308B", incoming: "\u5165\u529B", outgoing: "\u51FA\u529B", twoWay: "\u53CC\u65B9\u5411", zoomIn: "\u62E1\u5927", zoomOut: "\u7E2E\u5C0F", fit: "\u5168\u4F53\u8868\u793A", collapse: "\u30B5\u30A4\u30C9\u30D0\u30FC\u3092\u9589\u3058\u308B", expand: "\u30B5\u30A4\u30C9\u30D0\u30FC\u3092\u958B\u304F", resize: "\u30B5\u30A4\u30C9\u30D0\u30FC\u306E\u5E45\u3092\u5909\u66F4", selected: "\u9078\u629E\u4E2D: {name}", cleared: "\u9078\u629E\u3092\u89E3\u9664\u3057\u307E\u3057\u305F", open: "\u958B\u304F", openNamed: "{title}\u3092\u958B\u304F", breadcrumb: "\u30D1\u30F3\u304F\u305A\u30EA\u30B9\u30C8", opened: "\u30EC\u30D9\u30EB {id} \u3092\u958B\u304D\u307E\u3057\u305F: {title}" }
@@ -2348,6 +2353,7 @@ var he_default = {
     limits: { value: "{value} \u05DE\u05EA\u05D5\u05DA {limit}", limit: "\u05E2\u05D3 {limit}" },
     chart: { name: "\u05EA\u05E8\u05E9\u05D9\u05DD", data: "\u05E0\u05EA\u05D5\u05E0\u05D9\u05DD", value: "\u05E2\u05E8\u05DA", share: "\u05D7\u05DC\u05E7" },
     api: { path: "\u05E4\u05E8\u05DE\u05D8\u05E8\u05D9\u05DD \u05D1\u05E0\u05EA\u05D9\u05D1", query: "\u05E4\u05E8\u05DE\u05D8\u05E8\u05D9\u05DD \u05D1\u05E9\u05D0\u05D9\u05DC\u05EA\u05D4", headers: "\u05DB\u05D5\u05EA\u05E8\u05D5\u05EA", request: "\u05D1\u05E7\u05E9\u05D4", response: "\u05EA\u05D2\u05D5\u05D1\u05D4", field: "\u05E9\u05D3\u05D4", type: "\u05D8\u05D9\u05E4\u05D5\u05E1", description: "\u05EA\u05D9\u05D0\u05D5\u05E8", requirement: "\u05D3\u05E8\u05D9\u05E9\u05D4", required: "\u05D7\u05D5\u05D1\u05D4", optional: "\u05E8\u05E9\u05D5\u05EA" },
+    recommended: "\u05DE\u05D5\u05DE\u05DC\u05E5",
     table: { filter: "\u05E1\u05D9\u05E0\u05D5\u05DF \u05D4\u05D8\u05D1\u05DC\u05D4", risk: { low: "\u05E0\u05DE\u05D5\u05DA", med: "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9", high: "\u05D2\u05D1\u05D5\u05D4" } },
     steps: { prev: "\u2192 \u05D4\u05E7\u05D5\u05D3\u05DD", next: "\u05D4\u05D1\u05D0 \u2190", count: "\u05E9\u05DC\u05D1 {n} \u05DE\u05EA\u05D5\u05DA {m}: {item}", hint: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D5 \u05E2\u05DC \u05DE\u05E1\u05E4\u05E8 \u05E9\u05D5\u05E8\u05D4; \u2190 \u2192 \u05DC\u05DE\u05E2\u05D1\u05E8, Esc \u05DC\u05D1\u05D9\u05D8\u05D5\u05DC", hintExplain: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D5 \u05E2\u05DC \u05E9\u05DC\u05D1; \u2190 \u2192 \u05DC\u05DE\u05E2\u05D1\u05E8, Esc \u05DC\u05D1\u05D9\u05D8\u05D5\u05DC", bar: "\u05D1\u05E7\u05E8\u05EA \u05E9\u05DC\u05D1\u05D9\u05DD", idle: "{m} \u05E9\u05DC\u05D1\u05D9\u05DD", node: "\u05E9\u05DC\u05D1 {n}: {item}", list: "\u05E9\u05DC\u05D1\u05D9\u05DD", line: "\u05E9\u05D5\u05E8\u05D4 {n}", lines: "\u05E9\u05D5\u05E8\u05D5\u05EA {from}-{to}" },
     explorer: { play: "\u05D4\u05E4\u05E2\u05DC\u05D4", stop: "\u05E2\u05E6\u05D9\u05E8\u05D4", documentView: "\u05EA\u05E6\u05D5\u05D2\u05EA \u05DE\u05E1\u05DE\u05DA", explorerView: "\u05EA\u05E6\u05D5\u05D2\u05EA \u05E1\u05D9\u05D9\u05E8", related: "\u05E6\u05DE\u05EA\u05D9\u05DD \u05E7\u05E9\u05D5\u05E8\u05D9\u05DD", items: "\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD", back: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05E8\u05E9\u05D9\u05DE\u05D4", incoming: "\u05E0\u05DB\u05E0\u05E1", outgoing: "\u05D9\u05D5\u05E6\u05D0", twoWay: "\u05D3\u05D5-\u05DB\u05D9\u05D5\u05D5\u05E0\u05D9", zoomIn: "\u05D4\u05D2\u05D3\u05DC\u05D4", zoomOut: "\u05D4\u05E7\u05D8\u05E0\u05D4", fit: "\u05D4\u05EA\u05D0\u05DE\u05D4 \u05DC\u05DE\u05E1\u05DA", collapse: "\u05DB\u05D9\u05D5\u05D5\u05E5 \u05E1\u05E8\u05D2\u05DC \u05D4\u05E6\u05D3", expand: "\u05D4\u05E8\u05D7\u05D1\u05EA \u05E1\u05E8\u05D2\u05DC \u05D4\u05E6\u05D3", resize: "\u05E9\u05D9\u05E0\u05D5\u05D9 \u05E8\u05D5\u05D7\u05D1 \u05E1\u05E8\u05D2\u05DC \u05D4\u05E6\u05D3", selected: "\u05E0\u05D1\u05D7\u05E8: {name}", cleared: "\u05D4\u05D1\u05D7\u05D9\u05E8\u05D4 \u05E0\u05D5\u05E7\u05EA\u05D4", open: "\u05E4\u05EA\u05D9\u05D7\u05D4", openNamed: "\u05E4\u05EA\u05D9\u05D7\u05EA {title}", breadcrumb: "\u05E4\u05D9\u05E8\u05D5\u05E8\u05D9 \u05DC\u05D7\u05DD", opened: "\u05E0\u05E4\u05EA\u05D7\u05D4 \u05E8\u05DE\u05D4 {id}: {title}" }
@@ -2462,6 +2468,7 @@ var tr_default = {
     limits: { value: "{value} / en fazla {limit}", limit: "en fazla {limit}" },
     chart: { name: "Grafik", data: "Veri", value: "De\u011Fer", share: "Pay" },
     api: { path: "Yol parametreleri", query: "Sorgu parametreleri", headers: "Ba\u015Fl\u0131klar", request: "\u0130stek", response: "Yan\u0131t", field: "Alan", type: "T\xFCr", description: "A\xE7\u0131klama", requirement: "Gereklilik", required: "Zorunlu", optional: "\u0130ste\u011Fe ba\u011Fl\u0131" },
+    recommended: "\xD6nerilen",
     table: { filter: "Tabloyu filtrele", risk: { low: "D\xFC\u015F\xFCk", med: "Orta", high: "Y\xFCksek" } },
     steps: { prev: "\u2190 \xD6nceki", next: "Sonraki \u2192", count: "Ad\u0131m {n} / {m}: {item}", hint: "Bir \xF6\u011Feye veya sat\u0131r numaras\u0131na t\u0131klay\u0131n; \u2190 \u2192 ile gezin, Esc ile temizleyin", hintExplain: "Bir \xF6\u011Feye veya ad\u0131ma t\u0131klay\u0131n; \u2190 \u2192 ile gezin, Esc ile temizleyin", bar: "Ad\u0131m denetimleri", idle: "{m} ad\u0131m", node: "Ad\u0131m {n}: {item}", list: "Ad\u0131mlar", line: "Sat\u0131r {n}", lines: "Sat\u0131r {from}-{to}" },
     explorer: { play: "Oynat", stop: "Durdur", documentView: "Belge g\xF6r\xFCn\xFCm\xFC", explorerView: "Gezgin g\xF6r\xFCn\xFCm\xFC", related: "\u0130lgili d\xFC\u011F\xFCmler", items: "\xD6\u011Feler", back: "Listeye d\xF6n", incoming: "gelen", outgoing: "giden", twoWay: "\xE7ift y\xF6nl\xFC", zoomIn: "Yak\u0131nla\u015Ft\u0131r", zoomOut: "Uzakla\u015Ft\u0131r", fit: "S\u0131\u011Fd\u0131r", collapse: "Kenar \xE7ubu\u011Funu daralt", expand: "Kenar \xE7ubu\u011Funu geni\u015Flet", resize: "Kenar \xE7ubu\u011Funu yeniden boyutland\u0131r", selected: "Se\xE7ildi: {name}", cleared: "Se\xE7im temizlendi", open: "A\xE7", openNamed: "A\xE7: {title}", breadcrumb: "Gezinti yolu", opened: "{id} d\xFCzeyi a\xE7\u0131ld\u0131: {title}" },
@@ -10767,8 +10774,116 @@ var stats_default = {
   }
 };
 
+// src/components/compare.js
+var PREVIEW = /^(\s+):::([^\s:]+)(?:\s+(.*))?$/;
+var POINT = /^([+~-])\s+(.+)$/;
+var EMPTY_POINT = /^[+~-]$/;
+var PREF = /^\*\s*/;
+var SENTENCE = /[.!?。！？](?:["'”’）)])?$/u;
+function readCompare(text2) {
+  const lines = String(text2).split("\n");
+  const options = [];
+  let current;
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.startsWith("//")) continue;
+    const fail = (message) => {
+      throw new ComponentError(`compare: ${message}`, i + 1);
+    };
+    const open = raw.match(PREVIEW);
+    if (open) {
+      if (!current) fail("put a preview under an option");
+      if (current.preview) fail("one preview per option");
+      const close = previewEnd(lines, i);
+      if (close === -1) fail("the preview block is not closed");
+      const indent = open[1].length;
+      const content = lines.slice(i + 1, close).map((line) => line.slice(Math.min(indent, line.match(/^\s*/)[0].length)));
+      current.preview = { lang: open[2].toLowerCase(), args: (open[3] ?? "").trim(), text: content.join("\n"), line: i + 1 };
+      i = close;
+      continue;
+    }
+    if (trimmed.startsWith(":::")) fail("indent a preview under its option and close it with a matching :::");
+    const point = trimmed.match(POINT);
+    if (point || EMPTY_POINT.test(trimmed)) {
+      if (!current) fail("write an option title before its points");
+      if (!point) fail("write text after the point marker");
+      current.parts.push({ kind: point[1], text: point[2] });
+      continue;
+    }
+    const preferred = PREF.test(trimmed);
+    const description = !preferred && (/^\s/.test(raw) || !trimmed.includes("|") && SENTENCE.test(trimmed));
+    if (description) {
+      if (!current) fail("start with an option title");
+      current.parts.push({ kind: "description", text: trimmed });
+      continue;
+    }
+    const [title, tag, ...rest] = fields(trimmed.replace(PREF, ""));
+    if (!title || tag === "" || rest.length) fail("write a title, optionally followed by | and one non-empty tag");
+    current = { title, tag, preferred, line: i + 1, parts: [], preview: null };
+    options.push(current);
+  }
+  if (options.length < 2 || options.length > 4) {
+    throw new ComponentError(`compare: write 2 to 4 options, not ${options.length}`, options[4]?.line ?? options[0]?.line ?? 1);
+  }
+  return options;
+}
+var POINTS = { "+": ["pro", "\u2713"], "-": ["con", "\u2717"], "~": ["neutral", "\u2022"] };
+function partsHtml(parts) {
+  const chunks = [];
+  for (const part of parts) {
+    const kind2 = part.kind === "description" ? "description" : "points";
+    if (chunks.at(-1)?.kind !== kind2) chunks.push({ kind: kind2, items: [] });
+    chunks.at(-1).items.push(part);
+  }
+  return chunks.map(({ kind: kind2, items }) => {
+    if (kind2 === "description") return `<div class="am-compare-description">${md(items.map((item) => item.text).join("\n"), { interactive: false })}</div>`;
+    const list2 = items.map((item) => {
+      const [className, icon] = POINTS[item.kind];
+      return `<li class="am-compare-${className}"><span class="am-compare-mark" aria-hidden="true">${icon}</span><span>${mdInline(item.text)}</span></li>`;
+    });
+    return `<ul class="am-compare-points">${list2.join("")}</ul>`;
+  }).join("");
+}
+var compare_default = {
+  name: "compare",
+  summary: "Side-by-side options with a recommendation",
+  pageOnly: true,
+  scalesOwnSvg: true,
+  syntax: `\`\`\`compare
+Inline debounce
+Small diff, but timers can leak.
++ No new hook
+- Clear the timer yourself
+* Debounce hook | Reusable
++ Shared between views
+~ One more import
+  :::flow
+  Type -> Wait -> Search
+  :::
+\`\`\`
+- Write 2 to 4 options. Each option starts with an unindented title. Optionally add | tag and mark a recommendation with *.
+- Write +, -, or ~ and a space for a pro, con, or neutral point. Indent description lines if they could look like titles; unindented sentences ending in punctuation also work.
+- An option can have one indented :::language or :::component preview, closed with ::: at the same indent.`,
+  example: "```compare\nInline debounce\n+ No new hook\n* Debounce hook | Reusable\n+ Shared between views\n```",
+  render(text2, { ui = {}, line = 0, render }) {
+    const options = readCompare(text2);
+    const cards = options.map((option) => {
+      const { title, tag, preferred, parts, preview: preview2 } = option;
+      const badge = preferred ? `<span class="am-compare-recommended">${esc(ui.recommended ?? "Recommended")}</span>` : "";
+      const label = tag ? `<span class="am-compare-label">${mdInline(tag)}</span>` : "";
+      let detail = "";
+      if (preview2 && render) {
+        detail = `<div class="am-compare-preview">${render([{ ...preview2, type: "fence", line: line + preview2.line }])}</div>`;
+      }
+      return `<article class="am-compare-option${preferred ? " am-compare-option--preferred" : ""}"><header><h3>${mdInline(title)}</h3>${badge}${label}</header>${partsHtml(parts)}${detail}</article>`;
+    });
+    return `<div class="am-compare" style="--am-compare-count: ${options.length}">${cards.join("")}</div>`;
+  }
+};
+
 // src/components/index.js
-var ALL2 = [callout_default, kv_default, timeline_default, annot_default, tree_default, limits_default, chart_default, sequence_default, flow_default, state_default, er_default, class_default, api_default, ask_default, steps_default, stats_default];
+var ALL2 = [callout_default, kv_default, timeline_default, annot_default, tree_default, limits_default, chart_default, sequence_default, flow_default, state_default, er_default, class_default, api_default, ask_default, steps_default, stats_default, compare_default];
 var COMPONENTS = new Map(ALL2.map((c) => [c.name, c]));
 var RAW_LANGS = /* @__PURE__ */ new Set(["html", "svg"]);
 
@@ -11016,7 +11131,7 @@ function fenceClose2(lines, openIdx, mark) {
 function findColonClose(lines, openIdx, marker, name2) {
   const stack = [marker.length];
   for (let j = openIdx + 1; j < lines.length; j++) {
-    if (name2 === "ask") {
+    if (name2 === "ask" || name2 === "compare") {
       const end = previewEnd(lines, j);
       if (end !== -1) {
         j = end;
@@ -11288,11 +11403,11 @@ var videoSel = (t) => `html[data-video][data-theme="${t.name}"]`;
 var scoped = (css, sel) => css.replace(/&/g, sel);
 var languageFontCss = () => fontLanguages().map((l3) => block(langSelector(l3, "html", "[data-theme][data-mode]"), { "--font-sans": l3.fonts.sans }));
 var ownLanguageFont = (t) => fontLanguages().map((l3) => block(langSelector(l3, "html", `[data-theme="${t.name}"][data-mode]`), { "--font-sans": t.tokens.common["--font-sans"] }));
-function pageCss(list2 = themes("page"), { diff = false, delta = false, rtl = false, math: math2 = false, chart = false, subtitle = false, steps: steps2 = false, explorer: explorer2 = false, image = false, table = false, update: update2 = false, closeAfter = false, fonts = true, scale = 1 } = {}) {
+function pageCss(list2 = themes("page"), { compare = false, diff = false, delta = false, rtl = false, math: math2 = false, chart = false, subtitle = false, steps: steps2 = false, explorer: explorer2 = false, image = false, table = false, update: update2 = false, closeAfter = false, fonts = true, scale = 1 } = {}) {
   const decorations = list2.filter((t) => t.css).map((t) => scoped(t.css, pageSel(t)));
   const fontFaces = fonts ? [...new Set(list2.map((t) => t.font).filter((f2) => f2 && FONT_CSS[f2]))].map((f2) => FONT_CSS[f2]) : [];
   const ownFonts = list2.filter((t) => t.ownFont).flatMap(ownLanguageFont);
-  return [list2.map((t) => tokenCss(pageSel(t), t.tokens, t.mode)).join("\n\n"), ...languageFontCss(), ...ownFonts, typeScaleCss(), ...scale === 1 ? [] : [`html { --am-scale: ${scale}; }`], BASE_CSS, ...math2 ? [MATH_CSS] : [], ...chart ? [CHART_CSS] : [], ...subtitle ? [SUBTITLE_CSS] : [], ...table ? [TABLE_CSS] : [], ...diff ? [DIFF_CSS] : [], ...delta ? [DELTA_CSS] : [], ...steps2 ? [STEPS_CSS] : [], ...explorer2 ? [EXPLORER_CSS] : [], ...image ? [IMAGE_LIGHTBOX_CSS] : [], ...update2 ? [UPDATE_CSS] : [], ...closeAfter ? [CLOSE_AFTER_CSS] : [], ...rtl ? [RTL_CSS] : [], ...fontFaces, ...decorations].join("\n\n");
+  return [list2.map((t) => tokenCss(pageSel(t), t.tokens, t.mode)).join("\n\n"), ...languageFontCss(), ...ownFonts, typeScaleCss(), ...scale === 1 ? [] : [`html { --am-scale: ${scale}; }`], BASE_CSS, ...math2 ? [MATH_CSS] : [], ...chart ? [CHART_CSS] : [], ...subtitle ? [SUBTITLE_CSS] : [], ...table ? [TABLE_CSS] : [], ...compare ? [COMPARE_CSS] : [], ...diff ? [DIFF_CSS] : [], ...delta ? [DELTA_CSS] : [], ...steps2 ? [STEPS_CSS] : [], ...explorer2 ? [EXPLORER_CSS] : [], ...image ? [IMAGE_LIGHTBOX_CSS] : [], ...update2 ? [UPDATE_CSS] : [], ...closeAfter ? [CLOSE_AFTER_CSS] : [], ...rtl ? [RTL_CSS] : [], ...fontFaces, ...decorations].join("\n\n");
 }
 function videoCss(list2 = themes("video"), { diff = false, delta = false, rtl = false, chart = false, subtitle = false } = {}) {
   const parts = list2.filter((t) => t.video).flatMap((t) => [
@@ -12990,7 +13105,7 @@ function noteMath(block2, notes, ctx) {
     ctx.stats.mathWarnings.push({ line: first + (index < 0 ? 0 : block2.text.slice(0, index).split("\n").length - 1), message });
   }
 }
-var MARKDOWN_FENCES = /* @__PURE__ */ new Set(["callout", "kv", "tree", "timeline"]);
+var MARKDOWN_FENCES = /* @__PURE__ */ new Set(["callout", "kv", "tree", "timeline", "compare"]);
 function embedImages(block2, html, ctx) {
   try {
     return inlineImages(html, { ...ctx.images, checkText: block2.type === "md" || MARKDOWN_FENCES.has(block2.lang) });
@@ -13166,7 +13281,7 @@ ${cspMeta([script], { live: true })}
 <meta name="generator" content="Answer me with HTML ${VERSION}">
 <title>${esc(meta.title || "Answer me with HTML")}</title>
 <style>
-${pageCss(embedded, { diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === "rtl", math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update2), closeAfter, scale })}${hasFolds ? `
+${pageCss(embedded, { compare: body.includes('class="am-compare"'), diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === "rtl", math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update2), closeAfter, scale })}${hasFolds ? `
 ${FOLD_CSS}` : ""}${hasTabs ? `
 ${TABS_CSS}` : ""}
 </style>

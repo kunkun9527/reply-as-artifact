@@ -189,7 +189,7 @@ function noteMath(block, notes, ctx) {
 }
 
 // Components that read their text as Markdown. Only there is ![a](b) an image the author meant; in raw html and in diagram text it is literal.
-const MARKDOWN_FENCES = new Set(['callout', 'kv', 'tree', 'timeline']);
+const MARKDOWN_FENCES = new Set(['callout', 'kv', 'tree', 'timeline', 'compare']);
 
 // Local images in a block's html become data URIs; a missing or oversize file is reported at the line that names it.
 function embedImages(block, html, ctx) {
@@ -411,7 +411,7 @@ ${cspMeta([script], { live: true })}
 <meta name="generator" content="Answer me with HTML ${VERSION}">
 <title>${esc(meta.title || 'Answer me with HTML')}</title>
 <style>
-${pageCss(embedded, { diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}${hasFolds ? `\n${FOLD_CSS}` : ''}${hasTabs ? `\n${TABS_CSS}` : ''}
+${pageCss(embedded, { compare: body.includes('class="am-compare"'), diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}${hasFolds ? `\n${FOLD_CSS}` : ''}${hasTabs ? `\n${TABS_CSS}` : ''}
 </style>
 </head>
 <body>

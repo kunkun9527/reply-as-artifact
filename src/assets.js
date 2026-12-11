@@ -16,6 +16,7 @@ export const TABS_JS = read('./runtime/tabs.js');
 export const TABS_CSS = read('./themes/tabs.css');
 export const TABLE_JS = read('./runtime/table.js');
 export const TABLE_CSS = read('./themes/table.css');
+export const COMPARE_CSS = read('./themes/compare.css');
 export const DIFF_CSS = read('./themes/diff.css');
 export const DELTA_CSS = read('./themes/delta.css');
 export const RTL_CSS = read('./themes/rtl.css');
