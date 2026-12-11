@@ -1,0 +1,238 @@
+{
+  "tokenizer": {
+    "encoding": "o200k_base",
+    "library": "tiktoken",
+    "version": "0.14.0",
+    "method": "Ordinary encoding of complete UTF-8 source files; not a Claude tokenizer."
+  },
+  "generation": {
+    "author": "OpenAI Dot",
+    "isolated_sessions": 15,
+    "samples_per_topic_per_group": 1,
+    "design": "Fresh context per sample. Each writer saw one question and its own assigned directions only; no other samples. Plain used no skill.",
+    "runtime_model_usage": null
+  },
+  "skill_commits": {
+    "upstream": "735ae1ae60beef1b8d148855d6c655fe75752293",
+    "fork": "e5c5d796466d324a21deefea2a151e7a8d64324d"
+  },
+  "inputs": {
+    "plain": {
+      "skill": null,
+      "references_read": [],
+      "per_draft": {
+        "tokens": 0,
+        "bytes": 0
+      }
+    },
+    "upstream": {
+      "skill": {
+        "path": "skills/answer-me-with-html/SKILL.md",
+        "tokens": 7604,
+        "bytes": 30522
+      },
+      "references_read": [],
+      "per_draft": {
+        "tokens": 7604,
+        "bytes": 30522
+      }
+    },
+    "fork": {
+      "skill": {
+        "path": "skills/answer-me-with-html/SKILL.md",
+        "tokens": 7778,
+        "bytes": 31078
+      },
+      "references_read": [],
+      "per_draft": {
+        "tokens": 7778,
+        "bytes": 31078
+      }
+    }
+  },
+  "topics": [
+    {
+      "topic": "tcp",
+      "question": "Explain the TCP three-way handshake and four-way teardown",
+      "plain": {
+        "tokens": 2098,
+        "bytes": 7001,
+        "validation": "opened_in_headless_chrome"
+      },
+      "upstream": {
+        "tokens": 477,
+        "bytes": 2140,
+        "draft": "upstream/tcp.md",
+        "rendered": true,
+        "render_errors": 0,
+        "render_revisions": 0
+      },
+      "fork": {
+        "tokens": 410,
+        "bytes": 1822,
+        "draft": "fork/tcp.md",
+        "rendered": true,
+        "render_errors": 0,
+        "render_revisions": 0,
+        "new_components": []
+      }
+    },
+    {
+      "topic": "cache",
+      "question": "Redis vs Memcached for caching, and which one to choose",
+      "plain": {
+        "tokens": 1752,
+        "bytes": 6844,
+        "validation": "opened_in_headless_chrome"
+      },
+      "upstream": {
+        "tokens": 500,
+        "bytes": 2361,
+        "draft": "upstream/cache.md",
+        "rendered": true,
+        "render_errors": 0,
+        "render_revisions": 0
+      },
+      "fork": {
+        "tokens": 501,
+        "bytes": 2430,
+        "draft": "fork/cache.md",
+        "rendered": true,
+        "render_errors": 0,
+        "render_revisions": 0,
+        "new_components": []
+      }
+    },
+    {
+      "topic": "git",
+      "question": "git merge vs git rebase, and how each one changes history",
+      "plain": {
+        "tokens": 1508,
+        "bytes": 5255,
+        "validation": "opened_in_headless_chrome"
+      },
+      "upstream": {
+        "tokens": 519,
+        "bytes": 1991,
+        "draft": "upstream/git.md",
+        "rendered": true,
+        "render_errors": 0,
+        "render_revisions": 0
+      },
+      "fork": {
+        "tokens": 453,
+        "bytes": 1705,
+        "draft": "fork/git.md",
+        "rendered": true,
+        "render_errors": 0,
+        "render_revisions": 1,
+        "revision_reason": "Renderer STE warning on \"in order to\"; changed to \"to\".",
+        "new_components": []
+      }
+    },
+    {
+      "topic": "database",
+      "question": "Postgres vs MySQL for a small SaaS team, with a recommendation",
+      "plain": {
+        "tokens": 1573,
+        "bytes": 6061,
+        "validation": "opened_in_headless_chrome"
+      },
+      "upstream": {
+        "tokens": 371,
+        "bytes": 1724,
+        "draft": "upstream/database.md",
+        "rendered": true,
+        "render_errors": 0,
+        "render_revisions": 0
+      },
+      "fork": {
+        "tokens": 440,
+        "bytes": 2118,
+        "draft": "fork/database.md",
+        "rendered": true,
+        "render_errors": 0,
+        "render_revisions": 0,
+        "new_components": []
+      }
+    },
+    {
+      "topic": "retry",
+      "question": "Review this function and list the problems: function retry(job) { return job().catch(() => job()); }",
+      "plain": {
+        "tokens": 835,
+        "bytes": 3434,
+        "validation": "opened_in_headless_chrome"
+      },
+      "upstream": {
+        "tokens": 379,
+        "bytes": 1728,
+        "draft": "upstream/retry.md",
+        "rendered": true,
+        "render_errors": 0,
+        "render_revisions": 0
+      },
+      "fork": {
+        "tokens": 377,
+        "bytes": 1717,
+        "draft": "fork/retry.md",
+        "rendered": true,
+        "render_errors": 0,
+        "render_revisions": 0,
+        "new_components": []
+      }
+    }
+  ],
+  "output_arithmetic_means": {
+    "plain": {
+      "tokens": 1553.2,
+      "bytes": 5719
+    },
+    "upstream": {
+      "tokens": 449.2,
+      "bytes": 1988.8
+    },
+    "fork": {
+      "tokens": 436.2,
+      "bytes": 1958.4
+    }
+  },
+  "output_comparisons": {
+    "upstream_vs_plain": {
+      "tokens_percent_change": -71.07906258047902,
+      "bytes_percent_change": -65.22468963105439
+    },
+    "fork_vs_plain": {
+      "tokens_percent_change": -71.9160442956477,
+      "bytes_percent_change": -65.7562510928484
+    },
+    "fork_vs_upstream": {
+      "tokens_percent_change": -2.894033837934107,
+      "bytes_percent_change": -1.528559935639573
+    }
+  },
+  "render_revisions": {
+    "plain": 0,
+    "upstream": 0,
+    "fork": 1
+  },
+  "verification": {
+    "plain": "Headless Chrome; self-contained HTML not committed.",
+    "skill_drafts": "Rendered with the matching pinned CLI; all ten passed, zero final warnings. Rendered pages not committed."
+  },
+  "guide_plus_output_means": {
+    "plain": {
+      "tokens": 1553.2,
+      "bytes": 5719
+    },
+    "upstream": {
+      "tokens": 8053.2,
+      "bytes": 32510.8
+    },
+    "fork": {
+      "tokens": 8214.2,
+      "bytes": 33036.4
+    }
+  },
+  "guide_plus_output_note": "File-size illustration only. This is the guide files actually read plus final output in one fresh context, not total or billed model usage."
+}
