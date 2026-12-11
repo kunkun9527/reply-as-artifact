@@ -193,3 +193,92 @@ Python `tiktoken 0.14.0` counted UTF-8 text with `o200k_base`, not Claude’s to
 The split saves instruction reading; the one baseline render retry came from an unsupported review severity. Cache and retry use fewer component types after the split, not necessarily less useful content. Compare those tasks at fixed content and with more samples before deciding whether to add component guidance.
 
 [Final drafts and detailed counts](results/lean-2026-12/) include both versions, the files and help each session read, and the results of each first render.
+
+## Lean skill v2 (2026-12)
+
+Five fixed questions, three independent samples per question and version. Before reuses the original lean and fork drafts, then adds one closed-book batch from `a033408`. The two historic skill files have the same SHA-256 as the new before batch. After uses three new closed-book batches from the two narrow guide edits on top of `7414b4c`. The sessions read only the skill and the references and CLI help they selected. Report, plan and codebase routes were not tested.
+
+Python `tiktoken 0.14.0` counts `o200k_base` tokens, not Claude tokens or billing. Input counts instructions and read help once per artifact. Output counts the final Markdown. One render warning still counts as success when the CLI writes the page. The rubric checks structure, answer completeness and repetition; component counts are descriptive.
+
+Stage 1: 373.5 after against 408.6 before (-8.59%). It stayed below the 15% stop threshold, so both third batches ran. No session was excluded.
+
+| Topic | Before trials | Before median (range) | After trials | After median (range) |
+| --- | ---: | ---: | ---: | ---: |
+| TCP connection | 393 / 410 / 423 | 410 (393 to 423) | 360 / 479 / 399 | 399 (360 to 479) |
+| Redis vs Memcached | 442 / 501 / 491 | 491 (442 to 501) | 443 / 380 / 572 | 443 (380 to 572) |
+| Git merge vs rebase | 342 / 453 / 395 | 395 (342 to 453) | 348 / 339 / 536 | 348 (339 to 536) |
+| Postgres vs MySQL | 297 / 440 / 390 | 390 (297 to 440) | 396 / 377 / 465 | 396 (377 to 465) |
+| JavaScript retry review | 431 / 377 / 407 | 407 (377 to 431) | 305 / 308 / 496 | 308 (305 to 496) |
+| **Mean of the five medians** | | **418.6** | | **378.8** |
+
+All-sample mean draft size: 412.8 before and 413.5 after. The after batch means were 370.4, 376.6, and 493.6; the median gate does not imply every batch was shorter. The before batch means were 381.0, 436.2, and 421.2. Batch 3 changed +10.55% against batch 1 and -3.44% against batch 2 (+3.08% against the combined mean). The output gate is unchanged if the historical two-batch comparator is used.
+
+| Acceptance | Result |
+| --- | --- |
+| Mean input falls at least 40% | Met: 7831.6 to 3883.9 (-50.41%) |
+| Mean of question medians grows at most 10% | Met: -9.51% |
+| First-render rate does not drop | Met: 14/15 to 15/15; 17 to 15 total renders |
+| Content rubric | Structure 14→15/15 and complete 15→15/15. Repetition remains: 11→11/15 without overlap. |
+| Snapshot | 540 comparisons against `7414b4c`, zero page changes |
+
+[Drafts, component observations, and per-sample rubric notes](results/lean-2026-12-v2/) preserve both reused batches and every new result. This small study does not establish general output quality or cost.
+
+## Lean skill v3 (2026-12)
+
+Keep the three historical before batches from v2. After uses fifteen new closed-book sessions, with three independent drafts for each of the same five questions. Each session read the assigned skill, its chosen references and the help it requested. Each draft ran through the matching bundled CLI with `--no-open`. The input count includes each read guide or help artifact once. Python `tiktoken 0.14.0` uses `o200k_base`, not Claude tokens or billing. Report, plan and codebase routes were not tested.
+
+Stage 1: 406.6 against 408.6 (-0.49%). The increase stayed below 15%, so the third after batch ran. No session was excluded.
+
+| Topic | Before trials | Before median (range) | After trials | After median (range) |
+| --- | ---: | ---: | ---: | ---: |
+| TCP connection | 393 / 410 / 423 | 410 (393 to 423) | 389 / 371 / 392 | 389 (371 to 392) |
+| Redis vs Memcached | 442 / 501 / 491 | 491 (442 to 501) | 423 / 520 / 426 | 426 (423 to 520) |
+| Git merge vs rebase | 342 / 453 / 395 | 395 (342 to 453) | 373 / 495 / 340 | 373 (340 to 495) |
+| Postgres vs MySQL | 297 / 440 / 390 | 390 (297 to 440) | 429 / 396 / 302 | 396 (302 to 429) |
+| JavaScript retry review | 431 / 377 / 407 | 407 (377 to 431) | 332 / 338 / 325 | 332 (325 to 338) |
+| **Mean of the five medians** | | **418.6** | | **383.2** |
+
+All-sample mean draft size: 412.8 before and 390.1 after. The requested 421.2 reference is the third before batch, not the mean of the fifteen historical drafts. Against 421.2, the new all-sample mean changes -7.39%. Neither arithmetic mean is a gate.
+
+| Acceptance | Result |
+| --- | --- |
+| Input falls at least 40% from 7,778 | Met: 4448.1 (-42.81%) |
+| Draft median mean grows no more than 10% from 418.6 | Met: -8.46% |
+| First render does not regress | Met: 14/15 to 15/15. Two after renders report a style warning but write the page. |
+| Content rubric, all drafts | Structure 15/15; completeness 15/15; no repetition 14/15 |
+| Guide budgets | Met: 3167 core tokens; all route guides below 1,200; 336 description characters |
+| Snapshot | Met: 540 comparisons against `2cfb4c6`, zero page changes |
+
+The primary repetition review passed 10/15; the independent blind review passed 14/15. The four disagreements concern prose that explains or points to a visual: the final review uses the blind judgement because the original criterion concerns repeated takeaways across components. Both reviews reject batch 3 Redis vs Memcached: its table and separate use-case list both explain that Redis updates one field or ranking without rewriting the whole cached value.
+
+[The drafts, paired judgements, disagreements and exact excerpts](results/lean-2026-12-v3/) preserve all results.
+
+## Lean skill v4 (2026-12)
+
+Keep the three historical before batches from v2. After uses fifteen new closed-book sessions, with three independent drafts for each of the same five questions. Each session read the assigned skill, its chosen references and the help it requested. Each draft ran through the matching bundled CLI with `--no-open`. The input count includes each read guide or help artifact once. Python `tiktoken 0.14.0` uses `o200k_base`, not Claude tokens or billing. Report, plan and codebase routes were not tested.
+
+Stage 1: 383.3 against 408.6 (-6.19%). The change stayed below the 15% stop threshold, so the third after batch ran. No session was excluded.
+
+| Topic | Before trials | Before median (range) | After trials | After median (range) |
+| --- | ---: | ---: | ---: | ---: |
+| TCP connection | 393 / 410 / 423 | 410 (393 to 423) | 376 / 460 / 387 | 387 (376 to 460) |
+| Redis vs Memcached | 442 / 501 / 491 | 491 (442 to 501) | 486 / 395 / 437 | 437 (395 to 486) |
+| Git merge vs rebase | 342 / 453 / 395 | 395 (342 to 453) | 369 / 451 / 446 | 446 (369 to 451) |
+| Postgres vs MySQL | 297 / 440 / 390 | 390 (297 to 440) | 368 / 333 / 360 | 360 (333 to 368) |
+| JavaScript retry review | 431 / 377 / 407 | 407 (377 to 431) | 277 / 318 / 382 | 318 (277 to 382) |
+| **Mean of the five medians** | | **418.6** | | **389.6** |
+
+All-sample mean draft size: 412.8 before and 389.7 after (-5.60%). The arithmetic mean is not a gate. Use the original, first successful database draft for batch 1. Its author re-rendered after a style warning; the results retain both rounds and identify the one-line revision.
+
+| Acceptance | Result |
+| --- | --- |
+| Input falls at least 40% from 7,778 | Met: 4269.0 (-45.11%) |
+| Draft median mean grows no more than 10% from 418.6 | Met: -6.93% |
+| First render does not regress | Met: 14/15 to 15/15; 17 to 16 total renders. Warnings that still write a page count as successful renders. |
+| Content rubric, all drafts | Structure 15/15; completeness 15/15; no repetition 10/15 |
+| Guide budgets | Met: 3167 core tokens; all route guides below 1,200; 336 description characters |
+| Snapshot | Met: 540 comparisons against `c30a758`, zero page changes |
+
+The primary repetition review passed 11/15; the independent blind review passed 4/15. After resolving 11 disagreements using the exact evidence and the same rubric, the final result is 10/15. The five repeats cover storage mechanics (cache batch 1), restart recovery (cache batch 2), tenant isolation testing (database batch 1), timing a restore (database batch 2), and conditional uniqueness (database batch 3). The comparison edit improves the boundary in the guide but does not eliminate repetition in these samples.
+
+[The drafts, paired judgements, disagreements and exact excerpts](results/lean-2026-12-v4/) preserve all results.

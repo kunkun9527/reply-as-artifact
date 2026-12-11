@@ -106,9 +106,9 @@ If pasted text starts with `# Re:`, follow `${CLAUDE_SKILL_DIR}/references/reply
 
 ## 6. Say less
 
-- Answer first; no opening preamble or ending summary.
+- Answer first; no opening preamble or ending summary. The page ends when the facts end.
 - Give the result and evidence (line, command or number), not your work log.
-- Say each fact once; do not narrate what the diagram or table already shows.
+- Say each fact once; do not narrate what the diagram or table already shows. Use one structure per sub-question instead of stacking a table, cards and a diagram for the same point.
 - One fact per sentence; name each thing consistently.
 - Write steps as commands, one action each, condition first.
 - Mark unchecked facts and say how to check them.
