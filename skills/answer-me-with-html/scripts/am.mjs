@@ -16519,6 +16519,44 @@ async function runServe({ home, port, lan = false, publicUrl, secretFile, tailsc
   });
 }
 
+// src/reply.js
+import { pathToFileURL as pathToFileURL3 } from "node:url";
+function hostFor(env, scriptPath) {
+  if (env.DSH_PROFILE) return "dsh";
+  if (env.CODEX_THREAD_ID || env.CODEX_SESSION_ID) return "codex";
+  if (installMethod(scriptPath) === "dsh") return "dsh";
+  return null;
+}
+function forwardPath(file) {
+  return /^(?:[a-z]:[\\/]|\\\\)/i.test(file) ? file.replace(/\\/g, "/") : file;
+}
+function localFileUrl(file, path) {
+  if (file !== path || /^[a-z]:\//i.test(path)) {
+    const encoded = encodeURI(path.toWellFormed()).replace(/[?#]/g, (char) => encodeURIComponent(char));
+    return encoded.startsWith("//") ? "file:" + encoded : "file:///" + encoded;
+  }
+  return pathToFileURL3(file).href;
+}
+var oneLine = (value) => value.replace(/[\x00-\x1f\x7f]/g, (char) => encodeURIComponent(char));
+function markdownLink(value, directPath = false) {
+  const label = oneLine(value).replace(/[\\\[\]`*_<>]/g, "\\$&");
+  const address = oneLine(value);
+  const destination = directPath || /[\s()<>]/.test(address) ? "<" + address.replace(/[<>]/g, "\\$&") + ">" : address;
+  return `[${label}](${destination})`;
+}
+function replyLines(file, link, { env, scriptPath, open }) {
+  const host = hostFor(env, scriptPath);
+  const path = forwardPath(file);
+  const address = link ?? (host === "dsh" ? path : localFileUrl(file, path));
+  const lines = [`reply: ${markdownLink(address, !link && host === "dsh")}`];
+  if (host === "dsh") {
+    lines.push(`next: If available, call present with the absolute page path ${JSON.stringify(path)} before replying.`);
+  } else if (host === "codex" && link && open !== false) {
+    lines.push(`next: If available, call open_in_codex with ${JSON.stringify({ target: { type: "browser", url: link } })} before replying.`);
+  }
+  return lines;
+}
+
 // src/cli.js
 var MAX_LISTED_WARNINGS = 20;
 var USAGE = `Answer me with HTML ${VERSION} \u2014 renders a Markdown draft into a single-file HTML explainer page
@@ -16535,7 +16573,7 @@ Usage:
                         export a rendered page as an A4 PDF and/or as PNG slices for a chat app (needs Chrome)
   am lint   <file|->  [--style off|80|strict]     run only the STE controlled-writing check
   am config [set <key> <value> | get <key> | reset [key]]  show or change settings
-  am serve  [--port 8765] [--lan | --tailscale | --public-url <origin>] [--secret-file <path>]  serve pages over http on 127.0.0.1 (--lan: on the local network; --tailscale: on your tailnet only); am render then prints a link:
+  am serve  [--port 8765] [--lan | --tailscale | --public-url <origin>] [--secret-file <path>]  serve pages over http on 127.0.0.1 (--lan: on the local network; --tailscale: on your tailnet only); am render then prints the served link
   am clean  [--days 30] [--all] [--dry-run]       delete old pages, videos and saved drafts, and the voice-over cache
   am theme check <name|file.json> [--no-open]     check a theme's colors and contrast, and render specimen pages
   am theme add <name> [--use] [--force]           install a theme from the catalog (answer-me-with-html.com/themes/); --use makes it the default
@@ -16543,6 +16581,7 @@ Usage:
   am list                                         list templates, themes and components
   am help [component|format|code|image|video|patch|theme|export]  show component syntax / page draft format / code block / image syntax / video draft format / patch / theme / export usage
 
+- After writing a page, copy the reply: link as the last line of the response. Follow next: if printed.
 - A file argument of - reads from stdin (good for heredoc: am render - <<'EOF' ... EOF).
 - -o names an output file, for example -o page.html; it does not name a folder.
 - Output goes to ~/.answer-me-with-html/pages/ by default (change it with the AM_HOME environment variable).
@@ -16862,7 +16901,7 @@ async function cmdRender(src, opts, ctx, baseDir, from) {
   }
   const file = outputPath("pages", nameSource(result.meta), opts, ctx, pages);
   if (!file) return 2;
-  const written = emit(result, file, ctx, { fallback: opts.out ? void 0 : "pages", pages, modeFrom: replaced });
+  const written = emit(result, file, ctx, { fallback: opts.out ? void 0 : "pages", pages, modeFrom: replaced, open: config.values.open });
   if (!written) return 1;
   if (opts.out && !extname3(file)) print("! -o names a file without an extension; use .html for an HTML page");
   if (replaced && replaced !== resolve8(written)) removeEarlier(replaced, ctx);
@@ -17110,7 +17149,7 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
     }
     return reportError(e, fail);
   }
-  if (!emit(result, file, ctx, { note: video ? " (an MP4 or WebM with the same name is not updated; run am video --mp4 or --webm again if you need it)" : "", inPlace: true, pages })) return 1;
+  if (!emit(result, file, ctx, { note: video ? " (an MP4 or WebM with the same name is not updated; run am video --mp4 or --webm again if you need it)" : "", inPlace: true, pages, open: config.values.open })) return 1;
   return finish(file, opts, config, ctx);
 }
 async function cmdExport(arg, opts, ctx) {
@@ -17170,7 +17209,7 @@ async function cmdVideo(src, opts, ctx, from) {
   }
   file ??= outputPath("videos", nameSource(result.meta), opts, ctx);
   if (!file) return 2;
-  const written = emit(result, file, ctx, { fallback: opts.out ? void 0 : "videos" });
+  const written = emit(result, file, ctx, { fallback: opts.out ? void 0 : "videos", open: config.values.open });
   if (!written) return 1;
   if (opts.out && !extname3(file)) print("! -o names a file without an extension; use .html for an HTML page");
   keepDraft(result, src, from, ctx);
@@ -17336,14 +17375,15 @@ function removeEarlier(file, { fail }) {
     fail(`! Kept the earlier page ${file} (permission denied, ${e.code})`);
   }
 }
-function emit(result, file, ctx, { note: note2 = "", fallback, inPlace, pages, modeFrom } = {}) {
-  const { print, env } = ctx;
+function emit(result, file, ctx, { note: note2 = "", fallback, inPlace, pages, modeFrom, open } = {}) {
+  const { print, env, io } = ctx;
   const saved = savePage(result.html, file, { fallback, inPlace, pages, modeFrom }, ctx);
   if (!saved) return null;
   print(`\u2713 ${saved.file}`);
   if (saved.notice) print(saved.notice);
   const link = serveLink(amHome(env), saved.file, pages);
   if (link) print(`  link: ${link}`);
+  replyLines(saved.file, link, { env, scriptPath: io.scriptPath, open }).forEach(print);
   print(`  ${summaryLine(result)}${note2}`);
   if (result.stats.code?.length) print(`  code embedded from: ${result.stats.code.join(", ")}`);
   const long = result.stats.codeWarnings ?? [];
