@@ -222,3 +222,33 @@ All-sample mean draft size: 412.8 before and 413.5 after. The after batch means 
 | Snapshot | 540 comparisons against `7414b4c`, zero page changes |
 
 [Drafts, component observations, and per-sample rubric notes](results/lean-2026-12-v2/) preserve both reused batches and every new result. This small study does not establish general output quality or cost.
+
+## Lean skill v3 (2026-12)
+
+Keep the three historical before batches from v2. After uses fifteen new closed-book sessions, with three independent drafts for each of the same five questions. Each session read the assigned skill, its chosen references and the help it requested. Each draft ran through the matching bundled CLI with `--no-open`. The input count includes each read guide or help artifact once. Python `tiktoken 0.14.0` uses `o200k_base`, not Claude tokens or billing. Report, plan and codebase routes were not tested.
+
+Stage 1: 406.6 against 408.6 (-0.49%). The increase stayed below 15%, so the third after batch ran. No session was excluded.
+
+| Topic | Before trials | Before median (range) | After trials | After median (range) |
+| --- | ---: | ---: | ---: | ---: |
+| TCP connection | 393 / 410 / 423 | 410 (393 to 423) | 389 / 371 / 392 | 389 (371 to 392) |
+| Redis vs Memcached | 442 / 501 / 491 | 491 (442 to 501) | 423 / 520 / 426 | 426 (423 to 520) |
+| Git merge vs rebase | 342 / 453 / 395 | 395 (342 to 453) | 373 / 495 / 340 | 373 (340 to 495) |
+| Postgres vs MySQL | 297 / 440 / 390 | 390 (297 to 440) | 429 / 396 / 302 | 396 (302 to 429) |
+| JavaScript retry review | 431 / 377 / 407 | 407 (377 to 431) | 332 / 338 / 325 | 332 (325 to 338) |
+| **Mean of the five medians** | | **418.6** | | **383.2** |
+
+All-sample mean draft size: 412.8 before and 390.1 after. The requested 421.2 reference is the third before batch, not the mean of the fifteen historical drafts. Against 421.2, the new all-sample mean changes -7.39%. Neither arithmetic mean is a gate.
+
+| Acceptance | Result |
+| --- | --- |
+| Input falls at least 40% from 7,778 | Met: 4448.1 (-42.81%) |
+| Draft median mean grows no more than 10% from 418.6 | Met: -8.46% |
+| First render does not regress | Met: 14/15 to 15/15. Two after renders report a style warning but write the page. |
+| Content rubric, all drafts | Structure 15/15; completeness 15/15; no repetition 14/15 |
+| Guide budgets | Met: 3167 core tokens; all route guides below 1,200; 336 description characters |
+| Snapshot | Met: 540 comparisons against `2cfb4c6`, zero page changes |
+
+The primary repetition review passed 10/15; the independent blind review passed 14/15. The four disagreements concern prose that explains or points to a visual: the final review uses the blind judgement because the original criterion concerns repeated takeaways across components. Both reviews reject batch 3 Redis vs Memcached: its table and separate use-case list both explain that Redis updates one field or ranking without rewriting the whole cached value.
+
+[The drafts, paired judgements, disagreements and exact excerpts](results/lean-2026-12-v3/) preserve all results.
