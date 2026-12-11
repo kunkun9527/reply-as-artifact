@@ -139,7 +139,7 @@ export function readEmbeddedCode(html) {
 // block: { lang, args, text, linked }. code: { baseDir, known } where relative src paths are read and the fallback for moved files.
 // Returns { html, file, warnings } where file names the embedded slice ("path:18-30"), or is null, and warnings are
 // [{ rule, message }] for a long block or a diff hunk that does not add up (the page is still written).
-export function renderCode({ lang, args, text, linked = false }, { baseDir = process.cwd(), known = new Map(), ui = {}, copy = true, syntax = false } = {}) {
+export function renderCode({ lang, args, text, linked = false }, { baseDir = process.cwd(), known = new Map(), ui = {}, copy = true, syntax = false, decorate } = {}) {
   const isDiff = lang === 'diff';
   const opts = parseCodeArgs(args, isDiff);
   if (isDiff && opts.src) throw new CodeError('a diff block takes the diff you paste; src= is not supported for it yet, so paste the diff into the block', 0, DIFF_EXAMPLE);
@@ -165,7 +165,7 @@ export function renderCode({ lang, args, text, linked = false }, { baseDir = pro
 
   const copyButton = copy ? `<button class="am-code-copy" type="button" data-am="copy-code" data-done="${esc(ui.done ?? 'Copied ✓')}" data-failed="${esc(ui.failed ?? 'Copy failed')}">${esc(ui.copyCode ?? 'Copy')}</button>` : '';
   const long = body.length > LONG_CODE_LINES ? [{ rule: 'code-length', message: `the block has ${body.length} lines; readers skim past long code. Pick the 10 to ${LONG_CODE_LINES} lines that make the point` }] : [];
-  if (isDiff) return renderDiff(text, opts, { copyButton, long });
+  if (isDiff) return renderDiff(text, opts, { copyButton, long, decorate });
 
   const last = first + body.length - 1;
   const hl = opts.hl ? parseHighlight(opts.hl) : new Set();
@@ -174,22 +174,24 @@ export function renderCode({ lang, args, text, linked = false }, { baseDir = pro
 
   const shownLang = lang || (opts.src ? extname(opts.src).slice(1).toLowerCase() : '');
   // A block that a steps block links always shows its line numbers: the steps name lines by those numbers.
-  const numbered = Boolean(opts.src || opts.start || linked);
+  const numbered = Boolean(opts.src || opts.start || linked || decorate);
+  const wrapRow = decorate?.(body.map((_, i) => first + i));
   const where = opts.src ? `${opts.src}${range ? `:${range.from === range.to ? range.from : `${range.from}-${range.to}`}` : ''}` : '';
   const title = opts.title ?? where;
   const formatted = syntax ? colorCode(body, shownLang) : body.map(esc);
   const lines = formatted.map((l, i) => {
     const n = first + i;
-    return `<span class="am-ln${hl.has(n) ? ' am-ln--hl' : ''}"${numbered ? ` data-n="${n}"` : ''}>${l}</span>`;
+    const row = `<span class="am-ln${hl.has(n) ? ' am-ln--hl' : ''}"${numbered ? ` data-n="${n}"` : ''}>${l}</span>`;
+    return wrapRow ? wrapRow(row, n) : row;
   }).join('');
   const source = opts.src ? ` data-am-src="${esc(opts.src)}"${opts.lines ? ` data-am-lines="${esc(opts.lines)}"` : ''}` : '';
   const head = `<figcaption class="am-code-head"><span class="am-code-title"${opts.title && where ? ` title="${esc(where)}"` : ''}>${esc(title)}</span>${shownLang ? `<span class="am-code-lang">${esc(shownLang)}</span>` : ''}${copyButton}</figcaption>`;
-  const html = `<figure class="am-codeblock"${source}>${head}<pre class="am-code${numbered ? ' am-code--num' : ''}"><code${shownLang ? ` data-lang="${esc(shownLang)}"` : ''}>${lines}</code></pre></figure>`;
+  const html = `<figure class="am-codeblock"${source}${wrapRow ? ' data-am-review' : ''}>${head}<pre class="am-code${numbered ? ' am-code--num' : ''}"><code${shownLang ? ` data-lang="${esc(shownLang)}"` : ''}>${lines}</code></pre></figure>`;
   return { html, file: where || null, warnings: long };
 }
 
 // A diff block: the header shows file= (or the +++ path) with a +N −N stat; hl= counts new-side lines.
-function renderDiff(text, opts, { copyButton, long }) {
+function renderDiff(text, opts, { copyButton, long, decorate }) {
   const diff = (() => {
     try { return parseDiff(text, opts.start ? parseRange(opts.start, 'start').from : undefined); } catch (err) {
       if (err instanceof DiffError) throw new CodeError(err.message, err.line, DIFF_EXAMPLE);
@@ -200,10 +202,11 @@ function renderDiff(text, opts, { copyButton, long }) {
   if (hl.size && !diff.numbered) throw new CodeError('hl= on a diff needs line numbers: add an @@ header or start=');
   const outside = [...hl].find((n) => !diff.newLines.has(n));
   if (outside !== undefined) throw new CodeError(`hl=${opts.hl}: line ${outside} is not a new-side line of the diff`);
+  const wrapRow = decorate?.(diff.numbered ? diff.rows.filter((r) => r.n !== undefined).map((r) => r.n) : []);
   const file = opts.file ?? diff.title;
   const shownLang = extname(file).slice(1).toLowerCase() || 'diff';
   const stat = `<span class="am-code-stat"><span class="am-code-stat-add">+${diff.add}</span> <span class="am-code-stat-del">−${diff.del}</span></span>`;
   const head = `<figcaption class="am-code-head"><span class="am-code-title"${opts.title && file ? ` title="${esc(file)}"` : ''}>${esc(opts.title ?? file)}</span>${stat}<span class="am-code-lang">${esc(shownLang)}</span>${copyButton}</figcaption>`;
-  const html = `<figure class="am-codeblock am-codeblock--diff">${head}<pre class="am-code am-code--diff${diff.numbered ? ' am-code--dnum' : ''}"><code data-lang="${esc(shownLang)}">${diffRowsHtml(diff, hl)}</code></pre></figure>`;
+  const html = `<figure class="am-codeblock am-codeblock--diff"${wrapRow ? ' data-am-review' : ''}>${head}<pre class="am-code am-code--diff${diff.numbered ? ' am-code--dnum' : ''}"><code data-lang="${esc(shownLang)}">${diffRowsHtml(diff, hl, wrapRow)}</code></pre></figure>`;
   return { html, file: null, warnings: [...diff.warnings, ...long] };
 }

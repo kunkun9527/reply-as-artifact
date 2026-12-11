@@ -46,6 +46,7 @@ export default {
     generated: 'נוצר באמצעות', limits: { value: '{value} מתוך {limit}', limit: 'עד {limit}' },
     chart: { name: 'תרשים', data: 'נתונים', value: 'ערך', share: 'חלק' },
     api: { path: 'פרמטרים בנתיב', query: 'פרמטרים בשאילתה', headers: 'כותרות', request: 'בקשה', response: 'תגובה', field: 'שדה', type: 'טיפוס', description: 'תיאור', requirement: 'דרישה', required: 'חובה', optional: 'רשות' },
+    review: { blocking: 'מעכב', nit: 'הערה קטנה', nice: 'נקודה טובה', question: 'שאלה' },
     recommended: 'מומלץ',
     table: { filter: 'סינון הטבלה', risk: { low: 'נמוך', med: 'בינוני', high: 'גבוה' } },
     steps: { prev: '→ הקודם', next: 'הבא ←', count: 'שלב {n} מתוך {m}: {item}', hint: 'לחצו על פריט או על מספר שורה; ← → למעבר, Esc לביטול', hintExplain: 'לחצו על פריט או על שלב; ← → למעבר, Esc לביטול', bar: 'בקרת שלבים', idle: '{m} שלבים', node: 'שלב {n}: {item}', list: 'שלבים', line: 'שורה {n}', lines: 'שורות {from}-{to}' },

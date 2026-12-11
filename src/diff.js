@@ -126,7 +126,7 @@ function wordPairs(rows) {
 
 // One span per row; data-o / data-n hold the old and new number (the gutters are drawn by CSS), hl: the new-side numbers to mark.
 // A row with word marks keeps its text in .am-ln-text, because the row is a flex box and a bare <del> would be a box of its own.
-export function diffRowsHtml({ rows, numbered }, hl) {
+export function diffRowsHtml({ rows, numbered }, hl, wrapRow) {
   const segmentsByRow = wordPairs(rows);
   return rows.map((r) => {
     const marked = r.n !== undefined && hl.has(r.n) ? ' am-ln--hl' : '';
@@ -134,6 +134,7 @@ export function diffRowsHtml({ rows, numbered }, hl) {
     const segments = segmentsByRow.get(r);
     const tag = r.kind === 'del' ? 'del' : 'ins';
     const words = segments?.some((s) => s.changed) ? segments.map((s) => (s.changed ? `<${tag}>${esc(s.text)}</${tag}>` : esc(s.text))).join('') : null;
-    return `<span class="am-ln am-ln--${r.kind}${marked}"${nums}>${words === null ? esc(r.text) : `<span class="am-ln-text">${esc(r.text[0])}${words}</span>`}</span>`;
+    const row = `<span class="am-ln am-ln--${r.kind}${marked}"${nums}>${words === null ? esc(r.text) : `<span class="am-ln-text">${esc(r.text[0])}${words}</span>`}</span>`;
+    return wrapRow ? wrapRow(row, r.n) : row;
   }).join('');
 }

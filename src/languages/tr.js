@@ -33,6 +33,7 @@ export default {
     generated: 'Oluşturan:', limits: { value: '{value} / en fazla {limit}', limit: 'en fazla {limit}' },
     chart: { name: 'Grafik', data: 'Veri', value: 'Değer', share: 'Pay' },
     api: { path: 'Yol parametreleri', query: 'Sorgu parametreleri', headers: 'Başlıklar', request: 'İstek', response: 'Yanıt', field: 'Alan', type: 'Tür', description: 'Açıklama', requirement: 'Gereklilik', required: 'Zorunlu', optional: 'İsteğe bağlı' },
+    review: { blocking: 'Engelleyici', nit: 'Küçük not', nice: 'Olumlu', question: 'Soru' },
     recommended: 'Önerilen',
     table: { filter: 'Tabloyu filtrele', risk: { low: 'Düşük', med: 'Orta', high: 'Yüksek' } },
     steps: { prev: '← Önceki', next: 'Sonraki →', count: 'Adım {n} / {m}: {item}', hint: 'Bir öğeye veya satır numarasına tıklayın; ← → ile gezin, Esc ile temizleyin', hintExplain: 'Bir öğeye veya adıma tıklayın; ← → ile gezin, Esc ile temizleyin', bar: 'Adım denetimleri', idle: '{m} adım', node: 'Adım {n}: {item}', list: 'Adımlar', line: 'Satır {n}', lines: 'Satır {from}-{to}' },

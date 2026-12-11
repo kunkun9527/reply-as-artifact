@@ -20,6 +20,8 @@ import { isolateLtrRuns } from './bidi.js';
 import { hasMath } from './math.js';
 import { cspMeta } from './csp.js';
 import { renderReadingPanel, checkReadingPlacement } from './reading.js';
+import { bindReviews } from './review-blocks.js';
+import { readReview, reviewRows, reviewSummary } from './components/review.js';
 import { renderPanel } from './steps-panel.js';
 import { parseExplorer, renderLevel, explorerWarnings, EXPLORER_EXAMPLE } from './explorer.js';
 
@@ -87,9 +89,15 @@ export function renderDoc(source, overrides = {}, defaults = {}, { themes = BUIL
   if (explorer) explorerWarnings(doc, source, (w) => stats.componentWarnings.push({ ...w, component: 'explorer' }));
   const levels = explorer ? parseExplorer(doc, draftError).levels : [];
   if (explorer && !levels.length) draftError('an explorer page needs at least one ## level: every ## heading is a level with its own flow and steps block', frontmatterLine(source, 'template') || 1);
+  const withReviewMeta = (panel, draw) => {
+    ctx.reviewCounts = {};
+    const html = draw();
+    const reviewMeta = reviewSummary(ctx.reviewCounts, ui.review);
+    return { ...panel, html, ...(reviewMeta ? { reviewMeta } : {}) };
+  };
   const panels = explorer
-    ? levels.map((level) => ({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === undefined ? {} : { meta: level.attrs.meta }, parent: level.parent, html: renderLevel(level, ctx, host, draftError) }))
-    : doc.panels.map((p) => ({ ...p, html: renderReadingPanel(p.blocks, ctx, host, renderPanel, p.title) }));
+    ? levels.map((level) => withReviewMeta({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === undefined ? {} : { meta: level.attrs.meta }, parent: level.parent }, () => renderLevel(level, ctx, host, draftError)))
+    : doc.panels.map((p) => withReviewMeta(p, () => renderReadingPanel(p.blocks, ctx, host, renderPanel, p.title)));
   raiseAll(errors);
   const page = TEMPLATES[doc.meta.template]({ meta: doc.meta, introHtml, panels, ui, language, explicitOutline: Boolean(frontmatterLine(source, 'outline')) });
   // A right-to-left page isolates each run of text with no right-to-left letter as left to right (src/bidi.js).
@@ -101,7 +109,7 @@ export function renderDoc(source, overrides = {}, defaults = {}, { themes = BUIL
 // ctx.errors: an array that collects the RenderError of each block, so one run finds every broken block; a failing block renders
 // nothing and the next one goes on. Without it the first error throws. The caller throws what was collected (raiseAll in src/parse.js).
 export function renderBlocks(blocks, ctx) {
-  return blocks.map((b) => {
+  return (ctx.video ? blocks : bindReviews(blocks)).map((b) => {
     if (!ctx.errors) return renderBlock(b, ctx);
     try {
       return renderBlock(b, ctx);
@@ -236,7 +244,7 @@ function renderFence(block, ctx) {
     const errors = (err.errors ?? [err]).map((issue) => new RenderError(issue.message, {
       line: line + (issue.line || 0),
       component: lang,
-      example: comp.example,
+      example: lang === 'review' ? comp.specimen : comp.example,
     }));
     if (!err.errors || !ctx.errors) raiseAll(errors);
     ctx.errors.push(...errors);
@@ -247,7 +255,21 @@ function renderFence(block, ctx) {
 // A fence that is not a component is code. In a video the block has no copy button.
 function codeBlock(block, ctx) {
   try {
-    const { html, file, warnings } = renderCode(block, { ...ctx.code, ui: ctx.ui, copy: !ctx.video, syntax: !ctx.video });
+    const review = block.review;
+    let decorate;
+    if (review) {
+      const { specimen: example } = COMPONENTS.get('review');
+      const report = (message, line = 0) => {
+        const error = new RenderError(message, { line: review.line + line, component: 'review', example });
+        if (!ctx.errors) throw error;
+        ctx.errors.push(error);
+      };
+      if (review.args) report('review: the fence does not take options');
+      const notes = readReview(review.text, report);
+      decorate = (numbers) => reviewRows(notes, numbers, { report, labels: ctx.ui?.review ?? {}, counts: ctx.reviewCounts, dir: ctx.dir });
+      ctx.stats.components.review = (ctx.stats.components.review ?? 0) + 1;
+    }
+    const { html, file, warnings } = renderCode(block, { ...ctx.code, ui: ctx.ui, copy: !ctx.video, syntax: !ctx.video, decorate });
     if (file && ctx.stats.code) ctx.stats.code.push(file);
     if (ctx.stats.codeWarnings) ctx.stats.codeWarnings.push(...warnings.map((w) => ({ line: block.line, ...w })));
     return html;
@@ -411,7 +433,7 @@ ${cspMeta([script], { live: true })}
 <meta name="generator" content="Answer me with HTML ${VERSION}">
 <title>${esc(meta.title || 'Answer me with HTML')}</title>
 <style>
-${pageCss(embedded, { compare: body.includes('class="am-compare"'), diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}${hasFolds ? `\n${FOLD_CSS}` : ''}${hasTabs ? `\n${TABS_CSS}` : ''}
+${pageCss(embedded, { compare: body.includes('class="am-compare"'), review: body.includes(' data-am-review>'), diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}${hasFolds ? `\n${FOLD_CSS}` : ''}${hasTabs ? `\n${TABS_CSS}` : ''}
 </style>
 </head>
 <body>

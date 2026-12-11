@@ -1,6 +1,7 @@
 // A panel with a steps block: find the code block and the diagram it links, draw the diagram with the steps, number the code lines,
 // and check every step against both. With a diagram and no code block the panel is in explain mode: the steps are the explanation list. A panel with no steps block takes the ordinary path. Every problem is a RenderError at the
 // draft line it belongs to, so one run reports them all; a panel with a problem still renders its blocks, and the page is not written.
+import { bindReviews } from './review-blocks.js';
 import { COMPONENTS, RAW_LANGS, ComponentError } from './components/index.js';
 import { parseSteps, makeLink, markCodeLines, stepsBlock, explainList, linesName, groupSvg, normalize } from './steps.js';
 
@@ -39,6 +40,7 @@ export function renderPanel(blocks, ctx, host) {
   const [first, ...extra] = blocks.filter((b) => isFence(b, 'steps'));
   if (!first || ctx.video) return renderBlocks(blocks, ctx);
 
+  blocks = bindReviews(blocks);
   const rest = blocks.filter((b) => !isFence(b, 'steps'));
   const explain = !rest.some(isCode) && rest.some((b) => b.type === 'fence' && DIAGRAMS.has(b.lang));
   const example = explain ? EXPLAIN_EXAMPLE : COMPONENTS.get('steps').example;

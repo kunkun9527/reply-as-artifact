@@ -16,7 +16,8 @@ export function panelHtml(panel, { cols = 3, grid = true, hints = {}, attrs: ext
   const hinted = Math.floor(Number(hints.span));
   const data = grid && hinted >= 1 ? ` data-span="${Math.min(hinted, cols)}"` : '';
   const cls = `${span > 1 ? ' am-span-wide' : ''}${attrs.bare ? ' am-panel--bare' : ''}`;
-  const meta = attrs.meta ? `<span class="am-panel-meta">${esc(attrs.meta)}</span>` : '';
+  const metaText = [attrs.meta, panel.reviewMeta].filter(Boolean).join(' · ');
+  const meta = metaText ? `<span class="am-panel-meta">${esc(metaText)}</span>` : '';
   const head = attrs.bare
     ? ''
     : `<header class="am-panel-head"><span class="am-panel-id">${esc(panel.id)}</span><h2>${esc(panel.title)}</h2>${meta}</header>\n`;

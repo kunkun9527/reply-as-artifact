@@ -23,6 +23,7 @@ export const inlineAssets = {
         `export const TABS_CSS = ${JSON.stringify(read('../src/themes/tabs.css'))};`,
         `export const TABLE_JS = ${JSON.stringify(read('../src/runtime/table.js'))};`,
         `export const TABLE_CSS = ${JSON.stringify(read('../src/themes/table.css'))};`,
+        `export const REVIEW_CSS = ${JSON.stringify(read('../src/themes/review.css'))};`,
         `export const COMPARE_CSS = ${JSON.stringify(read('../src/themes/compare.css'))};`,
         `export const DIFF_CSS = ${JSON.stringify(read('../src/themes/diff.css'))};`,
         `export const DELTA_CSS = ${JSON.stringify(read('../src/themes/delta.css'))};`,

@@ -828,6 +828,7 @@ var TABLE_CSS = `.am-table-controls { margin: 0 0 8px; }
   .am-table-sort::after { content: none !important; }
 }
 `;
+var REVIEW_CSS = '/* Grid rows keep a note beside the first code row it covers. Notes live outside .am-ln so Copy and am patch still read only code. */\n.am-codeblock[data-am-review] { container: am-review / inline-size; }\n.am-codeblock[data-am-review] > .am-code > code { min-width: 0; }\n.am-review-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 34%); align-items: start; }\n.am-review-row > .am-ln { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }\n.am-review-row[data-review-tone] > .am-ln { border-inline-start: 3px solid var(--am-review-tone); }\n[data-review-tone="blocking"] { --am-review-tone: var(--err); }\n[data-review-tone="nit"] { --am-review-tone: var(--warn); }\n[data-review-tone="nice"] { --am-review-tone: var(--ok); }\n[data-review-tone="question"] { --am-review-tone: var(--accent); }\n.am-review-notes { display: grid; gap: 4px; margin: 0 8px 5px; white-space: normal; text-align: start; }\n.am-review-note { padding: 6px 9px; border: 1px solid var(--line-2); border-inline-start: 3px solid var(--am-review-tone); border-radius: 6px; background: var(--paper); color: var(--ink); font: var(--am-fs-text)/1.4 var(--font-sans); overflow-wrap: anywhere; }\n.am-review-label { display: block; color: var(--am-review-tone); margin-block-end: 2px; font: var(--am-fs-fine)/1.3 var(--font-mono); }\n@container am-review (max-width: 600px) {\n  .am-review-row { display: block; }\n  .am-review-notes { margin-block: 4px 8px; }\n}\n@media (max-width: 700px), print {\n  .am-review-row { display: block; }\n  .am-review-notes { margin-block: 4px 8px; }\n}\n@media print { .am-review-row { break-inside: avoid; } }\n';
 var COMPARE_CSS = "/* Comparison cards are self-contained; all palette colors follow the active page theme. */\n.am-compare { margin-block: 12px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(160px, calc((100% - (var(--am-compare-count) - 1) * 12px) / var(--am-compare-count)))), 1fr)); }\n.am-compare-option { min-width: 0; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); overflow-wrap: anywhere; transition: border-color 140ms ease, background-color 140ms ease; }\n.am-compare-option--preferred { border-color: var(--accent); }\n.am-compare-option h3 { margin: 0 0 5px; font: 500 var(--am-fs-heading)/1.25 var(--head-font, var(--font-sans)); color: var(--ink); }\n.am-compare-recommended, .am-compare-label { display: inline-block; margin: 0 5px 5px 0; padding: 2px 7px; border-radius: 999px; font: var(--am-fs-fine)/1.45 var(--font-mono); }\n.am-compare-recommended { color: var(--accent); background: var(--accent-bg); }\n.am-compare-label { color: var(--ink-2); background: var(--fill); }\n.am-compare-points { list-style: none; margin: 7px 0; padding: 0; }\n.am-compare-points li { display: flex; align-items: baseline; gap: 7px; margin-block: 3px; }\n.am-compare-mark { flex: none; width: 1em; color: var(--ink-2); }\n.am-compare-pro .am-compare-mark { color: var(--ok); }\n.am-compare-con .am-compare-mark { color: var(--err); }\n.am-compare-description > :first-child { margin-block-start: 6px; }\n.am-compare-description > :last-child { margin-block-end: 6px; }\n.am-compare-preview { margin-block-start: 8px; }\n@media (max-width: 700px) { .am-compare { grid-template-columns: minmax(0, 1fr); } }\n@media (prefers-reduced-motion: reduce), print { .am-compare-option { transition: none; } }\n@media print { .am-compare-option { break-inside: avoid; } }\n";
 var DIFF_CSS = "/* Diff block (only on pages that have one): red and green lines, a hunk row, and two gutters, old and new, drawn from data-o / data-n.\n   The hues are fixed and mixed into the theme's own --fill and --ink, so they read as green and red in every theme, light and dark. */\n.am-codeblock--diff { --diff-add: #1f9d4d; --diff-del: #d1344a; }\n.am-code-stat { display: inline-flex; gap: 6px; flex: none; font: var(--am-fs-small)/1.3 var(--font-mono); }\n.am-code-stat-add { color: color-mix(in srgb, var(--diff-add) 75%, var(--ink)); }\n.am-code-stat-del { color: color-mix(in srgb, var(--diff-del) 75%, var(--ink)); }\n.am-code--diff .am-ln { display: flex; padding: 0 14px 0 0; }\n.am-code--diff:not(.am-code--dnum) .am-ln { padding-left: 14px; }\n.am-code--dnum .am-ln::before, .am-code--dnum .am-ln::after {\n  flex: none; box-sizing: content-box; width: 3.5ch; padding: 0 6px; text-align: right; color: var(--ink-3);\n  user-select: none; -webkit-user-select: none;\n}\n.am-code--dnum .am-ln::before { content: attr(data-o); order: -2; }\n.am-code--dnum .am-ln::after { content: attr(data-n); order: -1; margin-right: 10px; }\n.am-ln--add { background: color-mix(in srgb, var(--diff-add) 14%, var(--fill)); }\n.am-ln--del { background: color-mix(in srgb, var(--diff-del) 14%, var(--fill)); }\n.am-ln--add::before, .am-ln--add::after { background: color-mix(in srgb, var(--diff-add) 28%, var(--fill)); }\n.am-ln--del::before, .am-ln--del::after { background: color-mix(in srgb, var(--diff-del) 28%, var(--fill)); }\n.am-code--diff .am-ln--hl { box-shadow: none; }\n.am-code--diff .am-ln--hl::before { box-shadow: inset 3px 0 0 var(--accent); }\n.am-code--diff .am-ln--ctx.am-ln--hl { background: var(--accent-bg); }\n.am-code--diff .am-ln--hunk { display: block; min-height: 0; padding: 1px 14px; font-size: var(--am-fs-fine); color: var(--ink-3); background: color-mix(in srgb, var(--accent) 8%, var(--fill)); }\n.am-code--dnum .am-ln--hunk::before, .am-code--dnum .am-ln--hunk::after { content: none; }\n.am-code--diff .am-ln--meta { display: none; }\n/* Long lines wrap, so a change at the end of a long prose line is on screen. A row with word marks keeps its text in .am-ln-text. */\n.am-code--diff code { min-width: 0; }\n.am-code--diff .am-ln { white-space: pre-wrap; overflow-wrap: anywhere; }\n.am-code--dnum .am-ln::before, .am-code--dnum .am-ln::after { white-space: pre; }\n.am-ln-text { flex: 1 1 auto; min-width: 0; }\n/* Word marks: the words that changed inside a - / + pair. */\n.am-code--diff del, .am-code--diff ins { color: var(--ink); border-radius: 2px; }\n.am-code--diff del {\n  background: color-mix(in srgb, var(--diff-del) 34%, var(--fill));\n  text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--diff-del) 80%, var(--ink));\n}\n.am-code--diff ins { background: color-mix(in srgb, var(--diff-add) 34%, var(--fill)); text-decoration: none; }\n/* Forced colors (high contrast) drop backgrounds, so added words get an underline there. */\n@media (forced-colors: active) { .am-code--diff ins { text-decoration: underline; } }\n";
 var DELTA_CSS = `/* Change markers (only on pages that have one). Only the Changes view (.am-view-changes) draws change styling: colors, strike-through, faded items
@@ -1941,6 +1942,7 @@ var zh_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "\u56FE\u8868", data: "\u6570\u636E", value: "\u6570\u503C", share: "\u5360\u6BD4" },
     api: { path: "\u8DEF\u5F84\u53C2\u6570", query: "\u67E5\u8BE2\u53C2\u6570", headers: "\u8BF7\u6C42\u5934", request: "\u8BF7\u6C42", response: "\u54CD\u5E94", field: "\u5B57\u6BB5", type: "\u7C7B\u578B", description: "\u8BF4\u660E", requirement: "\u5FC5\u586B\u6027", required: "\u5FC5\u586B", optional: "\u53EF\u9009" },
+    review: { blocking: "\u963B\u585E", nit: "\u5C0F\u5EFA\u8BAE", nice: "\u4EAE\u70B9", question: "\u95EE\u9898" },
     recommended: "\u63A8\u8350",
     table: { filter: "\u7B5B\u9009\u8868\u683C", risk: { low: "\u4F4E", med: "\u4E2D", high: "\u9AD8" } },
     steps: { prev: "\u2190 \u4E0A\u4E00\u6B65", next: "\u4E0B\u4E00\u6B65 \u2192", count: "\u7B2C {n} \u6B65\uFF0C\u5171 {m} \u6B65\uFF1A{item}", hint: "\u70B9\u8282\u70B9\u6216\u884C\u53F7\uFF1B\u2190 \u2192 \u5207\u6362\uFF0CEsc \u53D6\u6D88", hintExplain: "\u70B9\u8282\u70B9\u6216\u8BB2\u89E3\uFF1B\u2190 \u2192 \u5207\u6362\uFF0CEsc \u53D6\u6D88", bar: "\u6B65\u9AA4\u63A7\u5236", idle: "\u5171 {m} \u6B65", node: "\u7B2C {n} \u6B65\uFF1A{item}", list: "\u6B65\u9AA4", line: "\u7B2C {n} \u884C", lines: "\u7B2C {from}-{to} \u884C" },
@@ -2046,6 +2048,7 @@ var zh_Hant_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "\u5716\u8868", data: "\u8CC7\u6599", value: "\u6578\u503C", share: "\u5360\u6BD4" },
     api: { path: "\u8DEF\u5F91\u53C3\u6578", query: "\u67E5\u8A62\u53C3\u6578", headers: "\u8ACB\u6C42\u6A19\u982D", request: "\u8ACB\u6C42", response: "\u56DE\u61C9", field: "\u6B04\u4F4D", type: "\u578B\u5225", description: "\u8AAA\u660E", requirement: "\u5FC5\u586B\u6027", required: "\u5FC5\u586B", optional: "\u9078\u586B" },
+    review: { blocking: "\u963B\u64CB", nit: "\u5C0F\u5EFA\u8B70", nice: "\u4EAE\u9EDE", question: "\u554F\u984C" },
     recommended: "\u63A8\u85A6",
     table: { filter: "\u7BE9\u9078\u8868\u683C", risk: { low: "\u4F4E", med: "\u4E2D", high: "\u9AD8" } },
     steps: { prev: "\u2190 \u4E0A\u4E00\u6B65", next: "\u4E0B\u4E00\u6B65 \u2192", count: "\u7B2C {n} \u6B65\uFF0C\u5171 {m} \u6B65\uFF1A{item}", hint: "\u9EDE\u7BC0\u9EDE\u6216\u884C\u865F\uFF1B\u2190 \u2192 \u5207\u63DB\uFF0CEsc \u53D6\u6D88", hintExplain: "\u9EDE\u7BC0\u9EDE\u6216\u8B1B\u89E3\uFF1B\u2190 \u2192 \u5207\u63DB\uFF0CEsc \u53D6\u6D88", bar: "\u6B65\u9A5F\u63A7\u5236", idle: "\u5171 {m} \u6B65", node: "\u7B2C {n} \u6B65\uFF1A{item}", list: "\u6B65\u9A5F", line: "\u7B2C {n} \u884C", lines: "\u7B2C {from}-{to} \u884C" },
@@ -2145,6 +2148,7 @@ var en_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "Chart", data: "Data", value: "Value", share: "Share" },
     api: { path: "Path parameters", query: "Query parameters", headers: "Headers", request: "Request", response: "Response", field: "Field", type: "Type", description: "Description", requirement: "Requirement", required: "Required", optional: "Optional" },
+    review: { blocking: "blocking", nit: "nit", nice: "nice", question: "question" },
     recommended: "Recommended",
     table: { filter: "Filter table", risk: { low: "Low", med: "Medium", high: "High" } },
     steps: { prev: "\u2190 Previous", next: "Next \u2192", count: "Step {n} of {m}: {item}", hint: "Click an item or a line number; \u2190 \u2192 to move, Esc to clear", hintExplain: "Click an item or a step; \u2190 \u2192 to move, Esc to clear", bar: "Step controls", idle: "{m} steps", node: "Step {n}: {item}", list: "Steps", line: "Line {n}", lines: "Lines {from}-{to}" },
@@ -2250,6 +2254,7 @@ var ja_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "\u30B0\u30E9\u30D5", data: "\u30C7\u30FC\u30BF", value: "\u5024", share: "\u5272\u5408" },
     api: { path: "\u30D1\u30B9\u30D1\u30E9\u30E1\u30FC\u30BF\u30FC", query: "\u30AF\u30A8\u30EA\u30D1\u30E9\u30E1\u30FC\u30BF\u30FC", headers: "\u30D8\u30C3\u30C0\u30FC", request: "\u30EA\u30AF\u30A8\u30B9\u30C8", response: "\u30EC\u30B9\u30DD\u30F3\u30B9", field: "\u30D5\u30A3\u30FC\u30EB\u30C9", type: "\u578B", description: "\u8AAC\u660E", requirement: "\u5FC5\u9808\u30FB\u4EFB\u610F", required: "\u5FC5\u9808", optional: "\u4EFB\u610F" },
+    review: { blocking: "\u4FEE\u6B63\u5FC5\u9808", nit: "\u8EFD\u5FAE", nice: "\u826F\u3044\u70B9", question: "\u8CEA\u554F" },
     recommended: "\u63A8\u5968",
     table: { filter: "\u8868\u3092\u7D5E\u308A\u8FBC\u3080", risk: { low: "\u4F4E", med: "\u4E2D", high: "\u9AD8" } },
     steps: { prev: "\u2190 \u524D\u3078", next: "\u6B21\u3078 \u2192", count: "\u30B9\u30C6\u30C3\u30D7 {n} / {m}\uFF1A{item}", hint: "\u9805\u76EE\u304B\u884C\u756A\u53F7\u3092\u30AF\u30EA\u30C3\u30AF\u3002\u2190 \u2192 \u3067\u79FB\u52D5\u3001Esc \u3067\u89E3\u9664", hintExplain: "\u9805\u76EE\u304B\u89E3\u8AAC\u3092\u30AF\u30EA\u30C3\u30AF\u3002\u2190 \u2192 \u3067\u79FB\u52D5\u3001Esc \u3067\u89E3\u9664", bar: "\u30B9\u30C6\u30C3\u30D7\u306E\u64CD\u4F5C", idle: "\u5168 {m} \u30B9\u30C6\u30C3\u30D7", node: "\u30B9\u30C6\u30C3\u30D7 {n}\uFF1A{item}", list: "\u30B9\u30C6\u30C3\u30D7", line: "{n} \u884C\u76EE", lines: "{from}-{to} \u884C\u76EE" },
@@ -2353,6 +2358,7 @@ var he_default = {
     limits: { value: "{value} \u05DE\u05EA\u05D5\u05DA {limit}", limit: "\u05E2\u05D3 {limit}" },
     chart: { name: "\u05EA\u05E8\u05E9\u05D9\u05DD", data: "\u05E0\u05EA\u05D5\u05E0\u05D9\u05DD", value: "\u05E2\u05E8\u05DA", share: "\u05D7\u05DC\u05E7" },
     api: { path: "\u05E4\u05E8\u05DE\u05D8\u05E8\u05D9\u05DD \u05D1\u05E0\u05EA\u05D9\u05D1", query: "\u05E4\u05E8\u05DE\u05D8\u05E8\u05D9\u05DD \u05D1\u05E9\u05D0\u05D9\u05DC\u05EA\u05D4", headers: "\u05DB\u05D5\u05EA\u05E8\u05D5\u05EA", request: "\u05D1\u05E7\u05E9\u05D4", response: "\u05EA\u05D2\u05D5\u05D1\u05D4", field: "\u05E9\u05D3\u05D4", type: "\u05D8\u05D9\u05E4\u05D5\u05E1", description: "\u05EA\u05D9\u05D0\u05D5\u05E8", requirement: "\u05D3\u05E8\u05D9\u05E9\u05D4", required: "\u05D7\u05D5\u05D1\u05D4", optional: "\u05E8\u05E9\u05D5\u05EA" },
+    review: { blocking: "\u05DE\u05E2\u05DB\u05D1", nit: "\u05D4\u05E2\u05E8\u05D4 \u05E7\u05D8\u05E0\u05D4", nice: "\u05E0\u05E7\u05D5\u05D3\u05D4 \u05D8\u05D5\u05D1\u05D4", question: "\u05E9\u05D0\u05DC\u05D4" },
     recommended: "\u05DE\u05D5\u05DE\u05DC\u05E5",
     table: { filter: "\u05E1\u05D9\u05E0\u05D5\u05DF \u05D4\u05D8\u05D1\u05DC\u05D4", risk: { low: "\u05E0\u05DE\u05D5\u05DA", med: "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9", high: "\u05D2\u05D1\u05D5\u05D4" } },
     steps: { prev: "\u2192 \u05D4\u05E7\u05D5\u05D3\u05DD", next: "\u05D4\u05D1\u05D0 \u2190", count: "\u05E9\u05DC\u05D1 {n} \u05DE\u05EA\u05D5\u05DA {m}: {item}", hint: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D5 \u05E2\u05DC \u05DE\u05E1\u05E4\u05E8 \u05E9\u05D5\u05E8\u05D4; \u2190 \u2192 \u05DC\u05DE\u05E2\u05D1\u05E8, Esc \u05DC\u05D1\u05D9\u05D8\u05D5\u05DC", hintExplain: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D5 \u05E2\u05DC \u05E9\u05DC\u05D1; \u2190 \u2192 \u05DC\u05DE\u05E2\u05D1\u05E8, Esc \u05DC\u05D1\u05D9\u05D8\u05D5\u05DC", bar: "\u05D1\u05E7\u05E8\u05EA \u05E9\u05DC\u05D1\u05D9\u05DD", idle: "{m} \u05E9\u05DC\u05D1\u05D9\u05DD", node: "\u05E9\u05DC\u05D1 {n}: {item}", list: "\u05E9\u05DC\u05D1\u05D9\u05DD", line: "\u05E9\u05D5\u05E8\u05D4 {n}", lines: "\u05E9\u05D5\u05E8\u05D5\u05EA {from}-{to}" },
@@ -2468,6 +2474,7 @@ var tr_default = {
     limits: { value: "{value} / en fazla {limit}", limit: "en fazla {limit}" },
     chart: { name: "Grafik", data: "Veri", value: "De\u011Fer", share: "Pay" },
     api: { path: "Yol parametreleri", query: "Sorgu parametreleri", headers: "Ba\u015Fl\u0131klar", request: "\u0130stek", response: "Yan\u0131t", field: "Alan", type: "T\xFCr", description: "A\xE7\u0131klama", requirement: "Gereklilik", required: "Zorunlu", optional: "\u0130ste\u011Fe ba\u011Fl\u0131" },
+    review: { blocking: "Engelleyici", nit: "K\xFC\xE7\xFCk not", nice: "Olumlu", question: "Soru" },
     recommended: "\xD6nerilen",
     table: { filter: "Tabloyu filtrele", risk: { low: "D\xFC\u015F\xFCk", med: "Orta", high: "Y\xFCksek" } },
     steps: { prev: "\u2190 \xD6nceki", next: "Sonraki \u2192", count: "Ad\u0131m {n} / {m}: {item}", hint: "Bir \xF6\u011Feye veya sat\u0131r numaras\u0131na t\u0131klay\u0131n; \u2190 \u2192 ile gezin, Esc ile temizleyin", hintExplain: "Bir \xF6\u011Feye veya ad\u0131ma t\u0131klay\u0131n; \u2190 \u2192 ile gezin, Esc ile temizleyin", bar: "Ad\u0131m denetimleri", idle: "{m} ad\u0131m", node: "Ad\u0131m {n}: {item}", list: "Ad\u0131mlar", line: "Sat\u0131r {n}", lines: "Sat\u0131r {from}-{to}" },
@@ -10882,8 +10889,97 @@ Small diff, but timers can leak.
   }
 };
 
+// src/components/review.js
+var TONES2 = ["blocking", "nit", "nice", "question"];
+var BY_PRIORITY = ["blocking", "question", "nit", "nice"];
+var ENTRY = /^(\d+)(?:-(\d+))?\s+([A-Za-z]+):\s*(.*)$/;
+var REVIEW_MOVED = "review: put it immediately after the code or diff block in the same panel";
+function readReview(text2, report) {
+  const lines = contentLines(text2);
+  if (!lines.length) report("review: write at least one note");
+  return lines.flatMap(({ text: row, line }) => {
+    const match = row.match(ENTRY);
+    if (!match) {
+      report("review: write line or start-end, then severity: note", line);
+      return [];
+    }
+    const [, a, b2 = a, tone, text3] = match;
+    const from = Number(a);
+    const to = Number(b2);
+    if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 1 || to < from) {
+      report("review: use positive line numbers in ascending order", line);
+    } else if (!TONES2.includes(tone)) {
+      report(`review: unknown severity "${tone}"; use ${TONES2.join(", ")}`, line);
+    } else if (!text3.trim()) {
+      report("review: write a note after the colon", line);
+    } else {
+      return [{ from, to, tone, text: text3, line }];
+    }
+    return [];
+  });
+}
+var lineName = ({ from, to }) => from === to ? String(from) : `${from}-${to}`;
+function reviewRows(notes, numbers, { report, labels: labels2, counts, dir }) {
+  const seen = /* @__PURE__ */ new Map();
+  for (const n of numbers) seen.set(n, (seen.get(n) ?? 0) + 1);
+  const byLine = /* @__PURE__ */ new Map();
+  const atStart = /* @__PURE__ */ new Map();
+  for (const note2 of notes) {
+    let missing = note2.to - note2.from >= numbers.length;
+    let ambiguous = false;
+    for (let n = note2.from; !missing && n <= note2.to; n++) {
+      missing = !seen.has(n);
+      ambiguous ||= seen.get(n) > 1;
+    }
+    if (missing || ambiguous) {
+      report(`review: line(s) ${lineName(note2)} ${missing ? "not all numbered in the code or on the new side of the diff" : "are ambiguous in this diff"}`, note2.line);
+      continue;
+    }
+    for (let n = note2.from; n <= note2.to; n++) {
+      const row = byLine.get(n) ?? /* @__PURE__ */ new Set();
+      row.add(note2.tone);
+      byLine.set(n, row);
+    }
+    const first = atStart.get(note2.from) ?? [];
+    first.push(note2);
+    atStart.set(note2.from, first);
+    if (counts) counts[note2.tone] = (counts[note2.tone] ?? 0) + 1;
+  }
+  return (row, n) => {
+    const tone = BY_PRIORITY.find((t) => byLine.get(n)?.has(t));
+    const notes2 = (atStart.get(n) ?? []).map((note2) => `<span class="am-review-note" data-review-tone="${note2.tone}" role="note"><span class="am-review-label">${esc(labels2[note2.tone] ?? note2.tone)} <bdi>${lineName(note2)}</bdi></span>${esc(note2.text)}</span>`).join("");
+    return `<span class="am-review-row"${tone ? ` data-review-tone="${tone}"` : ""}>${row}${notes2 ? `<span class="am-review-notes" dir="${dir ?? "ltr"}">${notes2}</span>` : ""}</span>`;
+  };
+}
+function reviewSummary(counts, labels2 = {}) {
+  return TONES2.filter((tone) => counts[tone]).map((tone) => `${counts[tone]} ${labels2[tone] ?? tone}`).join(" \xB7 ");
+}
+var EXAMPLE = "```review\n12 blocking: Re-check the session after refreshing\n13-14 nit: Name the time unit\n```";
+var SPECIMEN = `\`\`\`js start=12
+refresh(session);
+const ttl = 60;
+return cache(session, ttl);
+\`\`\`
+${EXAMPLE}`;
+var review_default = {
+  name: "review",
+  summary: "Attach code-review notes to displayed lines",
+  pageOnly: true,
+  panelOnly: true,
+  syntax: `- Put review immediately after a code or diff block in the same panel.
+- One note per line: line or first-last, then blocking:, nit:, nice:, or question: and the note.
+- Use file lines for src=, start= for pasted snippets (default 1), and new-file lines for a diff with @@ headers or start=.
+- A range must include only lines shown in the snippet; notes appear beside their first line, or underneath it in a narrow layout.`,
+  example: EXAMPLE,
+  specimen: SPECIMEN,
+  // A correctly placed block is attached to its code before rendering. An orphan cannot target any other block.
+  render() {
+    throw new ComponentError(REVIEW_MOVED);
+  }
+};
+
 // src/components/index.js
-var ALL2 = [callout_default, kv_default, timeline_default, annot_default, tree_default, limits_default, chart_default, sequence_default, flow_default, state_default, er_default, class_default, api_default, ask_default, steps_default, stats_default, compare_default];
+var ALL2 = [callout_default, kv_default, timeline_default, annot_default, tree_default, limits_default, chart_default, sequence_default, flow_default, state_default, er_default, class_default, api_default, ask_default, steps_default, stats_default, compare_default, review_default];
 var COMPONENTS = new Map(ALL2.map((c) => [c.name, c]));
 var RAW_LANGS = /* @__PURE__ */ new Set(["html", "svg"]);
 
@@ -11271,7 +11367,8 @@ function panelHtml(panel, { cols = 3, grid = true, hints = {}, attrs: extra = ""
   const hinted = Math.floor(Number(hints.span));
   const data = grid && hinted >= 1 ? ` data-span="${Math.min(hinted, cols)}"` : "";
   const cls = `${span > 1 ? " am-span-wide" : ""}${attrs.bare ? " am-panel--bare" : ""}`;
-  const meta = attrs.meta ? `<span class="am-panel-meta">${esc(attrs.meta)}</span>` : "";
+  const metaText = [attrs.meta, panel.reviewMeta].filter(Boolean).join(" \xB7 ");
+  const meta = metaText ? `<span class="am-panel-meta">${esc(metaText)}</span>` : "";
   const head = attrs.bare ? "" : `<header class="am-panel-head"><span class="am-panel-id">${esc(panel.id)}</span><h2>${esc(panel.title)}</h2>${meta}</header>
 `;
   return `<section class="am-panel${cls}" id="panel-${esc(panel.id)}"${style}${data}${extra}>
@@ -11403,11 +11500,11 @@ var videoSel = (t) => `html[data-video][data-theme="${t.name}"]`;
 var scoped = (css, sel) => css.replace(/&/g, sel);
 var languageFontCss = () => fontLanguages().map((l3) => block(langSelector(l3, "html", "[data-theme][data-mode]"), { "--font-sans": l3.fonts.sans }));
 var ownLanguageFont = (t) => fontLanguages().map((l3) => block(langSelector(l3, "html", `[data-theme="${t.name}"][data-mode]`), { "--font-sans": t.tokens.common["--font-sans"] }));
-function pageCss(list2 = themes("page"), { compare = false, diff = false, delta = false, rtl = false, math: math2 = false, chart = false, subtitle = false, steps: steps2 = false, explorer: explorer2 = false, image = false, table = false, update: update2 = false, closeAfter = false, fonts = true, scale = 1 } = {}) {
+function pageCss(list2 = themes("page"), { compare = false, review = false, diff = false, delta = false, rtl = false, math: math2 = false, chart = false, subtitle = false, steps: steps2 = false, explorer: explorer2 = false, image = false, table = false, update: update2 = false, closeAfter = false, fonts = true, scale = 1 } = {}) {
   const decorations = list2.filter((t) => t.css).map((t) => scoped(t.css, pageSel(t)));
   const fontFaces = fonts ? [...new Set(list2.map((t) => t.font).filter((f2) => f2 && FONT_CSS[f2]))].map((f2) => FONT_CSS[f2]) : [];
   const ownFonts = list2.filter((t) => t.ownFont).flatMap(ownLanguageFont);
-  return [list2.map((t) => tokenCss(pageSel(t), t.tokens, t.mode)).join("\n\n"), ...languageFontCss(), ...ownFonts, typeScaleCss(), ...scale === 1 ? [] : [`html { --am-scale: ${scale}; }`], BASE_CSS, ...math2 ? [MATH_CSS] : [], ...chart ? [CHART_CSS] : [], ...subtitle ? [SUBTITLE_CSS] : [], ...table ? [TABLE_CSS] : [], ...compare ? [COMPARE_CSS] : [], ...diff ? [DIFF_CSS] : [], ...delta ? [DELTA_CSS] : [], ...steps2 ? [STEPS_CSS] : [], ...explorer2 ? [EXPLORER_CSS] : [], ...image ? [IMAGE_LIGHTBOX_CSS] : [], ...update2 ? [UPDATE_CSS] : [], ...closeAfter ? [CLOSE_AFTER_CSS] : [], ...rtl ? [RTL_CSS] : [], ...fontFaces, ...decorations].join("\n\n");
+  return [list2.map((t) => tokenCss(pageSel(t), t.tokens, t.mode)).join("\n\n"), ...languageFontCss(), ...ownFonts, typeScaleCss(), ...scale === 1 ? [] : [`html { --am-scale: ${scale}; }`], BASE_CSS, ...math2 ? [MATH_CSS] : [], ...chart ? [CHART_CSS] : [], ...subtitle ? [SUBTITLE_CSS] : [], ...table ? [TABLE_CSS] : [], ...review ? [REVIEW_CSS] : [], ...compare ? [COMPARE_CSS] : [], ...diff ? [DIFF_CSS] : [], ...delta ? [DELTA_CSS] : [], ...steps2 ? [STEPS_CSS] : [], ...explorer2 ? [EXPLORER_CSS] : [], ...image ? [IMAGE_LIGHTBOX_CSS] : [], ...update2 ? [UPDATE_CSS] : [], ...closeAfter ? [CLOSE_AFTER_CSS] : [], ...rtl ? [RTL_CSS] : [], ...fontFaces, ...decorations].join("\n\n");
 }
 function videoCss(list2 = themes("video"), { diff = false, delta = false, rtl = false, chart = false, subtitle = false } = {}) {
   const parts = list2.filter((t) => t.video).flatMap((t) => [
@@ -12014,7 +12111,7 @@ function wordPairs(rows) {
   });
   return segmentsByRow;
 }
-function diffRowsHtml({ rows, numbered }, hl) {
+function diffRowsHtml({ rows, numbered }, hl, wrapRow) {
   const segmentsByRow = wordPairs(rows);
   return rows.map((r) => {
     const marked3 = r.n !== void 0 && hl.has(r.n) ? " am-ln--hl" : "";
@@ -12022,7 +12119,8 @@ function diffRowsHtml({ rows, numbered }, hl) {
     const segments = segmentsByRow.get(r);
     const tag = r.kind === "del" ? "del" : "ins";
     const words3 = segments?.some((s) => s.changed) ? segments.map((s) => s.changed ? `<${tag}>${esc(s.text)}</${tag}>` : esc(s.text)).join("") : null;
-    return `<span class="am-ln am-ln--${r.kind}${marked3}"${nums}>${words3 === null ? esc(r.text) : `<span class="am-ln-text">${esc(r.text[0])}${words3}</span>`}</span>`;
+    const row = `<span class="am-ln am-ln--${r.kind}${marked3}"${nums}>${words3 === null ? esc(r.text) : `<span class="am-ln-text">${esc(r.text[0])}${words3}</span>`}</span>`;
+    return wrapRow ? wrapRow(row, r.n) : row;
   }).join("");
 }
 
@@ -12126,7 +12224,7 @@ function readEmbeddedCode(html) {
     [...inner.matchAll(LINE_SPAN)].map((m) => unescapeHtml(m[1].replace(/<i data-am-syntax="(?:comment|string|number|keyword|function)">([\s\S]*?)<\/i>/g, "$1")))
   ]));
 }
-function renderCode({ lang, args, text: text2, linked = false }, { baseDir = process.cwd(), known = /* @__PURE__ */ new Map(), ui = {}, copy = true, syntax = false } = {}) {
+function renderCode({ lang, args, text: text2, linked = false }, { baseDir = process.cwd(), known = /* @__PURE__ */ new Map(), ui = {}, copy = true, syntax = false, decorate: decorate2 } = {}) {
   const isDiff = lang === "diff";
   const opts = parseCodeArgs(args, isDiff);
   if (isDiff && opts.src) throw new CodeError("a diff block takes the diff you paste; src= is not supported for it yet, so paste the diff into the block", 0, DIFF_EXAMPLE);
@@ -12151,26 +12249,28 @@ function renderCode({ lang, args, text: text2, linked = false }, { baseDir = pro
   if (SECRET_TEXT.test(slice)) throw new CodeError(`${opts.src ? `"${opts.src}"` : "the block"} looks like it holds a key or a token; it is not embedded. Quote other lines or write a sketch`);
   const copyButton = copy ? `<button class="am-code-copy" type="button" data-am="copy-code" data-done="${esc(ui.done ?? "Copied \u2713")}" data-failed="${esc(ui.failed ?? "Copy failed")}">${esc(ui.copyCode ?? "Copy")}</button>` : "";
   const long = body.length > LONG_CODE_LINES ? [{ rule: "code-length", message: `the block has ${body.length} lines; readers skim past long code. Pick the 10 to ${LONG_CODE_LINES} lines that make the point` }] : [];
-  if (isDiff) return renderDiff(text2, opts, { copyButton, long });
+  if (isDiff) return renderDiff(text2, opts, { copyButton, long, decorate: decorate2 });
   const last = first + body.length - 1;
   const hl = opts.hl ? parseHighlight(opts.hl) : /* @__PURE__ */ new Set();
   const outside = [...hl].find((n) => n < first || n > last);
   if (outside !== void 0) throw new CodeError(`hl=${opts.hl}: line ${outside} is not in the block (lines ${first}-${last})`);
   const shownLang = lang || (opts.src ? extname(opts.src).slice(1).toLowerCase() : "");
-  const numbered = Boolean(opts.src || opts.start || linked);
+  const numbered = Boolean(opts.src || opts.start || linked || decorate2);
+  const wrapRow = decorate2?.(body.map((_2, i) => first + i));
   const where = opts.src ? `${opts.src}${range ? `:${range.from === range.to ? range.from : `${range.from}-${range.to}`}` : ""}` : "";
   const title = opts.title ?? where;
   const formatted = syntax ? colorCode(body, shownLang) : body.map(esc);
   const lines = formatted.map((l3, i) => {
     const n = first + i;
-    return `<span class="am-ln${hl.has(n) ? " am-ln--hl" : ""}"${numbered ? ` data-n="${n}"` : ""}>${l3}</span>`;
+    const row = `<span class="am-ln${hl.has(n) ? " am-ln--hl" : ""}"${numbered ? ` data-n="${n}"` : ""}>${l3}</span>`;
+    return wrapRow ? wrapRow(row, n) : row;
   }).join("");
   const source = opts.src ? ` data-am-src="${esc(opts.src)}"${opts.lines ? ` data-am-lines="${esc(opts.lines)}"` : ""}` : "";
   const head = `<figcaption class="am-code-head"><span class="am-code-title"${opts.title && where ? ` title="${esc(where)}"` : ""}>${esc(title)}</span>${shownLang ? `<span class="am-code-lang">${esc(shownLang)}</span>` : ""}${copyButton}</figcaption>`;
-  const html = `<figure class="am-codeblock"${source}>${head}<pre class="am-code${numbered ? " am-code--num" : ""}"><code${shownLang ? ` data-lang="${esc(shownLang)}"` : ""}>${lines}</code></pre></figure>`;
+  const html = `<figure class="am-codeblock"${source}${wrapRow ? " data-am-review" : ""}>${head}<pre class="am-code${numbered ? " am-code--num" : ""}"><code${shownLang ? ` data-lang="${esc(shownLang)}"` : ""}>${lines}</code></pre></figure>`;
   return { html, file: where || null, warnings: long };
 }
-function renderDiff(text2, opts, { copyButton, long }) {
+function renderDiff(text2, opts, { copyButton, long, decorate: decorate2 }) {
   const diff = (() => {
     try {
       return parseDiff(text2, opts.start ? parseRange(opts.start, "start").from : void 0);
@@ -12183,11 +12283,12 @@ function renderDiff(text2, opts, { copyButton, long }) {
   if (hl.size && !diff.numbered) throw new CodeError("hl= on a diff needs line numbers: add an @@ header or start=");
   const outside = [...hl].find((n) => !diff.newLines.has(n));
   if (outside !== void 0) throw new CodeError(`hl=${opts.hl}: line ${outside} is not a new-side line of the diff`);
+  const wrapRow = decorate2?.(diff.numbered ? diff.rows.filter((r) => r.n !== void 0).map((r) => r.n) : []);
   const file = opts.file ?? diff.title;
   const shownLang = extname(file).slice(1).toLowerCase() || "diff";
   const stat2 = `<span class="am-code-stat"><span class="am-code-stat-add">+${diff.add}</span> <span class="am-code-stat-del">\u2212${diff.del}</span></span>`;
   const head = `<figcaption class="am-code-head"><span class="am-code-title"${opts.title && file ? ` title="${esc(file)}"` : ""}>${esc(opts.title ?? file)}</span>${stat2}<span class="am-code-lang">${esc(shownLang)}</span>${copyButton}</figcaption>`;
-  const html = `<figure class="am-codeblock am-codeblock--diff">${head}<pre class="am-code am-code--diff${diff.numbered ? " am-code--dnum" : ""}"><code data-lang="${esc(shownLang)}">${diffRowsHtml(diff, hl)}</code></pre></figure>`;
+  const html = `<figure class="am-codeblock am-codeblock--diff"${wrapRow ? " data-am-review" : ""}>${head}<pre class="am-code am-code--diff${diff.numbered ? " am-code--dnum" : ""}"><code data-lang="${esc(shownLang)}">${diffRowsHtml(diff, hl, wrapRow)}</code></pre></figure>`;
   return { html, file: null, warnings: [...diff.warnings, ...long] };
 }
 
@@ -12631,15 +12732,29 @@ function renderReadingPanel(blocks, ctx, host, renderPanel2, panelTitle) {
   return output.filter(Boolean).join("\n");
 }
 
+// src/review-blocks.js
+var isReview = (block2) => block2.type === "fence" && block2.lang === "review";
+var isCode2 = (block2) => block2.type === "fence" && !COMPONENTS.has(block2.lang) && !RAW_LANGS.has(block2.lang);
+function bindReviews(blocks) {
+  if (!blocks.some(isReview)) return blocks;
+  const out = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const block2 = blocks[i];
+    if (isCode2(block2) && blocks[i + 1] && isReview(blocks[i + 1])) out.push({ ...block2, review: blocks[++i] });
+    else out.push(block2);
+  }
+  return out;
+}
+
 // src/steps-panel.js
 var isFence = (b2, lang) => b2.type === "fence" && b2.lang === lang;
-var isCode2 = (b2) => b2.type === "fence" && !COMPONENTS.has(b2.lang) && !RAW_LANGS.has(b2.lang);
+var isCode3 = (b2) => b2.type === "fence" && !COMPONENTS.has(b2.lang) && !RAW_LANGS.has(b2.lang);
 var DIAGRAMS = /* @__PURE__ */ new Set(["flow", "state", "tree", "er", "class", "sequence", "timeline", "chart"]);
 var LINKED = ["flow", "state", "tree"];
 var article = (word) => /^[aeiou]/.test(word) ? "an" : "a";
 var quote = (labels2) => [...new Set(labels2.map((l3) => String(l3).replace(/`/g, "")).filter((l3) => !l3.includes(":")))].slice(0, 8).join(", ");
 function pickBlocks(rest, first, problem2) {
-  const codes = rest.filter(isCode2);
+  const codes = rest.filter(isCode3);
   const diagrams = rest.filter((b2) => b2.type === "fence" && DIAGRAMS.has(b2.lang));
   if (codes.length === 0 && diagrams.length === 0) return problem2("steps: needs a code block or a diagram in the same panel; add the code the steps walk through, or the diagram they explain", first.line);
   if (codes.length > 1) return problem2(`steps: link one code block, not ${codes.length}; give each code block its own panel and steps block`, first.line);
@@ -12657,8 +12772,9 @@ function renderPanel(blocks, ctx, host) {
   const { renderBlocks: renderBlocks2, RenderError: RenderError2 } = host;
   const [first, ...extra] = blocks.filter((b2) => isFence(b2, "steps"));
   if (!first || ctx.video) return renderBlocks2(blocks, ctx);
+  blocks = bindReviews(blocks);
   const rest = blocks.filter((b2) => !isFence(b2, "steps"));
-  const explain = !rest.some(isCode2) && rest.some((b2) => b2.type === "fence" && DIAGRAMS.has(b2.lang));
+  const explain = !rest.some(isCode3) && rest.some((b2) => b2.type === "fence" && DIAGRAMS.has(b2.lang));
   const example = explain ? EXPLAIN_EXAMPLE : COMPONENTS.get("steps").example;
   const problem2 = (message, line) => {
     const err = new RenderError2(message, { line, component: "steps", example });
@@ -13020,7 +13136,13 @@ function renderDoc(source, overrides = {}, defaults2 = {}, { themes: themes2 = B
   if (explorer2) explorerWarnings(doc2, source, (w2) => stats.componentWarnings.push({ ...w2, component: "explorer" }));
   const levels = explorer2 ? parseExplorer(doc2, draftError).levels : [];
   if (explorer2 && !levels.length) draftError("an explorer page needs at least one ## level: every ## heading is a level with its own flow and steps block", frontmatterLine(source, "template") || 1);
-  const panels = explorer2 ? levels.map((level) => ({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === void 0 ? {} : { meta: level.attrs.meta }, parent: level.parent, html: renderLevel(level, ctx, host, draftError) })) : doc2.panels.map((p) => ({ ...p, html: renderReadingPanel(p.blocks, ctx, host, renderPanel, p.title) }));
+  const withReviewMeta = (panel, draw2) => {
+    ctx.reviewCounts = {};
+    const html2 = draw2();
+    const reviewMeta = reviewSummary(ctx.reviewCounts, ui.review);
+    return { ...panel, html: html2, ...reviewMeta ? { reviewMeta } : {} };
+  };
+  const panels = explorer2 ? levels.map((level) => withReviewMeta({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === void 0 ? {} : { meta: level.attrs.meta }, parent: level.parent }, () => renderLevel(level, ctx, host, draftError))) : doc2.panels.map((p) => withReviewMeta(p, () => renderReadingPanel(p.blocks, ctx, host, renderPanel, p.title)));
   raiseAll(errors);
   const page = TEMPLATES[doc2.meta.template]({ meta: doc2.meta, introHtml, panels, ui, language, explicitOutline: Boolean(frontmatterLine(source, "outline")) });
   const body = language.dir === "rtl" ? isolateLtrRuns(page) : page;
@@ -13028,7 +13150,7 @@ function renderDoc(source, overrides = {}, defaults2 = {}, { themes: themes2 = B
   return { html, warnings, stats, meta: doc2.meta, language };
 }
 function renderBlocks(blocks, ctx) {
-  return blocks.map((b2) => {
+  return (ctx.video ? blocks : bindReviews(blocks)).map((b2) => {
     if (!ctx.errors) return renderBlock(b2, ctx);
     try {
       return renderBlock(b2, ctx);
@@ -13151,7 +13273,7 @@ function renderFence(block2, ctx) {
     const errors = (err.errors ?? [err]).map((issue) => new RenderError(issue.message, {
       line: line + (issue.line || 0),
       component: lang,
-      example: comp.example
+      example: lang === "review" ? comp.specimen : comp.example
     }));
     if (!err.errors || !ctx.errors) raiseAll(errors);
     ctx.errors.push(...errors);
@@ -13160,7 +13282,21 @@ function renderFence(block2, ctx) {
 }
 function codeBlock(block2, ctx) {
   try {
-    const { html, file, warnings } = renderCode(block2, { ...ctx.code, ui: ctx.ui, copy: !ctx.video, syntax: !ctx.video });
+    const review = block2.review;
+    let decorate2;
+    if (review) {
+      const { specimen: example } = COMPONENTS.get("review");
+      const report = (message, line = 0) => {
+        const error = new RenderError(message, { line: review.line + line, component: "review", example });
+        if (!ctx.errors) throw error;
+        ctx.errors.push(error);
+      };
+      if (review.args) report("review: the fence does not take options");
+      const notes = readReview(review.text, report);
+      decorate2 = (numbers) => reviewRows(notes, numbers, { report, labels: ctx.ui?.review ?? {}, counts: ctx.reviewCounts, dir: ctx.dir });
+      ctx.stats.components.review = (ctx.stats.components.review ?? 0) + 1;
+    }
+    const { html, file, warnings } = renderCode(block2, { ...ctx.code, ui: ctx.ui, copy: !ctx.video, syntax: !ctx.video, decorate: decorate2 });
     if (file && ctx.stats.code) ctx.stats.code.push(file);
     if (ctx.stats.codeWarnings) ctx.stats.codeWarnings.push(...warnings.map((w2) => ({ line: block2.line, ...w2 })));
     return html;
@@ -13281,7 +13417,7 @@ ${cspMeta([script], { live: true })}
 <meta name="generator" content="Answer me with HTML ${VERSION}">
 <title>${esc(meta.title || "Answer me with HTML")}</title>
 <style>
-${pageCss(embedded, { compare: body.includes('class="am-compare"'), diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === "rtl", math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update2), closeAfter, scale })}${hasFolds ? `
+${pageCss(embedded, { compare: body.includes('class="am-compare"'), review: body.includes(" data-am-review>"), diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === "rtl", math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update2), closeAfter, scale })}${hasFolds ? `
 ${FOLD_CSS}` : ""}${hasTabs ? `
 ${TABS_CSS}` : ""}
 </style>
