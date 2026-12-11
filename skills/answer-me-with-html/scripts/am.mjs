@@ -2655,6 +2655,109 @@ var paper_default = {
 & .am-md table { font-family: var(--font-sans); }`
 };
 
+// src/themes/claude.js
+var claude_default = {
+  "name": "claude",
+  "summary": "Claude artifact style",
+  "scope": [
+    "page"
+  ],
+  "label": {
+    "zh": "Claude",
+    "zh-Hant": "Claude",
+    "en": "Claude",
+    "ja": "Claude",
+    "he": "Claude",
+    "tr": "Claude"
+  },
+  "tokens": {
+    "common": {
+      "--radius": "12px",
+      "--shadow": "none",
+      "--bw": "1.5px",
+      "--font-sans": 'system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif',
+      "--font-mono": 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+      "--head-font": 'ui-serif, Georgia, "Times New Roman", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "Microsoft YaHei", serif',
+      "--node-radius": "10px",
+      "--node-width": "1.5px",
+      "--cluster-fill": "transparent",
+      "--edge-width": "1.5px"
+    },
+    "light": {
+      "--bg": "#FAF9F5",
+      "--paper": "#FFFFFF",
+      "--ink": "#141413",
+      "--ink-2": "#3D3D3A",
+      "--ink-3": "#6E6D68",
+      "--line": "#D1CFC5",
+      "--line-2": "#E6E3DA",
+      "--fill": "#F0EEE6",
+      "--accent": "#A9522F",
+      "--accent-bg": "#FBF0EA",
+      "--ok": "#5A6E42",
+      "--ok-bg": "#EDF0E6",
+      "--err": "#B04A3F",
+      "--err-bg": "#FAEEEC",
+      "--warn": "#8A5A14",
+      "--warn-bg": "#F3EADB",
+      "--head-bg": "#141413",
+      "--head-fg": "#FAF9F5",
+      "--node-fill": "#FFFFFF",
+      "--node-stroke": "#D1CFC5",
+      "--node-text": "#141413",
+      "--hi-fill": "#FBF0EA",
+      "--hi-stroke": "#D97757",
+      "--hi-text": "#141413",
+      "--edge-color": "#87867F",
+      "--note-fill": "#F3EEE4",
+      "--note-stroke": "#E3DACC",
+      "--cluster-stroke": "#E3DACC",
+      "--series-1": "#C8643F",
+      "--series-2": "#5F7A45",
+      "--series-3": "#6A6862",
+      "--series-4": "#A0772F",
+      "--series-5": "#4F6F86",
+      "--series-6": "#8E5A72"
+    },
+    "dark": {
+      "--bg": "#262624",
+      "--paper": "#30302E",
+      "--ink": "#FAF9F5",
+      "--ink-2": "#D9D6CC",
+      "--ink-3": "#A3A198",
+      "--line": "#4A4945",
+      "--line-2": "#3B3A37",
+      "--fill": "#2B2A28",
+      "--accent": "#E8956F",
+      "--accent-bg": "#45322A",
+      "--ok": "#A9BE8C",
+      "--ok-bg": "#2F3527",
+      "--err": "#EC8F84",
+      "--err-bg": "#462B27",
+      "--warn": "#E1B36A",
+      "--warn-bg": "#40341F",
+      "--head-bg": "#FAF9F5",
+      "--head-fg": "#141413",
+      "--node-fill": "#30302E",
+      "--node-stroke": "#5A5954",
+      "--node-text": "#FAF9F5",
+      "--hi-fill": "#45322A",
+      "--hi-stroke": "#E8956F",
+      "--hi-text": "#FAF9F5",
+      "--edge-color": "#A3A198",
+      "--note-fill": "#2B2A28",
+      "--note-stroke": "#4A4945",
+      "--cluster-stroke": "#4A4945",
+      "--series-1": "#E8956F",
+      "--series-2": "#A9BE8C",
+      "--series-3": "#BDBAB0",
+      "--series-4": "#E1B36A",
+      "--series-5": "#8FB3CC",
+      "--series-6": "#D49AB4"
+    }
+  }
+};
+
 // src/themes/3b1b.js
 var TITLE_HEAD = '"CMU Serif", "Latin Modern Roman", "Iowan Old Style", "Palatino"';
 var b1b_default = {
@@ -3084,15 +3187,14 @@ function readUserThemes(home, builtinNames) {
 }
 
 // src/themes/registry.js
-var ALL = Object.freeze([blueprint_default, shadcn_default, paper_default, b1b_default]);
+var ALL = Object.freeze([blueprint_default, shadcn_default, paper_default, claude_default, b1b_default]);
 var BUILTIN_NAMES = ALL.map((t) => t.name);
 var themes = (scope) => ALL.filter((t) => t.scope.includes(scope));
 var themeNames = (scope) => themes(scope).map((t) => t.name);
 var getTheme = (name2) => ALL.find((t) => t.name === name2);
 var AUTO = "auto";
-function pickTheme({ scope, template, visuals }) {
-  if (scope === "video") return "blueprint";
-  return template === "doc" || !visuals ? "paper" : "blueprint";
+function pickTheme({ scope }) {
+  return scope === "video" ? "blueprint" : "claude";
 }
 function themeSet(user = [], broken = /* @__PURE__ */ new Map(), folderWarning) {
   const all = [...ALL, ...user];
@@ -3135,7 +3237,7 @@ function loadThemes(home, { extra } = {}) {
   return themeSet([...rest, one.theme], broken, warning);
 }
 
-// node_modules/marked/lib/marked.esm.js
+// ../answer-claude/node_modules/marked/lib/marked.esm.js
 function G() {
   return { async: false, breaks: false, extensions: null, gfm: true, hooks: null, pedantic: false, renderer: null, silent: false, tokenizer: null, walkTokens: null };
 }
@@ -6213,7 +6315,7 @@ function layout({ participants: ps, steps: steps2 }, { num, id, ui, dir = "ltr" 
   return `${svgOpen(width, height, diagramLabel(ui, "sequence", ps), dir)}${arrowDefs(id)}${actors.join("")}${body.join("")}</svg>`;
 }
 
-// node_modules/@dagrejs/dagre/dist/dagre.esm.js
+// ../answer-claude/node_modules/@dagrejs/dagre/dist/dagre.esm.js
 var Te2 = Object.defineProperty;
 var Sn = (e, n, t) => n in e ? Te2(e, n, { enumerable: true, configurable: true, writable: true, value: t }) : e[n] = t;
 var Mn = (e, n) => {
@@ -12197,7 +12299,7 @@ function renderDoc(source, overrides = {}, defaults2 = {}, { themes: themes2 = B
   if (meta.template === "video") throw new ParseError("template: video is a video draft; render it with am video", 0);
   const problem = themes2.problem(meta.theme, "page");
   if (problem) throw new ParseError(problem, 0);
-  const doc2 = { ...parsed, meta: meta.theme === AUTO ? { ...meta, theme: pickTheme({ scope: "page", template: meta.template, visuals: hasVisuals(parsed) }) } : meta };
+  const doc2 = { ...parsed, meta: meta.theme === AUTO ? { ...meta, theme: pickTheme({ scope: "page" }) } : meta };
   const language = resolveLanguage({ declared: doc2.meta.lang, previous: previousLanguage, text: source });
   const warnings = doc2.meta.style === "off" ? [] : lintDoc(doc2, language);
   if (doc2.meta.style === "strict" && warnings.length) {
@@ -12225,9 +12327,6 @@ function renderDoc(source, overrides = {}, defaults2 = {}, { themes: themes2 = B
   const body = language.dir === "rtl" ? isolateLtrRuns(page) : page;
   const html = shell({ meta: doc2.meta, language, body, source, embedded: themes2.embedFor(doc2.meta.theme, "page"), update: update2, closeAfter, commentsOpen, colophon: colophon2, scale });
   return { html, warnings, stats, meta: doc2.meta, language };
-}
-function hasVisuals({ intro, panels }) {
-  return [...intro, ...panels.flatMap((p) => p.blocks)].some((b2) => b2.type === "fence" && (COMPONENTS.has(b2.lang) || RAW_LANGS.has(b2.lang)));
 }
 function renderBlocks(blocks, ctx) {
   return blocks.map((b2) => {
@@ -12534,7 +12633,7 @@ var ConfigError = class extends Error {
 };
 var CONFIG_KEYS = Object.freeze({
   open: { type: "bool", default: true, label: "Open the page in the browser after it is made" },
-  theme: { type: "enum", choices: CHOICES.theme, default: AUTO, label: "Default theme (auto: paper for long text, blueprint for diagrams)" },
+  theme: { type: "enum", choices: CHOICES.theme, default: AUTO, label: "Default theme (auto: Claude for pages, Blueprint for video)" },
   mode: { type: "enum", choices: CHOICES.mode, default: "auto", label: "Default light/dark mode" },
   style: { type: "enum", choices: CHOICES.style, default: "80", label: "STE writing-check strictness" },
   scale: { type: "number", min: SCALE.min, max: SCALE.max, step: SCALE.step, default: 1, label: "Text size on the page (1 = default, 1.2 = 20% larger; diagrams and charts grow with it)" },

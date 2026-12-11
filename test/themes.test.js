@@ -100,3 +100,11 @@ test('themes: a theme with a fixed mode forces it in video', async () => {
   assert.match(html, /html\[data-video\]\[data-theme="3b1b"\][^{]*\{\n {2}color-scheme: dark;/);
   assert.match(html, /html\[data-video\]\[data-theme="3b1b"\]\[data-mode="auto"\] \{\n {2}color-scheme: light dark;/);
 });
+
+test('Claude: both palettes pass the CLI contrast checks, and video does not embed them', async () => {
+  const checked = await run(['theme', 'check', 'claude']);
+  assert.equal(checked.code, 0, checked.err);
+  assert.match(checked.out, /claude: 0 errors, 0 warnings/);
+  const video = await renderVideo(VIDEO);
+  assert.doesNotMatch(video.html, /data-theme="claude"/);
+});

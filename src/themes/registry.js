@@ -6,22 +6,21 @@
 import blueprint from './blueprint.js';
 import shadcn from './shadcn.js';
 import paper from './paper.js';
+import claude from './claude.js';
 import b3 from './3b1b.js';
 import { readUserThemes, readThemeFile } from './user.js';
 
-const ALL = Object.freeze([blueprint, shadcn, paper, b3]);
+const ALL = Object.freeze([blueprint, shadcn, paper, claude, b3]);
 export const BUILTIN_NAMES = ALL.map((t) => t.name);
 
 export const themes = (scope) => ALL.filter((t) => t.scope.includes(scope));
 export const themeNames = (scope) => themes(scope).map((t) => t.name);
 export const getTheme = (name) => ALL.find((t) => t.name === name);
 
-// theme: auto picks a built-in theme from the draft. Pages: paper for reading (the doc template, or a draft with no
-// diagram or other visual block), blueprint otherwise. Videos are always visual: blueprint.
+// Auto is Claude for pages and stays Blueprint for video.
 export const AUTO = 'auto';
-export function pickTheme({ scope, template, visuals }) {
-  if (scope === 'video') return 'blueprint';
-  return template === 'doc' || !visuals ? 'paper' : 'blueprint';
+export function pickTheme({ scope }) {
+  return scope === 'video' ? 'blueprint' : 'claude';
 }
 
 // A set of themes: the built-in ones plus user themes. broken maps a skipped file's theme name to { file, reason }; folderWarning

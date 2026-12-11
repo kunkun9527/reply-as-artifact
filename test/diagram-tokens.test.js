@@ -77,7 +77,7 @@ test('markup: node and actor labels carry their own class, so a theme never need
   assert.doesNotMatch(html, /<text [^>]*class="am-node-text"[^>]*>go<\/text>/, 'an edge label is not node text');
 });
 
-test('tokens: a theme that sets diagram tokens emits them under its own root, and the built-in themes emit none', () => {
+test('tokens: a theme that sets diagram tokens emits them under its own root, and the original built-ins still use their fallbacks', () => {
   const { theme, errors } = normalizeTheme('t', themeWith({ common: { '--node-width': '2.5px', '--node-shadow': 'drop-shadow(3px 3px 0 #111111)' }, light: { '--hi-fill': '#ffe600', '--hi-text': '#111111' } }));
   assert.deepEqual(errors, []);
   const { html } = renderDoc('## A\n```flow\nA -> *B\n```\n', { theme: 't' }, {}, { themes: withThemes([theme]) });
@@ -86,7 +86,12 @@ test('tokens: a theme that sets diagram tokens emits them under its own root, an
   assert.match(block, /--node-shadow: drop-shadow\(3px 3px 0 #111111\);/);
   assert.match(block, /--hi-fill: #ffe600;/);
   const builtin = renderDoc('## A\n```flow\nA -> *B\n```\n', { theme: 'blueprint' }).html;
-  assert.doesNotMatch(builtin, /--(node|hi|edge|actor|note|cluster|lifeline)-[a-z]+: /);
+  for (const name of ['blueprint', 'shadcn', 'paper']) {
+    const rules = builtin.split('\n').join(' ').match(new RegExp('html\\[data-theme="' + name + '"\\][^{]*\\{[^}]*\\}', 'g'));
+    assert.ok(rules.length);
+    for (const rule of rules) assert.doesNotMatch(rule, /--(node|hi|edge|actor|note|cluster|lifeline)-[a-z]+: /);
+  }
+  assert.match(builtin, /html\[data-theme="claude"\][^{]*\{[^}]*--node-fill: #FFFFFF;/);
 });
 
 test('lengths: a bare number means px, and a bad length is an error in common, light, dark and video tokens', () => {

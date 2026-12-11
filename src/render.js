@@ -58,7 +58,7 @@ export function renderDoc(source, overrides = {}, defaults = {}, { themes = BUIL
   const problem = themes.problem(meta.theme, 'page');
   if (problem) throw new ParseError(problem, 0);
   // theme: auto becomes a real theme here, so the page, the summary and later patches name the theme that was used.
-  const doc = { ...parsed, meta: meta.theme === AUTO ? { ...meta, theme: pickTheme({ scope: 'page', template: meta.template, visuals: hasVisuals(parsed) }) } : meta };
+  const doc = { ...parsed, meta: meta.theme === AUTO ? { ...meta, theme: pickTheme({ scope: 'page' }) } : meta };
 
   const language = resolveLanguage({ declared: doc.meta.lang, previous: previousLanguage, text: source });
   const warnings = doc.meta.style === 'off' ? [] : lintDoc(doc, language);
@@ -93,11 +93,6 @@ export function renderDoc(source, overrides = {}, defaults = {}, { themes = BUIL
   const body = language.dir === 'rtl' ? isolateLtrRuns(page) : page;
   const html = shell({ meta: doc.meta, language, body, source, embedded: themes.embedFor(doc.meta.theme, 'page'), update, closeAfter, commentsOpen, colophon, scale });
   return { html, warnings, stats, meta: doc.meta, language };
-}
-
-// A diagram, another component or a raw html / svg block anywhere in the draft.
-function hasVisuals({ intro, panels }) {
-  return [...intro, ...panels.flatMap((p) => p.blocks)].some((b) => b.type === 'fence' && (COMPONENTS.has(b.lang) || RAW_LANGS.has(b.lang)));
 }
 
 // ctx.errors: an array that collects the RenderError of each block, so one run finds every broken block; a failing block renders
