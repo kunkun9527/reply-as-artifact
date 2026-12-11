@@ -7,6 +7,7 @@ import { filterBlocks, filterInline } from './raw-html.js';
 import { mathExtension } from './math.js';
 import { parseAttrs } from './attrs.js';
 import { esc } from './svg/text.js';
+import { REPORT_EXAMPLES, reportTag, tableWithTags, taskItem, riskCell } from './report-markup.js';
 
 // What the raw-HTML filter changed while collectHtmlNotes is running. Rendering is synchronous, so nothing leaks between calls.
 let sink = null;
@@ -14,20 +15,24 @@ const note = (at, message) => sink?.push({ at, message });
 
 // Whether $ starts a formula (src/math.js). A video draft turns it off: scenes have no math styles.
 let mathOn = true;
+let reportsOn = true;
 
 // Runs render() and returns its result with the notes about the raw HTML it changed: [{ at, message }], at being the tag as the draft wrote it.
 // A formula that Temml cannot read adds a note too, { at, message, math: true }, at being the formula as the draft wrote it.
-export function collectHtmlNotes(render, { math = true } = {}) {
+export function collectHtmlNotes(render, { math = true, reports = true } = {}) {
   const outer = sink;
   const outerMath = mathOn;
+  const outerReports = reportsOn;
   const notes = [];
   sink = notes;
   mathOn = math;
+  reportsOn = reports;
   try {
     return { result: render(), notes };
   } finally {
     sink = outer;
     mathOn = outerMath;
+    reportsOn = outerReports;
   }
 }
 
@@ -94,6 +99,17 @@ marked.use({ extensions: [{
 const math = mathExtension({ enabled: () => mathOn, note: (at, message) => sink?.push({ at, message, math: true }) });
 marked.use(math);
 inline.use(math);
+const reportIssue = (at, syntax, message) => sink?.push({ at, message, syntax, example: REPORT_EXAMPLES[syntax] });
+const tags = reportTag(() => reportsOn, reportIssue);
+marked.use(tags);
+inline.use(tags);
+marked.use({
+  tokenizer: { table(src) { return reportsOn ? tableWithTags.call(this, src) : false; } },
+  renderer: {
+    listitem(item) { return reportsOn ? taskItem(item, this.parser, inline.defaults, mdInline, reportIssue) : false; },
+    tablecell(cell) { return reportsOn ? riskCell(cell, mdInline, tableUi, reportIssue) : false; },
+  },
+});
 
 const STATUS = {
   ok: { cls: 'ok', icon: '✓' },
@@ -159,8 +175,32 @@ export function md(text, { ui, interactive = true } = {}) {
 // is not in the source as written (lines of a quote, without the >) leaves its children to search the rest of its parent's part.
 // Spans are located in the same wrapped text the lexer reads; wrapping adds no line, so the line counts in text too.
 export function codeSpans(text, { inline: inlineField = false } = {}) {
-  const source = wrapSpacedImages(String(text ?? ''));
   const spans = [];
+  scanTokens(text, inlineField, (token, offset, lineAt) => {
+    if (token.type === 'codespan') spans.push({ text: token.text, line: lineAt(offset) });
+  });
+  return spans;
+}
+
+// Locations of recognized report syntax for errors. Only used when rendering produced errors, so successful renders do not lex twice.
+export function reportSyntaxLocations(text) {
+  const locations = new Map();
+  const add = (kind, raw, line) => {
+    const key = `${kind}: ${raw}`;
+    if (locations.has(key)) locations.get(key).push(line);
+    else locations.set(key, [line]);
+  };
+  scanTokens(text, false, (token, offset, lineAt) => {
+    if (token.type === 'amReportTag' && token.invalid) add('tag', token.raw, lineAt(offset));
+    if (token.type === 'list_item' && token.task) add('task', token.raw.split('\n')[0].trim(), lineAt(offset));
+  }, (cell, line) => {
+    if (!cell.header && cell.text.startsWith('risk:')) add('risk', cell.text, line);
+  });
+  return locations;
+}
+
+function scanTokens(text, inlineField, onToken, onCell) {
+  const source = wrapSpacedImages(String(text ?? ''));
   const lineAt = (index) => source.slice(0, index).split('\n').length - 1;
   // { at, length } of the earliest place of raw in source[from, to), or null. A table cell drops the \\ of an escaped pipe before it is
   // lexed, so a raw text with a | is looked for with the pipes escaped too.
@@ -178,12 +218,15 @@ export function codeSpans(text, { inline: inlineField = false } = {}) {
       const start = found ? found.at : cursor;
       const end = found ? found.at + found.length : to;
       let inner = start;
-      if (token.type === 'codespan') spans.push({ text: token.text, line: lineAt(start) });
-      else if (token.type !== 'image') {
+      onToken(token, start, lineAt);
+      if (token.type !== 'image' && token.type !== 'codespan') {
         inner = walk(token.tokens, inner, end);
         inner = walk(token.items, inner, end);
         for (const row of [token.header, ...(token.rows ?? [])]) {
-          for (const cell of Array.isArray(row) ? row : []) inner = walk(cell.tokens, inner, end);
+          for (const cell of Array.isArray(row) ? row : []) {
+            if (onCell) onCell(cell, lineAt(find(cell.text, inner, end)?.at ?? inner));
+            inner = walk(cell.tokens, inner, end);
+          }
         }
       }
       cursor = found ? end : Math.max(cursor, inner);
@@ -197,7 +240,6 @@ export function codeSpans(text, { inline: inlineField = false } = {}) {
   } finally {
     sink = outer;
   }
-  return spans;
 }
 
 export function mdInline(text) {

@@ -742,3 +742,26 @@ table.am-mark { background: none; }
   .am-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .am-stat { padding: 14px; }
 }
+
+/* GFM task metadata and inline report markers. Native controls track state without a script. */
+.am-md li.am-task { list-style: none; }
+.am-md li.am-task::before { display: none; }
+.am-task-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.am-task-check { flex: none; align-self: center; margin: 0; accent-color: var(--ok); cursor: pointer; }
+.am-task-text { flex: 1 1 10em; }
+.am-task-check:checked + .am-task-text { color: var(--ink-3); }
+.am-task-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-inline-start: auto; color: var(--ink-3); font-size: var(--am-fs-small); }
+.am-task-due { font-family: var(--font-mono); }
+.am-tag {
+  display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--fill);
+  color: var(--ink-2); font-size: var(--am-fs-label); font-weight: 500; overflow-wrap: anywhere;
+}
+.am-tag--ok { color: var(--ok); background: var(--ok-bg); }
+.am-tag--warn { color: var(--warn); background: var(--warn-bg); }
+.am-tag--err { color: var(--err); background: var(--err-bg); }
+.am-tag--accent { color: var(--accent); background: var(--accent-bg); }
+.am-risk { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--am-fs-small); }
+.am-risk-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; print-color-adjust: exact; }
+.am-risk--low .am-risk-dot { color: var(--ok); }
+.am-risk--med .am-risk-dot { color: var(--am-clay, var(--accent)); }
+.am-risk--high .am-risk-dot { color: var(--err); }

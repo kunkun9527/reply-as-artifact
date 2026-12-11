@@ -1,7 +1,7 @@
 // Draft → single-file HTML. Pipeline: parse → STE lint → render panels (markdown / components / raw) → apply template → inline CSS and runtime.
 
 import { parseDocLoose, ParseError, raiseAll, applyOverrides, frontmatterLine, CHOICES } from './parse.js';
-import { md, collectHtmlNotes } from './markdown.js';
+import { md, collectHtmlNotes, reportSyntaxLocations } from './markdown.js';
 import { COMPONENTS, RAW_LANGS, ComponentError } from './components/index.js';
 import { TEMPLATES } from './templates/index.js';
 import { pageCss } from './themes/index.js';
@@ -111,8 +111,9 @@ export function renderBlocks(blocks, ctx) {
 }
 
 function renderBlock(b, ctx) {
-  const { result, notes } = collectHtmlNotes(() => (b.type === 'md' ? `<div class="am-md">${md(b.text, { ui: ctx.ui, interactive: !ctx.video })}</div>` : renderFence(b, ctx)), { math: !ctx.video });
-  noteHtml(b, notes.filter((n) => !n.math), ctx);
+  const { result, notes } = collectHtmlNotes(() => (b.type === 'md' ? `<div class="am-md">${md(b.text, { ui: ctx.ui, interactive: !ctx.video })}</div>` : renderFence(b, ctx)), { math: !ctx.video, reports: !ctx.video });
+  noteHtml(b, notes.filter((n) => !n.math && !n.syntax), ctx);
+  noteSyntax(b, notes.filter((n) => n.syntax), ctx);
   noteMath(b, notes.filter((n) => n.math), ctx);
   const out = embedImages(b, result, ctx);
   noteRemoteImages(b, out, ctx);
@@ -147,6 +148,29 @@ function noteHtml(block, notes, ctx) {
     used.set(tag, n + 1);
     ctx.stats.htmlWarnings.push({ line: first + (places[Math.min(n, places.length - 1)] ?? 0), message });
   }
+}
+
+// Markdown report syntax points back to the same spelling in the draft, including escaped table separators.
+function noteSyntax(block, notes, ctx) {
+  if (!notes.length) return;
+  const lines = block.text.split('\n');
+  const first = block.type === 'md' ? block.line : block.line + 1;
+  const locations = block.type === 'md' ? reportSyntaxLocations(block.text) : new Map();
+  const used = new Map();
+  const errors = notes.map(({ at, message, syntax, example }) => {
+    const source = at.split('\n')[0];
+    const key = `${syntax}: ${source}`;
+    const places = locations.get(key) ?? lines.flatMap((line, i) => {
+      if (syntax === 'task') return line.replace(/^\s*(?:>\s*)*/, '').trim() === source ? [i] : [];
+      const original = line.includes(source) ? line : line.replaceAll('\\|', '|');
+      return Array(original.split(source).length - 1).fill(i);
+    });
+    const index = used.get(key) ?? 0;
+    used.set(key, index + 1);
+    return new RenderError(message, { line: first + (places[Math.min(index, places.length - 1)] ?? 0), component: syntax, example });
+  });
+  if (!ctx.errors) raiseAll(errors);
+  ctx.errors.push(...errors);
 }
 
 // The math notes of one block, each with the draft line of its formula. The nth note about the same formula points at its nth place in the block.
