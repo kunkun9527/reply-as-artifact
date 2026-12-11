@@ -1,0 +1,592 @@
+{
+  "method": {
+    "tokenizer": "tiktoken 0.14.0: o200k_base",
+    "before": "a0334082e02e99d19790720da9e15f85585c448e",
+    "isolation": "Ten fresh OpenAI Dot drafting sessions. One question and the assigned version in each session.",
+    "scope": "Count the actual instruction files and requested am help output, once per artifact. Also report question and render feedback separately. Exclude orchestration prompts, shell/path checks, tool envelopes, model context and billing.",
+    "components": "Count distinct registered fenced components and structured Markdown table, ordered list, task list, code, image, fold, tabs, label or risk. Exclude lead, panels, ordinary prose, duplicates and style.",
+    "after_implementation_tree": "25d8114352ed75b13026ead63a5e0fc47efe91fd"
+  },
+  "guide_sizes": {
+    "SKILL.md": {
+      "tokens": 3138,
+      "bytes": 12902
+    },
+    "references/routes/explain.md": {
+      "tokens": 613,
+      "bytes": 2278
+    },
+    "references/routes/compare.md": {
+      "tokens": 463,
+      "bytes": 1874
+    },
+    "references/routes/review.md": {
+      "tokens": 359,
+      "bytes": 1409
+    },
+    "references/routes/report.md": {
+      "tokens": 430,
+      "bytes": 1584
+    },
+    "references/routes/plan.md": {
+      "tokens": 661,
+      "bytes": 2517
+    },
+    "references/codebase.md": {
+      "tokens": 1069,
+      "bytes": 4390
+    },
+    "references/reply.md": {
+      "tokens": 268,
+      "bytes": 1178
+    }
+  },
+  "samples": [
+    {
+      "group": "before",
+      "topic": "tcp",
+      "question": "Explain the TCP three-way handshake and four-way teardown",
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "tokens": 7778,
+          "bytes": 31078,
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb"
+        }
+      ],
+      "other_measured_inputs": [
+        {
+          "name": "question",
+          "tokens": 10,
+          "bytes": 57,
+          "sha256": "1ed6ad8db82606916f52e92af65dc5707ba4742730ffd9ca0a5608629647c4a6"
+        },
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 56,
+          "bytes": 171,
+          "sha256": "29d052c2a5313892660da8c1a157c5f034f30487911f4cd55b7d17c770a37b47"
+        }
+      ],
+      "input": 7778,
+      "input_including_question_and_render": 7844,
+      "draft": {
+        "name": "before/tcp.md",
+        "tokens": 393,
+        "bytes": 1757,
+        "sha256": "3317955b635788574f9a32380c88269489058214d23eaa718c93003786799cca"
+      },
+      "component_kinds": [
+        "sequence"
+      ],
+      "render_rounds": 1,
+      "first_render_succeeded": true,
+      "notes": []
+    },
+    {
+      "group": "before",
+      "topic": "cache",
+      "question": "Redis vs Memcached for caching, and which one to choose",
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "tokens": 7778,
+          "bytes": 31078,
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb"
+        }
+      ],
+      "other_measured_inputs": [
+        {
+          "name": "question",
+          "tokens": 12,
+          "bytes": 55,
+          "sha256": "48f7b708ba0417e22ef63d4542af821f101121bdb76204ee6252630b45b0abbc"
+        },
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 61,
+          "bytes": 181,
+          "sha256": "5fe657a652a3f33d865381ce060c9e52ac99303e07d05ed902e0c92347e1624a"
+        }
+      ],
+      "input": 7778,
+      "input_including_question_and_render": 7851,
+      "draft": {
+        "name": "before/cache.md",
+        "tokens": 442,
+        "bytes": 2043,
+        "sha256": "f5feb516ce17b8339c28dafbd7ac3dd6e103bf04586e41585aad082c33f2e29b"
+      },
+      "component_kinds": [
+        "callout",
+        "flow",
+        "table"
+      ],
+      "render_rounds": 1,
+      "first_render_succeeded": true,
+      "notes": []
+    },
+    {
+      "group": "before",
+      "topic": "git",
+      "question": "git merge vs git rebase, and how each one changes history",
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "tokens": 7778,
+          "bytes": 31078,
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb"
+        }
+      ],
+      "other_measured_inputs": [
+        {
+          "name": "question",
+          "tokens": 13,
+          "bytes": 57,
+          "sha256": "5d139e4ccd7812495818b600eda5b877102e0cec76fab66619765e71ce17e06a"
+        },
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 60,
+          "bytes": 173,
+          "sha256": "11bbe458a43b65559489e06c7164bbdd181aeed4428a8fabaf78299717c12005"
+        }
+      ],
+      "input": 7778,
+      "input_including_question_and_render": 7851,
+      "draft": {
+        "name": "before/git.md",
+        "tokens": 342,
+        "bytes": 1264,
+        "sha256": "a0036b279e95ae9cc91f589522dc7453d11ce74cc5e5be48e10120b994a7d755"
+      },
+      "component_kinds": [
+        "flow",
+        "table"
+      ],
+      "render_rounds": 1,
+      "first_render_succeeded": true,
+      "notes": []
+    },
+    {
+      "group": "before",
+      "topic": "database",
+      "question": "Postgres vs MySQL for a small SaaS team, with a recommendation",
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "tokens": 7778,
+          "bytes": 31078,
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb"
+        }
+      ],
+      "other_measured_inputs": [
+        {
+          "name": "question",
+          "tokens": 15,
+          "bytes": 62,
+          "sha256": "5935f4499ec101bb35c66237a49c15983e3334b0272778867b010f640ccf6c92"
+        },
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 59,
+          "bytes": 177,
+          "sha256": "2ca5c22c5df6d61036beb3a8f15fb9dda4fdf5ab1412dbb3562212165b9f2efa"
+        }
+      ],
+      "input": 7778,
+      "input_including_question_and_render": 7852,
+      "draft": {
+        "name": "before/database.md",
+        "tokens": 297,
+        "bytes": 1431,
+        "sha256": "a7e3cd8ba34d1f84a218116a8a6366262ca93c90dec9f45a2c755154b85f243a"
+      },
+      "component_kinds": [
+        "callout",
+        "ordered-list",
+        "table"
+      ],
+      "render_rounds": 1,
+      "first_render_succeeded": true,
+      "notes": []
+    },
+    {
+      "group": "before",
+      "topic": "retry",
+      "question": "Review this function and list the problems: function retry(job) { return job().catch(() => job()); }",
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "tokens": 7778,
+          "bytes": 31078,
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb"
+        }
+      ],
+      "other_measured_inputs": [
+        {
+          "name": "question",
+          "tokens": 22,
+          "bytes": 100,
+          "sha256": "ff772aa21f2a9efad20a56e044bebf8972c3ea27e0c5a37b767f17e0a1382ff7"
+        },
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 92,
+          "bytes": 348,
+          "sha256": "95c4d02c101b1409ce8b3d8d7f5df853fdc4b41ab48b30e1f508fb5a8a2b5f4e"
+        },
+        {
+          "name": "render round 2 stdout/stderr",
+          "tokens": 61,
+          "bytes": 193,
+          "sha256": "73d57f9386a186640054391b5353e9aacf10aeb6e557d86490bfe60998a0b89a"
+        }
+      ],
+      "input": 7778,
+      "input_including_question_and_render": 7953,
+      "draft": {
+        "name": "before/retry.md",
+        "tokens": 431,
+        "bytes": 1928,
+        "sha256": "930ea14dd00d99239726fa2c5b7f7048739ef12e3513aa97f3e5d6d267ba44d5"
+      },
+      "component_kinds": [
+        "callout",
+        "code",
+        "flow",
+        "review",
+        "table"
+      ],
+      "render_rounds": 2,
+      "first_render_succeeded": false,
+      "notes": [
+        "First render rejected a review severity; changed warning to question."
+      ]
+    },
+    {
+      "group": "after",
+      "topic": "tcp",
+      "question": "Explain the TCP three-way handshake and four-way teardown",
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "tokens": 3138,
+          "bytes": 12902,
+          "sha256": "218664874a614279e6fbe29cde64faf38426d58db2734eae9a23cbcef4d58bfc"
+        },
+        {
+          "name": "references/routes/explain.md",
+          "tokens": 613,
+          "bytes": 2278,
+          "sha256": "afb69a7d07fdfe7c33e313db033b874bc75a632c758f7eec405fdf1ccd174ad6"
+        },
+        {
+          "name": "am help sequence",
+          "tokens": 127,
+          "bytes": 535,
+          "sha256": "0e3ea9bbb9b53500f5f3b54fd1673d25b3d1920edd62b14581b065166c305799"
+        },
+        {
+          "name": "am help state",
+          "tokens": 575,
+          "bytes": 2356,
+          "sha256": "69c0c8675fed2b34fc261ae5881c6dd9d0067527b0ba9667cc40134e79f94318"
+        }
+      ],
+      "other_measured_inputs": [
+        {
+          "name": "question",
+          "tokens": 10,
+          "bytes": 57,
+          "sha256": "1ed6ad8db82606916f52e92af65dc5707ba4742730ffd9ca0a5608629647c4a6"
+        },
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 129,
+          "bytes": 392,
+          "sha256": "1ef61a329fddc1fd0b78ab9a80a1d9583c221067d4092e868478c55efdef7b7b"
+        }
+      ],
+      "input": 4453,
+      "input_including_question_and_render": 4592,
+      "draft": {
+        "name": "after/tcp.md",
+        "tokens": 418,
+        "bytes": 1738,
+        "sha256": "d8b9d35a348cdc11f47b5c16d7df9472d4423abbd0dd67f7af8ffceed0c79e32"
+      },
+      "component_kinds": [
+        "sequence"
+      ],
+      "render_rounds": 1,
+      "first_render_succeeded": true,
+      "notes": []
+    },
+    {
+      "group": "after",
+      "topic": "cache",
+      "question": "Redis vs Memcached for caching, and which one to choose",
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "tokens": 3138,
+          "bytes": 12902,
+          "sha256": "218664874a614279e6fbe29cde64faf38426d58db2734eae9a23cbcef4d58bfc"
+        },
+        {
+          "name": "references/routes/compare.md",
+          "tokens": 463,
+          "bytes": 1874,
+          "sha256": "48a0a2c75a976fdb7670ac59c9b98db87b3e4d54abd29fd43c6e458cd0ab0ea8"
+        },
+        {
+          "name": "am help compare",
+          "tokens": 192,
+          "bytes": 782,
+          "sha256": "286e91cf3026aa7420384f223f09915733406a323746766b10039966140e9f34"
+        }
+      ],
+      "other_measured_inputs": [
+        {
+          "name": "question",
+          "tokens": 12,
+          "bytes": 55,
+          "sha256": "48f7b708ba0417e22ef63d4542af821f101121bdb76204ee6252630b45b0abbc"
+        },
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 129,
+          "bytes": 396,
+          "sha256": "640be0a19003c0ca68480a4a02ec3547ad83ad24da0af9467603d7eb64b8508b"
+        }
+      ],
+      "input": 3793,
+      "input_including_question_and_render": 3934,
+      "draft": {
+        "name": "after/cache.md",
+        "tokens": 400,
+        "bytes": 1863,
+        "sha256": "5621ba1399d4c3c41beef598a8f076d924cdf2f17422a9d5a2c8df88493a951b"
+      },
+      "component_kinds": [
+        "compare",
+        "table"
+      ],
+      "render_rounds": 1,
+      "first_render_succeeded": true,
+      "notes": []
+    },
+    {
+      "group": "after",
+      "topic": "git",
+      "question": "git merge vs git rebase, and how each one changes history",
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "tokens": 3138,
+          "bytes": 12902,
+          "sha256": "218664874a614279e6fbe29cde64faf38426d58db2734eae9a23cbcef4d58bfc"
+        },
+        {
+          "name": "references/routes/explain.md",
+          "tokens": 613,
+          "bytes": 2278,
+          "sha256": "afb69a7d07fdfe7c33e313db033b874bc75a632c758f7eec405fdf1ccd174ad6"
+        },
+        {
+          "name": "references/routes/compare.md",
+          "tokens": 463,
+          "bytes": 1874,
+          "sha256": "48a0a2c75a976fdb7670ac59c9b98db87b3e4d54abd29fd43c6e458cd0ab0ea8"
+        },
+        {
+          "name": "am help flow",
+          "tokens": 804,
+          "bytes": 3335,
+          "sha256": "9e8db11abdd09445a77a8800e98462b1c5ebdf7e15cfd13da5f651205dfc6eb2"
+        }
+      ],
+      "other_measured_inputs": [
+        {
+          "name": "question",
+          "tokens": 13,
+          "bytes": 57,
+          "sha256": "5d139e4ccd7812495818b600eda5b877102e0cec76fab66619765e71ce17e06a"
+        },
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 138,
+          "bytes": 399,
+          "sha256": "2882049db7398b6dd2569e3fe76be06b69fe150ccb94b73d8e0175fcbf9467a7"
+        }
+      ],
+      "input": 5018,
+      "input_including_question_and_render": 5169,
+      "draft": {
+        "name": "after/git.md",
+        "tokens": 440,
+        "bytes": 1734,
+        "sha256": "cda5d8e2169cb4e413833572d6badc83bd88e762b74169456c16d5cea3c11e16"
+      },
+      "component_kinds": [
+        "flow",
+        "table"
+      ],
+      "render_rounds": 1,
+      "first_render_succeeded": true,
+      "notes": []
+    },
+    {
+      "group": "after",
+      "topic": "database",
+      "question": "Postgres vs MySQL for a small SaaS team, with a recommendation",
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "tokens": 3138,
+          "bytes": 12902,
+          "sha256": "218664874a614279e6fbe29cde64faf38426d58db2734eae9a23cbcef4d58bfc"
+        },
+        {
+          "name": "references/routes/compare.md",
+          "tokens": 463,
+          "bytes": 1874,
+          "sha256": "48a0a2c75a976fdb7670ac59c9b98db87b3e4d54abd29fd43c6e458cd0ab0ea8"
+        },
+        {
+          "name": "am help compare",
+          "tokens": 192,
+          "bytes": 782,
+          "sha256": "286e91cf3026aa7420384f223f09915733406a323746766b10039966140e9f34"
+        }
+      ],
+      "other_measured_inputs": [
+        {
+          "name": "question",
+          "tokens": 15,
+          "bytes": 62,
+          "sha256": "5935f4499ec101bb35c66237a49c15983e3334b0272778867b010f640ccf6c92"
+        },
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 132,
+          "bytes": 408,
+          "sha256": "704c57b3cf5939c24582f9a7a7818d736e6a0deef492c3a123d6aac974608012"
+        }
+      ],
+      "input": 3793,
+      "input_including_question_and_render": 3940,
+      "draft": {
+        "name": "after/database.md",
+        "tokens": 393,
+        "bytes": 1782,
+        "sha256": "6940caade489a7f29611f0b71fae9259c4435dc26df7812c7f04e8e6b9010df9"
+      },
+      "component_kinds": [
+        "compare",
+        "ordered-list",
+        "table"
+      ],
+      "render_rounds": 1,
+      "first_render_succeeded": true,
+      "notes": []
+    },
+    {
+      "group": "after",
+      "topic": "retry",
+      "question": "Review this function and list the problems: function retry(job) { return job().catch(() => job()); }",
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "tokens": 3138,
+          "bytes": 12902,
+          "sha256": "218664874a614279e6fbe29cde64faf38426d58db2734eae9a23cbcef4d58bfc"
+        },
+        {
+          "name": "references/routes/review.md",
+          "tokens": 359,
+          "bytes": 1409,
+          "sha256": "f72ca11ec8ab2aba8092150ccedf311315fc73ab18dfd566ec18cadf393f2ce5"
+        },
+        {
+          "name": "am help code",
+          "tokens": 912,
+          "bytes": 3536,
+          "sha256": "eed30a4ae1e4d547425f5d2fa5ae9ed8af3393929f934fddbf66db79d5036fac"
+        },
+        {
+          "name": "am help review",
+          "tokens": 159,
+          "bytes": 665,
+          "sha256": "3208295d0ff66be4182f75ef0fd4e4f066960567315f068f856fa0115aa2ac40"
+        }
+      ],
+      "other_measured_inputs": [
+        {
+          "name": "question",
+          "tokens": 22,
+          "bytes": 100,
+          "sha256": "ff772aa21f2a9efad20a56e044bebf8972c3ea27e0c5a37b767f17e0a1382ff7"
+        },
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 126,
+          "bytes": 377,
+          "sha256": "c2f0d976240d455f1ab0a6e5ae3cfb0bf24bb73cc5b0c65cd9cc8300d7b76966"
+        }
+      ],
+      "input": 4568,
+      "input_including_question_and_render": 4716,
+      "draft": {
+        "name": "after/retry.md",
+        "tokens": 363,
+        "bytes": 1671,
+        "sha256": "488c62ea9a2a572a0cb41d4f2ac2db56e4ccfab97d1a3cf259e9d92bcbe3450f"
+      },
+      "component_kinds": [
+        "code",
+        "review",
+        "table"
+      ],
+      "render_rounds": 1,
+      "first_render_succeeded": true,
+      "notes": []
+    }
+  ],
+  "summary": {
+    "before": {
+      "mean_input": 7778,
+      "mean_with_feedback": 7870.2,
+      "mean_draft": 381,
+      "mean_draft_bytes": 1684.6,
+      "first_render_successes": 4,
+      "samples": 5,
+      "render_rounds": 6
+    },
+    "after": {
+      "mean_input": 4325,
+      "mean_with_feedback": 4470.2,
+      "mean_draft": 402.8,
+      "mean_draft_bytes": 1757.6,
+      "first_render_successes": 5,
+      "samples": 5,
+      "render_rounds": 5
+    }
+  },
+  "change": {
+    "input_percent": -44.394445872975055,
+    "input_with_feedback_percent": -43.20093517318493,
+    "output_percent": 5.721784776902883,
+    "topics_with_fewer_component_kinds": [
+      "cache",
+      "retry"
+    ]
+  },
+  "acceptance": {
+    "input_reduction_at_least_40_percent": true,
+    "output_increase_at_most_5_percent": false,
+    "first_render_success_not_lower": true,
+    "component_kinds_not_lower_on_any_topic": false
+  }
+}
