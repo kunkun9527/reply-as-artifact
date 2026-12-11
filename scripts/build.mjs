@@ -5,6 +5,9 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { inlineAssets } from './inline-assets.mjs';
+import { updateRouteSyntax } from './route-syntax.mjs';
+
+updateRouteSyntax();
 
 // Temml is 470 KB of source and only a draft with math runs it, but Node compiles all the code of the bundle on every start (am --version too).
 // So the bundle carries Temml's minified build as a string and compiles it on the first `import('temml')`: a render without math does not pay for it.

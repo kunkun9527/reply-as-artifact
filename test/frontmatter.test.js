@@ -53,3 +53,11 @@ test('frontmatter: the SKILL.md name matches its directory name', () => {
     assert.equal(frontmatter(join('skills', dir, 'SKILL.md')).name, dir);
   }
 });
+
+test('frontmatter: answer-me-with-html gives the trigger categories in 400 characters or fewer', () => {
+  const { description } = frontmatter('skills/answer-me-with-html/SKILL.md');
+  assert.ok([...description].length <= 400, `description has ${[...description].length} characters`);
+  for (const word of ['principles', 'flows', 'architecture', 'comparisons', 'trade-offs', 'reviews', 'diagnostics', 'tables', 'steps', 'draw it', "I don't get it", '画个图', '没看懂', '讲讲原理', 'videos', 'settings']) {
+    assert.ok(description.includes(word), `description loses trigger: ${word}`);
+  }
+});

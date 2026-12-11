@@ -156,3 +156,40 @@ Fork drafts use **2.89% fewer tokens** and **1.53% fewer bytes** than upstream i
 The draft format leaves HTML, CSS and SVG expansion to the renderer. Fork writes 13.0 fewer output tokens per question than upstream, but its guide costs 174 more tokens to read. Guide plus source output is 8,214.2 tokens in fork versus 8,053.2 in upstream, or 2.00% more in these fresh sessions. None of the fork writers selected stats, tabs, fold, compare, review, or task checklists. These samples do not isolate those components' cost.
 
 From each pinned checkout, `node skills/answer-me-with-html/scripts/am.mjs render DRAFT --no-open -o PAGE` rendered its drafts with zero errors. The fork Git draft needed one wording edit in response to a renderer lint warning; all ten final renders had zero warnings. Headless Chrome opened all five plain pages. [Drafts and per-file counts](results/fork-2026-12/) record the final measured source, not generated HTML.
+
+## Lean skill (2026-12)
+
+Ten fresh OpenAI Dot sessions drafted these pages: one session per question per version. Before uses `a033408`; after uses the split skill and CLI on `dot/lean-skill`. Each session saw its own question and guide, not other drafts. After writers chose which routes and help to read. All drafts ran through their own bundled CLI with `--no-open`.
+
+Python `tiktoken 0.14.0` counted UTF-8 text with `o200k_base`, not Claude’s tokenizer. The input column counts every instruction file and help output the session read, once per artifact. The raw results also count the question and render feedback; neither count measures model context, caching or billing. Output counts the final Markdown. Count each fenced component and structured Markdown type once per draft; panel and lead text do not count.
+
+| Topic | Before input / draft | After input / draft | After reading beyond core | First render before → after | Component kinds before → after |
+| --- | ---: | ---: | --- | --- | ---: |
+| TCP connection | 7,778 / 393 | 4,453 / 418 | explain; help sequence, state | pass → pass | 1 → 1 |
+| Redis vs Memcached | 7,778 / 442 | 3,793 / 400 | compare; help compare | pass → pass | 3 → 2 |
+| Git merge vs rebase | 7,778 / 342 | 5,018 / 440 | explain, compare; help flow | pass → pass | 2 → 2 |
+| Postgres vs MySQL | 7,778 / 297 | 3,793 / 393 | compare; help compare | pass → pass | 3 → 3 |
+| JavaScript retry review | 7,778 / 431 | 4,568 / 363 | review; help code, review | fail → pass | 5 → 3 |
+| **Mean** | **7,778.0 / 381.0** | **4,325.0 / 402.8** | | **4/5 → 5/5** | |
+
+| Acceptance target | Result |
+| --- | --- |
+| Input falls at least 40% | Met: -44.39% (-43.20% counting question and render feedback) |
+| Draft output rises no more than 5% | Missed: +5.72% |
+| First-render success does not drop | Met: 4/5 to 5/5; 6 vs 5 total renders |
+| No topic loses component kinds | Missed: Redis vs Memcached, JavaScript retry review |
+
+| Guide | o200k_base tokens | UTF-8 bytes |
+| --- | ---: | ---: |
+| `SKILL.md` | 3,138 | 12,902 |
+| `references/routes/explain.md` | 613 | 2,278 |
+| `references/routes/compare.md` | 463 | 1,874 |
+| `references/routes/review.md` | 359 | 1,409 |
+| `references/routes/report.md` | 430 | 1,584 |
+| `references/routes/plan.md` | 661 | 2,517 |
+| `references/codebase.md` | 1,069 | 4,390 |
+| `references/reply.md` | 268 | 1,178 |
+
+The split saves instruction reading; the one baseline render retry came from an unsupported review severity. Cache and retry use fewer component types after the split, not necessarily less useful content. Compare those tasks at fixed content and with more samples before deciding whether to add component guidance.
+
+[Final drafts and detailed counts](results/lean-2026-12/) include both versions, the files and help each session read, and the results of each first render.

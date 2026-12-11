@@ -577,6 +577,14 @@ am theme remove <name>         # delete a theme file
 - The output prints theme names and versions only. Labels and descriptions from the catalog are for the website and are never printed, so the text of a catalog cannot reach an agent through the command.
 - Versions before 0.5.3 have no `am theme add`: save the file by hand, as the catalog page shows (`curl` or PowerShell).
 
+## Skill guides and render output
+
+The installed skill reads the core `SKILL.md` and one route for the answer: explain, compare, review, report, plan, or codebase. It reads at most two routes for a mixed answer. Use `am help <component>` for syntax not in the chosen route. For a copied page reply, the skill follows `references/reply.md`.
+
+`am render` fixes unambiguous mechanical issues and prints each change as `fixed: L<line> <old> → <new>`. The page stores the corrected draft. Run `am help format` for the exact fix list. Errors and warnings that need a writing decision still appear with their suggestions.
+
+After writing the page, the CLI prints `✓` and `reply:`. Copy the Markdown link on `reply:` as the final line of the answer. It uses the active serve link if there is one, a preview path for DeepSeek Harness, or a local `file://` link otherwise. If there is a `next:` line, follow its host-specific instruction before replying when that tool is available.
+
 ## Opening pages from a remote machine
 
 If your agent runs on a remote or headless machine, `am serve` lets you open its pages in your own browser over `http://`. Run it in a terminal on that machine and leave it running:
@@ -589,8 +597,8 @@ am serve --public-url https://pages.example.com   # links use this address, for 
 am serve --tailscale  # listen on your Tailscale address only; open the links from any device on your tailnet
 ````
 
-- While it runs, `am render`, `am patch` and `am video` print a `link:` line for each page they write into `~/.answer-me-with-html/pages/` or `videos/`, and the agent gives you that link instead of a `file://` one.
-- In an app with a built-in browser panel (OpenAI Codex), the agent also opens that link in the panel, unless `open` is `off`.
+- While it runs, `am render`, `am patch` and `am video` print a `link:` line for each page they write into `~/.answer-me-with-html/pages/` or `videos/`, and the agent gives you that link instead of a `file://` one. On render, this is also the link on `reply:`.
+- For Codex, a render with a serve link and `open` not set to `off` prints a `next:` instruction for the in-app browser.
 - The Claude desktop app shows a `file://` link or file card as HTML source in its file pane, and its browser panel does not open `file://` pages. To read the page rendered, open it in a web browser, or run `am serve` and open the `link:` URL in a browser. When the agent runs on a remote machine, reach that server through the SSH tunnel above.
 - By default the server listens on `127.0.0.1` only, and the SSH tunnel is the recommended way to reach it. There is no password and no TLS.
 - `--lan` makes the server listen on `0.0.0.0`, every IPv4 interface and not only the address in the links, so another computer on the same network can open the links. It prints every LAN address with a warning, and the links use the first one: 192.168.x.x before 10.x.x.x before 172.16-31.x.x. The connection is plain HTTP and the token in a link is a bearer secret, so anyone on that network who sees the traffic or the link can open the page. Use it only on a trusted network, behind a firewall.
@@ -626,7 +634,7 @@ am serve --tailscale  # listen on your Tailscale address only; open the links fr
 | Key | Default | What it does |
 | :--- | :--- | :--- |
 | `open` | `on` | Open each page in the browser after it is made. Turn it off if pop-ups interrupt you |
-| `theme` | `auto` | Default theme: `auto` (Claude for pages, Blueprint for video), `claude`, `blueprint`, `shadcn`, `paper`, or your own theme |
+| `theme` | `auto` | Default theme: `auto` (Claude for pages and video), `claude`, `blueprint`, `shadcn`, `paper`, or your own theme |
 | `mode` | `auto` | Default color mode: `auto`, `light` or `dark` |
 | `style` | `80` | Writing check: `off`, `80` (warn only) or `strict` (refuse to render) |
 | `scale` | `1` | Text size on the page: 0.8–1.5 in steps of 0.05. 1.2 makes text 20% larger; diagrams and charts grow with it. The toolbar's A− / A+ buttons change it too; the choice is remembered in this browser and wins over this setting, but under `am serve` it lasts for the tab only |

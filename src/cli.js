@@ -7,6 +7,7 @@ import { join, resolve, relative, isAbsolute, dirname, basename, extname, sep } 
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { renderDoc, RenderError, LintError } from './render.js';
+import { AUTOFIX_HELP, autofixPageDraft } from './autofix.js';
 import { parseDoc, ParseError, DraftErrors, CHOICES, VOICES, frontmatterValue } from './parse.js';
 import { lintDoc, formatWarning } from './lint/ste.js';
 import { resolveLanguage } from './language.js';
@@ -35,6 +36,7 @@ import { readEmbeddedCode, MAX_CODE_LINES, LONG_CODE_LINES } from './code.js';
 import { languageIds } from './languages/registry.js';
 import { runServe, serveLink, DEFAULT_PORT } from './serve.js';
 import { EXPLORER_HELP } from './explorer.js';
+import { replyLines } from './reply.js';
 
 const MAX_LISTED_WARNINGS = 20;
 
@@ -52,7 +54,7 @@ Usage:
                         export a rendered page as an A4 PDF and/or as PNG slices for a chat app (needs Chrome)
   am lint   <file|->  [--style off|80|strict]     run only the STE controlled-writing check
   am config [set <key> <value> | get <key> | reset [key]]  show or change settings
-  am serve  [--port 8765] [--lan | --tailscale | --public-url <origin>] [--secret-file <path>]  serve pages over http on 127.0.0.1 (--lan: on the local network; --tailscale: on your tailnet only); am render then prints a link:
+  am serve  [--port 8765] [--lan | --tailscale | --public-url <origin>] [--secret-file <path>]  serve pages over http on 127.0.0.1 (--lan: on the local network; --tailscale: on your tailnet only); am render then prints the served link
   am clean  [--days 30] [--all] [--dry-run]       delete old pages, videos and saved drafts, and the voice-over cache
   am theme check <name|file.json> [--no-open]     check a theme's colors and contrast, and render specimen pages
   am theme add <name> [--use] [--force]           install a theme from the catalog (answer-me-with-html.com/themes/); --use makes it the default
@@ -60,6 +62,7 @@ Usage:
   am list                                         list templates, themes and components
   am help [component|format|code|image|video|patch|theme|export]  show component syntax / page draft format / code block / image syntax / video draft format / patch / theme / export usage
 
+- After writing a page, copy the reply: link as the last line of the response. Follow next: if printed.
 - A file argument of - reads from stdin (good for heredoc: am render - <<'EOF' ... EOF).
 - -o names an output file, for example -o page.html; it does not name a folder.
 - Output goes to ~/.answer-me-with-html/pages/ by default (change it with the AM_HOME environment variable).
@@ -107,7 +110,9 @@ A -> B
 - Any other fence language is a code block; \`\`\`ts src=path lines=18-30 quotes real code from a file; see am help code.
 - Reports: - [ ] Task | Person | Due, [[label|ok]], and table cells like risk:high. See am help task, tag and risk.
 - Reading: ### Title {fold where=path:line}, consecutive ### Title {tab}, or {tabs} after code fences. See am help fold and tabs.
-- For the component list see am list; for one component's syntax see am help <component>.`;
+- For the component list see am list; for one component's syntax see am help <component>.
+
+${AUTOFIX_HELP}`;
 
 const DRAFT_HELP = {
   task: 'task — GFM task checklist\n\n- [ ] Add a test | Devon | Mar 21\n- [x] Ship the fix | Mira\n\nUse optional owner and due date fields. Checked state is local to the open page.',
@@ -370,6 +375,7 @@ async function cmdRender(src, opts, ctx, baseDir, from) {
     return 2;
   }
   const { theme, mode, style } = config.values;
+  src = fixPageDraft(src, { theme, mode, style }, opts.style, ctx);
   await loadMath(src);
   let result;
   try {
@@ -379,7 +385,7 @@ async function cmdRender(src, opts, ctx, baseDir, from) {
   }
   const file = outputPath('pages', nameSource(result.meta), opts, ctx, pages);
   if (!file) return 2;
-  const written = emit(result, file, ctx, { fallback: opts.out ? undefined : 'pages', pages, modeFrom: replaced });
+  const written = emit(result, file, ctx, { fallback: opts.out ? undefined : 'pages', pages, modeFrom: replaced, open: config.values.open });
   if (!written) return 1;
   if (opts.out && !extname(file)) print('! -o names a file without an extension; use .html for an HTML page');
   // Delete the earlier attempt only now: a render that fails above keeps it.
@@ -389,6 +395,12 @@ async function cmdRender(src, opts, ctx, baseDir, from) {
   const held = !opts.open && hasRetryWarnings(result) && shouldOpen(opts, ctx.env, config.values);
   if (held) print(`  Not opened because of the warnings; to render again, add --replace ${written}`);
   return finish(written, held ? { ...opts, 'no-open': true } : opts, config, ctx);
+}
+
+function fixPageDraft(src, defaults, style, ctx, previousLanguage, range) {
+  const { source, fixes } = autofixPageDraft(src, { defaults, style, choices: { theme: ctx.themes.choices('page') }, previousLanguage, range });
+  for (const fix of fixes) ctx.print(`fixed: L${fix.line} ${fix.before} → ${fix.after}`);
+  return source;
 }
 
 // The new-version button for the page, from the version the background check last saw (src/update.js).
@@ -608,9 +620,9 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
     fail(`✗ Cannot read the new panel draft: ${e.message}`);
     return 2;
   }
-  let patched;
+  let patched, range;
   try {
-    patched = replacePanel(source, opts.panel, replacement);
+    patched = replacePanel(source, opts.panel, replacement, (lines) => { range = lines; });
   } catch (e) {
     if (!(e instanceof PatchError)) return reportError(e, fail);
     fail(`✗ ${e.message}`);
@@ -649,7 +661,8 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
       // Video pages also keep the original page's theme, mode and STE strictness (e.g. 3b1b / --style off); this command's arguments win.
       result = await buildVideo(patched, voice, { ...opts, theme: overrides.theme, mode: overrides.mode, style: overrides.style, previousLanguage: page.lang }, config, ctx);
     } else {
-      result = renderDoc(patched, overrides, { theme, mode, style }, { themes: ctx.themes, previousLanguage: page.lang, baseDir: cwd, codeDir: cwd, knownImages: readEmbeddedImages(html), knownCode: readEmbeddedCode(html), update: updateFor(config, ctx), closeAfter: config.values.close_after_reply, commentsOpen: config.values.comments_open, colophon: config.values.colophon, scale: page.scale });
+      const fixed = fixPageDraft(patched, { theme, mode, style }, overrides.style, ctx, page.lang, range);
+      result = renderDoc(fixed, overrides, { theme, mode, style }, { themes: ctx.themes, previousLanguage: page.lang, baseDir: cwd, codeDir: cwd, knownImages: readEmbeddedImages(html), knownCode: readEmbeddedCode(html), update: updateFor(config, ctx), closeAfter: config.values.close_after_reply, commentsOpen: config.values.comments_open, colophon: config.values.colophon, scale: page.scale });
     }
   } catch (e) {
     if (e instanceof TtsError) {
@@ -658,7 +671,7 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
     }
     return reportError(e, fail);
   }
-  if (!emit(result, file, ctx, { note: video ? ' (an MP4 or WebM with the same name is not updated; run am video --mp4 or --webm again if you need it)' : '', inPlace: true, pages })) return 1;
+  if (!emit(result, file, ctx, { note: video ? ' (an MP4 or WebM with the same name is not updated; run am video --mp4 or --webm again if you need it)' : '', inPlace: true, pages, open: config.values.open })) return 1;
   return finish(file, opts, config, ctx);
 }
 
@@ -720,7 +733,7 @@ async function cmdVideo(src, opts, ctx, from) {
   }
   file ??= outputPath('videos', nameSource(result.meta), opts, ctx);
   if (!file) return 2;
-  const written = emit(result, file, ctx, { fallback: opts.out ? undefined : 'videos' });
+  const written = emit(result, file, ctx, { fallback: opts.out ? undefined : 'videos', open: config.values.open });
   if (!written) return 1;
   if (opts.out && !extname(file)) print('! -o names a file without an extension; use .html for an HTML page');
   keepDraft(result, src, from, ctx);
@@ -938,8 +951,8 @@ function removeEarlier(file, { fail }) {
 
 // Write the page, print the path, a one-line summary (note follows the summary) and writing warnings. Shared by render / video / patch.
 // Returns the path written, or null when the page could not be written (see savePage).
-function emit(result, file, ctx, { note = '', fallback, inPlace, pages, modeFrom } = {}) {
-  const { print, env } = ctx;
+function emit(result, file, ctx, { note = '', fallback, inPlace, pages, modeFrom, open } = {}) {
+  const { print, env, io } = ctx;
   const saved = savePage(result.html, file, { fallback, inPlace, pages, modeFrom }, ctx);
   if (!saved) return null;
   print(`✓ ${saved.file}`);
@@ -947,6 +960,7 @@ function emit(result, file, ctx, { note = '', fallback, inPlace, pages, modeFrom
   // With am serve running, a page inside the data directory also gets an http link.
   const link = serveLink(amHome(env), saved.file, pages);
   if (link) print(`  link: ${link}`);
+  replyLines(saved.file, link, { env, scriptPath: io.scriptPath, open }).forEach(print);
   print(`  ${summaryLine(result)}${note}`);
   // The code the page now holds, so the user can check it before sharing the page.
   if (result.stats.code?.length) print(`  code embedded from: ${result.stats.code.join(', ')}`);

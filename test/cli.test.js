@@ -142,7 +142,7 @@ test('cli render: default page names are ASCII and at most 24 characters from th
 test('cli render: file: in the front matter names the page and the saved draft, under the same ASCII rule', async () => {
   const { home, env } = freshHome();
   const render = async (front, args = []) => {
-    const r = await run(['render', '-', '--no-open', ...args], { stdin: `---\n${front}\n---\n## A one\nUtilize the tool.\n`, env });
+    const r = await run(['render', '-', '--no-open', ...args], { stdin: `---\n${front}\n---\n## A one\nCommence the test.\n`, env });
     assert.equal(r.code, 0, r.err);
     return { page: basename(r.out.match(/^✓ (.+\.html)$/m)[1]), draft: basename(r.out.match(/^ {2}draft: (.+)$/m)?.[1] ?? '') };
   };
@@ -326,10 +326,10 @@ test('cli render: duplicate explicit panel IDs fail with the second line and a f
 });
 
 test('cli render: style 80 prints warnings and still renders; strict refuses to render', async () => {
-  const bad = '## A\nUtilize the tool.';
+  const bad = '## A\nCommence the test.';
   const soft = await run(['render', '-'], { stdin: bad });
   assert.equal(soft.code, 0);
-  assert.match(soft.out, /STE 1 warning[\s\S]*L2 \[word\] not recommended: "Utilize" → use/);
+  assert.match(soft.out, /STE 1 warning[\s\S]*L2 \[word\] not recommended: "Commence" → start/);
 
   const before = readdirSync(join(dir, 'pages')).length;
   const strict = await run(['render', '-', '--style', 'strict'], { stdin: bad });
@@ -357,7 +357,7 @@ function retrying(t) {
   return { home, call, opened };
 }
 
-const WARNED = '---\ntitle: Retry\n---\n## A\nUtilize the tool.\n';
+const WARNED = '---\ntitle: Retry\n---\n## A\nCommence the test.\n';
 const FIXED = '---\ntitle: Retry\n---\n## A\nUse the tool.\n';
 
 test('cli render: a page with warnings goes to pages/ but does not open; --open still opens it', async (t) => {
@@ -437,14 +437,20 @@ test('cli list / help', async () => {
   assert.equal((await run(['help', 'nope'])).code, 2);
 });
 
-test('cli: usage, list, config and every help topic print English only', async () => {
+test('cli: usage, list, config and help use English except the literal Chinese autofix example', async () => {
   const { COMPONENTS } = await import('../src/components/index.js');
   const topics = [...COMPONENTS.keys(), 'html', 'svg', 'format', 'image', 'video', 'export', 'patch'];
   const runs = [[], ['list'], ['config'], ...topics.map((t) => ['help', t])];
   for (const args of runs) {
     const r = await run(args, { env: { AM_NO_OPEN: '1' } });
     assert.equal(r.code, 0, r.err);
-    assert.doesNotMatch(r.out + r.err, /[\p{Script=Han}，。：；（）]/u, `am ${args.join(' ')}`);
+    let output = r.out + r.err;
+    if (args[0] === 'help' && args[1] === 'format') {
+      // The exact Chinese input and output are data, not translated instructions. Every other character still goes through the check.
+      assert.match(output, /进行优化 → 优化 \(Chinese\)/);
+      output = output.replace('进行优化 → 优化 (Chinese)', '');
+    }
+    assert.doesNotMatch(output, /[\p{Script=Han}，。：；（）]/u, `am ${args.join(' ')}`);
   }
 });
 
@@ -915,7 +921,7 @@ test('cli render: a failed stdin draft is saved verbatim under drafts/ and its p
 
 test('cli render: a saved stdin draft name follows the same ASCII rule as a page', async () => {
   const { home, env } = freshHome();
-  const r = await run(['render', '-'], { stdin: '---\ntitle: 更新评估\n---\n## A\nUtilize the tool.\n', env });
+  const r = await run(['render', '-'], { stdin: '---\ntitle: 更新评估\n---\n## A\nCommence the test.\n', env });
   assert.equal(r.code, 0);
   const path = r.out.match(/^ {2}draft: (.+)$/m)[1];
   assert.equal(dirname(path), join(home, 'drafts'));
@@ -928,7 +934,7 @@ test('cli render: a saved stdin draft takes file: only from the front matter, as
     const r = await run(['render', '-'], { stdin, env });
     return basename((r.out + r.err).match(/^ {2}draft: (.+)$/m)[1]);
   };
-  const body = '## A\nUtilize the tool.\n';
+  const body = '## A\nCommence the test.\n';
   assert.match(await saved(`---\ntitle: Body Case\n---\nfile: secret-report\n${body}`), /^body-case-\d{8}-\d{6}\.md$/, 'a file: line in the body');
   assert.match(await saved(`---\ntitle: Blank Case\nfile:\nsubtitle: next-line\n---\n${body}`), /^blank-case-\d{8}-\d{6}\.md$/, 'an empty file:');
   assert.match(await saved(`---\ntitle: T\nfile: my-topic # note\n---\n${body}`), /^my-topic-\d{8}-\d{6}\.md$/, 'a trailing comment');
@@ -937,7 +943,7 @@ test('cli render: a saved stdin draft takes file: only from the front matter, as
 
 test('cli render: a strict STE failure and a fatal parse error with a line keep the stdin draft too', async () => {
   const { home, env } = freshHome();
-  const strict = await run(['render', '-', '--style', 'strict'], { stdin: '## A\nUtilize the tool.', env });
+  const strict = await run(['render', '-', '--style', 'strict'], { stdin: '## A\nCommence the test.', env });
   assert.equal(strict.code, 1);
   assert.match(strict.err, /^ {2}draft: /m);
   const fatal = await run(['render', '-'], { stdin: '## A\n```flow\nA -> B', env });
@@ -969,7 +975,7 @@ test('cli render: a draft in drafts/ is deleted once it renders with no warnings
 
   const draft = join(home, 'drafts', 'x-20260101-000000.md');
   mkdirSync(join(home, 'drafts'), { recursive: true });
-  writeFileSync(draft, '## A\nUtilize the tool.');
+  writeFileSync(draft, '## A\nCommence the test.');
   const warned = await run(['render', draft], { env });
   assert.equal(warned.code, 0);
   assert.ok(existsSync(draft), 'warnings keep the draft');
@@ -981,7 +987,7 @@ test('cli render: a draft in drafts/ is deleted once it renders with no warnings
 
 test('cli render: a stdin draft with STE warnings is saved and the page is still written', async () => {
   const { home, env } = freshHome();
-  const src = '## A\nUtilize the tool.';
+  const src = '## A\nCommence the test.';
   const r = await run(['render', '-'], { stdin: src, env });
   assert.equal(r.code, 0);
   assert.match(r.out, /STE 1 warning/);
@@ -1001,7 +1007,7 @@ test('cli render: a draft that cannot be saved does not fail a render that wrote
   let r;
   try {
     writeFileSync(tempHome(), 'a file where the temporary folder goes');
-    r = await run(['render', '-'], { stdin: '## A\nUtilize the tool.', env });
+    r = await run(['render', '-'], { stdin: '## A\nCommence the test.', env });
   } finally {
     for (const [k, v] of Object.entries(saved)) {
       if (v === undefined) delete process.env[k];

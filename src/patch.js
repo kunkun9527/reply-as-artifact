@@ -47,7 +47,7 @@ function asSinglePanelMarkdown(replacement) {
   return { text, looksLikeHeading };
 }
 
-export function replacePanel(source, query, replacement) {
+export function replacePanel(source, query, replacement, onReplace) {
   const doc = parseDoc(source);
   const panel = findPanel(doc, query);
   const idx = doc.panels.indexOf(panel);
@@ -58,5 +58,6 @@ export function replacePanel(source, query, replacement) {
   const { text, looksLikeHeading } = asSinglePanelMarkdown(replacement);
   const section = looksLikeHeading ? text : `${lines[start]}\n${text.replace(/^\n+/, '')}`;
   const newLines = section.replace(/\n$/, '').split('\n');
+  onReplace?.({ first: start + 1, last: start + newLines.length });
   return [...lines.slice(0, start), ...newLines, ...lines.slice(end)].join('\n');
 }
