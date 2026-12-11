@@ -254,13 +254,13 @@ test('e2e scale: the buttons are visible, step the text and drawing, and stop at
   assert.ok(start.downWidth > 0 && start.upWidth > 0, 'both buttons take room in the toolbar');
   assert.equal(start.scale, 1);
   assert.equal(start.inline, '', 'a page with no stored choice gets no inline --am-scale');
-  assert.ok(Math.abs(start.body - 14) < 0.01, `body text starts at 14px, got ${start.body}`);
+  assert.ok(Math.abs(start.body - 15) < 0.01, `body text starts at 15px, got ${start.body}`);
   assert.equal(start.svgWidth, Math.ceil(start.vbWidth), 'the drawing box starts at its viewBox size');
 
   await click('scale-up');
   const one = await state();
   assert.ok(Math.abs(one.scale - 1.05) < 1e-9, `one click is one step, got ${one.scale}`);
-  assert.ok(Math.abs(one.body - 14.7) < 0.01, `body text follows to 14.7px, got ${one.body}`);
+  assert.ok(Math.abs(one.body - 15.75) < 0.01, `body text follows to 15.75px, got ${one.body}`);
   assert.equal(one.svgWidth, Math.ceil(one.vbWidth * 1.05), 'the drawing width is ceil(viewBox × scale)');
   assert.equal(one.svgHeight, Math.ceil(one.vbHeight * 1.05), 'the drawing height is ceil(viewBox × scale)');
 
@@ -357,7 +357,7 @@ test('e2e scale: a reload restores the reader\'s stored choice', { skip: SKIP, t
   await open(DESKTOP);
   const restored = await state();
   assert.ok(Math.abs(restored.scale - 1.1) < 1e-9, `the reload keeps 1.1, got ${restored.scale}`);
-  assert.ok(Math.abs(restored.body - 15.4) < 0.01, `the restored page text is 15.4px, got ${restored.body}`);
+  assert.ok(Math.abs(restored.body - 16.5) < 0.01, `the restored page text is 16.5px, got ${restored.body}`);
   assert.equal(restored.svgWidth, Math.ceil(restored.vbWidth * 1.1), 'the restored drawing box also follows the stored scale');
 });
 

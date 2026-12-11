@@ -22,8 +22,8 @@ html[data-mode="dark"] {
 .am-ch-s5 { fill: var(--series-5, var(--am-ch-5)); }
 .am-ch-s6 { fill: var(--series-6, var(--am-ch-6)); }
 /* A highlighted row of a single series takes the accent color; in a chart with a highlight the other rows are gray (a line is never gray). */
-.am-ch-hi { fill: var(--accent, #1d5fbf); }
-.am-ch-row.is-dim .am-ch-bar, .am-ch-row.is-dim .am-ch-slice, .am-ch-row.is-dim .am-ch-sw { fill: var(--line-2, #d6dae1); fill: color-mix(in oklch, var(--ink-3, #8b929e) 40%, var(--paper, #ffffff)); }
+.am-ch-hi { fill: var(--am-chart-highlight, var(--accent, #1d5fbf)); }
+.am-ch-row.is-dim .am-ch-bar, .am-ch-row.is-dim .am-ch-slice, .am-ch-row.is-dim .am-ch-sw { fill: var(--line-2, #d6dae1); fill: var(--am-chart-dim, color-mix(in oklch, var(--ink-3, #8b929e) 40%, var(--paper, #ffffff))); }
 
 /* A line: a stroke in the series color, a dot on each point; the dot has an outline in the paper color where lines cross. A pie slice has
    the same outline, which is the gap between slices. */

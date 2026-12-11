@@ -70,11 +70,13 @@ before(async () => {
   if (SKIP) return;
   tmp = mkdtempSync(join(tmpdir(), 'am-outline-'));
   const drafts = {
-    right: draft(''),
-    left: draft('outline: left\n'),
+    right: draft('theme: paper\n'),
+    claude: draft(''),
+    claudeRight: draft('outline: right\n'),
+    left: draft('theme: paper\noutline: left\n'),
     // lang: he only sets the direction and labels; the content stays English so the test reads its own ids
-    rtlRight: draft('lang: he\n'),
-    rtlLeft: draft('lang: he\noutline: left\n'),
+    rtlRight: draft('theme: paper\nlang: he\n'),
+    rtlLeft: draft('theme: paper\nlang: he\noutline: left\n'),
   };
   for (const [name, src] of Object.entries(drafts)) {
     writeFileSync(join(tmp, `${name}.md`), src);
@@ -269,4 +271,17 @@ test('outline: on a phone the body starts right after the head and the rail cove
     assert.ok(name === 'right' ? rail.left >= body.right : rail.right <= body.left, `${name}: the rail does not overlap the body`);
     assert.ok(await evaluate('document.documentElement.scrollWidth <= 390'), `${name}: no sideways scroll`);
   }
+});
+
+test('Claude: a wide document has a persistent start-side table of contents unless the draft puts it on the end', { skip: SKIP }, async () => {
+  await open('claude', 1440);
+  const body = await rect('.am-doc-body');
+  const contents = await rect('.am-contents');
+  assert.ok(contents.right < body.left);
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".am-toc")).position'), 'sticky');
+  assert.equal(await evaluate('document.querySelector(".am-contents a[aria-current=true]").getAttribute("href")'), '#panel-A');
+  await open('claudeRight', 1440);
+  assert.ok((await rect('.am-contents')).left > (await rect('.am-doc-body')).right);
+  await open('claude', 800);
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".am-contents")).display'), 'none');
 });

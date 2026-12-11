@@ -134,10 +134,10 @@ test('render: a status word may be followed by inline HTML; only a leading word 
   assert.equal(html.match(/am-status--/g).length, 4);
 });
 
-test('render: html fences embed as is; unknown languages become escaped code blocks', () => {
+test('render: html fences embed as is; a code fence becomes escaped code', () => {
   const { html } = renderDoc(SRC);
   assert.match(html, /<div class="raw-x">raw<\/div>/);
-  assert.match(html, /<pre class="am-code"><code data-lang="python"><span class="am-ln">print\(&quot;&lt;x&gt;&quot;\)<\/span><\/code><\/pre>/);
+  assert.match(html, /<pre class="am-code"><code data-lang="python"><span class="am-ln"><i data-am-syntax="function">print<\/i>\(<i data-am-syntax="string">&quot;&lt;x&gt;&quot;<\/i>\)<\/span><\/code><\/pre>/);
 });
 
 test('render: the escaped source is embedded in a hidden textarea and reads back unchanged', () => {

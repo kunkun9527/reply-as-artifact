@@ -516,6 +516,7 @@ am export page.html --pdf page.pdf --png out/
 | 面板 | `.am-panel`、`.am-panel--bare`、`.am-panel-head`、`.am-panel-head h2`、`.am-panel-id`、`.am-panel-meta`、`.am-panel-body` |
 | 内容 | `.am-md`、`.am-callout`、`.am-callout--ok`、`.am-callout--warn`、`.am-callout--err`、`.am-callout-title`、`.am-kv` |
 | 绘图框 | `.am-frame`、`.am-ruler` |
+| 页面布局与控件 | `.am-sheet`, `.am-doc`, `.am-toc`, `.am-outline`, `.am-contents`, `.am-eyebrow`, `.am-codeblock`, `.am-code`, `.am-code-head`, `.am-table-wrap`, `.am-btn`, `.am-pick` |
 | 评论按钮 | `.am-comment-btn`、`.am-comment-btn--on` |
 
 ### 图表变量

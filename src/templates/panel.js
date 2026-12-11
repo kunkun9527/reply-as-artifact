@@ -25,7 +25,7 @@ ${head}<div class="am-panel-body">${panel.html}</div>
 </section>`;
 }
 
-const RESERVED = new Set(['template', 'theme', 'style', 'mode', 'cols', 'title', 'subtitle', 'lang', 'outline', 'file']);
+const RESERVED = new Set(['template', 'theme', 'style', 'mode', 'cols', 'title', 'subtitle', 'lang', 'outline', 'file', 'eyebrow']);
 
 // language: the page language. Its metaKeys name common keys in the page language (author in Hebrew). On a right-to-left page the value
 // sits in its own <bdi>, so a key and a value of different directions do not run together ("date7.10.2026").
@@ -38,7 +38,8 @@ export function headHtml(meta, introHtml, language = {}) {
   const metaRow = extras.length
     ? `<div class="am-head-meta">${extras.map(([k, v]) => `<span><b>${esc(names[k.toLowerCase()] ?? k)}</b>${value(v)}</span>`).join('')}</div>`
     : '';
+  const eyebrow = meta.eyebrow ? `<p class="am-eyebrow">${value(meta.eyebrow)}</p>` : '';
   const sub = meta.subtitle ? `<p class="am-sub">${esc(meta.subtitle)}</p>` : '';
   const intro = introHtml ? `<div class="am-intro am-md">${introHtml}</div>` : '';
-  return `<header class="am-head"><h1>${esc(meta.title || 'Untitled')}</h1>${sub}${metaRow}${intro}</header>`;
+  return `<header class="am-head">${eyebrow}<h1>${esc(meta.title || 'Untitled')}</h1>${sub}${metaRow}${intro}</header>`;
 }

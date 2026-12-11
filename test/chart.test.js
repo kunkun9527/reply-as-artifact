@@ -265,7 +265,7 @@ test('chart bar: * highlights a row; the other rows are muted', () => {
 
 test('chart.css: the rows next to a highlight are gray, not translucent, and the data table triangle points down when open in both directions', () => {
   const rule = CHART_CSS.match(/\.am-ch-row\.is-dim \.am-ch-bar, \.am-ch-row\.is-dim \.am-ch-slice, \.am-ch-row\.is-dim \.am-ch-sw \{([^}]*)\}/)[1];
-  assert.match(rule, /fill: var\(--line-2, #d6dae1\); fill: color-mix\(in oklch, var\(--ink-3, #8b929e\) 40%, var\(--paper, #ffffff\)\);/, 'a fallback first, then the mix');
+  assert.match(rule, /fill: var\(--line-2, #d6dae1\); fill: var\(--am-chart-dim, color-mix\(in oklch, var\(--ink-3, #8b929e\) 40%, var\(--paper, #ffffff\)\)\);/, 'a fallback first, then the mix');
   assert.doesNotMatch(rule, /opacity/);
   assert.match(CHART_CSS, /\.am-ch-data\[open\] summary::before \{ transform: rotate\(90deg\); \}/);
   assert.match(CHART_CSS, /html\[dir="rtl"\] \.am-ch-data\[open\] summary::before \{ transform: rotate\(-90deg\); \}/);

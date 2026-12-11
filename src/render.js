@@ -88,7 +88,7 @@ export function renderDoc(source, overrides = {}, defaults = {}, { themes = BUIL
     ? levels.map((level) => ({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === undefined ? {} : { meta: level.attrs.meta }, parent: level.parent, html: renderLevel(level, ctx, host, draftError) }))
     : doc.panels.map((p) => ({ ...p, html: renderPanel(p.blocks, ctx, host) }));
   raiseAll(errors);
-  const page = TEMPLATES[doc.meta.template]({ meta: doc.meta, introHtml, panels, ui, language });
+  const page = TEMPLATES[doc.meta.template]({ meta: doc.meta, introHtml, panels, ui, language, explicitOutline: Boolean(frontmatterLine(source, 'outline')) });
   // A right-to-left page isolates each run of text with no right-to-left letter as left to right (src/bidi.js).
   const body = language.dir === 'rtl' ? isolateLtrRuns(page) : page;
   const html = shell({ meta: doc.meta, language, body, source, embedded: themes.embedFor(doc.meta.theme, 'page'), update, closeAfter, commentsOpen, colophon, scale });
@@ -217,7 +217,7 @@ function renderFence(block, ctx) {
 // A fence that is not a component is code. In a video the block has no copy button.
 function codeBlock(block, ctx) {
   try {
-    const { html, file, warnings } = renderCode(block, { ...ctx.code, ui: ctx.ui, copy: !ctx.video });
+    const { html, file, warnings } = renderCode(block, { ...ctx.code, ui: ctx.ui, copy: !ctx.video, syntax: !ctx.video });
     if (file && ctx.stats.code) ctx.stats.code.push(file);
     if (ctx.stats.codeWarnings) ctx.stats.codeWarnings.push(...warnings.map((w) => ({ line: block.line, ...w })));
     return html;

@@ -8,6 +8,7 @@ import { basename, extname, isAbsolute, relative, resolve, sep } from 'node:path
 import { parseAttrs } from './parse.js';
 import { esc } from './svg/text.js';
 import { unescapeHtml } from './page.js';
+import { colorCode } from './code-syntax.js';
 import { parseDiff, diffRowsHtml, DiffError, DIFF_EXAMPLE } from './diff.js';
 
 export const MAX_CODE_LINES = 200;
@@ -131,14 +132,14 @@ const LINE_SPAN = /<span class="am-ln[^"]*"[^>]*>([\s\S]*?)<\/span>/g;
 export function readEmbeddedCode(html) {
   return new Map([...String(html).matchAll(EMBEDDED_BLOCK)].map(([, src, lines = '', inner]) => [
     `${unescapeHtml(src)}#${lines}`,
-    [...inner.matchAll(LINE_SPAN)].map((m) => unescapeHtml(m[1])),
+    [...inner.matchAll(LINE_SPAN)].map((m) => unescapeHtml(m[1].replace(/<i data-am-syntax="(?:comment|string|number|keyword|function)">([\s\S]*?)<\/i>/g, '$1'))),
   ]));
 }
 
 // block: { lang, args, text, linked }. code: { baseDir, known } where relative src paths are read and the fallback for moved files.
 // Returns { html, file, warnings } where file names the embedded slice ("path:18-30"), or is null, and warnings are
 // [{ rule, message }] for a long block or a diff hunk that does not add up (the page is still written).
-export function renderCode({ lang, args, text, linked = false }, { baseDir = process.cwd(), known = new Map(), ui = {}, copy = true } = {}) {
+export function renderCode({ lang, args, text, linked = false }, { baseDir = process.cwd(), known = new Map(), ui = {}, copy = true, syntax = false } = {}) {
   const isDiff = lang === 'diff';
   const opts = parseCodeArgs(args, isDiff);
   if (isDiff && opts.src) throw new CodeError('a diff block takes the diff you paste; src= is not supported for it yet, so paste the diff into the block', 0, DIFF_EXAMPLE);
@@ -176,9 +177,10 @@ export function renderCode({ lang, args, text, linked = false }, { baseDir = pro
   const numbered = Boolean(opts.src || opts.start || linked);
   const where = opts.src ? `${opts.src}${range ? `:${range.from === range.to ? range.from : `${range.from}-${range.to}`}` : ''}` : '';
   const title = opts.title ?? where;
-  const lines = body.map((l, i) => {
+  const formatted = syntax ? colorCode(body, shownLang) : body.map(esc);
+  const lines = formatted.map((l, i) => {
     const n = first + i;
-    return `<span class="am-ln${hl.has(n) ? ' am-ln--hl' : ''}"${numbered ? ` data-n="${n}"` : ''}>${esc(l)}</span>`;
+    return `<span class="am-ln${hl.has(n) ? ' am-ln--hl' : ''}"${numbered ? ` data-n="${n}"` : ''}>${l}</span>`;
   }).join('');
   const source = opts.src ? ` data-am-src="${esc(opts.src)}"${opts.lines ? ` data-am-lines="${esc(opts.lines)}"` : ''}` : '';
   const head = `<figcaption class="am-code-head"><span class="am-code-title"${opts.title && where ? ` title="${esc(where)}"` : ''}>${esc(title)}</span>${shownLang ? `<span class="am-code-lang">${esc(shownLang)}</span>` : ''}${copyButton}</figcaption>`;

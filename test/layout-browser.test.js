@@ -256,6 +256,7 @@ ${fillerEn('B', 2)}
   'style-in-column.en': `---
 title: Style in a stacked panel
 lang: en
+theme: blueprint
 ---
 ## A chart
 \`\`\`chart bar horizontal
@@ -595,11 +596,13 @@ test('e2e: sheet pages lay out as justified rows at 1440 px, and a re-layout aft
     const m = await measure();
     assertJustified(p.name, DESKTOP, m, p.ids);
     // Time a forced resize: the script waits for the resize to settle, then plans and applies the new layout.
+    // A Claude sheet is capped at 1180px: both usual desktop widths would be on the same side of its cap.
+    const nextWidth = (await evaluate("document.documentElement.dataset.theme")) === 'claude' ? 1160 : DESKTOP - 120;
     const t0 = Date.now();
-    await setWidth(DESKTOP - 120);
+    await setWidth(nextWidth);
     await waitFor(`document.querySelector('.am-grid').clientWidth !== ${m.width} && ${SETTLED}`, `${p.name} to re-lay out`);
     const took = Date.now() - t0 - RESIZE_DELAY_MS;
-    assertJustified(p.name, DESKTOP - 120, await measure(), p.ids);
+    assertJustified(p.name, nextWidth, await measure(), p.ids);
     assert.ok(took < BUDGET_MS, `${p.name}: re-layout took about ${took} ms (budget ${BUDGET_MS} ms)`);
     console.log(`  re-layout ${p.name}: about ${took} ms, ${m.rows.length} rows, ${m.order.length} panels`);
   }
@@ -666,7 +669,7 @@ test('e2e: scale 1.25 grows page text, keeps the toolbar fixed, and no panel ove
       th: getComputedStyle(document.querySelector('.am-md th')).fontSize,
       toolbar: getComputedStyle(document.querySelector('.am-toolbar .am-btn')).fontSize,
     }))()`);
-    assert.equal(fonts.body, '17.5px', `body text at ${width}px`);
+    assert.equal(fonts.body, '18.75px', `body text at ${width}px`);
     assert.equal(fonts.th, '13.75px', `th at ${width}px`);
     assert.equal(fonts.toolbar, '12px', `toolbar button at ${width}px`);
     const diagram = await evaluate(`(() => {

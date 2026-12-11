@@ -6,6 +6,7 @@
   if (!box) return;
   const sum = box.querySelector('summary');
   const links = Array.from(box.querySelectorAll('.am-outline-list a'));
+  const persistentLinks = Array.from(nav.querySelectorAll('.am-contents a'));
   const ticks = Array.from(box.querySelectorAll('.am-tick'));
   const LIST_W = 240; // keep in step with .am-outline-list in src/themes/base.css
   const EDGE = 10; // the 6px gap to the rail plus a margin to the viewport edge
@@ -32,7 +33,7 @@
   const mark = (id) => {
     current = id;
     ticks.forEach((t) => t.classList.toggle('is-current', t.dataset.id === id));
-    links.forEach((a) => {
+    [...links, ...persistentLinks].forEach((a) => {
       if (a.getAttribute('href') === `#panel-${id}`) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     });
