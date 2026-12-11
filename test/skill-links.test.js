@@ -1,35 +1,36 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import { replyLines } from '../src/reply.js';
 
 const skill = readFileSync(new URL('../skills/answer-me-with-html/SKILL.md', import.meta.url), 'utf8');
-const reply = skill.slice(skill.indexOf('5. Reply in the terminal'), skill.indexOf('\nWhen a page already exists'));
-const lines = reply.split('\n');
+const reply = skill.split('\n5. Before replying')[1]?.split('\n\n')[0] ?? '';
 
 test('page links: a served URL takes priority over host-specific local links', () => {
-  const served = lines.findIndex((line) => line.includes('If the render output has a `link:` line'));
-  const harness = lines.findIndex((line) => line.includes('Otherwise, in DeepSeek Harness'));
-  const fallback = lines.findIndex((line) => line.includes('In other hosts'));
-  assert.ok(served >= 0 && harness > served && fallback > harness, 'choose the served URL before either local-link branch');
-  assert.match(lines[served], /skip.*local.*links/);
+  const link = 'http://127.0.0.1:8765/p/test/page.html';
+  for (const env of [{ DSH_PROFILE: 'test' }, { CODEX_THREAD_ID: 'test' }, {}]) {
+    assert.equal(replyLines('/abs/path.html', link, { env })[0], `reply: [${link}](${link})`);
+  }
+  assert.match(reply, /link printed on `reply:` on the last line/);
+  assert.match(reply, /Copy the link verbatim/);
 });
 
-test('page links: Harness examples link directly to Windows and POSIX absolute paths', () => {
-  const rule = lines.find((line) => line.includes('Otherwise, in DeepSeek Harness')) ?? '';
-  const targets = [...rule.matchAll(/\[[^\]]+\]\(<([^>]+)>\)/g)].map((match) => match[1]);
-  assert.ok(targets.some((path) => /^[A-Z]:\//i.test(path)), 'include a Windows absolute-path link');
-  assert.ok(targets.some((path) => path.startsWith('/')), 'include a POSIX absolute-path link');
-  for (const path of targets) {
-    assert.doesNotMatch(path, /file:|\\/i, 'Harness destinations use paths with forward slashes');
+test('page links: Harness links directly to Windows and POSIX absolute paths', () => {
+  for (const [file, path] of [['C:\\Users\\Name\\My Pages\\page.html', 'C:/Users/Name/My Pages/page.html'], ['/abs/path.html', '/abs/path.html']]) {
+    assert.equal(replyLines(file, null, { env: { DSH_PROFILE: 'test' } })[0], `reply: [${path}](<${path}>)`);
   }
-  assert.match(rule, /Document Preview/);
 });
 
 test('page links: other hosts retain file URLs and Harness retains its present card', () => {
-  const fallback = lines.find((line) => line.includes('In other hosts')) ?? '';
-  assert.match(fallback, /\[file:\/\/\/abs\/path\.html\]\(file:\/\/\/abs\/path\.html\)/);
-  assert.match(fallback, /Codex, Antigravity/);
-  const present = lines.find((line) => line.includes('`present` tool')) ?? '';
-  assert.match(present, /absolute path.*before you reply/);
-  assert.match(present, /Still end the reply with the link/);
+  const local = resolve('/am-fixture/path.html');
+  const fallback = pathToFileURL(local).href;
+  for (const env of [{}, { CODEX_THREAD_ID: 'test' }]) {
+    assert.deepEqual(replyLines(local, null, { env }), [`reply: [${fallback}](${fallback})`]);
+  }
+  const lines = replyLines('/abs/path.html', null, { env: { DSH_PROFILE: 'test' } });
+  assert.equal(lines[0], 'reply: [/abs/path.html](</abs/path.html>)');
+  assert.match(lines[1], /^next: .*present with the absolute page path "\/abs\/path\.html" before replying\./);
+  assert.match(reply, /follow any `next:` line if the named tool is available/);
 });

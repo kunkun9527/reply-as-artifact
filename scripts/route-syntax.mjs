@@ -12,7 +12,7 @@ export const routeComponents = Object.freeze({
   report: 'stats chart limits tableOptions tasks timeline',
   plan: 'changes er class api diff tasks',
 });
-const routes = { ...routeComponents, core, all: 'flow state er class api sequence tree timeline limits chart annot kv callout ask table stats tasks fold tabs compare review image quote steps changes diff code' };
+const routes = { ...routeComponents, core };
 export const skillDocs = [
   new URL('../skills/answer-me-with-html/SKILL.md', import.meta.url),
   ...Object.keys(routeComponents).map((name) => new URL(`../skills/answer-me-with-html/references/routes/${name}.md`, import.meta.url)),

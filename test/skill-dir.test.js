@@ -8,7 +8,8 @@ const SKILL = 'skills/answer-me-with-html';
 const read = (p) => readFileSync(`${ROOT}/${p}`, 'utf8');
 const skillFiles = () => [
   `${SKILL}/SKILL.md`,
-  ...readdirSync(`${ROOT}/${SKILL}/references`).map((f) => `${SKILL}/references/${f}`),
+  ...readdirSync(`${ROOT}/${SKILL}/references`, { recursive: true })
+    .filter((entry) => entry.endsWith('.md')).map((f) => `${SKILL}/references/${f}`),
 ];
 const skill = read(`${SKILL}/SKILL.md`);
 
@@ -27,7 +28,9 @@ test('skill dir: no file defines a path variable that has to outlive one call', 
 });
 
 test('skill dir: every command spells out the host variable instead of a relative path', () => {
-  let commands = 0;
+  const alias = skill.split('\n').find((line) => line.startsWith('`am` means '));
+  assert.ok(alias?.includes('node "${CLAUDE_SKILL_DIR}/scripts/am.mjs"'), 'the command definition uses the full skill path');
+  let commands = 1; // The main command is now defined inline, not in a code fence.
   for (const file of skillFiles()) {
     for (const line of read(file).split('\n')) {
       if (!/^\s*node\s/.test(line)) continue;
@@ -40,11 +43,12 @@ test('skill dir: every command spells out the host variable instead of a relativ
 });
 
 test('skill dir: the other-host rule is firm, comes before the first command, and is checked once', () => {
-  const rule = skill.indexOf('in place of `${CLAUDE_SKILL_DIR}`');
+  const rule = skill.indexOf('On other hosts, before the first command');
   assert.ok(rule > 0, 'the rule for hosts that do not substitute the token is missing');
   assert.match(skill, /test -f "<that directory>\/scripts\/am\.mjs"/,
     'the rule has to give the one check that proves the directory is this skill\'s, quoted so a path with a space works');
-  assert.match(skill, /keeps no variable from one call to the next/,
+  assert.match(skill, /Do not put the path in a shell variable/);
+  assert.match(skill, /later Bash calls and file reads do not share it/,
     'the rule has to say why a variable cannot carry the path, or an agent will define one anyway');
   const firstCommand = skill.search(/^\s*node\s+\S+\s+(render|patch|video)\b/m);
   assert.ok(firstCommand > rule, 'a command comes before the rule that tells other hosts how to run it');

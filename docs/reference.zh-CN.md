@@ -577,6 +577,14 @@ am theme remove <name>         # 删除一个主题文件
 - 输出里只有主题名和版本号。主题库里的标签和描述是给网站看的，命令不会打印，所以主题库里的文字进不了 agent 的上下文。
 - 0.5.3 之前的版本没有 `am theme add`：按主题库页面上的方式手动保存文件（`curl` 或 PowerShell）。
 
+## Skill 路线指南与渲染输出
+
+安装后的 skill 先读核心 `SKILL.md`，再按回答选一条路线：原理解释、方案对比、审查诊断、数据汇报、计划重构或代码库。回答横跨两类时最多读两份。路线没有列出的组件写法用 `am help <组件>` 查。读者贴回页面回复时，skill 按 `references/reply.md` 处理。
+
+`am render` 会自动修正只有一种正确写法的问题，每处打印 `fixed: L<行号> <原文> → <新文>`。页面保存修正后的草稿。完整清单见 `am help format`。需要判断的错误和警告仍会给出修改建议。
+
+写入页面后，CLI 打印 `✓` 和 `reply:`。把 `reply:` 上的 Markdown 链接原样放到回答最后一行。正在运行的服务优先用服务链接，其次 DeepSeek Harness 用预览路径，其余用本地 `file://` 链接。若有 `next:`，且宿主提供所需工具，先按提示操作，再回复。
+
 ## 在远程机器上打开页面
 
 如果 Agent 跑在远程机器或无界面的机器上，可以用 `am serve` 让你在自己的浏览器里通过 `http://` 打开它生成的页面。在那台机器的终端里运行，并保持运行：
@@ -589,8 +597,8 @@ am serve --public-url https://pages.example.com   # 链接使用这个地址，�
 am serve --tailscale  # 只监听 Tailscale 地址；tailnet 内的任何设备都能打开链接
 ````
 
-- 运行期间，`am render`、`am patch` 和 `am video` 写入 `~/.answer-me-with-html/pages/` 或 `videos/` 的页面会多打印一行 `link:`，Agent 会把这个链接交给你，而不是 `file://` 链接。
-- 在带内置浏览器面板的应用里（OpenAI Codex），Agent 还会在面板里打开这个链接，除非 `open` 设为 `off`。
+- 运行期间，`am render`、`am patch` 和 `am video` 写入 `~/.answer-me-with-html/pages/` 或 `videos/` 的页面会多打印一行 `link:`，Agent 会把这个链接交给你，而不是 `file://` 链接。渲染时 `reply:` 行也会给出这个链接。
+- 在 Codex 中，有服务链接且 `open` 未设为 `off` 时，渲染命令会打印 `next:`，提示用应用内浏览器打开。
 - Claude 桌面应用的文件面板会把 `file://` 链接或文件卡片显示成 HTML 源码，它的浏览器面板也打不开 `file://` 页面。想看渲染后的页面，请用网页浏览器打开，或者运行 `am serve`，再在浏览器里打开 `link:` 链接。Agent 跑在远程机器上时，用上文的 SSH 隧道连到这个服务。
 - 默认服务只监听 `127.0.0.1`，推荐通过 SSH 隧道访问。没有密码，也没有 TLS。
 - `--lan` 让服务监听 `0.0.0.0`，也就是全部 IPv4 网卡，而不只是链接里的地址，同一网络里的其他电脑就能打开链接。它会打印所有局域网地址并给出警告，链接使用第一个地址：192.168.x.x 优先，其次 10.x.x.x，再其次 172.16-31.x.x。连接是明文 HTTP，链接里的令牌就是持有者凭证，同一网络里能看到流量或链接的人都能打开页面，所以只在有防火墙保护的可信网络里使用。
@@ -626,7 +634,7 @@ am serve --tailscale  # 只监听 Tailscale 地址；tailnet 内的任何设备�
 | 配置项 | 默认值 | 作用 |
 | :--- | :--- | :--- |
 | `open` | `on` | 生成后自动用浏览器打开。嫌弹窗打扰就关掉 |
-| `theme` | `auto` | 默认主题：`auto`（页面用 claude，视频用 blueprint）、`claude`、`blueprint`、`shadcn`、`paper`，或你自己的主题 |
+| `theme` | `auto` | 默认主题：`auto`（页面和视频都用 Claude）、`claude`、`blueprint`、`shadcn`、`paper`，或你自己的主题 |
 | `mode` | `auto` | 默认明暗：`auto`、`light` 或 `dark` |
 | `style` | `80` | 写作检查：`off`、`80`（只提醒）或 `strict`（不达标不生成） |
 | `scale` | `1` | 页面文字大小：0.8–1.5，步长 0.05。1.2 表示放大 20%；图表跟着变大。工具栏的 A− / A+ 也能调整；选择会记在这个浏览器里，并优先于这个设置，但在 `am serve` 下只在当前标签页内有效 |

@@ -25,3 +25,14 @@ test('route syntax generation replaces only a single known generated block', () 
   assert.throws(() => projectSyntax(wrapper('no block')), /Expected one component syntax block/);
   assert.throws(() => projectSyntax(wrapper(`${guide}\n${guide}`)), /Expected one component syntax block/);
 });
+
+test('core routes and copied-page replies point to installed reference files', () => {
+  const base = new URL('../skills/answer-me-with-html/', import.meta.url);
+  const core = readFileSync(new URL('SKILL.md', base), 'utf8');
+  const routes = [...core.matchAll(/^\|[^\n]+ \| `(references\/[^\n`]+\.md)` \|$/gm)].map((m) => m[1]);
+  assert.deepEqual(routes, ['explain', 'compare', 'review', 'report', 'plan'].map((name) => `references/routes/${name}.md`).concat('references/codebase.md'));
+  for (const path of routes.concat(['references/settings.md', 'references/reply.md', 'references/video.md'])) {
+    assert.ok(core.includes(path), `missing installed guide reference: ${path}`);
+    assert.match(readFileSync(new URL(path, base), 'utf8'), /^# /);
+  }
+});

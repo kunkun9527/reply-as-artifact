@@ -12,45 +12,44 @@ const section = (start, end) => {
   return SKILL.slice(from, to < 0 ? undefined : to);
 };
 
-const step1 = section('## 1. Decide: produce a page or not', '## 2. Workflow');
-const alwaysOn = section('### Always-on mode', '## 2. Workflow');
-const step5 = section('5. Reply in the terminal', '\n## ');
+const step1 = section('## 1. Decide:', '## 2. Workflow');
+const alwaysOn = section('**Always on:**', '## 2. Workflow');
+const step5 = section('5. Before replying', '\n\n');
 
-// One test per acceptance scenario of #320: a delegated report is not a user reply, so it gets the
-// findings the parent asked for rather than a two-line answer plus a page link.
+// One test per acceptance scenario of #320.
 test('#320 scenario 1: a delegated research report returns findings and renders no page', () => {
-  assert.match(step1, /An internal report returned to another agent is not one/);
-  assert.match(step1, /delegated research, implementation, a review or a progress report, return the text or structure it asked for, with the findings and the evidence\. Render no page\./);
+  assert.match(step1, /parent or coordinator asks for research, implementation, review or progress/);
+  assert.match(step1, /return its requested format, findings and evidence, not a page/);
 });
 
 test('#320 scenario 2: an inherited always-on rule does not make a page for a review report', () => {
-  assert.match(alwaysOn, /internal-report rule of step 1 applies here too/);
-  assert.match(alwaysOn, /inherits the always-on rule renders no page/);
+  assert.match(alwaysOn, /\[answer-me-with-html always-on\]/);
+  assert.match(alwaysOn, /No page .*internal reports unless explicitly asked for a page/);
 });
 
 test('#320 scenario 3: the parent\'s reply to the user keeps the normal page rules', () => {
-  assert.match(step1, /Its reply to the user follows the normal rules of this section/);
-  assert.match(alwaysOn, /attach a page/);
-  assert.match(alwaysOn, /Do not skip it because "the answer is short"/);
+  assert.match(step1, /parent applies the page rules to its user reply/);
+  assert.match(alwaysOn, /attach a page.*even short/);
 });
 
 test('#320 scenario 4: a page the parent asked for comes back with the verification details', () => {
-  assert.match(step1, /explicitly asks for a page, render it, and return the page path together with the verification details/);
-  assert.match(step5, /If a parent agent asked for the page, also return the verification details it asked for/);
+  assert.match(step1, /If delegated a page explicitly, render it and return its path with all requested verification/);
+  assert.match(step5, /If a parent requested a page, include its full verification details/);
 });
 
 test('#320 scenario 5: delegation alone never starts a video', () => {
-  assert.match(step1, /A video needs an explicit video request; delegation alone never authorizes one/);
-  assert.match(SKILL, /Use only when the user explicitly asks for a video/);
+  assert.match(step1, /video always needs an explicit video request/);
+  assert.match(SKILL, /Only for an explicit explainer-video request, never automatically or just because a task was delegated/);
 });
 
 test('#320: the audience is judged by recipient and request, and the description is for user replies', () => {
-  assert.match(step1, /not by the host or agent name/);
-  assert.match(SKILL.split('\n---')[0], /proactively and liberally in replies to the user/);
+  assert.match(step1, /Judge by recipient and request, not host or agent name/);
+  assert.match(SKILL.split('\n---')[0], /Make a visual HTML answer when it helps more than text/);
+  assert.match(SKILL.split('\n---')[0], /trivial answers and requests for plain text/);
 });
 
-// Review on #324: the always-on bullet and step 5 must agree with step 1's explicit-page case.
 test('#320 review: always-on keeps the explicit-page exception, and the line limit is for user replies', () => {
-  assert.match(alwaysOn, /renders no page, unless the delegated task explicitly asks for one/);
-  assert.match(step5, /The 2–3 line limit is for replies to the user/);
+  assert.match(alwaysOn, /internal reports unless explicitly asked for a page/);
+  assert.match(step5, /give the user only 2–3 lines/);
+  assert.match(step5, /parent requested a page, include its full verification details/);
 });
