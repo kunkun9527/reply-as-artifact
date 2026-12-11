@@ -4,7 +4,9 @@
     const list = group.querySelector(':scope > .am-tablist');
     const tabs = [...list.children];
     const panels = [...group.querySelectorAll(':scope > .am-tab-panel')];
-    const select = (index, focus) => {
+    const select = (index, focus, initial = false) => {
+      // Only a switch fades the new panel in; the first panel shows at once on load.
+      if (!initial) group.setAttribute('data-am-switched', '');
       tabs.forEach((tab, i) => {
         const selected = i === index;
         tab.tabIndex = selected ? 0 : -1;
@@ -30,7 +32,7 @@
         select((next + tabs.length) % tabs.length, true);
       });
     });
-    select(0, false);
+    select(0, false, true);
     group.classList.add('am-tabs--active');
   }
 })();

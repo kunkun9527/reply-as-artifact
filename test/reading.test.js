@@ -73,6 +73,9 @@ test('tabs: consecutive fences use title, source basename and language labels, w
       assert.match(html, new RegExp(`id="am-tabs-1-panel-${index}" role="tabpanel" aria-labelledby="am-tabs-1-label-${index}" tabindex="0"><h3 class="am-tab-heading">${name}</h3>`));
     }
     assert.match(html, /fromDisk/);
+    // A header title that only repeats the tab label is hidden; the untitled sh block has nothing to hide.
+    assert.deepEqual([...html.matchAll(/<span class="am-code-title am-code-title--tab">([^<]*)<\/span>/g)].map((m) => m[1]), ['Main &lt;entry&gt;', 'worker.js']);
+    assert.match(html, /\.am-tab-panel \.am-code-title--tab \{ visibility: hidden; \}/);
     assert.match(html, /<\/section><\/div>\n<div class="am-md"><p>A paragraph after/);
     assert.equal(readPage(html).source, source);
   } finally {

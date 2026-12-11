@@ -64,6 +64,7 @@ async function inChrome(run, { noScript = false } = {}) {
 
 test('reading: native fold toggles; keyboard tabs keep selection, focus and visibility in sync', { skip: SKIP, timeout: 120000 }, () => inChrome(async ({ evaluate }) => {
   assert.deepEqual((await evaluate(visible)).tabs, [true, false]);
+  assert.equal((await evaluate(visible)).animating, false, 'the first tab shows at once on load, without a fade');
   assert.deepEqual(await evaluate("[...document.querySelectorAll('.am-fold')].map((el) => el.open)"), [false, true]);
   assert.deepEqual(await evaluate(`(() => {
     document.querySelector('.am-fold summary').click();
@@ -73,6 +74,7 @@ test('reading: native fold toggles; keyboard tabs keep selection, focus and visi
     return [document.querySelector('.am-fold').open, document.activeElement.textContent, document.activeElement.getAttribute('aria-selected'), first.tabIndex];
   })()`), [true, 'Second', 'true', -1]);
   assert.deepEqual((await evaluate(visible)).tabs, [false, true]);
+  assert.equal((await evaluate(visible)).animating, true, 'a switch fades the new tab in');
 }));
 
 test('reading: print and CLI PNG reveal and label every tab and open every fold, with no animation', { skip: SKIP, timeout: 120000 }, () => inChrome(async (browser, file, dir) => {

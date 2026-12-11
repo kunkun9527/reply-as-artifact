@@ -106,6 +106,13 @@ function codeTitle(block) {
   return (typeof title === 'string' && title.trim()) || basename || block.lang || 'text';
 }
 
+// The tab label already names the code; a header title that only repeats it is hidden (tabs.css). A longer title, such as
+// the full path behind a basename label, stays.
+function markRepeatedCodeTitle(body, title) {
+  return body.replace(/<span class="am-code-title"([^>]*)>([^<]*)<\/span>/, (span, attrs, text) =>
+    text === esc(title) ? `<span class="am-code-title am-code-title--tab"${attrs}>${text}</span>` : span);
+}
+
 // Replace only a contiguous run of code fences immediately before the marker. The ordinary renderer still validates each fence.
 // Any intervening Markdown, diagram, or review is a different block, not a tab.
 function renderWithCodeTabs(blocks, ctx, host, renderPanel, panelTitle) {
@@ -123,7 +130,10 @@ function renderWithCodeTabs(blocks, ctx, host, renderPanel, panelTitle) {
       continue;
     }
     output.push(renderPanel(bucket.slice(0, first), ctx, host));
-    output.push(tabsHtml(bucket.slice(first).map((code) => ({ title: codeTitle(code), body: renderPanel([code], ctx, host) })), ctx, panelTitle));
+    output.push(tabsHtml(bucket.slice(first).map((code) => {
+      const title = codeTitle(code);
+      return { title, body: markRepeatedCodeTitle(renderPanel([code], ctx, host), title) };
+    }), ctx, panelTitle));
     bucket = [];
   }
   output.push(renderPanel(bucket, ctx, host));
