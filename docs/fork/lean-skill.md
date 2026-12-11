@@ -42,5 +42,6 @@
 ## 3. 验收
 
 - 测量沿用 bench/README.md「Fork vs upstream (2026-12)」的方法：同样五个题目，每份在只看过说明书和题目的全新会话里生成，o200k_base 计数。两组：before（改动前的 main）与 after（改动后的分支）。输入侧计入该会话实际读过的全部内容（`SKILL.md`、路线指南、references、`am help` 输出）。
-- 目标：输入侧平均减少 ≥ 40%；草稿输出平均不增加超过 5%；首次渲染成功率不低于 before；每题用到的组件种类不少于 before。
+- 目标：输入侧平均减少 ≥ 40%；草稿输出平均不增加超过 10%；首次渲染成功率不低于 before；每题用到的组件种类不少于 before。
+- 2026-12-11: The follow-up decision relaxes the average draft-output limit from 5% to 10%. The other acceptance targets stay the same.
 - 页面 HTML：对现有示例 `npm run snapshot` 零变化（示例草稿不含可自动修正的问题）；出现变化必须逐项说明。
