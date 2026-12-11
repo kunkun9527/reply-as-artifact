@@ -23,6 +23,8 @@ test('e2e review: sidebar alignment, narrow-line placement, and print without Ja
   ].join('\n');
   writeFileSync(file, renderDoc(draft).html);
   const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profile')}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // Install the listener before connecting so teardown also handles early exits.
+  const closed = new Promise((resolve) => chrome.once('close', resolve));
   let cdp;
   try {
     cdp = await connect(await devtoolsUrl(chrome));
@@ -68,14 +70,16 @@ test('e2e review: sidebar alignment, narrow-line placement, and print without Ja
     assert.ok(printNote.y >= printCode.y + printCode.height, 'notes are printed under their source lines');
     assert.equal(printCard.transition, '0s');
   } finally {
-    cdp?.close();
-    if (chrome.exitCode === null) {
-      await new Promise((done) => {
-        const timeout = setTimeout(done, 3000);
-        chrome.once('exit', () => { clearTimeout(timeout); done(); });
-        chrome.kill();
-      });
+    // Ask Chrome to close its profile and child processes before deleting it.
+    if (cdp) void cdp.send('Browser.close').catch(() => {});
+    else chrome.kill();
+    const terminate = setTimeout(() => chrome.kill('SIGKILL'), 3000);
+    try {
+      await closed;
+    } finally {
+      clearTimeout(terminate);
+      cdp?.close();
     }
-    rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 });
