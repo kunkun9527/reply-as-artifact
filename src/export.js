@@ -170,10 +170,8 @@ export async function writePngSlices(page, htmlFile, folder, onWarn = () => {}, 
     for (const el of document.querySelectorAll('.am-steps--live')) el.classList.remove('am-steps--live');
     // An explorer page opens in its explorer view; a picture shows the Document view.
     document.documentElement.classList.remove('am-ex');
-    if (document.querySelector('[data-am-present]')) {
-      document.documentElement.setAttribute('data-am-exporting', '');
-      dispatchEvent(new Event('am:present'));
-    }
+    document.documentElement.setAttribute('data-am-exporting', '');
+    if (document.querySelector('[data-am-present]')) dispatchEvent(new Event('am:present'));
     await document.fonts.ready;
     await new Promise((r) => setTimeout(r, ${SETTLE_MS}));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));

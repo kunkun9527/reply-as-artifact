@@ -55,3 +55,58 @@ test('fold: reports intro and explorer placements; plain explorer headings stay 
   assert.match(explorer, /✗ L9 .*fold is not available in explorer/);
   assert.match(explorer, /Correct example:/);
 });
+
+const fence = (info, text) => ['```' + info, text, '```'].join('\n');
+
+test('tabs: consecutive fences use title, source basename and language labels, with aria relationships', () => {
+  const dir = mkdtempSync(resolve(tmpdir(), 'am-reading-'));
+  try {
+    writeFileSync(resolve(dir, 'worker.js'), 'const fromDisk = true;');
+    const blocks = [fence('js title="Main <entry>"', 'const a = 1;'), fence('js src=worker.js', ''), fence('sh', 'echo hi')];
+    const source = page('## One panel\n\n' + blocks.join('\n\n') + '\n{tabs}\nA paragraph after the group.');
+    const { html, stats } = renderDoc(source, {}, {}, { codeDir: dir });
+    assert.equal(stats.components.tabs, 1);
+    assert.match(html, /data-theme="blueprint"/);
+    assert.match(html, /role="tablist" aria-label="One panel"/);
+    for (const [index, name] of ['Main &lt;entry&gt;', 'worker.js', 'sh'].entries()) {
+      assert.match(html, new RegExp(`id="am-tabs-1-label-${index}" role="tab" aria-controls="am-tabs-1-panel-${index}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}">${name}</button>`));
+      assert.match(html, new RegExp(`id="am-tabs-1-panel-${index}" role="tabpanel" aria-labelledby="am-tabs-1-label-${index}" tabindex="0"><h3 class="am-tab-heading">${name}</h3>`));
+    }
+    assert.match(html, /fromDisk/);
+    assert.match(html, /<\/section><\/div>\n<div class="am-md"><p>A paragraph after/);
+    assert.equal(readPage(html).source, source);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('tabs: consecutive marked headings group rich content and may contain code tabs, while a plain heading ends the group', () => {
+  const group = [
+    '## Panel', '### Read {tab}', 'First tab.',
+    fence('callout', 'Nested content.'),
+    '### Run {tab}', fence('js', 'start()'), fence('sh', 'am help'), '{tabs}',
+    '### Outside', 'Out of tabs.',
+  ].join('\n\n');
+  const { html, stats } = renderDoc(page(group));
+  assert.equal(stats.components.tabs, 2, 'one outer and one nested group');
+  assert.match(html, /<h3 class="am-tab-heading">Read<\/h3>[\s\S]*?<p>First tab.<\/p>[\s\S]*?Nested content\./);
+  assert.match(html, /<h3 class="am-tab-heading">Run<\/h3><div class="am-tabs"/);
+  assert.match(html, /<\/section><\/div>\n<div class="am-md"><h3(?: [^>]*)?>Outside<\/h3>/);
+  assert.match(html, /@media print\s*\{\s*\.am-tabs--active > \.am-tablist \{ display: none; \}/);
+  assert.match(html, /\[data-am-exporting\] \.am-tabs--active > \.am-tab-panel > \.am-tab-heading \{ display: block; \}/);
+});
+
+test('tabs: CLI reports bad marker placement, fence count, malformed headings, and singleton group', () => {
+  const many = Array.from({ length: 7 }, (_, i) => fence('js', String(i))).join('\n');
+  const result = cliError(['## Panel', '{tabs}', fence('js', 'one'), '{tabs}', many, '{tabs}', '### Single {tab}', 'Only one.', '### Plain', '### {tab}', '### Option {tab open}', '{tabs wrong}'].join('\n'));
+  for (const line of [9, 13, 35, 36, 39, 40, 41]) assert.match(result, new RegExp(`✗ L${line} .*tabs`));
+  assert.equal(result.match(/Correct example:/g)?.length, 7);
+  assert.match(result, /### Overview \{tab\}/);
+  assert.match(result, /\{tabs\}/);
+});
+
+test('tabs: fences, raw blocks, and quoted markers do not install tabs runtime', () => {
+  const { html, stats } = renderDoc(page('## Panel\n\n' + fence('md', '### Literal {tab}\n{tabs}') + '\n\n> {tabs}\n\n<pre>\n### Raw {tab}\n{tabs}\n</pre>'));
+  assert.equal(stats.components.tabs, undefined);
+  assert.doesNotMatch(html, /role="tablist"|\.am-tablist|am-tab-reveal/);
+});

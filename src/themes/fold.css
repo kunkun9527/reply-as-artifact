@@ -12,10 +12,12 @@
   .am-fold[open]::details-content { height: auto; }
 }
 @media (prefers-reduced-motion: reduce), print {
-  .am-fold::details-content, .am-fold summary::before { transition: none; }
+  .am-fold::details-content { transition: none; }
+  .am-fold summary::before { transition: none; }
 }
 @media print {
   .am-fold::details-content { content-visibility: visible; height: auto; overflow: visible; }
 }
-[data-am-exporting] .am-fold::details-content, [data-am-exporting] .am-fold summary::before { transition: none; }
+[data-am-exporting] .am-fold::details-content { transition: none; }
+[data-am-exporting] .am-fold summary::before { transition: none; }
 [data-am-exporting] .am-fold::details-content { content-visibility: visible; height: auto; overflow: visible; }
