@@ -193,3 +193,32 @@ Python `tiktoken 0.14.0` counted UTF-8 text with `o200k_base`, not Claude’s to
 The split saves instruction reading; the one baseline render retry came from an unsupported review severity. Cache and retry use fewer component types after the split, not necessarily less useful content. Compare those tasks at fixed content and with more samples before deciding whether to add component guidance.
 
 [Final drafts and detailed counts](results/lean-2026-12/) include both versions, the files and help each session read, and the results of each first render.
+
+## Lean skill v2 (2026-12)
+
+Five fixed questions, three independent samples per question and version. Before reuses the original lean and fork drafts, then adds one closed-book batch from `a033408`. The two historic skill files have the same SHA-256 as the new before batch. After uses three new closed-book batches from the two narrow guide edits on top of `7414b4c`. The sessions read only the skill and the references and CLI help they selected. Report, plan and codebase routes were not tested.
+
+Python `tiktoken 0.14.0` counts `o200k_base` tokens, not Claude tokens or billing. Input counts instructions and read help once per artifact. Output counts the final Markdown. One render warning still counts as success when the CLI writes the page. The rubric checks structure, answer completeness and repetition; component counts are descriptive.
+
+Stage 1: 373.5 after against 408.6 before (-8.59%). It stayed below the 15% stop threshold, so both third batches ran. No session was excluded.
+
+| Topic | Before trials | Before median (range) | After trials | After median (range) |
+| --- | ---: | ---: | ---: | ---: |
+| TCP connection | 393 / 410 / 423 | 410 (393 to 423) | 360 / 479 / 399 | 399 (360 to 479) |
+| Redis vs Memcached | 442 / 501 / 491 | 491 (442 to 501) | 443 / 380 / 572 | 443 (380 to 572) |
+| Git merge vs rebase | 342 / 453 / 395 | 395 (342 to 453) | 348 / 339 / 536 | 348 (339 to 536) |
+| Postgres vs MySQL | 297 / 440 / 390 | 390 (297 to 440) | 396 / 377 / 465 | 396 (377 to 465) |
+| JavaScript retry review | 431 / 377 / 407 | 407 (377 to 431) | 305 / 308 / 496 | 308 (305 to 496) |
+| **Mean of the five medians** | | **418.6** | | **378.8** |
+
+All-sample mean draft size: 412.8 before and 413.5 after. The after batch means were 370.4, 376.6, and 493.6; the median gate does not imply every batch was shorter. The before batch means were 381.0, 436.2, and 421.2. Batch 3 changed +10.55% against batch 1 and -3.44% against batch 2 (+3.08% against the combined mean). The output gate is unchanged if the historical two-batch comparator is used.
+
+| Acceptance | Result |
+| --- | --- |
+| Mean input falls at least 40% | Met: 7831.6 to 3883.9 (-50.41%) |
+| Mean of question medians grows at most 10% | Met: -9.51% |
+| First-render rate does not drop | Met: 14/15 to 15/15; 17 to 15 total renders |
+| Content rubric | Structure 14→15/15 and complete 15→15/15. Repetition remains: 11→11/15 without overlap. |
+| Snapshot | 540 comparisons against `7414b4c`, zero page changes |
+
+[Drafts, component observations, and per-sample rubric notes](results/lean-2026-12-v2/) preserve both reused batches and every new result. This small study does not establish general output quality or cost.
