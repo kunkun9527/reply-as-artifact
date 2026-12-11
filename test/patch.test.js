@@ -114,7 +114,7 @@ test('isVideoPage / pageSettings: a video page carries data-video', async () => 
   assert.equal(isVideoPage(html), true);
   const settings = pageSettings(html);
   assert.equal(settings.template, 'video');
-  assert.match(settings.theme, /blueprint|shadcn|3b1b/);
+  assert.equal(settings.theme, 'claude');
   assert.equal(isVideoPage('<html><body>no</body></html>'), false);
 });
 

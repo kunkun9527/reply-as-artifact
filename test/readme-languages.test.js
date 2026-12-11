@@ -1,18 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(`${ROOT}/${p}`, 'utf8');
 
-// The READMEs are one document in three languages. The English README is the source: the translated
-// pages keep its code blocks, badges, URLs and link targets verbatim (only the prose is translated),
-// and their in-page anchors follow their own headings. The sponsored CTA is intentionally limited
-// to English and Chinese. These checks keep the three from drifting apart when one of them is edited.
-
-const READMES = ['README.md', 'README.zh-CN.md', 'README.ja.md'];
-const LABELS = { 'README.md': 'English', 'README.zh-CN.md': '简体中文', 'README.ja.md': '日本語' };
+// English and Simplified Chinese share structure and examples. Localized
+// screenshots add -zh to the matching PNG basename.
+const READMES = ['README.md', 'README.zh-CN.md'];
+const LABELS = { 'README.md': 'English', 'README.zh-CN.md': '简体中文' };
+const navigation = /^\[(English|简体中文)\]\((README(?:\.zh-CN)?\.md)\)$/m;
 
 // Splits a README into its fenced code blocks and the prose around them. A ```` fence holds a
 // ``` fence, so only a matching character at least as long as the opener closes it. Keep both fence
@@ -68,8 +66,8 @@ const anchors = (prose) => [
 function linkTargets(prose) {
   const targets = [];
   for (const source of prose.split('\n')) {
-    const languageRow = (source.match(/href="README/g) ?? []).length === 2;
-    const line = languageRow ? source.replace(/href="README(\.[a-z-]+)?\.md"/gi, 'href="README.language"') : source;
+    if (navigation.test(source)) continue;
+    const line = source;
     for (const m of line.matchAll(/\]\(\s*([^\s)]+)(?:\s+["'][^"']*["'])?\s*\)/g)) targets.push(m[1]);
     for (const m of line.matchAll(/(?:href|src)=["']([^"']+)["']/g)) targets.push(m[1]);
     for (const m of line.matchAll(/srcset=["']([^"']+)["']/g)) {
@@ -85,34 +83,37 @@ function linkTargets(prose) {
   return targets.filter((t) => !t.startsWith('#'));
 }
 
-const inlineCode = (prose) => [...prose.matchAll(/`[^`\n]+`/g)].map((m) => m[0]);
+const inlineCode = (prose) => [...prose.matchAll(/`[^`\n]+`|<code>[^<]*<\/code>/g)].map((m) => m[0]);
 
 const headingLevels = (prose) =>
   prose.split('\n').filter((l) => /^#{1,6}\s/.test(l)).map((l) => l.match(/^#+/)[0].length);
 
-test('readme languages: each navigation row links each language label to its README', () => {
+test('readme languages: each title links to the other language', () => {
   for (const file of READMES) {
-    const text = read(file);
-    const nav = text.split('\n').find((line) => (line.match(/href="README/g) ?? []).length === 2);
-    assert.ok(nav, `${file} has no language navigation row`);
-    for (const other of READMES.filter((f) => f !== file)) {
-      assert.ok(nav.includes(`href="${other}">${LABELS[other]}</a>`), `${file} has the wrong link or label for ${other}`);
-    }
+    const other = READMES.find((f) => f !== file);
+    const heading = read(file).split('\n').filter(Boolean).slice(0, 2);
+    assert.match(heading[0], /^# /);
+    assert.equal(heading[1], `[${LABELS[other]}](${other})`);
   }
 });
 
-test('readme languages: the Japanese README carries the English one apart from prose and the sponsored CTA', () => {
-  const enText = read('README.md');
-  const jaText = read('README.ja.md');
-  const sponsoredCta = /## Sponsored by Zapply\n[\s\S]*?<\/p>\n\n/;
-  assert.match(enText, sponsoredCta, 'English sponsored CTA');
-  assert.doesNotMatch(jaText, /## Sponsored by Zapply/, 'Japanese sponsored CTA');
-  const en = splitFences(enText.replace(sponsoredCta, ''));
-  const ja = splitFences(jaText);
-  assert.deepEqual(ja.code, en.code, 'code blocks');
-  assert.deepEqual(inlineCode(ja.prose), inlineCode(en.prose), 'inline code spans');
-  assert.deepEqual(linkTargets(ja.prose), linkTargets(en.prose), 'link targets');
-  assert.deepEqual(headingLevels(ja.prose), headingLevels(en.prose), 'heading levels');
+test('readme languages: both editions have the same structure, examples and link targets', () => {
+  const [en, zh] = READMES.map((file) => splitFences(read(file)));
+  assert.deepEqual(zh.code, en.code, 'code blocks');
+  assert.deepEqual(inlineCode(zh.prose), inlineCode(en.prose), 'inline code spans');
+  const pngLocale = (target) => target.replace(/-zh(?=\.png$)/, '');
+  assert.deepEqual(linkTargets(zh.prose).map(pngLocale), linkTargets(en.prose), 'link targets');
+  assert.deepEqual(headingLevels(zh.prose), headingLevels(en.prose), 'heading levels');
+});
+
+test('readme languages: every relative link and image points to a checked-in path', () => {
+  for (const file of READMES) {
+    for (const target of linkTargets(splitFences(read(file)).prose)) {
+      if (/^[a-z]+:/i.test(target)) continue;
+      const path = decodeURIComponent(target.split('#')[0]);
+      assert.ok(existsSync(`${ROOT}/${path}`), `${file} links to missing ${target}`);
+    }
+  }
 });
 
 test('readme languages: in-page anchors point at headings in the same file', () => {

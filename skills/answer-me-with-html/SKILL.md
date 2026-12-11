@@ -227,8 +227,10 @@ Every sentence on the page gives the reader one fact they need. The idea comes f
 - Three or more `的` in one Chinese sentence.
 - For counter-examples shown on purpose, use `~~strikethrough~~` or put them in a table row whose status is `no`; the check skips them.
 
-## 7. Explainer videos (am video, 3Blue1Brown style)
+## 7. Explainer videos (am video)
 
 Use only when the user explicitly asks for a video ("make a video", "explain it as a video", "3b1b style", "explainer video"). Do not produce a video unasked in always-on mode either.
+
+Videos use Claude by default (light; set `mode: dark` for dark). Blueprint, shadcn and 3b1b remain available.
 
 Before you write a video draft, read `${CLAUDE_SKILL_DIR}/references/video.md` and follow it.

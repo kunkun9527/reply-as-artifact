@@ -85,7 +85,7 @@ function renderScenes(video, meta, timeline, ctx, ui) {
   const total = video.scenes.length;
   return [
     titleScene(meta, renderBlocks(video.intro, ctx), { scenes: total, duration: timeline.duration }, ui),
-    ...video.scenes.map((s, i) => scene(s, i, total, renderBlocks(s.blocks, ctx), ui)),
+    ...video.scenes.map((s, i) => scene(s, i, total, renderBlocks(s.blocks, ctx), ui, meta.theme === 'claude')),
   ].join('\n');
 }
 
@@ -107,16 +107,18 @@ export function formatClock(seconds) {
 function titleScene(meta, introHtml, { scenes, duration }, ui) {
   const mmss = formatClock(duration);
   const cells = [[ui.drawn, 'Answer me with HTML'], [ui.date, timestamp().slice(0, 10)], [ui.scenes, String(scenes)], [ui.duration, mmss]];
-  const block = `<div class="amv-titleblock">${cells.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>`;
+  const block = meta.theme === 'claude'
+    ? `<p class="amv-title-meta">${esc(scenes)} ${esc(ui.scenes)} · ${esc(mmss)}</p>`
+    : `<div class="amv-titleblock">${cells.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>`;
   return `<section class="amv-scene amv-scene--title" data-i="0">
 <div class="amv-title-wrap"><h1 class="amv-title">${esc(meta.title || 'Answer me with HTML')}</h1>${meta.subtitle ? `<p class="amv-subtitle">${esc(meta.subtitle)}</p>` : ''}${introHtml ? `<div class="amv-intro">${introHtml}</div>` : ''}${block}</div>
 </section>`;
 }
 
-function scene(s, i, total, body, ui) {
+function scene(s, i, total, body, ui, claude) {
   const pad = (n) => String(n).padStart(2, '0');
   return `<section class="amv-scene" data-i="${i + 1}">
-<header class="amv-scene-head"><span class="amv-scene-n">${esc(s.id)}</span><span class="amv-scene-title">${esc(s.title)}</span><span class="amv-scene-meta">${esc(ui.sheet.replace('{n}', pad(i + 1)).replace('{total}', pad(total)))}</span></header>
+<header class="amv-scene-head"><span class="amv-scene-n">${esc(s.id)}</span><span class="amv-scene-title">${esc(s.title)}</span>${claude ? '' : `<span class="amv-scene-meta">${esc(ui.sheet.replace('{n}', pad(i + 1)).replace('{total}', pad(total)))}</span>`}</header>
 <div class="amv-body"><div class="amv-fit">${body}</div></div>
 </section>`;
 }
@@ -152,7 +154,7 @@ ${videoCss(embedded, { diff: scenesHtml.includes('class="am-codeblock am-codeblo
 <body>
 <div class="amv-viewport">
 <div class="amv-stage">
-${sheetFrame()}
+${meta.theme === 'claude' ? '' : sheetFrame()}
 <div class="amv-camera">
 ${scenesHtml}
 <div class="amv-overlay"></div>

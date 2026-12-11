@@ -2731,7 +2731,8 @@ var claude_default = {
   "name": "claude",
   "summary": "Claude artifact style",
   "scope": [
-    "page"
+    "page",
+    "video"
   ],
   "label": {
     "zh": "Claude",
@@ -2928,7 +2929,80 @@ var claude_default = {
   &:not([data-am-exporting]) :is(.am-panel, .am-btn, .am-pick, .am-md tbody td) {
     transition: border-color .14s ease, background-color .14s ease, box-shadow .14s ease;
   }
-}`
+}`,
+  video: {
+    tokens: {
+      common: {
+        "--v-ctl-bg": "var(--bg)",
+        "--v-ctl-line": "var(--line)",
+        "--v-ctl-fg": "var(--ink)",
+        "--v-ctl-muted": "var(--ink-3)",
+        "--v-ctl-btn": "var(--paper)",
+        "--v-ctl-btn-line": "var(--line)",
+        "--v-ctl-accent": "var(--am-clay)",
+        "--v-ctl-white": "var(--ink)",
+        "--v-glow": "none"
+      },
+      light: { "--v-letterbox": "#F0EEE6" },
+      dark: { "--v-letterbox": "#1F1F1D" }
+    },
+    css: `& .amv-stage { background: var(--bg); }
+& .amv-title-wrap::before {
+  content: ""; width: 64px; height: 4px; background: var(--am-clay); margin-block-end: 28px;
+}
+& .amv-title { font-weight: 500; }
+& .amv-subtitle { font-family: var(--font-sans); color: var(--ink-3); }
+& .amv-title-meta {
+  margin: 26px 0 0; color: var(--ink-3); font: 18px/1.4 var(--font-mono);
+  letter-spacing: .08em; text-transform: uppercase;
+}
+& .amv-scene-head {
+  align-items: center; gap: 18px; border: 0; border-block-end: 1px solid var(--line-2);
+  border-radius: 0; background: transparent;
+}
+& .amv-scene-n { min-width: 0; padding: 0; background: transparent; color: var(--ink-3); font: 18px var(--font-mono); }
+& .amv-scene-title {
+  min-width: 0; display: block; padding: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font: 500 44px/1.2 var(--v-title-font);
+}
+& .amv-body { top: 138px; height: 710px; }
+& .amv-fit { scale: .69; } /* Reserve caption space at the maximum 1.4\xD7 camera zoom. */
+& .amv-caption span { border-inline-start: 4px solid var(--am-clay); box-shadow: none; text-shadow: none; }
+& .am-diagram .amv-hl :is(.am-node-shape, .am-actor) { stroke: var(--am-clay); fill: var(--hi-fill); }
+& .am-diagram .amv-hl .am-edge { stroke: var(--am-clay); }
+& .am-diagram .amv-hl text, & .am-diagram text.amv-hl { fill: var(--accent); }
+& .amv-hl:is(.am-tree-box, .am-tl-item, .am-lim, .am-kv-cell, .am-seg),
+& li.amv-hl > .am-tree-label, & tr.amv-hl td { outline-color: var(--am-clay); background: var(--hi-fill); }
+& .amv-bigplay {
+  left: auto; right: 72px; top: auto; bottom: 56px; margin: 0;
+  border: 1.5px solid var(--line); background: var(--paper); color: var(--am-clay);
+  padding: 0; font-size: 0;
+}
+& .amv-bigplay::before {
+  content: ""; display: block; margin-inline: auto; width: 0; height: 0;
+  border-block: 20px solid transparent; border-inline-start: 34px solid var(--am-clay);
+  transform: translateX(4px);
+}
+& .amv-btn[data-amv="toggle"] { font-variant-emoji: text; }
+& .amv-chap {
+  border-width: 1.5px; font: 12px/1.3 var(--font-mono); background: var(--v-ctl-bg);
+}
+& .amv-chap[aria-current="true"] {
+  border-color: var(--am-clay); color: var(--ink); background: var(--hi-fill);
+}
+& .amv-chap b { color: var(--accent); }
+& .amv-controls, & .amv-chapters { font-family: var(--font-sans); }
+& .amv-btn:focus-visible, & .amv-chap:focus-visible, & .amv-bigplay:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}
+@media (max-width: 580px) {
+  & .amv-brand { display: none; }
+  & .amv-controls { gap: 7px; padding-inline: 8px; }
+  & .amv-time { min-width: 0; }
+  & .amv-track { min-width: 0; }
+}
+`
+  }
 };
 
 // src/themes/3b1b.js
@@ -3366,8 +3440,8 @@ var themes = (scope) => ALL.filter((t) => t.scope.includes(scope));
 var themeNames = (scope) => themes(scope).map((t) => t.name);
 var getTheme = (name2) => ALL.find((t) => t.name === name2);
 var AUTO = "auto";
-function pickTheme({ scope }) {
-  return scope === "video" ? "blueprint" : "claude";
+function pickTheme() {
+  return "claude";
 }
 function themeSet(user = [], broken = /* @__PURE__ */ new Map(), folderWarning) {
   const all = [...ALL, ...user];
@@ -3394,7 +3468,7 @@ function themeSet(user = [], broken = /* @__PURE__ */ new Map(), folderWarning) 
     embedFor: (name2, scope) => {
       const builtins = themes(scope);
       const own = user.filter((t) => t.name === name2 && t.scope.includes(scope));
-      if (scope !== "page") return [...builtins, ...own];
+      if (scope !== "page") return [...builtins.filter((t) => t.name !== "claude" || t.name === name2), ...own];
       return [...builtins, ...user.filter((t) => t.scope.includes(scope)).sort((a, b2) => a.name.localeCompare(b2.name))];
     },
     warnings: [...folderWarning ? [folderWarning] : [], ...[...broken.values()].map(({ file, reason: reason2 }) => `${file} skipped: ${reason2}`)]
@@ -13503,7 +13577,7 @@ var ConfigError = class extends Error {
 };
 var CONFIG_KEYS = Object.freeze({
   open: { type: "bool", default: true, label: "Open the page in the browser after it is made" },
-  theme: { type: "enum", choices: CHOICES.theme, default: AUTO, label: "Default theme (auto: Claude for pages, Blueprint for video)" },
+  theme: { type: "enum", choices: CHOICES.theme, default: AUTO, label: "Default theme (auto: Claude for pages and videos)" },
   mode: { type: "enum", choices: CHOICES.mode, default: "auto", label: "Default light/dark mode" },
   style: { type: "enum", choices: CHOICES.style, default: "80", label: "STE writing-check strictness" },
   scale: { type: "number", min: SCALE.min, max: SCALE.max, step: SCALE.step, default: 1, label: "Text size on the page (1 = default, 1.2 = 20% larger; diagrams and charts grow with it)" },
@@ -14813,7 +14887,7 @@ function renderScenes(video, meta, timeline, ctx, ui) {
   const total = video.scenes.length;
   return [
     titleScene(meta, renderBlocks(video.intro, ctx), { scenes: total, duration: timeline.duration }, ui),
-    ...video.scenes.map((s, i) => scene(s, i, total, renderBlocks(s.blocks, ctx), ui))
+    ...video.scenes.map((s, i) => scene(s, i, total, renderBlocks(s.blocks, ctx), ui, meta.theme === "claude"))
   ].join("\n");
 }
 var beatsOf = (video, i) => i === 0 ? video.introBeats : video.scenes[i - 1].beats;
@@ -14830,15 +14904,15 @@ function formatClock(seconds) {
 function titleScene(meta, introHtml, { scenes, duration }, ui) {
   const mmss = formatClock(duration);
   const cells = [[ui.drawn, "Answer me with HTML"], [ui.date, timestamp().slice(0, 10)], [ui.scenes, String(scenes)], [ui.duration, mmss]];
-  const block2 = `<div class="amv-titleblock">${cells.map(([k, v2]) => `<div><b>${esc(k)}</b><span>${esc(v2)}</span></div>`).join("")}</div>`;
+  const block2 = meta.theme === "claude" ? `<p class="amv-title-meta">${esc(scenes)} ${esc(ui.scenes)} \xB7 ${esc(mmss)}</p>` : `<div class="amv-titleblock">${cells.map(([k, v2]) => `<div><b>${esc(k)}</b><span>${esc(v2)}</span></div>`).join("")}</div>`;
   return `<section class="amv-scene amv-scene--title" data-i="0">
 <div class="amv-title-wrap"><h1 class="amv-title">${esc(meta.title || "Answer me with HTML")}</h1>${meta.subtitle ? `<p class="amv-subtitle">${esc(meta.subtitle)}</p>` : ""}${introHtml ? `<div class="amv-intro">${introHtml}</div>` : ""}${block2}</div>
 </section>`;
 }
-function scene(s, i, total, body, ui) {
+function scene(s, i, total, body, ui, claude) {
   const pad = (n) => String(n).padStart(2, "0");
   return `<section class="amv-scene" data-i="${i + 1}">
-<header class="amv-scene-head"><span class="amv-scene-n">${esc(s.id)}</span><span class="amv-scene-title">${esc(s.title)}</span><span class="amv-scene-meta">${esc(ui.sheet.replace("{n}", pad(i + 1)).replace("{total}", pad(total)))}</span></header>
+<header class="amv-scene-head"><span class="amv-scene-n">${esc(s.id)}</span><span class="amv-scene-title">${esc(s.title)}</span>${claude ? "" : `<span class="amv-scene-meta">${esc(ui.sheet.replace("{n}", pad(i + 1)).replace("{total}", pad(total)))}</span>`}</header>
 <div class="amv-body"><div class="amv-fit">${body}</div></div>
 </section>`;
 }
@@ -14872,7 +14946,7 @@ ${videoCss(embedded, { diff: scenesHtml.includes('class="am-codeblock am-codeblo
 <body>
 <div class="amv-viewport">
 <div class="amv-stage">
-${sheetFrame()}
+${meta.theme === "claude" ? "" : sheetFrame()}
 <div class="amv-camera">
 ${scenesHtml}
 <div class="amv-overlay"></div>
@@ -16472,8 +16546,8 @@ var VIDEO_FORMAT = `Video draft format (am video)
 title: TCP three-way handshake
 subtitle: Why three steps      # optional, subtitle on the title card
 file: tcp-handshake            # optional: the file name, as in a page draft
-theme: blueprint               # blueprint: drawing style (auto picks it; follows the theme in am config) | shadcn: cards | 3b1b: dark
-mode: light                    # light | dark (blueprint + dark is a dark-blue drawing)
+theme: auto                    # auto (default): claude | blueprint: drawing style | shadcn: cards | 3b1b: dark
+mode: light                    # light | dark (3b1b is always dark)
 ---
 > Title-card narration (optional; without it the title card stays for 2.4 seconds)
 
@@ -17347,7 +17421,7 @@ function cmdList({ print, fail, themes: themes2 }) {
   print("  video   explainer video: render with am video, see am help video");
   print("\nThemes (theme):");
   const note2 = (t) => t.user ? " (yours)" : t.scope.includes("page") ? "" : " (video only)";
-  print("  auto      claude for pages (default); video selection is unchanged");
+  print("  auto      claude for pages and videos (default)");
   for (const t of new Map([...themes2.list("page"), ...themes2.list("video")].map((t2) => [t2.name, t2])).values()) print(`  ${t.name.padEnd(10)}${t.summary}${note2(t)}`);
   print("\nComponents (fence language):");
   for (const c of COMPONENTS.values()) print(`  ${c.name.padEnd(10)}${c.summary}`);

@@ -86,3 +86,30 @@ export function retry(job) {
 13 blocking: Check job safety before retrying
 13-14 question: Should the caller choose the retry limit?
 ```
+
+## Latency by stage
+
+```chart bar unit=ms
+        | Median | p95
+* Queue | 12     | 28
+Build   | 37     | 59
+Deploy  | 24     | 39
+```
+
+## Release handoff
+
+```sequence
+Build -> Gate: Publish the artifact
+Gate -> Deploy: Approve the release
+Deploy -> Build: Confirm success
+```
+
+## Retry change
+
+```diff js title="retry.js"
+ const policy = {
+-  retries: 1,
++  retries: 2,
+   timeoutMs: 5000,
+ };
+```
