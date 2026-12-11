@@ -13,7 +13,7 @@ Setup and test commands are in the README's [Development](README.md#development)
 - **Refactors keep the HTML byte-identical.** `npm run snapshot [ref]` renders every render / video / patch combination with a fixed clock and compares them with `ref` (default `origin/main`). Any difference must be intended and called out in the PR. On a PR, the CI `test (ubuntu-latest, 22)` job runs the same comparison against the base and shows it in its job summary.
 - **The repository speaks English; the product speaks the reader's language.** Skill and command instructions, CLI output, comments and test names are English. Viewer-facing page and video UI is localized (zh / en / ja / he / tr); the English `README.md` and Simplified Chinese `README.zh-CN.md` share their structure, code blocks and assets. Chinese stays where it is the subject (writing-check word lists, Chinese fixtures and examples). `test/language.test.js` enforces the source-language rule and does not read README files. `test/readme-languages.test.js` checks English and Simplified Chinese README parity.
 - End a JavaScript line with `// lang-ok: <reason>` only when its Chinese is input the code accepts or a known gap with an open issue (name the issue in the reason); exempt larger legitimate blocks in `EXCEPTIONS` in `test/language.test.js`.
-- **Plugin installs copy the whole repository.** Keep large or personal files (videos, GIFs, `docs/social/`) out of git.
+- Keep large or personal files (videos, GIFs, `docs/social/`) out of git.
 
 ## Pull requests
 
@@ -66,13 +66,13 @@ The Action needs the labels `theme-submission` and `theme-approved`, and the rep
 
 ## Refreshing the demo video
 
-Serve [docs/demo/demo.html](docs/demo/demo.html) next to the rendered [examples/tcp.en.md](examples/tcp.en.md) (`tcp.html`), open it at 1920×1080, wait for `window.ready`, then call `window.render(i / 30)` and screenshot `frame-0000.jpg` … `frame-0719.jpg`. Run `node docs/demo/make-demo.mjs <frames-dir>` to add the music and encode. The MP4 and GIF are not committed, because plugin installs copy the whole repository. Upload the MP4 to a GitHub comment and use that link in the README. The animation is deterministic, and the music from [docs/demo/music.mjs](docs/demo/music.mjs) is synthesized at 120 BPM, so every scene change lands on a beat.
+Serve [docs/demo/demo.html](docs/demo/demo.html) next to the rendered [examples/tcp.en.md](examples/tcp.en.md) (`tcp.html`), open it at 1920×1080, wait for `window.ready`, then call `window.render(i / 30)` and screenshot `frame-0000.jpg` … `frame-0719.jpg`. Run `node docs/demo/make-demo.mjs <frames-dir>` to add the music and encode. Keep the MP4 and GIF out of the repository. Upload the MP4 to a GitHub comment and use that link in the README. The animation is deterministic, and the music from [docs/demo/music.mjs](docs/demo/music.mjs) is synthesized at 120 BPM, so every scene change lands on a beat.
 
 ## Releasing
 
-A release is a version bump merged to `main`. All installs read `main`: `npx skills update` takes the latest commit, and `claude plugin update` only updates when the version changes.
+A release is a version bump merged to `main`. `npx skills update` takes the latest commit on `main`.
 
-1. `npm run release -- <x.y.z>` writes the version to all four manifests and rebuilds the bundle. `test/install.test.js` checks that they agree.
+1. `npm run release -- <x.y.z>` writes the version to the package and lockfile and rebuilds the bundle. `test/install.test.js` checks that they agree.
    Then write `highlights.json` for the new version: up to 3 short lines (80 characters at most) from this release's highlights, one list for each language in `src/languages/`. The new-version popover on users' pages shows the list in the page language. `test/highlights.test.js` checks the version, the languages and the lengths.
    Also write `changelog/<x.y.z>.md`: the notes of the GitHub Release, kept in the repo and published on the website's changelog page. They are bilingual: the English notes, then a line `---`, then the same notes in Chinese, using the words of the Chinese page labels in `src/languages/zh.js` and of `docs/reference.zh-CN.md`. The first line must be `<!-- release <x.y.z> YYYY-MM-DD -->`, the date the release goes out; `test/release-notes.test.js` checks it.
 2. Run `npm test` and `npm run smoke:install`, then open and merge a `chore: release <x.y.z>` PR.

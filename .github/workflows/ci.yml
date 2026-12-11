@@ -77,7 +77,7 @@ jobs:
           cat snapshot.txt
           { echo "### HTML snapshot against $BASE"; echo '```'; cat snapshot.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" = different ]; then echo "::warning::The rendered HTML differs from $BASE. Call out the difference in the PR, or fix it."; fi
-      # Real install smoke test: npx skills add, claude plugin install, hook output, plugin manifest checks (in a temporary HOME).
+      # Real install smoke test: discover, install and render with npx skills in a temporary HOME.
       - name: Install smoke test
         if: ${{ matrix.full }}
         run: npm run smoke:install

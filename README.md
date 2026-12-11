@@ -106,14 +106,13 @@ Use Node.js 20 or newer. Pick one install method per agent.
 npx -y skills add kunkun9527/answer-me-with-html -g -y
 ```
 
-### Claude Code plugin
+For Claude Code, target the same skill explicitly:
 
 ```bash
-claude plugin marketplace add kunkun9527/answer-me-with-html
-claude plugin install answer-me-with-html@answer-me-with-html
+npx -y skills add kunkun9527/answer-me-with-html -g -y -a claude-code
 ```
 
-Open a new session to load the plugin. For guided setup, give your agent the [install guide](INSTALL.md).
+For guided setup, give your agent the [install guide](INSTALL.md).
 
 ### Manual install
 
@@ -149,7 +148,6 @@ Change the default theme and display mode with `am config`. Update the install m
 am config set theme claude
 am config set mode light
 npx -y skills update answer-me-with-html -y
-claude plugin update answer-me-with-html@answer-me-with-html
 ```
 
 ## Development

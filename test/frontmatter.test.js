@@ -1,4 +1,4 @@
-// The YAML header of skill and command files must parse with a strict YAML parser: npx skills and every agent load the skill with one.
+// The YAML header of skill files must parse with a strict YAML parser: npx skills and every agent load the skill with one.
 // Our own draft parser splits by line and is more lenient, so it cannot catch these problems (see PR #2).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,13 +8,11 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-// skills/ is also the plugin root, so it holds commands/ and .claude-plugin/ beside the skill directories.
 const skillDirs = () => readdirSync(join(ROOT, 'skills')).filter((d) => existsSync(join(ROOT, 'skills', d, 'SKILL.md')));
 
 function frontmatterFiles() {
   const skills = skillDirs().map((d) => join('skills', d, 'SKILL.md'));
-  const commands = readdirSync(join(ROOT, 'skills/commands')).filter((f) => f.endsWith('.md')).map((f) => join('skills/commands', f));
-  return [...skills, ...commands];
+  return skills;
 }
 
 function frontmatter(file) {
@@ -23,9 +21,9 @@ function frontmatter(file) {
   return parse(m[1], { strict: true, uniqueKeys: true });
 }
 
-test('frontmatter: the YAML header of every SKILL.md and command file parses strictly', () => {
+test('frontmatter: the YAML header of every SKILL.md parses strictly', () => {
   const files = frontmatterFiles();
-  assert.ok(files.length >= 2);
+  assert.ok(files.length >= 1);
   for (const file of files) {
     let data;
     assert.doesNotThrow(() => { data = frontmatter(file); }, `${file} has an invalid YAML header`);

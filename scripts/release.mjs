@@ -15,8 +15,6 @@ if (!/^\d+\.\d+\.\d+$/.test(version ?? '')) {
 const FILES = [
   'package.json',
   'package-lock.json',
-  'skills/.claude-plugin/plugin.json',
-  '.claude-plugin/marketplace.json',
 ];
 
 const current = JSON.parse(readFileSync(new URL('package.json', ROOT), 'utf8')).version;
@@ -37,9 +35,6 @@ if (!existsSync(new URL(`changelog/${version}.md`, ROOT))) console.log(`! change
 function bump(json, file) {
   if (file === 'package-lock.json') {
     return { ...json, version, packages: { ...json.packages, '': { ...json.packages[''], version } } };
-  }
-  if (file.endsWith('marketplace.json')) {
-    return { ...json, plugins: json.plugins.map((p) => ({ ...p, version })) };
   }
   return { ...json, version };
 }
