@@ -206,11 +206,14 @@ function renderFence(block, ctx) {
     return ctx.video || comp.scalesOwnSvg ? html : scaleSvgBoxes(html, ctx.scale ?? 1);
   } catch (err) {
     if (!(err instanceof ComponentError)) throw err;
-    throw new RenderError(err.message, {
-      line: line + (err.line || 0),
+    const errors = (err.errors ?? [err]).map((issue) => new RenderError(issue.message, {
+      line: line + (issue.line || 0),
       component: lang,
       example: comp.example,
-    });
+    }));
+    if (!err.errors || !ctx.errors) raiseAll(errors);
+    ctx.errors.push(...errors);
+    return '';
   }
 }
 

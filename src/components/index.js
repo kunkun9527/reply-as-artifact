@@ -14,10 +14,11 @@ import api from './api.js';
 import ask from './ask.js';
 import chart from './chart.js';
 import steps from './steps.js';
+import stats from './stats.js';
 
 export { ComponentError } from './error.js';
 
-const ALL = [callout, kv, timeline, annot, tree, limits, chart, sequence, flow, state, er, classDiagram, api, ask, steps];
+const ALL = [callout, kv, timeline, annot, tree, limits, chart, sequence, flow, state, er, classDiagram, api, ask, steps, stats];
 
 export const COMPONENTS = new Map(ALL.map((c) => [c.name, c]));
 export const RAW_LANGS = new Set(['html', 'svg']);
