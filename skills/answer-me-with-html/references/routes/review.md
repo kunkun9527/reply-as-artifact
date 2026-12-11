@@ -12,4 +12,6 @@
 
 Lead with the finding or diagnosis and separate evidence from inference. Put `review` directly after code or diff in the same panel. Use `blocking`, `nit`, `nice` or `question`; for a diff use the new file's line numbers. Use ranges or a single line to anchor each finding; use `annot` for word-level comments on a text passage. Rank issues with `risk:low`, `risk:med` or `risk:high` cells; use tasks and tags for ownership and next steps. Quote actual project code by path and line range, never recreate it from memory. Use a sketch title for proposed code, and omit invented findings. For code conventions and diff hunk rules, use the core and `am help code`.
 
+Give each finding either a code note or a findings-table row, not both. Put issues tied to a source line in its note. Reserve a table for issues or checks not already in the notes.
+
 Close with a brief recommended fix or next step when the evidence supports one, without repeating earlier findings. If the fix depends on missing facts, name the check instead of inventing a remedy.

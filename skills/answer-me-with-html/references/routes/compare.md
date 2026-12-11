@@ -12,6 +12,8 @@
 
 Use a status table for several dimensions or a can/cannot list. Use `compare` for option trade-offs; mark your recommendation and explain when the other choice wins. Use `stats` or `kv` for real numbers or context, not invented scores.
 
+Give each decision fact one home. Use the table for side-by-side facts. Use cards only for trade-offs the table does not already establish; skip cards if the table settles the choice. Use a flow only when different conditions lead to different actions, not to repeat a winner. State the recommendation and its exception once.
+
 Use `ask` only for a fork that changes your next action. Put each ask in the affected panel. Aim for 1–5 asks per page and 15 words or fewer per question (writing advice, not limits); add affected panels or split the page if necessary. The CLI requires 2–6 options per ask; mark the one you recommend with `*`. For a decision that needs a visual (layout, drawing or look), indent a `:::…` component under the option and use `cards` for a grid. Any preview component except `steps`, `html` or `svg` works. Put `steps` in its own panel; omit previews for text choices or where a picture adds nothing.
 
 The page's Reply button copies choices and panel comments. Tell the user how many decisions are open and that the stars indicate your picks. If the host has a choice tool, call it after sending the page link. Only the questions and option labels reach that tool, not the previews.
