@@ -193,3 +193,29 @@ Python `tiktoken 0.14.0` counted UTF-8 text with `o200k_base`, not Claude’s to
 The split saves instruction reading; the one baseline render retry came from an unsupported review severity. Cache and retry use fewer component types after the split, not necessarily less useful content. Compare those tasks at fixed content and with more samples before deciding whether to add component guidance.
 
 [Final drafts and detailed counts](results/lean-2026-12/) include both versions, the files and help each session read, and the results of each first render.
+
+## Lean skill fix (2026-12)
+
+Before keeps the five original drafts and their counts from [Lean skill](results/lean-2026-12/). After uses the revised core and routes on `dot/lean-skill-fix`. Each included draft came from a fresh OpenAI Dot session that saw one question, its skill, and only the guidance it chose to read. The first database session consulted external manuals; it is excluded from this closed-book comparison. A fresh session wrote the included database draft.
+
+Python `tiktoken 0.14.0` counts `o200k_base`, not Claude tokens or model billing. Input counts the instruction files and help output actually read, with question and render feedback also counted separately in the JSON. Output counts final Markdown tokens; characters count Unicode code points in the Markdown. Component counts include each distinct fenced component or structured Markdown type, not panels or leads. Each draft ran through its matching bundled CLI.
+
+| Topic | Before input / output (tokens) | After input / output (tokens) | Before → after output characters | First render | Component kinds |
+| --- | ---: | ---: | ---: | --- | --- |
+| TCP connection | 7,778 / 393 | 3,798 / 516 | 1,749 → 2,273 | pass → pass | sequence (1) → sequence, table (2) |
+| Redis vs Memcached | 7,778 / 442 | 4,630 / 532 | 2,043 → 2,381 | pass → pass | callout, flow, table (3) → callout, compare, flow, table (4) |
+| Git merge vs rebase | 7,778 / 342 | 5,243 / 455 | 1,262 → 1,813 | pass → pass | flow, table (2) → callout, flow, table (3) |
+| Postgres vs MySQL | 7,778 / 297 | 3,826 / 371 | 1,431 → 1,769 | pass → pass | callout, ordered-list, table (3) → compare, ordered-list, table (3) |
+| JavaScript retry review | 7,778 / 431 | 3,948 / 505 | 1,928 → 2,348 | fail → pass | callout, code, flow, review, table (5) → callout, code, review, table (4) |
+| **Mean** | **7,778.0 / 381.0** | **4,289.0 / 475.8** | **1,682.6 → 2,116.8** | **4/5 → 5/5** | |
+
+| Acceptance target | Observed |
+| --- | --- |
+| Input decreases at least 40% | Met: -44.86% (-43.57% with the question and render feedback) |
+| Output grows at most 10% | Missed: +24.88% |
+| First-render success does not drop | Met: 4/5 to 5/5, 6 vs 5 total rounds |
+| No question loses component kinds | Missed: JavaScript retry review has fewer kinds |
+
+The cache page uses a decision flow rather than repeating the facts table. The retry review restores a recommendation, a priority callout and verification cases, but uses a table instead of a flow to show the outcomes. The extra guidance keeps the fix visible; it does not guarantee a component quota or a shorter draft.
+
+[New drafts and detailed counts](results/lean-2026-12-fix/) include each session’s chosen guidance and render results.
