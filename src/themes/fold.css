@@ -1,0 +1,21 @@
+.am-fold { margin-block: 12px; min-width: 0; border: 1.5px solid var(--line-2); border-radius: 10px; background: var(--paper); }
+.am-fold summary { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; cursor: pointer; list-style: none; font: 500 16px/1.4 var(--am-reading-heading, var(--font-sans)); }
+.am-fold summary::-webkit-details-marker { display: none; }
+.am-fold summary::before { content: '▸'; flex: none; color: var(--accent); transition: transform 120ms ease; }
+.am-fold[open] > summary::before { transform: rotate(90deg); }
+.am-fold summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: inherit; }
+.am-fold-where { color: var(--ink-2); margin-inline-start: auto; font-size: 11px; overflow-wrap: anywhere; text-align: end; }
+.am-fold-body { padding: 0 14px 14px; min-width: 0; }
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  .am-fold { interpolate-size: allow-keywords; }
+  .am-fold::details-content { height: 0; overflow: clip; transition: height 180ms ease, content-visibility 180ms allow-discrete; }
+  .am-fold[open]::details-content { height: auto; }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .am-fold::details-content, .am-fold summary::before { transition: none; }
+}
+@media print {
+  .am-fold::details-content { content-visibility: visible; height: auto; overflow: visible; }
+}
+[data-am-exporting] .am-fold::details-content, [data-am-exporting] .am-fold summary::before { transition: none; }
+[data-am-exporting] .am-fold::details-content { content-visibility: visible; height: auto; overflow: visible; }

@@ -10,7 +10,7 @@ import { lintDoc } from './lint/ste.js';
 import { esc } from './svg/text.js';
 import { scaleSvgBoxes } from './svg/shapes.js';
 import { SCALE } from './themes/type-scale.js';
-import { VERSION, RUNTIME_JS, TABLE_JS, DELTA_JS, IMAGE_LIGHTBOX_JS, STEPS_JS, EXPLORER_JS, UPDATE_JS, CLOSE_AFTER_JS } from './assets.js';
+import { VERSION, RUNTIME_JS, FOLD_JS, FOLD_CSS, TABLE_JS, DELTA_JS, IMAGE_LIGHTBOX_JS, STEPS_JS, EXPLORER_JS, UPDATE_JS, CLOSE_AFTER_JS } from './assets.js';
 import { rootTag, rootCarrierAttrs, sourceTag } from './page.js';
 import { resolveLanguage } from './language.js';
 import { inlineImages, remoteImages, ImageError, IMAGE_EXAMPLE } from './images.js';
@@ -19,6 +19,7 @@ import { checkRefs } from './refs.js';
 import { isolateLtrRuns } from './bidi.js';
 import { hasMath } from './math.js';
 import { cspMeta } from './csp.js';
+import { renderReadingPanel, checkReadingPlacement } from './reading.js';
 import { renderPanel } from './steps-panel.js';
 import { parseExplorer, renderLevel, explorerWarnings, EXPLORER_EXAMPLE } from './explorer.js';
 
@@ -79,14 +80,16 @@ export function renderDoc(source, overrides = {}, defaults = {}, { themes = BUIL
   }
   const introHtml = renderBlocks(doc.intro.filter((b) => !loose.includes(b)), ctx);
   const host = { renderBlocks, renderBlock, RenderError };
+  checkReadingPlacement(doc.intro, ctx, host, 'fold belongs under a ## panel heading');
   const explorer = doc.meta.template === 'explorer';
+  if (explorer) for (const p of doc.panels) checkReadingPlacement(p.blocks, ctx, host, 'fold is not available in explorer; ### headings belong to explorer steps');
   const draftError = (message, line, component = 'explorer') => errors.push(new RenderError(message, { line, component, example: EXPLORER_EXAMPLE }));
   if (explorer) explorerWarnings(doc, source, (w) => stats.componentWarnings.push({ ...w, component: 'explorer' }));
   const levels = explorer ? parseExplorer(doc, draftError).levels : [];
   if (explorer && !levels.length) draftError('an explorer page needs at least one ## level: every ## heading is a level with its own flow and steps block', frontmatterLine(source, 'template') || 1);
   const panels = explorer
     ? levels.map((level) => ({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === undefined ? {} : { meta: level.attrs.meta }, parent: level.parent, html: renderLevel(level, ctx, host, draftError) }))
-    : doc.panels.map((p) => ({ ...p, html: renderPanel(p.blocks, ctx, host) }));
+    : doc.panels.map((p) => ({ ...p, html: renderReadingPanel(p.blocks, ctx, host, renderPanel) }));
   raiseAll(errors);
   const page = TEMPLATES[doc.meta.template]({ meta: doc.meta, introHtml, panels, ui, language, explicitOutline: Boolean(frontmatterLine(source, 'outline')) });
   // A right-to-left page isolates each run of text with no right-to-left letter as left to right (src/bidi.js).
@@ -394,9 +397,10 @@ function shell({ meta, language, body, source, embedded, update, closeAfter, com
   // The one inline script, as the browser reads it: the policy pins a hash of exactly this text.
   const interactiveTable = body.includes('<table data-am-table=');
   const hasImages = hasImageTag(body);
+  const hasFolds = body.includes('<details class="am-fold"');
   const isExplorer = body.includes('<main class="am-doc am-explorer"');
   const imageAttrs = hasImages ? ` data-am-image-open="${esc(ui.image.open)}" data-am-image-close="${esc(ui.image.close)}" data-am-image-sep="${esc(ui.colon)}"` : '';
-  const script = `\n${RUNTIME_JS}${interactiveTable ? TABLE_JS : ''}${hasDelta(body) ? DELTA_JS : ''}${hasSteps(body) ? STEPS_JS : ''}${isExplorer ? EXPLORER_JS : ''}${hasImages ? IMAGE_LIGHTBOX_JS : ''}${update ? UPDATE_JS : ''}${closeAfter ? CLOSE_AFTER_JS : ''}`;
+  const script = `\n${RUNTIME_JS}${hasFolds ? FOLD_JS : ''}${interactiveTable ? TABLE_JS : ''}${hasDelta(body) ? DELTA_JS : ''}${hasSteps(body) ? STEPS_JS : ''}${isExplorer ? EXPLORER_JS : ''}${hasImages ? IMAGE_LIGHTBOX_JS : ''}${update ? UPDATE_JS : ''}${closeAfter ? CLOSE_AFTER_JS : ''}`;
   return `<!doctype html>
 ${rootTag(root)}
 <head>
@@ -406,7 +410,7 @@ ${cspMeta([script], { live: true })}
 <meta name="generator" content="Answer me with HTML ${VERSION}">
 <title>${esc(meta.title || 'Answer me with HTML')}</title>
 <style>
-${pageCss(embedded, { diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}
+${pageCss(embedded, { diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}${hasFolds ? `\n${FOLD_CSS}` : ''}
 </style>
 </head>
 <body>

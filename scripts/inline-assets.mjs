@@ -17,6 +17,8 @@ export const inlineAssets = {
         `export const VERSION = ${JSON.stringify(JSON.parse(read('../package.json')).version)};`,
         `export const BASE_CSS = ${JSON.stringify(read('../src/themes/base.css'))};`,
         `export const RUNTIME_JS = ${JSON.stringify(composeRuntime((file) => read(`../src/runtime/${file}`)))};`,
+        `export const FOLD_JS = ${JSON.stringify(read('../src/runtime/fold.js'))};`,
+        `export const FOLD_CSS = ${JSON.stringify(read('../src/themes/fold.css'))};`,
         `export const TABLE_JS = ${JSON.stringify(read('../src/runtime/table.js'))};`,
         `export const TABLE_CSS = ${JSON.stringify(read('../src/themes/table.css'))};`,
         `export const DIFF_CSS = ${JSON.stringify(read('../src/themes/diff.css'))};`,

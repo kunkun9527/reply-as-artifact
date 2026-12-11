@@ -210,6 +210,11 @@
     const hideComments = document.createElement('style');
     hideComments.textContent = '.am-comment-btn, .am-comment { display: none !important; }';
     document.head.append(hideComments);
+    const present = main.querySelector('[data-am-present]');
+    if (present) {
+      document.documentElement.setAttribute('data-am-exporting', '');
+      dispatchEvent(new Event('am:present'));
+    }
     let width;
     let height;
     let svg;
@@ -219,6 +224,10 @@
       height = Math.max(1, Math.ceil(Math.max(rect.height, main.scrollHeight)));
       svg = buildSvg(width, height);
     } finally {
+      if (present) {
+        dispatchEvent(new Event('am:restore'));
+        document.documentElement.removeAttribute('data-am-exporting');
+      }
       hideComments.remove();
       for (const el of live) el.classList.add('am-steps--live');
       // A page that fits the window while they are hidden scrolls to the top, and the browser does not scroll it back.
