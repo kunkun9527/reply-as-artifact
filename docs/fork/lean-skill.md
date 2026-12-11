@@ -39,8 +39,19 @@
 2. **CLI 给出回复链接行**：`✓` 之后打印一行 `reply: <链接>`，内容就是该宿主应写在回复最后一行的链接（`am serve` 的 `link:`、DeepSeek Harness 的带尖括号路径链接、其他宿主的 `file://` 链接）。宿主识别用环境变量和已有判断，识别不了用 `file://`。只在对应宿主上才需要的动作（DeepSeek Harness 调 `present`、Codex 调 `open_in_codex`）也由 CLI 在识别到该宿主时打印一行 `next:` 提示。`SKILL.md` 里各宿主的链接格式段落删除，只留「把 `reply:` 行放在回复最后一行；有 `next:` 行就照做」。
 3. **精简常驻描述**：frontmatter 的 `description` 压到 ≤ 400 字符，保留触发要点：解释原理/流程/架构、对比取舍、审查诊断、表格/步骤类答案、「画个图/没看懂/讲讲原理」、视频、设置。
 
-## 3. 验收
+## 3. Acceptance
 
-- 测量沿用 bench/README.md「Fork vs upstream (2026-12)」的方法：同样五个题目，每份在只看过说明书和题目的全新会话里生成，o200k_base 计数。两组：before（改动前的 main）与 after（改动后的分支）。输入侧计入该会话实际读过的全部内容（`SKILL.md`、路线指南、references、`am help` 输出）。
-- 目标：输入侧平均减少 ≥ 40%；草稿输出平均不增加超过 5%；首次渲染成功率不低于 before；每题用到的组件种类不少于 before。
-- 页面 HTML：对现有示例 `npm run snapshot` 零变化（示例草稿不含可自动修正的问题）；出现变化必须逐项说明。
+- Measure with the five fixed questions in the lean-skill benchmark. Each session reads only its assigned skill, its chosen references, and the corresponding CLI help. Count each actual instruction artifact and help output once with `o200k_base`.
+- Mean input must fall at least 40% from before.
+- For draft output, take the median of three independent samples per question, then take the arithmetic mean across the five question medians. Use the same method before and after. The after mean must not exceed the before mean by more than 10%.
+- Across all included samples, the first-render success rate must not fall from before. Record every render round and every excluded session, with the reason.
+- Observe the distinct component kinds; their count is not a pass condition.
+- Record three content checks for every draft in its `rubric` field:
+  - **Structure fits:** at least one central structure fits the question. Use a sequence or state diagram for a protocol, a comparison table or cards for a comparison, and code with review notes or a findings table for a review.
+  - **Complete answer:** address the question. Comparisons give a recommendation and when the other option fits. Reviews identify the main faults and give a short, actionable fix or check.
+  - **No cross-component repetition:** do not repeat the same takeaway in a table, cards and a flow diagram.
+- Compare `npm run snapshot` against `7414b4c`. Existing example pages must show zero differences.
+
+### Decision record — 2026-12-11
+
+Start again from `7414b4c`; do not merge the second-round branch. Its guidance led some answers to restate one takeaway in the lead, cards, and a flow diagram, and mean draft output rose 24.88%. Two earlier five-question runs with the same skill also averaged 436.2 and 381.0 output tokens, a spread of about 14% relative to the smaller mean. A single draw per question cannot settle a 10% threshold. Use three independent draws and per-question medians. Keep the component count for inspection, not as a quota: the rubric checks relevance, completeness, and repetition instead.
