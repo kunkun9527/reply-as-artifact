@@ -43,6 +43,8 @@ const visible = `(() => {
     animating: [...document.querySelectorAll('.am-tab-panel')].some((el) => getComputedStyle(el).animationName !== 'none'),
   };
 })()`;
+// CDP changes media immediately, but Chrome updates native details display locks on the next paint.
+const painted = (evaluate) => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))');
 const staticLook = { folds: [true, true], tabs: [true, true], headings: [true, true], strip: false, animating: false };
 
 async function inChrome(run, { noScript = false } = {}) {
@@ -77,14 +79,17 @@ test('reading: print and CLI PNG reveal and label every tab and open every fold,
   const { evaluate, page } = browser;
   await page('Emulation.setEmulatedMedia', { media: 'print' });
   await evaluate("dispatchEvent(new Event('beforeprint'))");
+  await painted(evaluate);
   assert.deepEqual(await evaluate(visible), staticLook);
   const { data } = await page('Page.printToPDF', { printBackground: true });
   assert.ok(data?.length > 100, 'Chrome made a printable PDF');
   await page('Emulation.setEmulatedMedia', { media: 'screen' });
   await evaluate("dispatchEvent(new Event('afterprint'))");
+  await painted(evaluate);
   assert.deepEqual(await evaluate("[...document.querySelectorAll('.am-fold')].map((el) => el.open)"), [false, true]);
   assert.deepEqual((await evaluate(visible)).tabs, [true, false]);
   assert.ok((await writePngSlices(browser, file, join(dir, 'png'))).length);
+  await painted(evaluate);
   assert.deepEqual(await evaluate(visible), staticLook);
 }));
 
@@ -92,5 +97,6 @@ test('reading: without JS all labeled tabs are visible, and print expands closed
   assert.deepEqual((await evaluate(visible)).tabs, [true, true]);
   assert.deepEqual((await evaluate(visible)).headings, [true, true]);
   await page('Emulation.setEmulatedMedia', { media: 'print' });
+  await painted(evaluate);
   assert.deepEqual(await evaluate(visible), staticLook);
 }, { noScript: true }));

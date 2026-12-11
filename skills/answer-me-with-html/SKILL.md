@@ -119,10 +119,11 @@ AM_EOF
 
 ```markdown
 ---
-template: sheet     # sheet board (default, one-screen overview) | doc linear explanation (read step by step; with 3+ sections it gets an outline rail, `outline: left | right`, default right) | explorer interactive architecture viewer (see "Choose `explorer`" below)
-theme: auto         # auto (default): paper for doc or text-only drafts, blueprint with diagrams | blueprint | shadcn | paper | a theme the user made (am list shows it)
+template: sheet     # sheet board (default, one-screen overview) | doc linear explanation (read step by step; with 3+ sections it gets an outline, `outline: left | right`, Claude defaults left) | explorer interactive architecture viewer (see "Choose `explorer`" below)
+theme: auto         # auto (default): claude for pages | claude | blueprint | shadcn | paper | a theme the user made (am list shows it)
 title: Title
 subtitle: One-line summary     # optional
+eyebrow: Research              # optional label above the title
 file: tcp-handshake # when the title has few or no English letters: a short English name for the file
 cols: 3             # most columns in a sheet row (a whole number), default 3
 source: RFC 9293    # any other key is shown in the page header's meta line
@@ -163,6 +164,12 @@ Write a component as a fenced code block (```` ```flow ```` … ```` ``` ````); 
 | Conclusion / warning | `callout <info\|ok\|warn\|err> title` | Markdown body |
 | A decision the user must make before you go on | `ask [multi] [cards]` | question line, then `* suggested option \| note`, `- other option`; an option may take an indented `:::flow` … `:::` preview, drawn as the card canvas |
 | Multi-dimension comparison, can / cannot list | Markdown table | write ok / no / warn in the status column |
+| Key numbers | `stats` | `*14 \| PRs merged \| +3`; 1–6 rows |
+| Tasks, labels and risk | Markdown | `- [ ] Task \| Owner \| Due`, `[[Ready]]`, `risk:high` in a cell |
+| Optional detail | `{fold}` | `### Details {fold open}` |
+| Switch views | `{tabs}` / `{tab}` | `{tabs}` after code fences, or consecutive `### Name {tab}` |
+| Compare options | `compare` | `* Recommended title`, then `+ pro`, `- con`, `~ note` |
+| Comment on code | `review` | right after code or diff: `12-13 blocking: Fix race` |
 | What a real screen, photo or render looks like, as an existing file | image | `![what it shows](/absolute/path.png)` alone on a line |
 | Code that exists in the project | code block that quotes the file | ```` ```ts src=path/to/file.ts lines=18-30 hl=22 ```` and an empty block |
 | Walk a reader through a diagram step by step, with an explanation per step, or link it to code lines | `steps` | in a panel with one `flow`, `state` or `tree`: `Item: explanation`; or add one code block and write `Item 12-15: note`; the item is the diagram's text, written without a colon |

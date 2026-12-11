@@ -10,9 +10,10 @@ template: sheet        # sheet = grid of panels (default), doc = one column with
 theme: auto            # auto (default) picks Claude for pages; or claude, blueprint, shadcn, paper, your own theme
 title: Page title
 subtitle: One line
+eyebrow: Research
 file: tcp-handshake    # the file name, when the title has few or no ASCII letters (see Output)
 cols: 3                # columns for sheet (a whole number)
-outline: right         # doc with 3 or more sections: the side of the outline rail, left or right (default right)
+outline: left          # doc with 3+ panels: left or right (Claude defaults left, other themes default right)
 source: RFC 9293       # any other field shows under the title, unless its value is a hex color with a letter (#1d4ed8): a draft picks colors with theme:
 ---
 A sentence or two with the main point.
@@ -33,9 +34,21 @@ A -> B: label
 - When an edge of a `flow` diagram would run through another node or through the label of another edge, `am render` warns with the draft line and a fix (usually the other direction, such as ```` ```flow TB ````, or a split diagram); the page is still written.
 - A `flow` node can take a subtitle, a smaller second line: `Storefront | web app`. The separator is a space, a bar and a space; the text before it is the name, and later lines, `group` and `steps` use the name alone. A later mention may leave the subtitle out; a second, different subtitle for the same node is a warning with the draft line, and the first stays. Write `\|` for a literal bar. `A <-> B` draws one edge with an arrowhead at each end; it takes a label, change markers, chains and fan-out like `->`, and the layout treats it as `A -> B`.
 - A placeholder such as `<host>` is shown as text. Inside a sentence only text-level tags stay (`b`, `kbd`, `sup`, `a`, `span`, `br`, `img` ...), and tags that break the page (`script`, `style`, `iframe` ...) are shown as text too. Put raw markup in an `html` or `svg` block and code in backticks. The render lists every tag it changed.
-- A `doc` page with 3 or more panels gets an outline rail: one short tick per section beside the body, on the side `outline:` names (`left` or `right`, default `right`; on a right-to-left page the sides mirror). Hover or focus a tick to see its title; dwell on the rail, or click or tap it, to open the full list; the current section is marked as you scroll. Arrow keys move through the list and Esc closes it. Without JavaScript the list still opens and the links still jump. Print hides the rail.
+- A `doc` page with 3 or more panels gets an outline rail: one short tick per section beside the body, on the side `outline:` names (`left` or `right`; Claude defaults to the left and shows a sticky list on wide screens; other themes default to the right. Right-to-left pages mirror the sides.). Hover or focus a tick to see its title; dwell on the rail, or click or tap it, to open the full list; the current section is marked as you scroll. Arrow keys move through the list and Esc closes it. Without JavaScript the list still opens and the links still jump. Print hides the rail.
 
 Full syntax for a component: `am help <component>`.
+
+## Report and reading components
+
+- `stats`: 1–6 lines, one `[*]value | label [| note]` per card. `*` highlights a card; use `{ok}`, `{warn}`, or `{err}` after the note to override the automatic sign color.
+- Tasks: `- [ ] Check the setup | Mira | Mar 21` or `- [x] Ship the change`. The optional owner and date appear to the side. Checkboxes are interactive, but the page does not save changes.
+- Labels and risk: `[[Ready]]` or `[[Waiting|warn]]` for an inline chip (tones: `ok`, `warn`, `err`, `accent`). Inside a Markdown table, both `[[Waiting|warn]]` and `[[Waiting\|warn]]` work. Start a table cell with `risk:low`, `risk:med`, or `risk:high` and optionally add a note after a space.
+- Folds: use `### Details {fold where="src/check.ts:12-18"}` in a panel. `open` starts expanded; the next `###` or `##` ends the fold. Folds are not available in explorer.
+- Tabs: put `{tabs}` after 2–6 adjacent code fences, or use at least two adjacent `### Overview {tab}` subsections. Not available in explorer. Fence labels use `title=`, then the basename of `src=`, then the language. Use arrow keys on the tab strip. Without scripts, all tabs are visible. Print and export show all tabs and collapsed folds.
+- `compare`: write 2–4 option headings; start a recommended option with `*` and optionally add a `| badge`. Use `+ benefit`, `- drawback`, `~ neutral` and an optional indented `:::flow` or `:::js` preview. Indent description lines if they could look like another title.
+- `review`: put the fence directly after code or a diff in the same panel. Write `12-13 blocking: Fix the race` or a single line number. Other levels: `nit`, `nice`, `question`. For diffs, use the new file's line numbers.
+
+See [all components together](fork/samples/all-components.md) or run `am help <component>`.
 
 ## Class diagrams and interface contracts
 
