@@ -71,9 +71,10 @@ const FORMAT = `Draft format (extended Markdown)
 
 ---
 template: sheet        # sheet: blueprint board (default, multi-panel grid) | doc: linear explainer (one column + contents)
-theme: auto            # auto (default): paper for the doc template or text only, blueprint with diagrams | blueprint | shadcn | paper; switchable in the page
+theme: auto            # auto (default): claude for pages | claude | blueprint | shadcn | paper; switchable in the page
 title: Page title      # or use "# Title" as the first line of the body
 subtitle: Subtitle     # optional
+eyebrow: Research      # optional small label above the title
 file: tcp-handshake    # optional: the file name, ASCII letters and digits; use it when the title has few or none
 cols: 3                # number of sheet grid columns, default 3
 style: 80              # STE check strictness: off | 80 (default, warn only) | strict (no page if it fails)
@@ -104,7 +105,20 @@ A -> B
   TeX that cannot be read stays as raw TeX in red, with a warning and its line: fix it and render again with --replace.
 - A placeholder such as <host> is shown as text. Inside a sentence only text-level tags stay (b, i, kbd, sup, a, span, br, img ...), and tags that break the page (script, style, iframe ...) are shown as text too. Put raw markup in an html or svg fence and code in backticks.
 - Any other fence language is a code block; \`\`\`ts src=path lines=18-30 quotes real code from a file; see am help code.
+- Reports: - [ ] Task | Person | Due, [[label|ok]], and table cells like risk:high. See am help task, tag and risk.
+- Reading: ### Title {fold where=path:line}, consecutive ### Title {tab}, or {tabs} after code fences. See am help fold and tabs.
 - For the component list see am list; for one component's syntax see am help <component>.`;
+
+const DRAFT_HELP = {
+  task: 'task — GFM task checklist\n\n- [ ] Add a test | Devon | Mar 21\n- [x] Ship the fix | Mira\n\nUse optional owner and due date fields. Checked state is local to the open page.',
+  tag: 'tag — Inline chip\n\n[[Ready]] or [[In review|warn]]. Optional tones: ok, warn, err, accent. In a Markdown table, both | and \\| work between the text and tone.',
+  risk: 'risk — Table cell status\n\nUse risk:low, risk:med, or risk:high at the start of a cell, optionally followed by a space and a note.',
+  fold: 'fold — Collapsible subsection\n\n### Rollout {fold where="src/release.ts:40-62"}\nContent stays in the fold until the next ### or ##. Add open to expand by default. Not available in explorer. Print/export shows all content.',
+  tabs: 'tabs — Group related alternatives\n\nAdd {tabs} on its own line after 2–6 adjacent code fences. Labels use title=, then the src= file name, then language. In a panel, at least two consecutive ### Name {tab} subsections form a group. Not available in explorer. Print/export and pages without scripts show every tab.',
+};
+DRAFT_HELP.tab = DRAFT_HELP.tabs;
+DRAFT_HELP.tasks = DRAFT_HELP.task;
+DRAFT_HELP.label = DRAFT_HELP.tag;
 
 const IMAGE_HELP = `Images: a screenshot, photo or render that already exists as a file
 
@@ -1174,11 +1188,20 @@ function cmdList({ print, fail, themes }) {
   print('  video   explainer video: render with am video, see am help video');
   print('\nThemes (theme):');
   const note = (t) => (t.user ? ' (yours)' : t.scope.includes('page') ? '' : ' (video only)');
-  for (const t of themes.list('video')) print(`  ${t.name.padEnd(10)}${t.summary}${note(t)}`);
+  print('  auto      claude for pages (default); video selection is unchanged');
+  for (const t of new Map([...themes.list('page'), ...themes.list('video')].map((t) => [t.name, t])).values()) print(`  ${t.name.padEnd(10)}${t.summary}${note(t)}`);
   print('\nComponents (fence language):');
   for (const c of COMPONENTS.values()) print(`  ${c.name.padEnd(10)}${c.summary}`);
   print('  html/svg  embed as-is (escape hatch)');
   print('  <other>   code block; src=path lines=a-b quotes a file (am help code)');
+  print('\nMarkdown extensions:');
+  for (const [key, summary] of [
+    ['task', 'task checklist, optional owner and due date'],
+    ['tag', 'inline [[label]] with an optional tone'],
+    ['risk', 'table-cell risk level'],
+    ['fold', 'collapsible subsection'],
+    ['tabs', 'tabbed code or subsections'],
+  ]) print(`  ${key.padEnd(10)}${summary}`);
   print('\nSyntax: am help <component>; draft format: am help format');
 }
 
@@ -1235,6 +1258,7 @@ function cmdTheme(action, target, opts, ctx) {
 
 function cmdHelp(name, { print, fail }) {
   if (!name) return print(USAGE), 0;
+  if (Object.hasOwn(DRAFT_HELP, name)) return print(DRAFT_HELP[name]), 0;
   if (name === 'format') return print(FORMAT), 0;
   if (name === 'image') return print(IMAGE_HELP), 0;
   if (name === 'code') return print(CODE_HELP), 0;
@@ -1246,7 +1270,7 @@ function cmdHelp(name, { print, fail }) {
   if (name === 'html' || name === 'svg') return print(RAW_HELP.replace(/LANG/g, name)), 0;
   const comp = COMPONENTS.get(name);
   if (!comp) {
-    fail(`✗ No component named "${name}". Available: ${[...COMPONENTS.keys()].join(', ')}, html, svg, format, code, image, video, export, patch, theme, explorer`);
+    fail(`✗ No component named "${name}". Available: ${[...COMPONENTS.keys()].join(', ')}, html, svg, format, code, image, video, export, patch, theme, explorer, task, tag, risk, fold, tabs`);
     return 2;
   }
   print(`${comp.name} — ${comp.summary}\n\n${comp.syntax}\n\nExample:\n${comp.specimen ?? comp.example}`);

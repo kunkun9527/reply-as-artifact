@@ -43,6 +43,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 code, pre, kbd { font-family: var(--font-mono); }
+[data-am-syntax] { font-style: inherit; }
+[data-am-syntax="keyword"] { color: var(--am-syntax-keyword, inherit); }
+[data-am-syntax="string"] { color: var(--am-syntax-string, inherit); }
+[data-am-syntax="number"] { color: var(--am-syntax-number, inherit); }
+[data-am-syntax="comment"] { color: var(--am-syntax-comment, inherit); }
+[data-am-syntax="function"] { color: var(--am-syntax-function, inherit); font-weight: var(--am-syntax-function-weight, inherit); }
 /* Korean is written with spaces between words, so break lines at the spaces, not between syllables. A word longer than the line still breaks. */
 :lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 :lang(ko) :is(pre, code, kbd), :is(pre, code, kbd):lang(ko) { word-break: normal; overflow-wrap: normal; }
@@ -79,6 +85,7 @@ code, pre, kbd { font-family: var(--font-mono); }
 .am-bar-fit .am-head { padding-inline-end: 0; }
 .am-bar-fit .am-head::before { content: ""; float: inline-end; width: var(--am-bar-w, 0px); height: var(--am-bar-h, 0px); }
 .am-head h1 { margin: 0; font-size: var(--am-fs-title); line-height: 1.25; letter-spacing: -0.01em; }
+.am-eyebrow { margin: 0 0 6px; font: var(--am-fs-label)/1.4 var(--font-mono); color: var(--ink-3); }
 .am-sub { margin: 4px 0 0; color: var(--ink-2); }
 .am-head-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: var(--am-fs-small); color: var(--ink-2); }
 .am-head-meta b { font-family: var(--font-mono); font-weight: 400; color: var(--ink-3); margin-inline-end: 6px; }
@@ -592,6 +599,7 @@ body.am-has-reply-bar { padding-block-end: 72px; }
    body, "in" over it (src/runtime/outline.js picks it from the room left in the viewport; the markup starts with "in"). */
 /* Above panels and the diagram expand button (2), below the fixed toolbar and reply bar (10). */
 .am-toc { position: sticky; top: 72px; height: 0; z-index: 5; font-size: var(--am-fs-text); }
+.am-contents { display: none; }
 .am-outline { position: absolute; top: 0; inset-inline-start: calc(100% + 8px); }
 .am-toc[data-side="start"] .am-outline { inset-inline-start: auto; inset-inline-end: calc(100% + 8px); }
 .am-outline > summary { display: block; width: 16px; list-style: none; cursor: pointer; border-radius: 4px; }
@@ -748,8 +756,57 @@ table.am-mark { background: none; }
 .am-remark-need { align-self: center; color: var(--ink-3); font-size: var(--am-fs-small); }
 .am-remark-kind::before { content: attr(data-n); margin-inline-end: 5px; color: var(--ink-3); font-family: var(--font-mono); font-size: var(--am-fs-label); }
 @media print { .am-remark-pop { display: none !important; } }
+
+/* Metric cards. dt stays first for the description-list semantics; the value is visually first. */
+.am-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 1em; }
+.am-stat {
+  display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere;
+  padding: 20px 22px 18px; border: var(--bw, 1.5px) solid var(--line); border-radius: var(--radius, 12px);
+  background: var(--paper); break-inside: avoid;
+}
+.am-stat--highlight { border-inline-start: 4px solid var(--am-clay, var(--accent)); }
+.am-stat-value {
+  order: -1; margin: 0 0 8px; color: var(--ink); font: 500 var(--am-fs-metric)/1 var(--head-font, Georgia, serif);
+  letter-spacing: -.025em;
+}
+.am-stat-label { color: var(--ink-3); font-size: var(--am-fs-small); text-transform: uppercase; letter-spacing: .05em; }
+.am-stat-note { margin: 6px 0 0; color: var(--ink-3); font: var(--am-fs-label)/1.4 var(--font-mono); }
+.am-stat-note--ok { color: var(--ok); }
+.am-stat-note--warn { color: var(--warn); }
+.am-stat-note--err { color: var(--err); }
+@media (max-width: 720px) {
+  .am-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .am-stat { padding: 14px; }
+}
+
+/* GFM task metadata and inline report markers. Native controls track state without a script. */
+.am-md li.am-task { list-style: none; }
+.am-md li.am-task::before { display: none; }
+.am-task-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.am-task-check { flex: none; align-self: center; margin: 0; accent-color: var(--ok); cursor: pointer; }
+.am-task-text { flex: 1 1 10em; }
+.am-task-check:checked + .am-task-text { color: var(--ink-3); }
+.am-task-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-inline-start: auto; color: var(--ink-3); font-size: var(--am-fs-small); }
+.am-task-due { font-family: var(--font-mono); }
+.am-tag {
+  display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--fill);
+  color: var(--ink-2); font-size: var(--am-fs-label); font-weight: 500; overflow-wrap: anywhere;
+}
+.am-tag--ok { color: var(--ok); background: var(--ok-bg); }
+.am-tag--warn { color: var(--warn); background: var(--warn-bg); }
+.am-tag--err { color: var(--err); background: var(--err-bg); }
+.am-tag--accent { color: var(--accent); background: var(--accent-bg); }
+.am-risk { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--am-fs-small); }
+.am-risk-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; print-color-adjust: exact; }
+.am-risk--low .am-risk-dot { color: var(--ok); }
+.am-risk--med .am-risk-dot { color: var(--am-clay, var(--accent)); }
+.am-risk--high .am-risk-dot { color: var(--err); }
 `;
-var RUNTIME_JS = "(() => {\n// How a formula reads in a quote. MathML has no plain text, so src/math.js writes the formula as the draft wrote it, delimiters included, in\n// data-am-tex on the <math> element, and the Remark and Reply scripts read page text through this file. On a page without math there is no\n// such element, so formulaOf is null and every text comes out as it did before.\n// A plain ES module for tests; the page gets it with its `export` keyword dropped (src/runtime/compose.js).\n\nconst TEX = 'data-am-tex';\n\n// The formula that holds a node, or null.\nconst formulaOf = (node) => node.parentElement?.closest(`[${TEX}]`) ?? null;\n\nconst firstText = (el) => {\n  for (const child of el.childNodes) {\n    const found = child.nodeType === 3 ? child : firstText(child);\n    if (found) return found;\n  }\n  return null;\n};\n\n// What a text node adds to a quote: its data. The first text node of a formula adds the formula, and the others add nothing.\n// (A formula in an error style is plain text with its delimiters, not a <math>, so it comes out once.)\nfunction nodeText(node) {\n  const math = formulaOf(node);\n  if (!math) return node.data;\n  return firstText(math) === node ? math.getAttribute(TEX) : '';\n}\n\n// The text of a node as textContent reads it, but with each formula as written.\nconst textWithMath = (node) => (node.nodeType === 3 ? nodeText(node) : [...node.childNodes].map(textWithMath).join(''));\n\n(() => {\n  const root = document.documentElement;\n  // A host that serves this page inside its own document leaves the real root without the page's settings. The toolbar keeps a copy;\n  // set back what the root lacks, before anything below reads the root. A root's own value, even an empty one, is kept, except a\n  // theme or mode that no toolbar option names: that is the host's own setting (the Claude desktop app sets data-theme=\"dark\"), and\n  // keeping it would leave the page unstyled.\n  const carrier = document.querySelector('.am-toolbar');\n  const listFor = { 'data-theme': 'theme', 'data-mode': 'mode' };\n  const foreign = (attr, value) => {\n    const options = listFor[attr] && document.querySelector(`select[data-am=\"${listFor[attr]}\"]`)?.options;\n    return Boolean(value) && options != null && ![...options].some((o) => o.value === value);\n  };\n  for (const [attr, key] of [['lang', 'data-am-root-lang'], ['dir', 'data-am-root-dir'], ['data-theme', 'data-am-root-theme'], ['data-mode', 'data-am-root-mode'], ['data-style', 'data-am-root-style']]) {\n    const own = root.getAttribute(attr);\n    if ((own === null || foreign(attr, own)) && carrier?.getAttribute(key) != null) root.setAttribute(attr, carrier.getAttribute(key));\n  }\n  // Each toolbar list sets one root attribute; its options name the values, so the runtime names no theme or mode.\n  for (const [name, attr] of [['theme', 'data-theme'], ['mode', 'data-mode']]) {\n    const select = document.querySelector(`select[data-am=\"${name}\"]`);\n    if (!select) continue;\n    select.value = root.getAttribute(attr);\n    select.addEventListener('change', () => root.setAttribute(attr, select.value));\n  }\n\n  // \u2500\u2500 Text size \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  // A\u2212 / A+ set --am-scale on the root; every page size and line (src/themes/type-scale.js) follows it, and the drawing boxes grow\n  // with it while their viewBox keeps the units Node measured. The buttons carry the range from SCALE, so this script keeps no\n  // second copy of the numbers. A reader's choice is remembered in this browser and wins over the page's own scale; where storage\n  // is off (am serve, file://) it lasts for this tab, and the click still works.\n  const scaleDown = document.querySelector('[data-am=\"scale-down\"]');\n  const scaleUp = document.querySelector('[data-am=\"scale-up\"]');\n  if (scaleDown && scaleUp) {\n    const min = Number(scaleDown.dataset.min);\n    const max = Number(scaleDown.dataset.max);\n    const step = Number(scaleDown.dataset.step);\n    const storeKey = 'am-scale';\n    let value;\n\n    const inRange = (n) => Number.isFinite(n) && n >= min && n <= max;\n    const savedScale = () => {\n      try {\n        return Number(localStorage.getItem(storeKey));\n      } catch {\n        return NaN;\n      }\n    };\n    const saveScale = (n) => {\n      try {\n        localStorage.setItem(storeKey, String(n));\n      } catch {\n        // Storage may be off (am serve, file://); the size then lasts until the tab closes.\n      }\n    };\n\n    const updateButtons = () => {\n      const setUnavailable = (btn, unavailable) => {\n        if (unavailable) btn.setAttribute('aria-disabled', 'true');\n        else btn.removeAttribute('aria-disabled');\n      };\n      setUnavailable(scaleDown, value <= min);\n      setUnavailable(scaleUp, value >= max);\n    };\n\n    // One step is a multiple of `step`: Math.round first, then two decimals, so 1.1500000000000001 becomes 1.15.\n    const setScale = (next, remember = false) => {\n      value = Math.min(max, Math.max(min, Number((Math.round(next / step) * step).toFixed(2))));\n      root.style.setProperty('--am-scale', String(value));\n      for (const svg of document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas) > svg:is([role=\"img\"], [role=\"group\"])')) {\n        const box = svg.viewBox?.baseVal;\n        if (!box || !(box.width > 0) || !(box.height > 0)) continue;\n        svg.setAttribute('width', String(Math.ceil(box.width * value)));\n        svg.setAttribute('height', String(Math.ceil(box.height * value)));\n      }\n      updateButtons();\n      if (remember) saveScale(value);\n      window.dispatchEvent(new Event('am-scale'));\n    };\n\n    // A page with no stored choice is left exactly as it was rendered: no inline variable, no svg rewrite, no extra layout pass.\n    value = parseFloat(getComputedStyle(root).getPropertyValue('--am-scale')) || 1;\n    updateButtons();\n    const saved = savedScale();\n    if (inRange(saved) && saved !== value) setScale(saved);\n    scaleDown.hidden = false;\n    scaleUp.hidden = false;\n    scaleDown.addEventListener('click', () => {\n      if (scaleDown.getAttribute('aria-disabled') === 'true') return;\n      setScale(value - step, true);\n    });\n    scaleUp.addEventListener('click', () => {\n      if (scaleUp.getAttribute('aria-disabled') === 'true') return;\n      setScale(value + step, true);\n    });\n  }\n\n  // A phone cannot show the whole toolbar. Its end (Reply, Remark, Copy source) is what a phone showed before the text-size\n  // buttons, so open at that end: Theme, Mode and A\u2212 / A+ are reached by scrolling toward the start. A reader scroll leaves the\n  // position we set, so a later resize does not pull the toolbar back.\n  if (carrier) {\n    const rtl = getComputedStyle(carrier).direction === 'rtl';\n    let lastProgrammatic = null;\n    let readerScrolled = false;\n    const scrollToEnd = () => {\n      if (carrier.scrollWidth <= carrier.clientWidth) return;\n      // Chrome keeps a right-to-left box's scrollLeft negative; the browser clamps either value to the real end.\n      carrier.scrollTo({ left: rtl ? -carrier.scrollWidth : carrier.scrollWidth });\n      lastProgrammatic = carrier.scrollLeft;\n    };\n    carrier.addEventListener('scroll', () => {\n      if (Math.abs(carrier.scrollLeft - lastProgrammatic) > 1) readerScrolled = true;\n    });\n    scrollToEnd();\n    addEventListener('resize', () => {\n      if (!readerScrolled) scrollToEnd();\n    });\n  }\n\n  // The toolbar floats over the top corner, and its width changes (the new-version button, a longer language, a phone). The header keeps\n  // its first lines clear of it with a float of the toolbar's own size (base.css, .am-bar-fit .am-head::before): only the lines next to\n  // the toolbar get shorter, and a title below it keeps the whole header. The size is measured here and set as --am-bar-w / --am-bar-h;\n  // without this script the CSS keeps a fixed 300px reservation instead.\n  const head = document.querySelector('.am-head');\n  if (carrier && head) {\n    const GAP = 12;\n    const fit = () => {\n      const bar = carrier.getBoundingClientRect();\n      const box = head.getBoundingClientRect();\n      const toward = getComputedStyle(head).direction === 'rtl' ? bar.right - box.left : box.right - bar.left;\n      // The header's top in the page, not in the window, since the toolbar stays in the window while the page scrolls.\n      const reach = bar.bottom + GAP / 2 - (box.top + scrollY);\n      root.style.setProperty('--am-bar-w', `${toward > 0 && reach > 0 ? Math.ceil(toward + GAP) : 0}px`);\n      root.style.setProperty('--am-bar-h', `${Math.max(0, Math.ceil(reach))}px`);\n    };\n    root.classList.add('am-bar-fit');\n    fit();\n    new ResizeObserver(fit).observe(carrier);\n    addEventListener('resize', fit);\n    document.fonts?.ready.then(fit);\n  }\n\n  // True when the text is on the clipboard, false when both paths failed. The async clipboard API is refused on some origins\n  // (a page the browser treats as insecure), so the textarea and execCommand are the fallback, and execCommand reports whether\n  // it copied anything. A button that says it copied when nothing did is worse than one that admits the copy failed: the reader\n  // pastes whatever the clipboard already held.\n  const copyText = async (text) => {\n    try {\n      await navigator.clipboard.writeText(text);\n      return true;\n    } catch {\n      const ta = Object.assign(document.createElement('textarea'), { value: text });\n      document.body.append(ta);\n      try {\n        ta.select();\n        return document.execCommand?.('copy') === true;\n      } catch {\n        return false; // execCommand can throw instead of returning false: that copy failed too\n      } finally {\n        ta.remove();\n      }\n    }\n  };\n  // A button reads its label from data-done for a moment after a copy, then comes back to the label it started from. That label is\n  // read once, here: a second click inside the moment would otherwise read the copied label off the button and restore that instead,\n  // and the label would never come back. The moment starts again on each click: the timer of the previous one is left to fire and\n  // does nothing (a token, so this needs no timer bookkeeping the page scripts do not already have). A failed copy reads data-failed\n  // instead, in the page language.\n  const flasher = (btn) => {\n    const idle = btn.textContent;\n    let clicks = 0;\n    return (copied) => {\n      btn.textContent = copied ? btn.dataset.done : btn.dataset.failed;\n      const mine = ++clicks;\n      setTimeout(() => { if (mine === clicks) btn.textContent = idle; }, 1400);\n    };\n  };\n\n  const copyBtn = document.querySelector('[data-am=\"copy\"]');\n  if (copyBtn) {\n    const flash = flasher(copyBtn);\n    copyBtn.addEventListener('click', async () => {\n      const nodes = document.querySelectorAll('#am-source');\n      flash(await copyText(nodes[nodes.length - 1]?.value ?? ''));\n    });\n  }\n\n  // Each code block copies its own lines, without the line numbers.\n  for (const btn of document.querySelectorAll('[data-am=\"copy-code\"]')) {\n    const flash = flasher(btn);\n    btn.addEventListener('click', async () => {\n      const lines = btn.closest('.am-codeblock')?.querySelectorAll('.am-ln') ?? [];\n      flash(await copyText([...lines].map((l) => l.textContent).join('\\n')));\n    });\n  }\n\n  // \u2500\u2500 Sideways scroll cue \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  // Overlay scrollbars (macOS) show nothing until the reader scrolls, so a wide code block or diagram looked cut off. While a box\n  // hides content past its left or right edge it carries am-more-left / am-more-right, and base.css fades that edge. The sides are\n  // physical because a box can read in the other direction than the page (code stays left to right on a right-to-left page); there\n  // scrollLeft counts down from 0, so the hidden amounts use its size.\n  const scrollers = document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas), .am-code, .am-annot-scroll');\n  const markMore = (el) => {\n    const hidden = el.scrollWidth - el.clientWidth;\n    let left = false;\n    let right = false;\n    if (hidden > 1) {\n      const atStart = Math.abs(el.scrollLeft);\n      const rtl = getComputedStyle(el).direction === 'rtl';\n      [left, right] = rtl ? [atStart < hidden - 1, atStart > 1] : [atStart > 1, atStart < hidden - 1];\n    }\n    el.classList.toggle('am-more-left', left);\n    el.classList.toggle('am-more-right', right);\n  };\n  if (scrollers.length) {\n    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => entries.forEach((e) => markMore(e.target))) : null;\n    for (const el of scrollers) {\n      el.addEventListener('scroll', () => markMore(el), { passive: true });\n      resized?.observe(el);\n      markMore(el);\n    }\n  }\n\n  // \u2500\u2500 Diagram Lightbox & Pan-Zoom Viewer \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  const diagrams = document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas)');\n  const lb = document.querySelector('.am-lightbox');\n  if (diagrams.length && lb) {\n    const backdrop = lb.querySelector('.am-lightbox-backdrop');\n    const titleText = lb.querySelector('.am-lightbox-title-text');\n    const stage = lb.querySelector('.am-lightbox-stage');\n    const canvas = lb.querySelector('.am-lightbox-canvas');\n    const closeBtn = lb.querySelector('.am-lightbox-close');\n    const expandLabel = lb.getAttribute('data-expand') || 'Expand diagram';\n\n    let scale = 1, x = 0, y = 0, fitScale = 1, curVw = 800, curVh = 600;\n    let isDragging = false, activePointerId = null, startX = 0, startY = 0, origX = 0, origY = 0;\n    let lastTrigger = null;\n\n    const apply = () => {\n      canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;\n    };\n\n    const zoomTo = (newScale, pivotX, pivotY) => {\n      newScale = Math.max(0.2, Math.min(6.0, newScale));\n      if (Math.abs(newScale - scale) < 0.0001) return;\n      const r = newScale / scale;\n      x = pivotX - (pivotX - x) * r;\n      y = pivotY - (pivotY - y) * r;\n      scale = newScale;\n      apply();\n    };\n\n    const open = (diag, trigger) => {\n      const svg = [...diag.children].find((el) => el.tagName.toLowerCase() === 'svg');\n      if (!svg) return;\n      lastTrigger = trigger;\n\n      const panel = diag.closest('.am-panel');\n      const panelTitle = panel?.querySelector('.am-panel-head h2')?.textContent?.trim() || panel?.querySelector('h2')?.textContent?.trim() || lb.getAttribute('aria-label') || 'Diagram viewer';\n      if (titleText) titleText.textContent = panelTitle;\n\n      const clone = svg.cloneNode(true);\n      // A linked diagram (a steps block) is a still picture here: its listeners live on its block, not on the viewer.\n      clone.querySelectorAll('[data-link]').forEach((el) => {\n        for (const attr of ['data-link', 'tabindex', 'role', 'aria-label']) el.removeAttribute(attr);\n      });\n      clone.querySelectorAll('[data-ends]').forEach((el) => el.removeAttribute('data-ends'));\n      const defElements = clone.querySelectorAll('[id]');\n      if (defElements.length) {\n        const idMap = new Map();\n        defElements.forEach((el, i) => {\n          const oldId = el.id;\n          const newId = `${oldId}-lb-${i}`;\n          idMap.set(oldId, newId);\n          el.id = newId;\n        });\n        const urlAttrs = ['marker-start', 'marker-mid', 'marker-end', 'fill', 'stroke', 'filter', 'clip-path', 'mask'];\n        clone.querySelectorAll('*').forEach((el) => {\n          for (const attr of urlAttrs) {\n            const val = el.getAttribute(attr);\n            if (val && val.startsWith('url(#')) {\n              const id = val.slice(5, -1);\n              if (idMap.has(id)) el.setAttribute(attr, `url(#${idMap.get(id)})`);\n            }\n          }\n          const href = el.getAttribute('href') || el.getAttribute('xlink:href');\n          if (href && href.startsWith('#')) {\n            const id = href.slice(1);\n            if (idMap.has(id)) {\n              if (el.hasAttribute('href')) el.setAttribute('href', `#${idMap.get(id)}`);\n              if (el.hasAttribute('xlink:href')) el.setAttribute('xlink:href', `#${idMap.get(id)}`);\n            }\n          }\n        });\n      }\n\n      const vb = svg.viewBox?.baseVal;\n      curVw = (vb && vb.width > 0) ? vb.width : (parseFloat(svg.getAttribute('width')) || svg.clientWidth || 800);\n      curVh = (vb && vb.height > 0) ? vb.height : (parseFloat(svg.getAttribute('height')) || svg.clientHeight || 600);\n      // The panel's svg carries the reading floor as min-width (layout-dom.js floorDiagrams); the viewer sizes the clone itself.\n      clone.style.minWidth = '';\n      clone.style.width = `${curVw}px`;\n      clone.style.height = `${curVh}px`;\n      canvas.innerHTML = '';\n      canvas.append(clone);\n      lb.removeAttribute('hidden');\n      document.body.style.overflow = 'hidden';\n\n      const rect = stage.getBoundingClientRect();\n      const pad = 48;\n      const availW = Math.max(100, rect.width - pad * 2);\n      const availH = Math.max(100, rect.height - pad * 2);\n      fitScale = Math.min(availW / curVw, availH / curVh, 1.0);\n      scale = fitScale;\n      x = (rect.width - curVw * scale) / 2;\n      y = (rect.height - curVh * scale) / 2;\n      apply();\n      closeBtn.focus();\n    };\n\n    const close = () => {\n      if (lb.hasAttribute('hidden')) return;\n      lb.setAttribute('hidden', '');\n      canvas.innerHTML = '';\n      document.body.style.overflow = '';\n      lastTrigger?.focus();\n    };\n\n    stage.addEventListener('wheel', (e) => {\n      e.preventDefault();\n      const rect = stage.getBoundingClientRect();\n      const dy = e.deltaMode === 1 ? e.deltaY * 16 : (e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY);\n      const factor = Math.exp(-Math.max(-200, Math.min(200, dy)) * 0.0015);\n      zoomTo(scale * factor, e.clientX - rect.left, e.clientY - rect.top);\n    }, { passive: false });\n\n    stage.addEventListener('pointerdown', (e) => {\n      if (e.button !== 0 || isDragging) return;\n      isDragging = true;\n      activePointerId = e.pointerId;\n      startX = e.clientX;\n      startY = e.clientY;\n      origX = x;\n      origY = y;\n      stage.setPointerCapture(e.pointerId);\n      stage.classList.add('am-panning');\n    });\n\n    stage.addEventListener('pointermove', (e) => {\n      if (!isDragging || e.pointerId !== activePointerId) return;\n      x = origX + (e.clientX - startX);\n      y = origY + (e.clientY - startY);\n      apply();\n    });\n\n    const endDrag = (e) => {\n      if (!isDragging || e.pointerId !== activePointerId) return;\n      isDragging = false;\n      activePointerId = null;\n      stage.classList.remove('am-panning');\n      try { stage.releasePointerCapture(e.pointerId); } catch {}\n    };\n    stage.addEventListener('pointerup', endDrag);\n    stage.addEventListener('pointercancel', endDrag);\n\n    stage.addEventListener('dblclick', () => {\n      const rect = stage.getBoundingClientRect();\n      scale = fitScale;\n      x = (rect.width - curVw * scale) / 2;\n      y = (rect.height - curVh * scale) / 2;\n      apply();\n    });\n\n    closeBtn.addEventListener('click', close);\n    backdrop.addEventListener('click', close);\n    window.addEventListener('keydown', (e) => {\n      if (e.key === 'Escape' && !lb.hasAttribute('hidden')) close();\n    });\n\n    lb.addEventListener('keydown', (e) => {\n      if (e.key !== 'Tab') return;\n      const focusables = lb.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex=\"-1\"])');\n      if (!focusables.length) return;\n      const first = focusables[0];\n      const last = focusables[focusables.length - 1];\n      if (e.shiftKey && document.activeElement === first) {\n        e.preventDefault();\n        last.focus();\n      } else if (!e.shiftKey && document.activeElement === last) {\n        e.preventDefault();\n        first.focus();\n      }\n    });\n\n    const expandSvg = '<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"15 3 21 3 21 9\"></polyline><polyline points=\"9 21 3 21 3 15\"></polyline><line x1=\"21\" y1=\"3\" x2=\"14\" y2=\"10\"></line><line x1=\"3\" y1=\"21\" x2=\"10\" y2=\"14\"></line></svg>';\n    diagrams.forEach((diag) => {\n      const btn = document.createElement('button');\n      btn.type = 'button';\n      btn.className = 'am-diagram-expand';\n      btn.title = expandLabel;\n      btn.setAttribute('aria-label', expandLabel);\n      btn.innerHTML = expandSvg;\n      btn.addEventListener('click', () => open(diag, btn));\n      diag.prepend(btn);\n    });\n  }\n})();\n(() => {\n// The reply a reader copies from the page: one Markdown text with the decisions, the panel comments and the block remarks.\n// A plain ES module for tests; the page gets it with its `export` keyword dropped (src/runtime/compose.js).\n// decisions: [{ panel, question, picked: [label], suggested: [label], touched }]; comments: [{ panel, title, text }];\n// remarks: [{ panel, quote, kind, note }], where quote is the start of the marked block and kind is a key of ui.kinds.\n// Comment and remark text is quoted line by line, so text the reader typed cannot pass as part of the structure.\n// rtl: the page reads right to left, so the arrow before each answer points left, the way the text runs.\nfunction replyText({ title, decisions, comments, remarks = [], ui, rtl = false }) {\n  const arrow = rtl ? '\u2190' : '\u2192';\n  const out = [`# Re: ${title}`];\n  if (decisions.length) {\n    out.push('', `## ${ui.decisions}`);\n    decisions.forEach((d, i) => {\n      const answer = d.picked.length ? d.picked.map((l) => `**${l}**`).join(', ') : '**\u2014**';\n      // Every option starts unselected, so an ask the reader never clicked has no answer: the reply names the suggestion\n      // instead of passing it off as the reader's choice.\n      const same = d.picked.length === d.suggested.length && d.picked.every((l) => d.suggested.includes(l));\n      const suggested = d.suggested.join(', ') || '\u2014';\n      const why = !d.touched ? `${ui.untouched}: ${suggested}` : same ? ui.confirmed : `${ui.was}: ${suggested}`;\n      out.push(`${i + 1}. [${d.panel}] ${d.question}`, `   ${arrow} ${answer} _(${why})_`);\n    });\n  }\n  const written = comments.filter((c) => c.text.trim());\n  const quoted = (text) => (text.trim() ? text.trim().split('\\n').map((l) => `  > ${l}`) : []);\n  if (written.length) {\n    out.push('', `## ${ui.comments}`);\n    for (const c of written) out.push(`- **${c.panel} \xB7 ${c.title}**`, ...quoted(c.text));\n  }\n  if (remarks.length) {\n    out.push('', `## ${ui.remarks}`);\n    for (const r of remarks) {\n      const label = [r.panel, ui.kinds?.[r.kind] ?? r.kind].filter(Boolean).join(' \xB7 ');\n      out.push(`- **${label}** \"${r.quote}\"`, ...quoted(r.note));\n    }\n  }\n  if (written.length || remarks.some((r) => r.note.trim())) out.push('', `_${ui.typed}_`);\n  return `${out.join('\\n')}\\n`;\n}\n\n// A letter of a right-to-left script. One definition for the page builder (src/bidi.js) and for the right-to-left page script\n// (src/runtime/reply-view.js), so the two cannot drift apart. A plain ES module; the page script gets this file in front of\n// reply-view.js, with its `export` keyword dropped and reply-view.js's import of it removed (src/runtime/compose.js).\nconst RTL_LETTER = /[\\p{Script=Hebrew}\\p{Script=Arabic}\\p{Script=Syriac}\\p{Script=Thaana}\\p{Script=Nko}\\p{Script=Samaritan}\\p{Script=Mandaic}]/u;\n\n// The reply as the reader sees it in the Reply sheet (src/runtime/reply.js): the Markdown that Copy copies, drawn as headings, bold answers\n// and quoted comments instead of raw \"# Re: ...\", \"1. [E] ...\" and \"- **A \xB7 ...**\" lines. Each line gets its own direction, so a\n// Hebrew reader sees Latin answers and paths in place; a line with no right-to-left letter reads left to right, as on any other page.\n// The raw Markdown stays in the sheet under a fold, so the copied text does not change.\n// A plain ES module for tests; the page gets it with its `export` keyword dropped and rtl-letter.js in front of it in place of the\n// import (src/runtime/compose.js).\n\nconst escHtml = (s) => s.replace(/[&<>\"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' })[c]);\n// A line with a right-to-left letter reads right to left; a line without one (an English comment, a path) reads left to right.\nconst dirOf = (s) => (RTL_LETTER.test(s) ? 'rtl' : 'ltr');\n\n// The only inline Markdown src/runtime/reply-text.js writes: **answer**, _(note)_ and the \"quote\" of a remark. Each piece is isolated in its own direction,\n// so a Latin answer inside a Hebrew line keeps its place, and \"A \xB7 title\" still starts with the panel letter.\nconst piece = (tag, text) => `<${tag}><bdi dir=\"${dirOf(text)}\">${text}</bdi></${tag}>`;\nfunction inline(s) {\n  return escHtml(s)\n    .replace(/\\*\\*(.+?)\\*\\*/g, (_, t) => piece('strong', t))\n    .replace(/(^|\\s)_(.+?)_(?=\\s|$)/g, (_, pre, t) => pre + piece('em', t))\n    // The quoted start of a marked block (\"- **A \xB7 concern** \"text\"\"): isolated, so Latin text in a Hebrew line keeps its place.\n    .replace(/&quot;(.+)&quot;$/, (_, t) => `&quot;<bdi dir=\"${dirOf(t)}\">${t}</bdi>&quot;`);\n}\n\n// The reply text (src/runtime/reply-text.js) as HTML, one block per line.\nfunction replyViewHtml(text) {\n  return text\n    .replace(/\\n$/, '')\n    .split('\\n')\n    .map((line) => {\n      const dir = dirOf(line);\n      let m;\n      if (!line.trim()) return '<div class=\"am-rv-gap\"></div>';\n      if ((m = line.match(/^(#{1,2}) (.*)$/))) return `<div class=\"am-rv-h${m[1].length}\" dir=\"${dir}\">${inline(m[2])}</div>`;\n      if ((m = line.match(/^(\\d+)\\. \\[([^\\]]*)\\] (.*)$/))) {\n        return `<div class=\"am-rv-q\" dir=\"${dir}\"><bdi>${m[1]}.</bdi> <bdi class=\"am-rv-tag\">${escHtml(m[2])}</bdi> ${inline(m[3])}</div>`;\n      }\n      if ((m = line.match(/^ {3}([\u2190\u2192]) (.*)$/))) return `<div class=\"am-rv-a\" dir=\"${dir}\">${m[1]} ${inline(m[2])}</div>`;\n      if ((m = line.match(/^- (.*)$/))) return `<div class=\"am-rv-c\" dir=\"${dir}\">${inline(m[1])}</div>`;\n      // A comment line is shown exactly as the reader typed it.\n      if ((m = line.match(/^ {2}> ?(.*)$/))) return `<div class=\"am-rv-quote\" dir=\"${dirOf(m[1])}\">${escHtml(m[1]) || '&nbsp;'}</div>`;\n      return `<div dir=\"${dir}\">${inline(line)}</div>`;\n    })\n    .join('');\n}\n\n// Answer on the page: every panel gets a Comment box, and the Reply button collects the ask answers, the comments and the remarks\n// into one Markdown reply (replyText) to copy back to the agent. Answers and comments stay in localStorage across reloads.\n// The remark script (remark.js) adds the blocks the reader marked, through window.__amRemarkData, and tells this script about a change\n// with an \"am-remark-change\" event on the document.\n// The Reply sheet shows the reply drawn (replyViewHtml) with the Markdown that Copy copies under a fold. Once the reader has given any\n// input, a bar at the bottom of the page shows the counts and copies the reply in one click, so there is no trip to the top-right button.\nconst replyBtn = document.querySelector('[data-am=\"reply\"]');\nconst COMMENT_ICON = '<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"></path></svg>';\nif (replyBtn) {\n  const ui = JSON.parse(replyBtn.dataset.ui);\n  const storeKey = `am-reply:${location.pathname}`;\n  // A page served by `am serve` runs without localStorage and the phone may discard its tab, so it keeps the answers on the\n  // server: data-am-save names the write route and data-am-state carries what the server already holds for this page version.\n  const serve = (() => {\n    const { amSave: save, amState: state } = document.body?.dataset ?? {};\n    if (!save) return null;\n    try {\n      return { save, restored: state ? JSON.parse(state) : null };\n    } catch {\n      return { save, restored: null };\n    }\n  })();\n  let saveTimer = null;\n  let pendingPatch = null;\n  const sendSave = (patch) => {\n    fetch(serve.save, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch), keepalive: true })\n      .catch(() => {}); // a page that cannot reach the server keeps its state until it closes, as before\n  };\n  // Typing must not put one request per keystroke on the server; localStorage is written at once, the network follows.\n  const saveSoon = (patch) => {\n    clearTimeout(saveTimer);\n    pendingPatch = patch;\n    saveTimer = setTimeout(() => {\n      pendingPatch = null;\n      sendSave(patch);\n    }, 400);\n  };\n  // A hidden or closing page sends the change it still holds, before the timer can run.\n  const flushSave = () => {\n    if (!pendingPatch) return;\n    clearTimeout(saveTimer);\n    sendSave(pendingPatch);\n    pendingPatch = null;\n  };\n  document.addEventListener('visibilitychange', () => {\n    if (document.visibilityState === 'hidden') flushSave();\n  });\n  window.addEventListener('pagehide', flushSave);\n  // A preview may draw a mock panel; it gets no comment box and cannot shadow the real panel's id.\n  const panels = [...document.querySelectorAll('.am-panel')].filter((panel) => !panel.closest('.am-ask-preview'));\n  // An ask inside a preview is part of the drawing, not a decision of the page.\n  const asks = [...document.querySelectorAll('.am-ask')].filter((a) => !a.closest('.am-ask-preview'));\n  // Answers are saved by question text, so they still match after am patch has renumbered the asks.\n  // Page text without the word joiners a right-to-left page puts after a Hebrew prefix hyphen (src/bidi.js): the reply and the saved\n  // answers hold the text as the draft wrote it, a formula too (src/runtime/math-text.js).\n  const WJ = new RegExp(String.fromCharCode(0x2060), 'g');\n  const textOf = (el) => el && textWithMath(el).replace(WJ, '').trim();\n  const keyOf = (ask) => textOf(ask.querySelector('legend')) ?? ask.dataset.ask;\n  const touched = new Set();\n  const boxes = new Map();\n  // The bar is built below with the sheet; the handlers that change the counts only call this.\n  let refreshBar = () => {};\n  // The textarea a failed copy keeps selected, so the reader can still use the keyboard shortcut.\n  let stuck = null;\n\n  const load = () => {\n    if (serve?.restored?.reply) return serve.restored.reply;\n    try {\n      return JSON.parse(localStorage.getItem(storeKey)) || {};\n    } catch {\n      return {};\n    }\n  };\n  const save = () => {\n    const state = {\n      asks: Object.fromEntries(asks.map((a) => [keyOf(a), { picked: picked(a), touched: touched.has(a) }])),\n      comments: Object.fromEntries([...boxes].map(([id, box]) => [id, box.value]).filter(([, text]) => text.trim())),\n    };\n    try {\n      localStorage.setItem(storeKey, JSON.stringify(state));\n    } catch {\n      // Storage may be off (private window, file:// policy); answers then last until the page closes.\n    }\n    if (serve) saveSoon({ reply: state });\n  };\n  // A preview can hold a mock form; those controls are a picture, not the reader's answer.\n  const inputsOf = (ask) => [...ask.querySelectorAll('input')].filter((i) => !i.closest('.am-ask-preview'));\n  const picked = (ask) => inputsOf(ask).filter((i) => i.checked).map((i) => i.value);\n  const panelOf = (el) => {\n    const panel = el.closest('.am-panel');\n    return { id: panel?.id.replace(/^panel-/, '') ?? '', title: textOf(panel?.querySelector('.am-panel-head h2')) ?? '' };\n  };\n\n  const saved = load();\n  for (const ask of asks) {\n    const inputs = inputsOf(ask);\n    const state = saved.asks?.[keyOf(ask)];\n    // A saved answer applies only while every picked option still exists on the page, and only if the reader clicked: older versions started\n    // with the suggestion selected and saved it untouched, and that state must come back unselected.\n    if (state?.touched && Array.isArray(state.picked) && state.picked.every((v) => inputs.some((i) => i.value === v))) {\n      for (const input of inputs) input.checked = state.picked.includes(input.value);\n      touched.add(ask);\n    }\n    // A click counts even on the option that is already picked: the reader confirms the suggestion.\n    const answer = (e) => {\n      if (e?.target?.closest?.('.am-ask-preview')) return;\n      touched.add(ask);\n      save();\n      refreshBar();\n    };\n    ask.addEventListener('change', answer);\n    ask.addEventListener('click', (e) => { if (e.target.matches('input')) answer(e); });\n    // In cards the whole card looks clickable, so a click on its preview picks the option too. A control in the drawing is not the answer; an image with the viewer opens the viewer instead.\n    ask.addEventListener('click', (e) => {\n      if (!ask.classList.contains('am-ask--cards')) return;\n      if (!e.target.closest?.('.am-ask-preview') || e.target.closest('input, button, a, select, textarea, summary, label')) return;\n      const input = e.target.closest('.am-ask-card')?.querySelector('input');\n      if (!input) return;\n      const wasPicked = input.checked;\n      input.click();\n      // A radio that is already on sends no change event, and the click still confirms the suggestion.\n      if (wasPicked && input.type === 'radio') answer();\n    });\n  }\n\n  for (const panel of panels) {\n    const id = panel.id.replace(/^panel-/, '');\n    // An icon only: narrow panels have no room for a word next to the title.\n    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'am-comment-btn', title: ui.comment, innerHTML: COMMENT_ICON });\n    btn.setAttribute('aria-label', `${ui.comment} ${id}`);\n    btn.setAttribute('aria-expanded', 'false');\n    const wrap = Object.assign(document.createElement('div'), { className: 'am-comment', hidden: true });\n    const box = Object.assign(document.createElement('textarea'), { rows: 3, placeholder: ui.commentHint, value: saved.comments?.[id] ?? '' });\n    box.setAttribute('aria-label', `${ui.comment} ${id}`);\n    wrap.append(box);\n    const show = (open) => {\n      wrap.hidden = !open;\n      btn.setAttribute('aria-expanded', String(open));\n    };\n    btn.addEventListener('click', () => {\n      show(wrap.hidden);\n      if (!wrap.hidden) box.focus();\n    });\n    box.addEventListener('input', () => {\n      btn.classList.toggle('am-comment-btn--on', Boolean(box.value.trim()));\n      save();\n      refreshBar();\n    });\n    btn.classList.toggle('am-comment-btn--on', Boolean(box.value.trim()));\n    if (ui.commentsOpen || box.value.trim()) show(true);\n    (panel.querySelector('.am-panel-head') ?? panel).append(btn);\n    panel.append(wrap);\n    boxes.set(id, box);\n  }\n\n  const sheet = document.createElement('dialog');\n  sheet.className = 'am-reply';\n  sheet.setAttribute('aria-label', ui.title);\n  sheet.innerHTML = '<div class=\"am-reply-head\"><strong></strong><span></span></div><div class=\"am-reply-view\" tabindex=\"0\"></div><details class=\"am-reply-raw\"><summary></summary><textarea readonly rows=\"10\"></textarea></details><div class=\"am-reply-actions\"><button type=\"button\" class=\"am-btn\" data-act=\"copy\"></button><button type=\"button\" class=\"am-btn\" data-act=\"close\"></button></div>';\n  sheet.querySelector('strong').textContent = ui.title;\n  sheet.querySelector('span').textContent = ui.hint;\n  sheet.querySelector('summary').textContent = ui.raw;\n  const view = sheet.querySelector('.am-reply-view');\n  const raw = sheet.querySelector('details');\n  const text = sheet.querySelector('textarea');\n  const copy = sheet.querySelector('[data-act=\"copy\"]');\n  const close = sheet.querySelector('[data-act=\"close\"]');\n  copy.textContent = ui.copy;\n  close.textContent = ui.close;\n  document.body.append(sheet);\n\n  const compose = () => {\n    const decisions = asks.map((ask) => ({\n      panel: panelOf(ask).id,\n      question: textOf(ask.querySelector('legend')) ?? '',\n      picked: picked(ask),\n      suggested: inputsOf(ask).filter((i) => i.hasAttribute('data-suggested')).map((i) => i.value),\n      touched: touched.has(ask),\n    }));\n    const comments = [...boxes].map(([id, box]) => ({ panel: id, title: panelOf(box).title, text: box.value }));\n    const remarks = window.__amRemarkData?.() ?? [];\n    const empty = !decisions.length && !comments.some((c) => c.text.trim()) && !remarks.length;\n    const title = textOf(document.querySelector('.am-head h1')) ?? document.title;\n    return empty ? '' : replyText({ title, decisions, comments, remarks, ui, rtl: document.documentElement.dir === 'rtl' });\n  };\n\n  // The text goes through the clipboard API; a page the browser treats as insecure (file://) falls back to selecting a temporary\n  // textarea, because the sheet's own textarea can sit inside a closed fold, where it cannot be selected.\n  // That fallback reports whether it worked. When it does not, the text stays selected (so Cmd/Ctrl+C still copies it) and the\n  // button says what to do instead of showing the \"Copied \u2713\" label the reader cannot trust.\n  const copyText = async (str, btn) => {\n    stuck?.remove();\n    stuck = null;\n    try {\n      await navigator.clipboard.writeText(str);\n      // The close_after_reply script (close-after-reply.js) closes the tab once the reply is on the clipboard.\n      document.dispatchEvent(new Event('am-reply-copied'));\n    } catch {\n      const tmp = Object.assign(document.createElement('textarea'), { value: str });\n      tmp.style.cssText = 'position:fixed;top:-100px;opacity:0';\n      // Inside the sheet while it is open: while a modal dialog is open the rest of the document cannot take focus, so a textarea\n      // in the body can be selected but not focused, and the keyboard shortcut the reader is told to press would copy nothing.\n      // The bottom bar copies while the sheet is closed, and a closed dialog is not rendered, so there the textarea goes in the body.\n      (sheet.open ? sheet : document.body).append(tmp);\n      tmp.select();\n      let copied = false;\n      try {\n        copied = document.execCommand('copy');\n      } catch {\n        copied = false;\n      }\n      if (!copied) {\n        stuck = tmp;\n        btn.textContent = ui.copyFailed;\n        setTimeout(() => { btn.textContent = ui.copy; }, 3000);\n        return;\n      }\n      tmp.remove();\n    }\n    btn.textContent = ui.done;\n    setTimeout(() => { btn.textContent = ui.copy; }, 1400);\n  };\n\n  const open = () => {\n    const reply = compose();\n    if (reply) view.innerHTML = replyViewHtml(reply);\n    else view.textContent = ui.empty;\n    view.scrollTop = 0;\n    text.value = reply;\n    raw.open = false;\n    raw.hidden = !reply;\n    copy.disabled = !reply;\n    if (sheet.showModal) sheet.showModal();\n    else sheet.setAttribute('open', '');\n    (reply ? copy : close).focus();\n  };\n  replyBtn.addEventListener('click', open);\n  close.addEventListener('click', () => (sheet.close ? sheet.close() : sheet.removeAttribute('open')));\n  // A failed copy leaves the text selected for Cmd/Ctrl+C; closing the sheet drops that textarea.\n  sheet.addEventListener('close', () => { stuck?.remove(); stuck = null; });\n  copy.addEventListener('click', () => copyText(text.value, copy));\n\n  const bar = Object.assign(document.createElement('div'), { className: 'am-reply-bar', hidden: true });\n  bar.setAttribute('role', 'region');\n  bar.setAttribute('aria-label', ui.title);\n  const summary = Object.assign(document.createElement('span'), { className: 'am-reply-bar-count' });\n  summary.setAttribute('aria-live', 'polite');\n  const preview = Object.assign(document.createElement('button'), { type: 'button', className: 'am-btn', textContent: ui.preview });\n  const barCopy = Object.assign(document.createElement('button'), { type: 'button', className: 'am-btn am-btn--reply', textContent: ui.copy });\n  preview.addEventListener('click', open);\n  barCopy.addEventListener('click', () => copyText(compose(), barCopy));\n  bar.append(summary, preview, barCopy);\n  document.body.append(bar);\n\n  // The bar shows only the counts that are above zero, and only once there is any input at all.\n  refreshBar = () => {\n    const counts = {\n      answered: touched.size,\n      comments: [...boxes.values()].filter((box) => box.value.trim()).length,\n      remarks: (window.__amRemarkData?.() ?? []).length,\n    };\n    const parts = Object.entries(counts).filter(([, n]) => n > 0).map(([kind, n]) => ui.count[kind].replace('{n}', n));\n    summary.textContent = parts.join(' \xB7 ');\n    bar.hidden = !parts.length;\n    document.body.classList.toggle('am-has-reply-bar', parts.length > 0);\n  };\n  document.addEventListener('am-remark-change', () => refreshBar());\n  // Saved remarks are restored by remark.js, which runs after this script in the same <script> element: its data is not there yet.\n  // A microtask runs when that whole element has finished, so the first count includes them.\n  queueMicrotask(() => refreshBar());\n}\n})();\n(() => {\n// Text helpers for remark mode (src/runtime/remark.js): how a marked block is named and quoted.\n// A plain ES module for tests; the page gets it with its `export` keyword dropped (src/runtime/compose.js).\n// A block keeps its mark across `am patch` because the key is its panel, its tag and the start of its text, not its position.\n\nconst collapse = (text) => String(text).replace(/\\s+/g, ' ').trim();\n\n// The start of a block's text with whitespace collapsed: the readable identity of the block.\nfunction fingerprint(text, len = 80) {\n  return collapse(text).slice(0, len);\n}\n\n// What the reply quotes of a block: the start of its text, with an ellipsis when it is cut.\nfunction quote(text, len = 60) {\n  const t = collapse(text);\n  return t.length > len ? `${t.slice(0, len).trimEnd()}\u2026` : t;\n}\n\n// Two blocks with the same text (two identical list items) get the same base key. The n-th one in the page gets \"\\t<n>\" added;\n// a tab cannot be in a fingerprint, which has its whitespace collapsed, so the new key never meets another base key.\nfunction occurrenceKeys(bases) {\n  const seen = new Map();\n  return bases.map((base) => {\n    const n = seen.get(base) ?? 0;\n    seen.set(base, n + 1);\n    return n ? `${base}\\t${n}` : base;\n  });\n}\n\n// Remark mode: the reader turns it on, clicks a block, tags it (suggestion, keep, question, concern) and may add a note.\n// A mark shows as a bar and a note chip inside the block, lives in localStorage like panel comments, and the Reply button carries it\n// back to the agent: reply.js calls window.__amRemarkData, and replyText (reply-text.js) writes the Remarks section.\n(() => {\n  const btn = document.querySelector('[data-am=\"remark\"]');\n  if (!btn) return;\n  const ui = JSON.parse(btn.dataset.ui);\n  const KINDS = ['suggestion', 'keep', 'question', 'concern'];\n  const storeKey = `am-remark:${location.pathname}`;\n  // A page served by `am serve` has no localStorage and the phone may discard its tab; it keeps the marks on the server, in the\n  // same record as the answers (reply.js), so a re-opened page finds them again.\n  const serve = (() => {\n    const { amSave: save, amState: state } = document.body?.dataset ?? {};\n    if (!save) return null;\n    try {\n      return { save, restored: state ? JSON.parse(state) : null };\n    } catch {\n      return { save, restored: null };\n    }\n  })();\n  let saveTimer = null;\n  let pendingPatch = null;\n  const sendSave = (patch) => {\n    fetch(serve.save, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch), keepalive: true })\n      .catch(() => {});\n  };\n  const saveSoon = (patch) => {\n    clearTimeout(saveTimer);\n    pendingPatch = patch;\n    saveTimer = setTimeout(() => {\n      pendingPatch = null;\n      sendSave(patch);\n    }, 400);\n  };\n  // A hidden or closing page sends the change it still holds, before the timer can run.\n  const flushSave = () => {\n    if (!pendingPatch) return;\n    clearTimeout(saveTimer);\n    sendSave(pendingPatch);\n    pendingPatch = null;\n  };\n  document.addEventListener('visibilitychange', () => {\n    if (document.visibilityState === 'hidden') flushSave();\n  });\n  window.addEventListener('pagehide', flushSave);\n  // The one definition of a block a reader can mark: the content under <main>. The page and panel titles are left out, because the\n  // reply reads them as text; a panel has its Comment button.\n  // A $$ block on its own is a div; a $$ formula inside a sentence is a span of its paragraph.\n  const BLOCK = 'main :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table,dd,dt,figure,div.am-math-block):not(.am-head *, .am-panel-head *, .am-toc *)';\n  // A click on these does what it always did.\n  const LIVE = '.am-remark-pop, .am-toolbar, a, button, input, textarea, select, label';\n  const blockAt = (target) => (target.closest(LIVE) ? null : target.closest(BLOCK));\n\n  const WJ = new RegExp(String.fromCharCode(0x2060), 'g'); // word joiners of a right-to-left page (src/bidi.js); not part of the draft's text\n  // A narrow horizontal timeline shows its date and title inline (src/themes/base.css). They stay parts of their own, so a block key\n  // does not change with the width of the window (#194).\n  const OWN_BOX = '.am-timeline--h .am-tl-when, .am-timeline--h .am-tl-title';\n  const inlineBox = new WeakMap();\n  const isInline = (el) => {\n    if (!inlineBox.has(el)) inlineBox.set(el, !el.matches(OWN_BOX) && getComputedStyle(el).display.startsWith('inline'));\n    return inlineBox.get(el);\n  };\n  // The text of a block as the reader sees it: separate lines, cells and timeline parts are joined by a space (textContent would run\n  // \"2026\" and \"Ship\" together), and the note chip is not part of it. A formula is one box and reads as the TeX the draft wrote\n  // (src/runtime/math-text.js), not as the MathML tokens.\n  const blockText = (el) => {\n    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);\n    let text = '';\n    let last = null;\n    for (let node = walker.nextNode(); node; node = walker.nextNode()) {\n      if (node.parentElement.closest('.am-mark-note')) continue;\n      let box = formulaOf(node) ?? node.parentElement;\n      while (box !== el && isInline(box)) box = box.parentElement;\n      if (last && box !== last) text += ' ';\n      text += nodeText(node).replace(WJ, '');\n      last = box;\n    }\n    return text;\n  };\n\n  const panelOf = (el) => el.closest('.am-panel')?.id.replace(/^panel-/, '') ?? '';\n  // Block keys, in page order. Built when first needed: a page nobody marked pays nothing.\n  let keys = null;\n  const keyMap = () => {\n    if (!keys) {\n      const blocks = [...document.querySelectorAll(BLOCK)];\n      const ids = occurrenceKeys(blocks.map((el) => `${panelOf(el)}|${el.localName}|${fingerprint(blockText(el))}`));\n      keys = new Map(blocks.map((el, i) => [el, ids[i]]));\n    }\n    return keys;\n  };\n\n  const load = () => {\n    const restored = serve?.restored?.remark;\n    if (Array.isArray(restored)) return restored.filter((m) => typeof m?.key === 'string' && KINDS.includes(m.kind));\n    try {\n      const saved = JSON.parse(localStorage.getItem(storeKey));\n      return Array.isArray(saved) ? saved.filter((m) => typeof m?.key === 'string' && KINDS.includes(m.kind)) : [];\n    } catch {\n      return [];\n    }\n  };\n  // A mark whose block is gone from the page stays stored (it may return with `am patch`); it is neither painted nor sent.\n  const marks = new Map(load().map((m) => [m.key, { key: m.key, kind: m.kind, note: String(m.note ?? '') }]));\n  // Kind and note of a popover closed without Save, by block key, until the page reloads (see open below).\n  const drafts = new Map();\n  const clearBtn = document.createElement('button');\n  clearBtn.type = 'button';\n  clearBtn.className = 'am-btn am-btn--remark-clear';\n  clearBtn.textContent = ui.clear;\n  // Clear all drops saved marks and drafts, so it shows while either exists.\n  const toClear = () => marks.size + drafts.size;\n  const showClear = () => { clearBtn.hidden = toClear() === 0; };\n  btn.insertAdjacentElement('afterend', clearBtn);\n  let clearTimer = null;\n  let clearArmed = false;\n  const resetClear = () => {\n    if (clearTimer !== null) clearTimeout(clearTimer);\n    clearTimer = null;\n    clearArmed = false;\n    clearBtn.classList.remove('is-armed');\n    clearBtn.textContent = ui.clear;\n    showClear();\n  };\n  const armClear = () => {\n    clearArmed = true;\n    clearBtn.classList.add('is-armed');\n    clearBtn.textContent = ui.clearConfirm.replace('{n}', toClear());\n    clearTimer = setTimeout(resetClear, 4000);\n  };\n  clearBtn.addEventListener('click', () => {\n    if (!clearArmed) {\n      armClear();\n      return;\n    }\n    for (const el of document.querySelectorAll('.am-mark')) unpaint(el);\n    marks.clear();\n    // A draft is a remark the reader has not saved yet; Clear all drops it too, so no block reopens with an old kind.\n    drafts.clear();\n    try {\n      localStorage.removeItem(storeKey);\n    } catch {\n      // Storage may be off (private window, a sandboxed page); the in-memory marks still clear.\n    }\n    if (serve) saveSoon({ remark: [] });\n    resetClear();\n    document.dispatchEvent(new Event('am-remark-change'));\n  });\n  const save = () => {\n    try {\n      localStorage.setItem(storeKey, JSON.stringify([...marks.values()]));\n    } catch {\n      // Storage may be off (private window, a sandboxed page); marks then last until the page closes.\n    }\n    if (serve) saveSoon({ remark: [...marks.values()] });\n    // The reply bar (reply.js) shows the number of marks.\n    document.dispatchEvent(new Event('am-remark-change'));\n    showClear();\n  };\n\n  const chip = (el, mark) => {\n    const note = document.createElement(el.localName === 'table' ? 'caption' : 'span');\n    note.className = 'am-mark-note';\n    const kind = document.createElement('b');\n    kind.textContent = ui.kinds[mark.kind];\n    note.append(kind, mark.note ? ` ${mark.note}` : '');\n    return note;\n  };\n  const clearChip = (el) => el.querySelector(':scope > .am-mark-note')?.remove();\n  const paint = (el, mark) => {\n    clearChip(el);\n    el.classList.add('am-mark');\n    el.dataset.kind = mark.kind;\n    // Inside the block, so a list item stays a child of its list. A table takes it as its caption; a list item with a sub-list shows\n    // it under its own text, before the sub-list.\n    const sub = el.querySelector(':scope > ul, :scope > ol');\n    if (el.localName === 'table') el.prepend(chip(el, mark));\n    else if (sub) sub.before(chip(el, mark));\n    else el.append(chip(el, mark));\n  };\n  const unpaint = (el) => {\n    clearChip(el);\n    el.classList.remove('am-mark');\n    delete el.dataset.kind;\n  };\n  showClear();\n  if (marks.size) for (const [el, key] of keyMap()) if (marks.has(key)) paint(el, marks.get(key));\n\n  // The popover edits one block. Save stays off until a kind is picked, and a hint says so. 1\u20134 pick a kind from the keyboard and\n  // move to the note; Ctrl / Cmd + Enter saves. A popover closed without Save keeps its kind and note as a draft for that block until the page reloads.\n  const pop = document.createElement('div');\n  pop.className = 'am-remark-pop';\n  pop.hidden = true;\n  pop.setAttribute('role', 'dialog');\n  pop.setAttribute('aria-label', ui.button);\n  document.body.append(pop);\n  let opener = null;\n  let anchor = null;\n  let keepDraft = null;\n  const close = (restoreFocus) => {\n    if (pop.hidden) return;\n    keepDraft?.();\n    keepDraft = null;\n    pop.hidden = true;\n    if (restoreFocus) (opener?.isConnected && opener !== document.body ? opener : btn).focus();\n  };\n  const place = () => {\n    const rect = anchor.getBoundingClientRect();\n    const rtl = getComputedStyle(document.documentElement).direction === 'rtl';\n    const x = rtl ? rect.right - pop.offsetWidth : rect.left;\n    // Under the block; a block taller than the window gets the popover at the bottom of the window instead.\n    const y = Math.min(rect.bottom + 6, window.innerHeight - pop.offsetHeight - 8);\n    pop.style.left = `${window.scrollX + Math.min(Math.max(8, x), window.innerWidth - pop.offsetWidth - 8)}px`;\n    pop.style.top = `${window.scrollY + Math.max(8, y)}px`;\n  };\n  const make = (tag, props) => Object.assign(document.createElement(tag), props);\n  const open = (el) => {\n    const key = keyMap().get(el);\n    const mark = marks.get(key);\n    const draft = drafts.get(key);\n    let kind = draft?.kind ?? mark?.kind ?? '';\n    opener = document.activeElement;\n    anchor = el;\n\n    const note = make('textarea', { rows: 2, placeholder: ui.hint, value: draft?.note ?? mark?.note ?? '' });\n    note.setAttribute('aria-label', ui.hint);\n    const keep = make('button', { type: 'button', className: 'am-btn', textContent: ui.save, disabled: !kind });\n    const need = make('span', { className: 'am-remark-need', textContent: ui.need, hidden: Boolean(kind) });\n    keepDraft = () => {\n      if (kind || note.value.trim()) drafts.set(key, { kind, note: note.value });\n      else drafts.delete(key);\n      showClear();\n    };\n    const done = () => { drafts.delete(key); keepDraft = null; showClear(); };\n    keep.addEventListener('click', () => {\n      done();\n      const saved = { key, kind, note: note.value.trim() };\n      marks.set(key, saved);\n      save();\n      paint(el, saved);\n      close(true);\n    });\n    const actions = make('div', { className: 'am-remark-actions' });\n    actions.append(keep);\n    if (mark) {\n      const drop = make('button', { type: 'button', className: 'am-btn', textContent: ui.remove });\n      drop.addEventListener('click', () => {\n        done();\n        marks.delete(key);\n        save();\n        unpaint(el);\n        close(true);\n      });\n      actions.append(drop);\n    }\n    const choose = (k) => {\n      kind = k;\n      for (const other of kindBtns) other.setAttribute('aria-pressed', String(other.dataset.kind === k));\n      keep.disabled = false;\n      need.hidden = true;\n    };\n    const kindBtns = KINDS.map((k, i) => {\n      const kb = make('button', { type: 'button', className: 'am-remark-kind', textContent: ui.kinds[k] });\n      kb.dataset.kind = k;\n      kb.dataset.n = i + 1;\n      kb.setAttribute('aria-pressed', String(k === kind));\n      kb.addEventListener('click', () => choose(k));\n      return kb;\n    });\n    // Ctrl / Cmd + Enter presses Save (nothing while Save waits for a kind). A digit types into the note, so it picks a kind\n    // only while the focus is outside the note.\n    pop.onkeydown = (e) => {\n      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) {\n        e.preventDefault();\n        if (!keep.disabled) keep.click();\n        return;\n      }\n      if (e.target === note || e.ctrlKey || e.metaKey || e.altKey || !/^[1-4]$/.test(e.key)) return;\n      e.preventDefault();\n      choose(KINDS[Number(e.key) - 1]);\n      note.focus();\n    };\n    actions.append(need);\n    pop.replaceChildren(make('div', { className: 'am-remark-kinds' }), note, actions);\n    pop.firstChild.append(...kindBtns);\n    pop.hidden = false;\n    place();\n    (kindBtns.find((b) => b.dataset.kind === kind) ?? kindBtns[0]).focus({ preventScroll: true });\n  };\n\n  // Picking works only while remark mode is on. A click on a marked block edits its mark, on a plain block starts one.\n  // The block under the pointer gets an outline: the same blockAt decides what is outlined and what a click picks.\n  let hover = null;\n  const track = (e) => {\n    const el = e.type === 'mouseout' && e.relatedTarget === null ? null : blockAt(e.target);\n    if (el === hover) return;\n    hover?.classList.remove('am-remark-hover');\n    hover = el;\n    hover?.classList.add('am-remark-hover');\n  };\n  const pick = (e) => {\n    const el = blockAt(e.target);\n    if (el) open(el);\n  };\n  // The keyboard picks too: while the mode is on, every block takes focus with Tab, and Enter or Space opens its popover. A block\n  // that already had a tabindex keeps it; only the ones the mode added lose it again.\n  const pickKey = (e) => {\n    if ((e.key !== 'Enter' && e.key !== ' ') || e.ctrlKey || e.metaKey || e.altKey || !e.target.hasAttribute?.('data-am-pick')) return;\n    e.preventDefault();\n    open(e.target);\n  };\n  const focusable = (on) => {\n    if (!on && !keys) return; // the mode starts off: a page nobody marked builds no block keys\n    for (const el of keyMap().keys()) {\n      if (on && !el.hasAttribute('tabindex')) {\n        el.tabIndex = 0;\n        el.setAttribute('data-am-pick', '');\n      } else if (!on && el.hasAttribute('data-am-pick')) {\n        el.removeAttribute('tabindex');\n        el.removeAttribute('data-am-pick');\n      }\n    }\n  };\n  const setMode = (on) => {\n    btn.classList.toggle('is-on', on);\n    btn.setAttribute('aria-pressed', String(on));\n    const toggle = on ? 'addEventListener' : 'removeEventListener';\n    document.body[toggle]('click', pick);\n    document.body[toggle]('mouseover', track);\n    document.body[toggle]('mouseout', track);\n    document.body[toggle]('keydown', pickKey);\n    focusable(on);\n    if (!on) {\n      track({ type: 'mouseout', relatedTarget: null });\n      close(false);\n    }\n  };\n  btn.addEventListener('click', () => setMode(btn.getAttribute('aria-pressed') !== 'true'));\n  document.addEventListener('keydown', (e) => {\n    if (e.key === 'Escape') close(true);\n  });\n  // A click outside the popover closes it; the same click may then start another mark.\n  document.addEventListener('click', (e) => {\n    if (!pop.hidden && !pop.contains(e.target)) close(false);\n  }, true);\n  setMode(false);\n\n  // What the Reply button reads: the marked blocks that are on the page, in page order.\n  window.__amRemarkData = () => {\n    if (!marks.size) return [];\n    const live = [];\n    for (const [el, key] of keyMap()) {\n      const mark = marks.get(key);\n      if (mark) live.push({ panel: panelOf(el), quote: quote(blockText(el)), kind: mark.kind, note: mark.note });\n    }\n    return live;\n  };\n})();\n})();\n(() => {\n// Pure planner for justified (\"photo wall\") rows on sheet pages. No DOM access.\n//\n// This file must stay inlinable into the page script: top-level declarations only, no imports, and the exports are\n// `planLayout` and the constants the DOM adapter shares (STEP, MAX_SCALE, MIN_SCALE). The page build strips the `export ` keyword,\n// and test/layout-plan.test.js checks that this still works.\n//\n// planLayout({ width, gap, cols, panels }) -> { rows: [{ columns: [{ panels: [index, ...], width }], height }] }\n//\n// Input (all lengths in px):\n//   width   container width\n//   gap     space between columns, and between two panels stacked in one column\n//   cols    most columns in one row (the planner never uses more than MAX_COLUMNS, but spans stay shares of `cols`)\n//   panels  one entry per panel, in reading order:\n//     samples   [{ w, h }] panel height at sampled widths, ascending by w (heights between samples are interpolated)\n//     minWidth  narrowest feasible width (clamped to `width`)\n//     maxWidth  widest useful width; beyond it the panel only gains empty space (default: no limit)\n//     natural   natural diagram width for a diagram-only panel (default: none)\n//     pad       panel width not used by the diagram (padding and border; default 0)\n//     span      the author's width hint in grid columns (default 1); span >= cols keeps the panel alone in its row\n//\n// Output: { rows, maxScale }. Rows are in reading order; a row is a list of columns (at most `cols`); a column holds one panel or two\n// consecutive panels, stacked. For integer inputs the column widths plus the gaps between them equal `width`.\n// Rows are chosen by dynamic programming over break points; widths by a search in STEP px steps. Cost per row:\n//   H = tallest column; waste = sum((H - columnHeight) * columnWidth) + sum over diagrams wider than maxWidth of (w - maxWidth) * h\n//   dev = sum(((w - preferred) / oneColumn)^2) + SCALE_WEIGHT * sum over diagrams of (ln(scale) / ln(MAX_SCALE))^2\n//   cost = waste / 1000 + PREF_WEIGHT * dev * H\n// Scale band: diagrams on one page stay at similar sizes. With the result's `maxScale` as the diagram size limit, a diagram is\n// shown at scale min(maxScale, (width - pad) / natural). The planner tries a few bands [lo, lo * BAND_RATIO] (lo in BAND_LOS) and\n// keeps the cheapest plan in which no diagram is narrower than scale lo and none is shown above the band's top, so the largest and\n// smallest diagram scale on the page differ by at most BAND_RATIO. A panel wider than its diagram's top size keeps the diagram at\n// that size, and the page script must set the diagram's max-width to natural * maxScale. The band starts no higher than the\n// largest scale the page allows the least roomy diagram, so one wide diagram lowers the band for the others.\n// If no band is feasible the plan is made without a band (maxScale = MAX_SCALE); if no plan fits (or the input is unusable) the\n// result is a single column: one panel per row at the full width.\n\nconst STEP = 10;\nconst MAX_SCALE = 1.25;\nconst MIN_SCALE = 0.75; // the narrowest a diagram is shown, as a share of its natural width\nconst MAX_COLUMNS = 6; // rows with more columns are unreadable, and the search grows steeply with the column count\nconst BAND_RATIO = 1.25; // the largest and smallest diagram scale on a page differ by at most this\nconst BAND_LOS = [MIN_SCALE, 0.85, 0.95, 1]; // lower ends tried for the band; lo * BAND_RATIO is the upper end (1.25 means no upper limit)\nconst SCALE_WEIGHT = 3;\nconst PREF_WEIGHT = 0.15;\n\nfunction heightAt(samples, w) {\n  const i = samples.findIndex((s) => s.w >= w);\n  if (i === -1) return samples[samples.length - 1].h;\n  if (i === 0) return samples[0].h;\n  const a = samples[i - 1];\n  const b = samples[i];\n  return a.h + ((b.h - a.h) * (w - a.w)) / (b.w - a.w);\n}\n\n// Every way to split `len` consecutive panels into columns of 1 or 2 panels, as lists of column sizes.\nfunction splits(len) {\n  if (len === 0) return [[]];\n  return [1, 2].filter((k) => k <= len).flatMap((k) => splits(len - k).map((rest) => [k, ...rest]));\n}\n\nfunction singleColumn(width, panels) {\n  return { rows: panels.map((_, i) => ({ columns: [{ panels: [i], width }], height: 0 })) };\n}\n\nfunction planLayout({ width, gap = 0, cols = 3, panels }) {\n  const usable = Number.isFinite(width) && width > 0 && panels.every((p) => Array.isArray(p.samples) && p.samples.length > 0);\n  if (!usable) return singleColumn(width, panels);\n\n  // `cols` stays the unit of the author's spans; no row gets more than MAX_COLUMNS columns however large `cols` is.\n  const maxColumns = Math.min(cols, MAX_COLUMNS);\n  const oneColumn = Math.max(1, (width - gap * (cols - 1)) / cols);\n  // Per-panel limits. With a band [lo, lo * BAND_RATIO], a diagram is no narrower than scale lo and shown at most at the top of the\n  // band: a wider panel keeps it at that size and gains empty space, which the cost counts as waste.\n  const prepare = (lo) => panels.map((p) => {\n    const pad = p.pad ?? 0;\n    const diagram = lo > 0 && p.natural > 0;\n    const scaleCap = diagram ? Math.min(MAX_SCALE, lo * BAND_RATIO) : MAX_SCALE;\n    return {\n      ...p,\n      minWidth: Math.min(width, Math.max(Math.ceil(p.minWidth || 0), diagram ? Math.ceil(p.natural * lo + pad) : 0)),\n      maxWidth: Math.min(p.maxWidth ?? Infinity, diagram ? p.natural * scaleCap + pad : Infinity),\n      scaleCap,\n      pad,\n      preferred: Math.min(width, (p.span ?? 1) * oneColumn + ((p.span ?? 1) - 1) * gap),\n      alone: (p.span ?? 1) >= cols,\n    };\n  });\n  let info = prepare(0);\n  // Beyond its maxWidth a panel only gains empty space, so its height stops changing there (matters when a band lowers maxWidth).\n  const heightOf = (p, w) => heightAt(p.samples, Math.min(w, p.maxWidth));\n  const columnHeight = (col, w) => col.reduce((h, k) => h + heightOf(info[k], w), 0) + gap * (col.length - 1);\n\n  function bestColumns(columns) {\n    const avail = width - gap * (columns.length - 1);\n    const mins = columns.map((c) => Math.max(...c.map((k) => info[k].minWidth)));\n    const minsFrom = mins.map((_, n) => mins.slice(n).reduce((s, w) => s + w, 0));\n    if (minsFrom[0] > avail) return null;\n    let best = null;\n    const evaluate = (ws) => {\n      const hs = ws.map((w, n) => columnHeight(columns[n], w));\n      const H = Math.max(...hs);\n      let waste = 0;\n      let dev = 0;\n      ws.forEach((w, n) => {\n        waste += (H - hs[n]) * w;\n        for (const k of columns[n]) {\n          const p = info[k];\n          if (w > p.maxWidth) waste += (w - p.maxWidth) * heightOf(p, w);\n          dev += ((w - p.preferred) / oneColumn) ** 2;\n          if (p.natural > 0) {\n            const scale = Math.min(p.scaleCap, Math.max(w - p.pad, 1) / p.natural);\n            dev += SCALE_WEIGHT * (Math.log(scale) / Math.log(MAX_SCALE)) ** 2;\n          }\n        }\n      });\n      const cost = waste / 1000 + PREF_WEIGHT * dev * H;\n      if (!best || cost < best.cost) best = { cost, ws, height: H, columns };\n    };\n    const choose = (n, used, ws) => {\n      if (n === columns.length - 1) {\n        const w = avail - used;\n        if (w >= mins[n]) evaluate([...ws, w]);\n        return;\n      }\n      for (let w = mins[n]; used + w + minsFrom[n + 1] <= avail; w += STEP) choose(n + 1, used + w, [...ws, w]);\n    };\n    choose(0, 0, []);\n    return best;\n  }\n\n  // Best columns for one row of panels i..j.\n  function bestRow(i, j) {\n    if (j > i && info.slice(i, j + 1).some((p) => p.alone)) return null;\n    let best = null;\n    for (const split of splits(j - i + 1)) {\n      if (split.length > maxColumns) continue;\n      let next = i;\n      const columns = split.map((size) => Array.from({ length: size }, () => next++));\n      const r = bestColumns(columns);\n      if (r && (!best || r.cost < best.cost)) best = r;\n    }\n    return best;\n  }\n\n  // Row breaks in reading order, for the band set up in `info`. A row holds at most 2 * maxColumns panels. Null if nothing fits.\n  function solve() {\n    const n = panels.length;\n    const total = Array(n + 1).fill(Infinity);\n    const from = Array(n + 1).fill(-1);\n    const chosen = Array(n + 1).fill(null);\n    total[0] = 0;\n    for (let j = 1; j <= n; j++) {\n      for (let i = Math.max(0, j - 2 * maxColumns); i < j; i++) {\n        if (total[i] === Infinity) continue;\n        const r = bestRow(i, j - 1);\n        if (r && total[i] + r.cost < total[j]) {\n          total[j] = total[i] + r.cost;\n          from[j] = i;\n          chosen[j] = r;\n        }\n      }\n    }\n    if (total[n] === Infinity) return null;\n    const rows = [];\n    for (let j = n; j > 0; j = from[j]) {\n      const r = chosen[j];\n      rows.unshift({ columns: r.columns.map((panelsInColumn, c) => ({ panels: panelsInColumn, width: r.ws[c] })), height: r.height });\n    }\n    return { rows, cost: total[n] };\n  }\n\n  let best = null;\n  const diagrams = panels.filter((p) => p.natural > 0);\n  if (diagrams.length > 1) {\n    // No diagram can be shown larger than the page allows, so the band cannot start above the smallest of those limits.\n    const reach = Math.min(...diagrams.map((p) => Math.min(MAX_SCALE, Math.max(width - (p.pad ?? 0), 1) / p.natural)));\n    for (const lo of new Set([...BAND_LOS.filter((x) => x < reach), reach])) {\n      info = prepare(lo);\n      const r = solve();\n      if (r && (!best || r.cost < best.cost)) best = { ...r, maxScale: Math.min(MAX_SCALE, lo * BAND_RATIO) };\n    }\n    info = prepare(0);\n  }\n  best ??= solve();\n  return best ? { rows: best.rows, maxScale: best.maxScale ?? MAX_SCALE } : singleColumn(width, panels);\n}\n\n// DOM adapter for the sheet's justified (\"photo wall\") layout. Not a module: compose.js puts it after src/runtime/layout-plan.js\n// (which defines planLayout and the shared STEP, MAX_SCALE, MIN_SCALE) inside one function scope of the page script.\n//\n// It measures every panel at sampled widths, asks planLayout for rows and column widths, and applies them with flexbox.\n// The rendered HTML keeps the plain CSS grid: with JavaScript off, at the single-column breakpoint, or while printing, the grid is what\n// shows (the planned widths belong to the screen width, so print never gets a mix of the two); after printing the layout comes back.\n\n// A diagram is never drawn under MIN_SCALE of its natural width, the floor the planner keeps: below it the text is too small to read,\n// so its figure scrolls sideways instead. This covers what the planner does not size: the plain grid, a phone, a one-panel page and a\n// panel that holds more than the diagram. The svg width follows the reader's text size (page.js), so the floor follows am-scale;\n// restore() puts it back after resetting the inline styles. Printing drops it (base.css).\nconst floorDiagrams = () => {\n  for (const svg of document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas) > svg')) {\n    const width = Number(svg.getAttribute('width'));\n    if (width > 0) svg.style.minWidth = `${Math.floor(width * MIN_SCALE)}px`;\n  }\n};\nfloorDiagrams();\naddEventListener('am-scale', floorDiagrams);\n\nconst grid = document.querySelector('.am-grid');\nconst panels = grid ? [...grid.children].filter((el) => el.classList.contains('am-panel')) : [];\n\nif (panels.length > 1) {\n  const SINGLE_COLUMN = '(max-width: 760px)'; // the single-column breakpoint in src/themes/base.css\n  const TWO_COLUMNS = '(max-width: 1100px)'; // below this the CSS grid has two columns\n  const SAMPLE_STEP = 20; // width sampling step, px; the planner interpolates between samples\n  // The width floors are text sizes (px at scale 1). They take the page scale on every pass, so a runtime change of --am-scale re-plans.\n  const TEXT_MIN = 260; // text keeps at least about 16 CJK characters per line\n  const TABLE_COL_MIN = 96; // per table column, px\n  const TABLE_COL_COMFORT = 220; // a table column this wide reads three or four words per line\n  const TABLE_WORD_MAX = 160; // a longer word (an id, a path) counts as this wide and may break inside its cell when room is short\n  const KV_COL_MIN = 120; // per key-value column, px: a value of two short words stays on one line\n  const DIAGRAM_MIN = 160;\n  const RESIZE_DELAY = 150;\n  const pageScale = () => {\n    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--am-scale'));\n    return Number.isFinite(scale) && scale > 0 ? scale : 1;\n  };\n  const OVERFLOWING = '.am-table-wrap, .am-diagram, .am-annot-scroll, pre';\n\n  // The first-row cells of each table carry the column widths fitTables() sets, so restore() resets them too.\n  const tables = [...grid.querySelectorAll('.am-table-wrap > table')];\n  const headCells = (table) => [...(table.rows[0]?.cells ?? [])];\n  const original = new Map([grid, ...panels, ...grid.querySelectorAll('.am-diagram > svg'), ...tables.flatMap(headCells)].map((el) => [el, el.getAttribute('style')]));\n  const restoreStyle = (el) => (original.get(el) === null ? el.removeAttribute('style') : el.setAttribute('style', original.get(el)));\n\n  // Back to the plain grid markup and styles.\n  const restore = () => {\n    for (const box of grid.querySelectorAll(':scope > .am-col')) box.replaceWith(...box.children);\n    for (const el of original.keys()) restoreStyle(el);\n    for (const table of tables) table.classList.remove('am-table-fit');\n    floorDiagrams();\n  };\n\n  // The author's width hint, rendered as data-span only when the author wrote one. The inline grid-column is the no-JavaScript fallback\n  // and may hold spans the server added, so it is never read here.\n  const spanHint = (el) => Number(el.dataset.span) || 1;\n  const diagramOnly = (el) => {\n    const body = el.querySelector(':scope > .am-panel-body');\n    return body && body.children.length === 1 ? body.querySelector(':scope > .am-diagram > svg') : null;\n  };\n  const naturalWidth = (svg) => Number(svg.getAttribute('width')) || 0;\n\n  // The width each column of a table reads well at: its natural width, but no wider than TABLE_COL_COMFORT unless its longest word\n  // needs more. Below it the cells wrap one word per line, so a panel with a table is not planned narrower than the sum, and\n  // fitTables() keeps each column at its share (the browser would otherwise give the room to the longest column).\n  // A column's floor is its longest word, but no more than TABLE_WORD_MAX: a long id would otherwise hold its column at full width and\n  // leave a prose column one word per line. fitTables() lets such a word break (am-table-fit) when the table is short of room.\n  const columnWidths = new Map();\n  function comfortableWidth(table, scale) {\n    const saved = table.getAttribute('style');\n    const columns = (width) => {\n      table.style.width = width;\n      return headCells(table).map((cell) => cell.getBoundingClientRect().width);\n    };\n    const most = columns('max-content');\n    const unbroken = columns('min-content');\n    const least = unbroken.map((w) => Math.min(w, TABLE_WORD_MAX * scale));\n    if (saved === null) table.removeAttribute('style');\n    else table.setAttribute('style', saved);\n    // A max-content column comes out a fraction under its text in Chrome, enough to wrap the last word, so it gets one pixel more.\n    const want = most.map((w, i) => Math.min(Math.ceil(w) + 1, Math.max(least[i], TABLE_COL_COMFORT * scale)));\n    // unbroken: each column's longest word. A column the browser lays out is at least that wide, whatever its min-width, so\n    // fitTables() turns am-table-fit on when the columns would not fit at those widths, even if the capped widths do.\n    columnWidths.set(table, { least, want, unbroken });\n    return want.reduce((sum, w) => sum + w, 0);\n  }\n\n  // After the layout: each column gets at least its comfortable width, scaled down toward its longest word when the panel came out\n  // narrower than planned (a page narrower than the table), so a table scrolls sideways only when even its longest words do not fit.\n  function fitTables() {\n    for (const [table, { least, want, unbroken }] of columnWidths) {\n      // Each width is rounded up to a whole pixel (a column a fraction too narrow wraps its last word), so keep a pixel per column spare.\n      const room = table.parentElement.clientWidth - want.length;\n      const low = least.reduce((s, w) => s + w, 0);\n      const high = want.reduce((s, w) => s + w, 0);\n      const k = high > room ? Math.max(0, (room - low) / (high - low || 1)) : 1;\n      const widths = want.map((w, i) => Math.ceil(least[i] + (w - least[i]) * k));\n      headCells(table).forEach((cell, i) => { cell.style.minWidth = `${widths[i]}px`; });\n      // Without am-table-fit a column holds its longest word, so a long id can widen the table past the room the widths left.\n      const whole = widths.reduce((s, w, i) => s + Math.max(w, unbroken[i]), 0);\n      table.classList.toggle('am-table-fit', high > room || whole > room);\n    }\n  }\n\n  // Height (and, for panels with tables or code, the narrowest width without sideways scrolling) at sampled widths.\n  // Only one panel is displayed while it is measured, so each width change lays out that panel alone.\n  function measure(width) {\n    const scale = pageScale();\n    grid.style.display = 'block';\n    for (const el of panels) {\n      el.style.display = 'none';\n      el.style.boxSizing = 'border-box';\n      for (const svg of el.querySelectorAll('.am-diagram > svg')) {\n        svg.style.width = '100%';\n        svg.style.maxWidth = `${naturalWidth(svg) * MAX_SCALE}px`;\n      }\n    }\n    const info = panels.map((el) => {\n      const svg = diagramOnly(el);\n      const svgs = [...el.querySelectorAll('.am-diagram > svg')];\n      const scrollers = el.querySelectorAll(OVERFLOWING);\n      const tableCols = Math.max(0, ...[...el.querySelectorAll('table tr:first-child')].map((tr) => tr.children.length));\n      el.style.display = '';\n      el.style.width = `${width}px`;\n      const pad = svg ? el.offsetWidth - svg.parentElement.clientWidth : 0;\n      const natural = svg ? naturalWidth(svg) : 0;\n      const shrunk = Math.max(0, ...svgs.map((s) => naturalWidth(s) * MIN_SCALE)) + (svg ? pad : 34);\n      const tableFloors = [...el.querySelectorAll('.am-table-wrap > table')].map((t) => comfortableWidth(t, scale) + el.offsetWidth - t.parentElement.clientWidth);\n      // A key-value grid gets the same care: the room a table gains must not squeeze a neighbouring grid to one word per line.\n      const kvs = [...el.querySelectorAll('.am-kv')].map((kv) => (Number(kv.style.getPropertyValue('--kv-cols')) || 1) * KV_COL_MIN * scale + el.offsetWidth - kv.clientWidth);\n      const floor = svg ? Math.max(DIAGRAM_MIN * scale, natural * MIN_SCALE + pad) : Math.max(TEXT_MIN * scale, shrunk, tableCols * TABLE_COL_MIN * scale + 34, ...tableFloors, ...kvs);\n      const from = Math.min(width, Math.floor(floor / STEP) * STEP);\n      const samples = [];\n      let fits = null;\n      for (let w = from; ; w += SAMPLE_STEP) {\n        w = Math.min(w, width);\n        el.style.width = `${w}px`;\n        if (fits === null && !svg && scrollers.length && ![...scrollers].some((s) => s.scrollWidth > s.clientWidth + 1)) fits = w;\n        samples.push({ w, h: el.offsetHeight });\n        if (w === width) break;\n      }\n      el.style.display = 'none';\n      return {\n        samples,\n        minWidth: svg ? floor : Math.max(floor, fits ?? (scrollers.length ? width : 0)),\n        maxWidth: svg ? natural * MAX_SCALE + pad : Infinity,\n        natural,\n        pad,\n        span: spanHint(el),\n      };\n    });\n    for (const el of panels) {\n      el.style.display = '';\n      el.style.width = '';\n    }\n    return info;\n  }\n\n  // Each column gets a fixed width. A row adds up to the full width, so flex-wrap breaks rows by itself.\n  // Stacked panels go into a column wrapper whose last panel absorbs the extra height.\n  function apply(plan, gap) {\n    grid.style.display = 'flex';\n    grid.style.flexWrap = 'wrap';\n    grid.style.alignItems = 'stretch';\n    grid.style.gap = `${gap}px`;\n    for (const el of panels) {\n      el.style.gridColumn = '';\n      el.style.gridRow = '';\n      el.style.flex = '0 0 auto';\n    }\n    for (const row of plan.rows) {\n      for (const col of row.columns) {\n        const width = `${col.width}px`;\n        if (col.panels.length === 1) {\n          panels[col.panels[0]].style.width = width;\n          continue;\n        }\n        const box = document.createElement('div');\n        box.className = 'am-col';\n        box.style.cssText = `width:${width};flex:0 0 auto;display:flex;flex-direction:column;gap:${gap}px`;\n        panels[col.panels[0]].before(box);\n        for (const k of col.panels) {\n          panels[k].style.width = '';\n          box.append(panels[k]);\n        }\n        panels[col.panels[col.panels.length - 1]].style.flex = '1 1 auto';\n      }\n    }\n  }\n\n  // Diagram-only panels show their diagram at most at the top of the page's scale band; a wider panel gains empty space instead.\n  function capDiagrams(maxScale) {\n    for (const el of panels) {\n      const svg = diagramOnly(el);\n      if (svg) svg.style.maxWidth = `${naturalWidth(svg) * maxScale}px`;\n    }\n  }\n\n  const containerWidth = () => Math.floor(grid.getBoundingClientRect().width);\n\n  function justify() {\n    if (printing || printQuery.matches) return;\n    try {\n      // A vertical scrollbar can appear or vanish once the rows change height; plan again if the width moved.\n      // A later pass plans for the width the previous layout left, not the grid's: restoring the grid first would bring back the\n      // grid's scrollbar, so a page whose grid scrolls and whose rows do not (or the reverse) would never settle.\n      let planned = -1;\n      let laidOut = NaN;\n      for (let pass = 0; pass < 3 && planned !== laidOut; pass++) {\n        restore();\n        if (matchMedia(SINGLE_COLUMN).matches) return;\n        planned = pass === 0 ? containerWidth() : laidOut;\n        const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;\n        const cols = Math.max(1, Number(getComputedStyle(grid).getPropertyValue('--cols')) || 3);\n        const plan = planLayout({ width: planned, gap, cols: matchMedia(TWO_COLUMNS).matches ? Math.min(cols, 2) : cols, panels: measure(planned) });\n        apply(plan, gap);\n        capDiagrams(plan.maxScale);\n        fitTables();\n        laidOut = containerWidth();\n      }\n      // The width never settled: columns planned for another width would overflow or leave gaps, so show the plain grid.\n      if (planned !== laidOut) restore();\n    } catch {\n      restore();\n    }\n  }\n\n  // Printing: back to the plain grid (spans and all), and the layout again afterwards. Browsers disagree on which of the\n  // `beforeprint` event and the print media query change fires first, or at all, so listen to both; both are idempotent.\n  // While `printing` is set (beforeprint to afterprint) justify() does nothing, so a late resize cannot bring flex widths into the print layout.\n  let printing = false;\n  const printQuery = matchMedia('print');\n  let timer = 0;\n  const later = () => {\n    clearTimeout(timer);\n    timer = setTimeout(justify, RESIZE_DELAY);\n  };\n  const toPrint = () => {\n    clearTimeout(timer);\n    restore();\n  };\n  justify();\n  addEventListener('resize', later);\n  // A reader's text size changes every panel's text widths and heights, so the sheet is planned again like a resize.\n  addEventListener('am-scale', later);\n  addEventListener('beforeprint', () => {\n    printing = true;\n    toPrint();\n  });\n  addEventListener('afterprint', () => {\n    printing = false;\n    later();\n  });\n  printQuery.addEventListener('change', (e) => (e.matches ? toPrint() : later()));\n  // Late changes to panel heights: web fonts arriving, and images inside the grid finishing their load (load does not bubble, so capture it).\n  // Only images: a <style> or <iframe> fires load again each time the layout moves its panel into or out of a column, which would loop.\n  document.fonts?.ready.then(later);\n  grid.addEventListener('load', (e) => {\n    if (e.target instanceof HTMLImageElement || e.target instanceof SVGImageElement) later();\n  }, true);\n  // Switching theme changes paddings and fonts, hence panel heights.\n  document.querySelector('[data-am=\"theme\"]')?.addEventListener('click', later);\n}\n})();\n// The outline rail of a doc page (src/templates/doc.js): the markup already works without a script, <details> opens the list and the\n// links jump. This adds the hover dwell, the open direction, the keys, the tap outside and the marking of the current section.\n(() => {\n  const nav = document.querySelector('nav.am-toc');\n  const box = nav && nav.querySelector('details.am-outline');\n  if (!box) return;\n  const sum = box.querySelector('summary');\n  const links = Array.from(box.querySelectorAll('.am-outline-list a'));\n  const ticks = Array.from(box.querySelectorAll('.am-tick'));\n  const LIST_W = 240; // keep in step with .am-outline-list in src/themes/base.css\n  const EDGE = 10; // the 6px gap to the rail plus a margin to the viewport edge\n  let current = '';\n  let byHover = false;\n  let dwell = 0;\n  let leave = 0;\n\n  // Open away from the body when the room outside the rail fits the list; otherwise over the body. Never past the viewport.\n  const place = () => {\n    const r = sum.getBoundingClientRect();\n    const right = r.left + r.width / 2 > innerWidth / 2;\n    const room = right ? innerWidth - r.right : r.left;\n    nav.dataset.flow = room >= Math.min(LIST_W, innerWidth - 48) + EDGE ? 'out' : 'in';\n  };\n  const setOpen = (open) => {\n    if (open) place();\n    box.open = open;\n    if (!open) byHover = false;\n  };\n  const peek = (tick) => ticks.forEach((t) => t.classList.toggle('is-peek', t === tick));\n  const currentLink = () => links.find((a) => a.getAttribute('aria-current') === 'true') || links[0];\n\n  const mark = (id) => {\n    current = id;\n    ticks.forEach((t) => t.classList.toggle('is-current', t.dataset.id === id));\n    links.forEach((a) => {\n      if (a.getAttribute('href') === `#panel-${id}`) a.setAttribute('aria-current', 'true');\n      else a.removeAttribute('aria-current');\n    });\n  };\n  const sections = ticks.map((t) => document.getElementById(`panel-${t.dataset.id}`)).filter(Boolean);\n  if (sections.length) mark(sections[0].id.slice(6));\n  if (sections.length && 'IntersectionObserver' in window) {\n    // A thin band a third of the way down the viewport: the section across it is the one being read.\n    const seen = new Set();\n    const io = new IntersectionObserver((entries) => {\n      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));\n      const hit = sections.filter((s) => seen.has(s)).pop();\n      if (hit && hit.id.slice(6) !== current) mark(hit.id.slice(6));\n    }, { rootMargin: '-30% 0px -65% 0px' });\n    sections.forEach((s) => io.observe(s));\n  }\n\n  place();\n  addEventListener('resize', place);\n\n  // Mouse: dwelling on the rail opens the list, leaving it closes a list opened that way. A tap or click opens it for good.\n  box.addEventListener('pointerenter', (e) => {\n    clearTimeout(leave);\n    if (e.pointerType !== 'mouse' || box.open) return;\n    dwell = setTimeout(() => { setOpen(true); byHover = true; }, 300);\n  });\n  box.addEventListener('pointerleave', () => {\n    clearTimeout(dwell);\n    // A link the keyboard moved into keeps the list open; focusout closes it once the focus leaves the nav.\n    if (byHover) leave = setTimeout(() => { if (!nav.contains(document.activeElement)) setOpen(false); }, 250);\n  });\n  sum.addEventListener('click', (e) => {\n    clearTimeout(dwell);\n    if (box.open && byHover) { e.preventDefault(); byHover = false; return; }\n    place();\n  });\n  box.addEventListener('toggle', () => { if (box.open) peek(null); });\n\n  // Keyboard: the summary opens with Enter or Space (native); arrows move through the links; Esc closes and returns to the rail.\n  sum.addEventListener('focus', () => {\n    if (sum.matches(':focus-visible')) peek(ticks.find((t) => t.dataset.id === current));\n  });\n  sum.addEventListener('blur', () => peek(null));\n  nav.addEventListener('keydown', (e) => {\n    if (e.key === 'Escape' && box.open) {\n      e.preventDefault();\n      setOpen(false);\n      sum.focus();\n      return;\n    }\n    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;\n    const at = links.indexOf(document.activeElement);\n    if (at < 0 && e.target !== sum) return;\n    e.preventDefault();\n    if (!box.open) setOpen(true);\n    let next;\n    if (e.key === 'Home') next = links[0];\n    else if (e.key === 'End') next = links[links.length - 1];\n    else if (at < 0) next = e.key === 'ArrowDown' ? currentLink() : links[links.length - 1];\n    else next = links[Math.min(links.length - 1, Math.max(0, at + (e.key === 'ArrowDown' ? 1 : -1)))];\n    next.focus();\n  });\n  nav.addEventListener('focusout', (e) => {\n    if (box.open && e.relatedTarget && !nav.contains(e.relatedTarget)) setOpen(false);\n  });\n\n  // Choosing a section or tapping outside closes the list.\n  links.forEach((a) => a.addEventListener('click', () => setOpen(false)));\n  document.addEventListener('pointerdown', (e) => { if (box.open && !nav.contains(e.target)) setOpen(false); });\n  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.open && !nav.contains(e.target)) setOpen(false); });\n})();\n\n// The toolbar's Export menu: Copy as image, Download PNG and Save as PDF. The menu is a native popover that src/render.js writes next to\n// the toolbar (a click on the button, Esc and a click outside open and close it with no script); this script shows the button, moves\n// focus with the arrow keys, says why an item cannot run, and does the work. A browser without popovers gets the same menu from a class\n// toggle instead of losing it.\n//\n// Copy and Download share one rasterizer. An item that cannot run is marked aria-disabled and carries the reason as its muted second\n// line (also its accessible description), never as the toolbar button's text: no rasterizer disables both; a preview frame whose feature\n// policy forbids clipboard-write, or a missing async Clipboard API / secure context, disables only Copy. Chromium and Firefox (as of\n// version 160) can rasterize the page; Safari and unknown browsers keep both items but carry a note that the effect is not guaranteed.\n// A refused copy reports a failure and never falls back to downloading. Save as PDF is the browser's print dialog and always works\n// (the page's print CSS hides the toolbar and the menu).\n//\n// Pipeline: clone the page body \u2192 inline every computed style (CSS variables are resolved there, so a clone keeps theme colours and\n// sizes) and the ::before / ::after decorations \u2192 wrap it in an SVG foreignObject \u2192 draw that image on a canvas \u2192 toBlob('image/png')\n// \u2192 navigator.clipboard.write(new ClipboardItem(...)), passing the blob as a promise so the write keeps the user's click activation,\n// or a download through <a download>.\n(() => {\n  const XHTML = 'http://www.w3.org/1999/xhtml';\n  const SVG = 'http://www.w3.org/2000/svg';\n  const MAX_DIM = 16384;        // Chrome refuses a canvas wider or taller than this\n  const MAX_AREA = 268435456;   // and one with more pixels than this (16384 * 16384)\n\n  const btn = document.querySelector('[data-am=\"export\"]');\n  const menu = document.getElementById('am-export');\n  if (!btn || !menu) return;\n  const main = document.querySelector('main.am-sheet, main.am-doc');\n  if (!main) return;\n  const items = [...menu.querySelectorAll('[data-export]')];\n  const item = (kind) => menu.querySelector(`[data-export=\"${kind}\"]`);\n  const [copyItem, downloadItem, pdfItem] = ['copy', 'download', 'pdf'].map(item);\n  const note = (el) => document.getElementById(el.getAttribute('aria-describedby'));\n  const text = menu.dataset;\n\n  const canRasterize = typeof XMLSerializer !== 'undefined' && typeof document.createElement('canvas').getContext === 'function';\n  const canCopy = window.isSecureContext && typeof ClipboardItem !== 'undefined' && typeof navigator.clipboard?.write === 'function';\n  // Chromium (including an embedded Chromium without navigator.userAgentData, whose UA still names Chrome/) and Firefox can rasterize\n  // the page. Safari and unknown browsers are not rejected outright: their items stay usable but carry a note that the effect is not\n  // guaranteed.\n  const brands = navigator.userAgentData?.brands;\n  const chromium = brands ? brands.some((b) => /Chromium/.test(b.brand)) : /\\bChrome\\//.test(navigator.userAgent);\n  const gecko = /\\bFirefox\\//.test(navigator.userAgent);\n  const native = Object.hasOwn(HTMLElement.prototype, 'popover') && typeof menu.showPopover === 'function';\n  btn.hidden = false;\n\n  const idle = btn.textContent;\n  // The button keeps its name (\"Export\") while its text shows progress, so a screen reader hears each result through a hidden live\n  // region beside it. aria-live, not\n  // role=\"status\": the live-update notice owns role=\"status\" (src/runtime/page.js), and the two must stay apart.\n  const status = document.createElement('span');\n  status.setAttribute('aria-live', 'polite');\n  status.dataset.am = 'export-status';\n  status.className = 'am-visually-hidden';\n  btn.after(status);\n  btn.setAttribute('aria-label', idle);\n  // Short feedback on the button itself, restored after a moment; the live region carries the same words.\n  const say = (message, restore) => {\n    btn.textContent = message;\n    status.textContent = message;\n    clearTimeout(say.timer);\n    if (restore) say.timer = setTimeout(() => { btn.textContent = idle; }, 1800);\n  };\n\n  // An item that can never run here (aria-disabled, reason as its second line), in the order of the conditions the page can act on.\n  const unavailable = new Map();\n  if (!canRasterize) {\n    unavailable.set(copyItem, text.unavailableBrowser);\n    unavailable.set(downloadItem, text.unavailableBrowser);\n  } else {\n    if (document.featurePolicy && document.featurePolicy.allowsFeature('clipboard-write') === false) unavailable.set(copyItem, text.unavailablePolicy);\n    else if (!canCopy) unavailable.set(copyItem, text.unavailableClipboard);\n    // Safari and unknown browsers can draw the page often enough to keep the items, but the result is not guaranteed.\n    if (!chromium && !gecko) for (const el of [copyItem, downloadItem]) if (!unavailable.has(el)) note(el).textContent = text.unverifiedEffect;\n  }\n  for (const [el, reason] of unavailable) note(el).textContent = reason;\n\n  // A running export blocks the next copy or download (a second full-page rasterization beside the first); Save as PDF stays free.\n  let busy = false;\n  const sync = () => {\n    for (const el of items) {\n      const off = unavailable.has(el) || (busy && el !== pdfItem);\n      if (off) el.setAttribute('aria-disabled', 'true');\n      else el.removeAttribute('aria-disabled');\n    }\n    if (busy) btn.setAttribute('aria-busy', 'true');\n    else btn.removeAttribute('aria-busy');\n  };\n  sync();\n\n  // A stylesheet of only the local font declarations, so a font a theme embeds still draws inside the SVG.\n  const fontFaceCss = () => {\n    let css = '';\n    for (const sheet of document.styleSheets) {\n      let rules;\n      try { rules = sheet.cssRules; } catch { continue; } // a cross-origin sheet has no readable rules; pages never carry one\n      for (const rule of rules) {\n        if (rule.type === 5 /* CSSRule.FONT_FACE_RULE */) css += `${rule.cssText}\\n`;\n      }\n    }\n    return css;\n  };\n\n  // Copy every computed declaration of src onto dst. The clone then needs no page stylesheet: var() is already resolved.\n  const inlineStyle = (src, dst) => {\n    const cs = getComputedStyle(src);\n    let css = '';\n    for (let i = 0; i < cs.length; i++) {\n      const name = cs[i];\n      const value = cs.getPropertyValue(name);\n      if (value) css += `${name}:${value};`;\n    }\n    dst.style.cssText = css;\n  };\n\n  // A ::before / ::after box exists only while the rule applies, so copy its computed declarations into a rule of its own. Each element\n  // that has one gets a data-cp marker; the marker keeps the rule from touching any other node in the picture.\n  let cpSeq = 0;\n  const pseudoRule = (src, dst, pseudo) => {\n    // The header's spacer keeps text clear of the toolbar (base.css); a picture has no toolbar, so it has no spacer.\n    if (pseudo === '::before' && src.classList.contains('am-head')) return '';\n    const cs = getComputedStyle(src, pseudo);\n    const content = cs.getPropertyValue('content');\n    if (!content || content === 'none' || content === 'normal') return '';\n    let css = '';\n    for (let i = 0; i < cs.length; i++) {\n      const name = cs[i];\n      const value = cs.getPropertyValue(name);\n      if (value) css += `${name}:${value};`;\n    }\n    if (!css) return '';\n    const mark = dst.getAttribute('data-cp') ?? String(++cpSeq);\n    dst.setAttribute('data-cp', mark);\n    return `[data-cp=\"${mark}\"]${pseudo}{${css}}\\n`;\n  };\n\n  // The page's chrome means nothing in a picture: remove the controls and the navigational rail from the clone; a runtime-made control opts out with data-export-skip.\n  const CHROME = '.am-code-copy, .am-diagram-expand, .am-table-controls, [class*=\"delta-switch\"], .am-toc, .am-remark-hover, .am-mark-note, .am-comment-btn, .am-comment, [data-export-skip]';\n\n  function buildSvg(width, height) {\n    const clone = main.cloneNode(true);\n    // The clone has the same node order as the original, so one index walks both trees.\n    const srcNodes = [main, ...main.querySelectorAll('*')];\n    const dstNodes = [clone, ...clone.querySelectorAll('*')];\n    for (let i = 0; i < srcNodes.length; i++) {\n      inlineStyle(srcNodes[i], dstNodes[i]);\n    }\n    let pseudoCss = '';\n    for (let i = 0; i < srcNodes.length; i++) {\n      pseudoCss += pseudoRule(srcNodes[i], dstNodes[i], '::before');\n      pseudoCss += pseudoRule(srcNodes[i], dstNodes[i], '::after');\n    }\n    for (const node of clone.querySelectorAll(CHROME)) node.remove();\n    // A rasterized image is a static snapshot, not a scrollable viewport. Inlined computed styles turn auto heights\n    // into fixed fractional heights on scrolling containers (.am-table-wrap, .am-diagram, .am-annot-scroll, .am-math-block, pre),\n    // and subpixel rounding inside the foreignObject can trigger unwanted scrollbars. Reset unconstrained containers to visible and auto.\n    // For containers with an author-specified finite max-height, keep inlined height and max-height, and hide overflow.\n    for (const scroller of clone.querySelectorAll('.am-table-wrap, .am-diagram, .am-annot-scroll, .am-math-block, pre')) {\n      const maxH = parseFloat(scroller.style.maxHeight || scroller.style.getPropertyValue('max-height'));\n      if (Number.isFinite(maxH) && maxH >= 0) {\n        scroller.style.setProperty('overflow', 'hidden', 'important');\n      } else {\n        scroller.style.setProperty('overflow', 'visible', 'important');\n        scroller.style.setProperty('height', 'auto', 'important');\n        scroller.style.setProperty('max-height', 'none', 'important');\n      }\n    }\n    clone.style.margin = '0';\n    clone.style.width = `${width}px`;\n    clone.style.maxWidth = 'none';\n\n    const wrap = document.createElementNS(XHTML, 'div');\n    wrap.setAttribute('xmlns', XHTML);\n    const body = getComputedStyle(document.body);\n    wrap.style.cssText = `width:${width}px;height:${height}px;margin:0;padding:0;box-sizing:border-box;color:${body.color};font-family:${body.fontFamily};font-size:${body.fontSize};line-height:${body.lineHeight};background-color:${body.backgroundColor};background-image:${body.backgroundImage};`;\n\n    const style = document.createElementNS(XHTML, 'style');\n    style.textContent = `${fontFaceCss()}\\n${pseudoCss}`;\n    wrap.append(style, clone);\n\n    const svg = document.createElementNS(SVG, 'svg');\n    svg.setAttribute('xmlns', SVG);\n    svg.setAttribute('width', String(width));\n    svg.setAttribute('height', String(height));\n    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);\n    const foreign = document.createElementNS(SVG, 'foreignObject');\n    foreign.setAttribute('x', '0');\n    foreign.setAttribute('y', '0');\n    foreign.setAttribute('width', String(width));\n    foreign.setAttribute('height', String(height));\n    foreign.append(wrap);\n    svg.append(foreign);\n    return new XMLSerializer().serializeToString(svg);\n  }\n\n  // A canvas may not exceed the browser's dimension or area limit: shrink the pixels rather than fail on a long page. No lower bound:\n  // one would let a very long page exceed the limits again.\n  const pixelScale = (width, height) => {\n    const wanted = Math.min(2, window.devicePixelRatio || 1);\n    return Math.min(wanted, MAX_DIM / width, MAX_DIM / height, Math.sqrt(MAX_AREA / (width * height)));\n  };\n\n  async function rasterize() {\n    await document.fonts?.ready;\n    const { scrollX: left, scrollY: top } = window;\n    // A steps block that is live on screen shows its static look in a picture, not the reader's selection (src/export.js does the same\n    // for image export); the page goes live again right after.\n    const live = [...document.querySelectorAll('.am-steps--live')];\n    for (const el of live) el.classList.remove('am-steps--live');\n    // The comment boxes and buttons are print chrome too. Hidden on the live page while the picture is measured and cloned, they leave\n    // no blank space: the inlined computed heights then match a page with no box open.\n    const hideComments = document.createElement('style');\n    hideComments.textContent = '.am-comment-btn, .am-comment { display: none !important; }';\n    document.head.append(hideComments);\n    let width;\n    let height;\n    let svg;\n    try {\n      const rect = main.getBoundingClientRect();\n      width = Math.max(1, Math.ceil(Math.max(rect.width, main.scrollWidth)));\n      height = Math.max(1, Math.ceil(Math.max(rect.height, main.scrollHeight)));\n      svg = buildSvg(width, height);\n    } finally {\n      hideComments.remove();\n      for (const el of live) el.classList.add('am-steps--live');\n      // A page that fits the window while they are hidden scrolls to the top, and the browser does not scroll it back.\n      window.scrollTo({ left, top, behavior: 'instant' });\n    }\n    const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;\n    const image = new Image();\n    image.decoding = 'async';\n    await new Promise((resolve, reject) => {\n      image.onload = resolve;\n      image.onerror = () => reject(new Error('the browser cannot draw the page as an SVG image'));\n      image.src = url;\n    });\n    const scale = pixelScale(width, height);\n    const canvas = document.createElement('canvas');\n    canvas.width = Math.max(1, Math.round(width * scale));\n    canvas.height = Math.max(1, Math.round(height * scale));\n    const ctx = canvas.getContext('2d');\n    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);\n    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));\n    if (!blob) throw new Error('the browser could not encode the image');\n    return blob;\n  }\n\n  // The PNG is saved under the page title (letters and digits of any script, joined by dashes).\n  const fileName = () => {\n    const slug = (document.title || '').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '-').slice(0, 40).replace(/^-+|-+$/g, '');\n    return `${slug || 'page'}.png`;\n  };\n  const download = (blob) => {\n    const link = document.createElement('a');\n    link.href = URL.createObjectURL(blob);\n    link.download = fileName();\n    document.body.append(link);\n    link.click();\n    link.remove();\n    setTimeout(() => URL.revokeObjectURL(link.href), 4000);\n  };\n\n  // Start rasterizing, then hand the pending blob to ClipboardItem and write within the same click task so the browser keeps the\n  // user's activation. Awaiting the raster first would spend it, and the write would be rejected. The write can be refused at once\n  // while the page is still being drawn; wait for both to settle, so a retry cannot start a second rasterization beside the first.\n  const copy = async () => {\n    const blobPromise = rasterize();\n    const written = (async () => {\n      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);\n    })();\n    const [write] = await Promise.allSettled([written, blobPromise]);\n    if (write.status === 'rejected') throw write.reason;\n  };\n  const save = async () => { download(await rasterize()); };\n\n  async function run(work, done) {\n    busy = true;\n    sync();\n    say(text.working, false);\n    try {\n      await work();\n      say(done, true);\n    } catch (e) {\n      console.error('[am] export failed', e);\n      say(text.failed, true);\n    } finally {\n      busy = false;\n      sync();\n    }\n  }\n\n  // The menu. Native: the popover opens and closes itself and tells us through toggle events. Fallback: the same menu toggled by a\n  // class, with Esc and a click outside handled here.\n  const isOpen = () => (native ? menu.matches(':popover-open') : menu.classList.contains('is-open'));\n  // Under the button, aligned to its inline-end edge, and inside the viewport (the toolbar scrolls sideways on a phone, so the button\n  // can sit near an edge). On a short viewport the menu is cut to the space below the button and scrolls, so every item stays reachable.\n  const place = () => {\n    const r = btn.getBoundingClientRect();\n    // clientWidth, not 100vw: the viewport width in CSS includes a classic scrollbar, so a menu sized from it can stick out.\n    const room = document.documentElement.clientWidth - 16;\n    menu.style.maxWidth = `${room}px`;\n    menu.style.minWidth = `${Math.min(200, room)}px`;\n    const width = menu.offsetWidth;\n    const rtl = getComputedStyle(btn).direction === 'rtl';\n    const left = Math.max(8, Math.min(rtl ? r.left : r.right - width, document.documentElement.clientWidth - 8 - width));\n    const top = r.bottom + 6;\n    menu.style.top = `${top}px`;\n    menu.style.left = `${left}px`;\n    menu.style.maxHeight = `${Math.max(48, document.documentElement.clientHeight - 8 - top)}px`;\n  };\n  const firstEnabled = () => items.find((el) => el.getAttribute('aria-disabled') !== 'true');\n  const opened = () => {\n    btn.setAttribute('aria-expanded', 'true');\n    place();\n    menu.style.visibility = '';\n    firstEnabled()?.focus();\n  };\n  const closed = (restoreFocus) => {\n    btn.setAttribute('aria-expanded', 'false');\n    if (restoreFocus || menu.contains(document.activeElement)) btn.focus();\n  };\n  const close = (restoreFocus = true) => {\n    if (!isOpen()) return;\n    if (native) menu.hidePopover();\n    else { menu.classList.remove('is-open'); closed(restoreFocus); }\n  };\n\n  if (native) {\n    // Place the box before it is first drawn, so it never flashes in the wrong spot.\n    menu.addEventListener('beforetoggle', (e) => {\n      btn.setAttribute('aria-expanded', String(e.newState === 'open'));\n      if (e.newState === 'open') menu.style.visibility = 'hidden';\n    });\n    menu.addEventListener('toggle', (e) => { if (e.newState === 'open') opened(); else closed(false); });\n  } else {\n    // No popover: the browser must not half-handle the attributes, and the button toggles the class itself.\n    menu.removeAttribute('popover');\n    btn.removeAttribute('popovertarget');\n    btn.addEventListener('click', () => {\n      if (isOpen()) close();\n      else { menu.classList.add('is-open'); opened(); }\n    });\n    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { e.preventDefault(); close(); } });\n    document.addEventListener('pointerdown', (e) => { if (isOpen() && !menu.contains(e.target) && !btn.contains(e.target)) close(false); });\n  }\n  window.addEventListener('resize', () => { if (isOpen()) place(); });\n\n  menu.addEventListener('keydown', (e) => {\n    const at = items.indexOf(document.activeElement);\n    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[e.key];\n    if (to !== undefined) {\n      e.preventDefault();\n      items[(to + items.length) % items.length].focus();\n    } else if (e.key === 'Tab') {\n      close(true); // focus goes back to the button and Tab then moves on from there\n    }\n  });\n\n  menu.addEventListener('click', (e) => {\n    const el = e.target.closest('[data-export]');\n    if (!el || el.getAttribute('aria-disabled') === 'true') return;\n    close();\n    if (el === pdfItem) window.print();\n    else if (el === copyItem) run(copy, text.copied);\n    else run(save, text.saved);\n  });\n})();\n})();\n";
+var RUNTIME_JS = "(() => {\n// How a formula reads in a quote. MathML has no plain text, so src/math.js writes the formula as the draft wrote it, delimiters included, in\n// data-am-tex on the <math> element, and the Remark and Reply scripts read page text through this file. On a page without math there is no\n// such element, so formulaOf is null and every text comes out as it did before.\n// A plain ES module for tests; the page gets it with its `export` keyword dropped (src/runtime/compose.js).\n\nconst TEX = 'data-am-tex';\n\n// The formula that holds a node, or null.\nconst formulaOf = (node) => node.parentElement?.closest(`[${TEX}]`) ?? null;\n\nconst firstText = (el) => {\n  for (const child of el.childNodes) {\n    const found = child.nodeType === 3 ? child : firstText(child);\n    if (found) return found;\n  }\n  return null;\n};\n\n// What a text node adds to a quote: its data. The first text node of a formula adds the formula, and the others add nothing.\n// (A formula in an error style is plain text with its delimiters, not a <math>, so it comes out once.)\nfunction nodeText(node) {\n  const math = formulaOf(node);\n  if (!math) return node.data;\n  return firstText(math) === node ? math.getAttribute(TEX) : '';\n}\n\n// The text of a node as textContent reads it, but with each formula as written.\nconst textWithMath = (node) => (node.nodeType === 3 ? nodeText(node) : [...node.childNodes].map(textWithMath).join(''));\n\n(() => {\n  const root = document.documentElement;\n  // A host that serves this page inside its own document leaves the real root without the page's settings. The toolbar keeps a copy;\n  // set back what the root lacks, before anything below reads the root. A root's own value, even an empty one, is kept, except a\n  // theme or mode that no toolbar option names: that is the host's own setting (the Claude desktop app sets data-theme=\"dark\"), and\n  // keeping it would leave the page unstyled.\n  const carrier = document.querySelector('.am-toolbar');\n  const listFor = { 'data-theme': 'theme', 'data-mode': 'mode' };\n  const foreign = (attr, value) => {\n    const options = listFor[attr] && document.querySelector(`select[data-am=\"${listFor[attr]}\"]`)?.options;\n    return Boolean(value) && options != null && ![...options].some((o) => o.value === value);\n  };\n  for (const [attr, key] of [['lang', 'data-am-root-lang'], ['dir', 'data-am-root-dir'], ['data-theme', 'data-am-root-theme'], ['data-mode', 'data-am-root-mode'], ['data-style', 'data-am-root-style']]) {\n    const own = root.getAttribute(attr);\n    if ((own === null || foreign(attr, own)) && carrier?.getAttribute(key) != null) root.setAttribute(attr, carrier.getAttribute(key));\n  }\n  // Each toolbar list sets one root attribute; its options name the values, so the runtime names no theme or mode.\n  for (const [name, attr] of [['theme', 'data-theme'], ['mode', 'data-mode']]) {\n    const select = document.querySelector(`select[data-am=\"${name}\"]`);\n    if (!select) continue;\n    select.value = root.getAttribute(attr);\n    select.addEventListener('change', () => root.setAttribute(attr, select.value));\n  }\n\n  // \u2500\u2500 Text size \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  // A\u2212 / A+ set --am-scale on the root; every page size and line (src/themes/type-scale.js) follows it, and the drawing boxes grow\n  // with it while their viewBox keeps the units Node measured. The buttons carry the range from SCALE, so this script keeps no\n  // second copy of the numbers. A reader's choice is remembered in this browser and wins over the page's own scale; where storage\n  // is off (am serve, file://) it lasts for this tab, and the click still works.\n  const scaleDown = document.querySelector('[data-am=\"scale-down\"]');\n  const scaleUp = document.querySelector('[data-am=\"scale-up\"]');\n  if (scaleDown && scaleUp) {\n    const min = Number(scaleDown.dataset.min);\n    const max = Number(scaleDown.dataset.max);\n    const step = Number(scaleDown.dataset.step);\n    const storeKey = 'am-scale';\n    let value;\n\n    const inRange = (n) => Number.isFinite(n) && n >= min && n <= max;\n    const savedScale = () => {\n      try {\n        return Number(localStorage.getItem(storeKey));\n      } catch {\n        return NaN;\n      }\n    };\n    const saveScale = (n) => {\n      try {\n        localStorage.setItem(storeKey, String(n));\n      } catch {\n        // Storage may be off (am serve, file://); the size then lasts until the tab closes.\n      }\n    };\n\n    const updateButtons = () => {\n      const setUnavailable = (btn, unavailable) => {\n        if (unavailable) btn.setAttribute('aria-disabled', 'true');\n        else btn.removeAttribute('aria-disabled');\n      };\n      setUnavailable(scaleDown, value <= min);\n      setUnavailable(scaleUp, value >= max);\n    };\n\n    // One step is a multiple of `step`: Math.round first, then two decimals, so 1.1500000000000001 becomes 1.15.\n    const setScale = (next, remember = false) => {\n      value = Math.min(max, Math.max(min, Number((Math.round(next / step) * step).toFixed(2))));\n      root.style.setProperty('--am-scale', String(value));\n      for (const svg of document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas) > svg:is([role=\"img\"], [role=\"group\"])')) {\n        const box = svg.viewBox?.baseVal;\n        if (!box || !(box.width > 0) || !(box.height > 0)) continue;\n        svg.setAttribute('width', String(Math.ceil(box.width * value)));\n        svg.setAttribute('height', String(Math.ceil(box.height * value)));\n      }\n      updateButtons();\n      if (remember) saveScale(value);\n      window.dispatchEvent(new Event('am-scale'));\n    };\n\n    // A page with no stored choice is left exactly as it was rendered: no inline variable, no svg rewrite, no extra layout pass.\n    value = parseFloat(getComputedStyle(root).getPropertyValue('--am-scale')) || 1;\n    updateButtons();\n    const saved = savedScale();\n    if (inRange(saved) && saved !== value) setScale(saved);\n    scaleDown.hidden = false;\n    scaleUp.hidden = false;\n    scaleDown.addEventListener('click', () => {\n      if (scaleDown.getAttribute('aria-disabled') === 'true') return;\n      setScale(value - step, true);\n    });\n    scaleUp.addEventListener('click', () => {\n      if (scaleUp.getAttribute('aria-disabled') === 'true') return;\n      setScale(value + step, true);\n    });\n  }\n\n  // A phone cannot show the whole toolbar. Its end (Reply, Remark, Copy source) is what a phone showed before the text-size\n  // buttons, so open at that end: Theme, Mode and A\u2212 / A+ are reached by scrolling toward the start. A reader scroll leaves the\n  // position we set, so a later resize does not pull the toolbar back.\n  if (carrier) {\n    const rtl = getComputedStyle(carrier).direction === 'rtl';\n    let lastProgrammatic = null;\n    let readerScrolled = false;\n    const scrollToEnd = () => {\n      if (carrier.scrollWidth <= carrier.clientWidth) return;\n      // Chrome keeps a right-to-left box's scrollLeft negative; the browser clamps either value to the real end.\n      carrier.scrollTo({ left: rtl ? -carrier.scrollWidth : carrier.scrollWidth });\n      lastProgrammatic = carrier.scrollLeft;\n    };\n    carrier.addEventListener('scroll', () => {\n      if (Math.abs(carrier.scrollLeft - lastProgrammatic) > 1) readerScrolled = true;\n    });\n    scrollToEnd();\n    addEventListener('resize', () => {\n      if (!readerScrolled) scrollToEnd();\n    });\n  }\n\n  // The toolbar floats over the top corner, and its width changes (the new-version button, a longer language, a phone). The header keeps\n  // its first lines clear of it with a float of the toolbar's own size (base.css, .am-bar-fit .am-head::before): only the lines next to\n  // the toolbar get shorter, and a title below it keeps the whole header. The size is measured here and set as --am-bar-w / --am-bar-h;\n  // without this script the CSS keeps a fixed 300px reservation instead.\n  const head = document.querySelector('.am-head');\n  if (carrier && head) {\n    const GAP = 12;\n    const fit = () => {\n      const bar = carrier.getBoundingClientRect();\n      const box = head.getBoundingClientRect();\n      const toward = getComputedStyle(head).direction === 'rtl' ? bar.right - box.left : box.right - bar.left;\n      // The header's top in the page, not in the window, since the toolbar stays in the window while the page scrolls.\n      const reach = bar.bottom + GAP / 2 - (box.top + scrollY);\n      root.style.setProperty('--am-bar-w', `${toward > 0 && reach > 0 ? Math.ceil(toward + GAP) : 0}px`);\n      root.style.setProperty('--am-bar-h', `${Math.max(0, Math.ceil(reach))}px`);\n    };\n    root.classList.add('am-bar-fit');\n    fit();\n    new ResizeObserver(fit).observe(carrier);\n    addEventListener('resize', fit);\n    document.fonts?.ready.then(fit);\n  }\n\n  // True when the text is on the clipboard, false when both paths failed. The async clipboard API is refused on some origins\n  // (a page the browser treats as insecure), so the textarea and execCommand are the fallback, and execCommand reports whether\n  // it copied anything. A button that says it copied when nothing did is worse than one that admits the copy failed: the reader\n  // pastes whatever the clipboard already held.\n  const copyText = async (text) => {\n    try {\n      await navigator.clipboard.writeText(text);\n      return true;\n    } catch {\n      const ta = Object.assign(document.createElement('textarea'), { value: text });\n      document.body.append(ta);\n      try {\n        ta.select();\n        return document.execCommand?.('copy') === true;\n      } catch {\n        return false; // execCommand can throw instead of returning false: that copy failed too\n      } finally {\n        ta.remove();\n      }\n    }\n  };\n  // A button reads its label from data-done for a moment after a copy, then comes back to the label it started from. That label is\n  // read once, here: a second click inside the moment would otherwise read the copied label off the button and restore that instead,\n  // and the label would never come back. The moment starts again on each click: the timer of the previous one is left to fire and\n  // does nothing (a token, so this needs no timer bookkeeping the page scripts do not already have). A failed copy reads data-failed\n  // instead, in the page language.\n  const flasher = (btn) => {\n    const idle = btn.textContent;\n    let clicks = 0;\n    return (copied) => {\n      btn.textContent = copied ? btn.dataset.done : btn.dataset.failed;\n      const mine = ++clicks;\n      setTimeout(() => { if (mine === clicks) btn.textContent = idle; }, 1400);\n    };\n  };\n\n  const copyBtn = document.querySelector('[data-am=\"copy\"]');\n  if (copyBtn) {\n    const flash = flasher(copyBtn);\n    copyBtn.addEventListener('click', async () => {\n      const nodes = document.querySelectorAll('#am-source');\n      flash(await copyText(nodes[nodes.length - 1]?.value ?? ''));\n    });\n  }\n\n  // Each code block copies its own lines, without the line numbers.\n  for (const btn of document.querySelectorAll('[data-am=\"copy-code\"]')) {\n    const flash = flasher(btn);\n    btn.addEventListener('click', async () => {\n      const lines = btn.closest('.am-codeblock')?.querySelectorAll('.am-ln') ?? [];\n      flash(await copyText([...lines].map((l) => l.textContent).join('\\n')));\n    });\n  }\n\n  // \u2500\u2500 Sideways scroll cue \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  // Overlay scrollbars (macOS) show nothing until the reader scrolls, so a wide code block or diagram looked cut off. While a box\n  // hides content past its left or right edge it carries am-more-left / am-more-right, and base.css fades that edge. The sides are\n  // physical because a box can read in the other direction than the page (code stays left to right on a right-to-left page); there\n  // scrollLeft counts down from 0, so the hidden amounts use its size.\n  const scrollers = document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas), .am-code, .am-annot-scroll');\n  const markMore = (el) => {\n    const hidden = el.scrollWidth - el.clientWidth;\n    let left = false;\n    let right = false;\n    if (hidden > 1) {\n      const atStart = Math.abs(el.scrollLeft);\n      const rtl = getComputedStyle(el).direction === 'rtl';\n      [left, right] = rtl ? [atStart < hidden - 1, atStart > 1] : [atStart > 1, atStart < hidden - 1];\n    }\n    el.classList.toggle('am-more-left', left);\n    el.classList.toggle('am-more-right', right);\n  };\n  if (scrollers.length) {\n    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => entries.forEach((e) => markMore(e.target))) : null;\n    for (const el of scrollers) {\n      el.addEventListener('scroll', () => markMore(el), { passive: true });\n      resized?.observe(el);\n      markMore(el);\n    }\n  }\n\n  // \u2500\u2500 Diagram Lightbox & Pan-Zoom Viewer \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  const diagrams = document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas)');\n  const lb = document.querySelector('.am-lightbox');\n  if (diagrams.length && lb) {\n    const backdrop = lb.querySelector('.am-lightbox-backdrop');\n    const titleText = lb.querySelector('.am-lightbox-title-text');\n    const stage = lb.querySelector('.am-lightbox-stage');\n    const canvas = lb.querySelector('.am-lightbox-canvas');\n    const closeBtn = lb.querySelector('.am-lightbox-close');\n    const expandLabel = lb.getAttribute('data-expand') || 'Expand diagram';\n\n    let scale = 1, x = 0, y = 0, fitScale = 1, curVw = 800, curVh = 600;\n    let isDragging = false, activePointerId = null, startX = 0, startY = 0, origX = 0, origY = 0;\n    let lastTrigger = null;\n\n    const apply = () => {\n      canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;\n    };\n\n    const zoomTo = (newScale, pivotX, pivotY) => {\n      newScale = Math.max(0.2, Math.min(6.0, newScale));\n      if (Math.abs(newScale - scale) < 0.0001) return;\n      const r = newScale / scale;\n      x = pivotX - (pivotX - x) * r;\n      y = pivotY - (pivotY - y) * r;\n      scale = newScale;\n      apply();\n    };\n\n    const open = (diag, trigger) => {\n      const svg = [...diag.children].find((el) => el.tagName.toLowerCase() === 'svg');\n      if (!svg) return;\n      lastTrigger = trigger;\n\n      const panel = diag.closest('.am-panel');\n      const panelTitle = panel?.querySelector('.am-panel-head h2')?.textContent?.trim() || panel?.querySelector('h2')?.textContent?.trim() || lb.getAttribute('aria-label') || 'Diagram viewer';\n      if (titleText) titleText.textContent = panelTitle;\n\n      const clone = svg.cloneNode(true);\n      // A linked diagram (a steps block) is a still picture here: its listeners live on its block, not on the viewer.\n      clone.querySelectorAll('[data-link]').forEach((el) => {\n        for (const attr of ['data-link', 'tabindex', 'role', 'aria-label']) el.removeAttribute(attr);\n      });\n      clone.querySelectorAll('[data-ends]').forEach((el) => el.removeAttribute('data-ends'));\n      const defElements = clone.querySelectorAll('[id]');\n      if (defElements.length) {\n        const idMap = new Map();\n        defElements.forEach((el, i) => {\n          const oldId = el.id;\n          const newId = `${oldId}-lb-${i}`;\n          idMap.set(oldId, newId);\n          el.id = newId;\n        });\n        const urlAttrs = ['marker-start', 'marker-mid', 'marker-end', 'fill', 'stroke', 'filter', 'clip-path', 'mask'];\n        clone.querySelectorAll('*').forEach((el) => {\n          for (const attr of urlAttrs) {\n            const val = el.getAttribute(attr);\n            if (val && val.startsWith('url(#')) {\n              const id = val.slice(5, -1);\n              if (idMap.has(id)) el.setAttribute(attr, `url(#${idMap.get(id)})`);\n            }\n          }\n          const href = el.getAttribute('href') || el.getAttribute('xlink:href');\n          if (href && href.startsWith('#')) {\n            const id = href.slice(1);\n            if (idMap.has(id)) {\n              if (el.hasAttribute('href')) el.setAttribute('href', `#${idMap.get(id)}`);\n              if (el.hasAttribute('xlink:href')) el.setAttribute('xlink:href', `#${idMap.get(id)}`);\n            }\n          }\n        });\n      }\n\n      const vb = svg.viewBox?.baseVal;\n      curVw = (vb && vb.width > 0) ? vb.width : (parseFloat(svg.getAttribute('width')) || svg.clientWidth || 800);\n      curVh = (vb && vb.height > 0) ? vb.height : (parseFloat(svg.getAttribute('height')) || svg.clientHeight || 600);\n      // The panel's svg carries the reading floor as min-width (layout-dom.js floorDiagrams); the viewer sizes the clone itself.\n      clone.style.minWidth = '';\n      clone.style.width = `${curVw}px`;\n      clone.style.height = `${curVh}px`;\n      canvas.innerHTML = '';\n      canvas.append(clone);\n      lb.removeAttribute('hidden');\n      document.body.style.overflow = 'hidden';\n\n      const rect = stage.getBoundingClientRect();\n      const pad = 48;\n      const availW = Math.max(100, rect.width - pad * 2);\n      const availH = Math.max(100, rect.height - pad * 2);\n      fitScale = Math.min(availW / curVw, availH / curVh, 1.0);\n      scale = fitScale;\n      x = (rect.width - curVw * scale) / 2;\n      y = (rect.height - curVh * scale) / 2;\n      apply();\n      closeBtn.focus();\n    };\n\n    const close = () => {\n      if (lb.hasAttribute('hidden')) return;\n      lb.setAttribute('hidden', '');\n      canvas.innerHTML = '';\n      document.body.style.overflow = '';\n      lastTrigger?.focus();\n    };\n\n    stage.addEventListener('wheel', (e) => {\n      e.preventDefault();\n      const rect = stage.getBoundingClientRect();\n      const dy = e.deltaMode === 1 ? e.deltaY * 16 : (e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY);\n      const factor = Math.exp(-Math.max(-200, Math.min(200, dy)) * 0.0015);\n      zoomTo(scale * factor, e.clientX - rect.left, e.clientY - rect.top);\n    }, { passive: false });\n\n    stage.addEventListener('pointerdown', (e) => {\n      if (e.button !== 0 || isDragging) return;\n      isDragging = true;\n      activePointerId = e.pointerId;\n      startX = e.clientX;\n      startY = e.clientY;\n      origX = x;\n      origY = y;\n      stage.setPointerCapture(e.pointerId);\n      stage.classList.add('am-panning');\n    });\n\n    stage.addEventListener('pointermove', (e) => {\n      if (!isDragging || e.pointerId !== activePointerId) return;\n      x = origX + (e.clientX - startX);\n      y = origY + (e.clientY - startY);\n      apply();\n    });\n\n    const endDrag = (e) => {\n      if (!isDragging || e.pointerId !== activePointerId) return;\n      isDragging = false;\n      activePointerId = null;\n      stage.classList.remove('am-panning');\n      try { stage.releasePointerCapture(e.pointerId); } catch {}\n    };\n    stage.addEventListener('pointerup', endDrag);\n    stage.addEventListener('pointercancel', endDrag);\n\n    stage.addEventListener('dblclick', () => {\n      const rect = stage.getBoundingClientRect();\n      scale = fitScale;\n      x = (rect.width - curVw * scale) / 2;\n      y = (rect.height - curVh * scale) / 2;\n      apply();\n    });\n\n    closeBtn.addEventListener('click', close);\n    backdrop.addEventListener('click', close);\n    window.addEventListener('keydown', (e) => {\n      if (e.key === 'Escape' && !lb.hasAttribute('hidden')) close();\n    });\n\n    lb.addEventListener('keydown', (e) => {\n      if (e.key !== 'Tab') return;\n      const focusables = lb.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex=\"-1\"])');\n      if (!focusables.length) return;\n      const first = focusables[0];\n      const last = focusables[focusables.length - 1];\n      if (e.shiftKey && document.activeElement === first) {\n        e.preventDefault();\n        last.focus();\n      } else if (!e.shiftKey && document.activeElement === last) {\n        e.preventDefault();\n        first.focus();\n      }\n    });\n\n    const expandSvg = '<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"15 3 21 3 21 9\"></polyline><polyline points=\"9 21 3 21 3 15\"></polyline><line x1=\"21\" y1=\"3\" x2=\"14\" y2=\"10\"></line><line x1=\"3\" y1=\"21\" x2=\"10\" y2=\"14\"></line></svg>';\n    diagrams.forEach((diag) => {\n      const btn = document.createElement('button');\n      btn.type = 'button';\n      btn.className = 'am-diagram-expand';\n      btn.title = expandLabel;\n      btn.setAttribute('aria-label', expandLabel);\n      btn.innerHTML = expandSvg;\n      btn.addEventListener('click', () => open(diag, btn));\n      diag.prepend(btn);\n    });\n  }\n})();\n(() => {\n// The reply a reader copies from the page: one Markdown text with the decisions, the panel comments and the block remarks.\n// A plain ES module for tests; the page gets it with its `export` keyword dropped (src/runtime/compose.js).\n// decisions: [{ panel, question, picked: [label], suggested: [label], touched }]; comments: [{ panel, title, text }];\n// remarks: [{ panel, quote, kind, note }], where quote is the start of the marked block and kind is a key of ui.kinds.\n// Comment and remark text is quoted line by line, so text the reader typed cannot pass as part of the structure.\n// rtl: the page reads right to left, so the arrow before each answer points left, the way the text runs.\nfunction replyText({ title, decisions, comments, remarks = [], ui, rtl = false }) {\n  const arrow = rtl ? '\u2190' : '\u2192';\n  const out = [`# Re: ${title}`];\n  if (decisions.length) {\n    out.push('', `## ${ui.decisions}`);\n    decisions.forEach((d, i) => {\n      const answer = d.picked.length ? d.picked.map((l) => `**${l}**`).join(', ') : '**\u2014**';\n      // Every option starts unselected, so an ask the reader never clicked has no answer: the reply names the suggestion\n      // instead of passing it off as the reader's choice.\n      const same = d.picked.length === d.suggested.length && d.picked.every((l) => d.suggested.includes(l));\n      const suggested = d.suggested.join(', ') || '\u2014';\n      const why = !d.touched ? `${ui.untouched}: ${suggested}` : same ? ui.confirmed : `${ui.was}: ${suggested}`;\n      out.push(`${i + 1}. [${d.panel}] ${d.question}`, `   ${arrow} ${answer} _(${why})_`);\n    });\n  }\n  const written = comments.filter((c) => c.text.trim());\n  const quoted = (text) => (text.trim() ? text.trim().split('\\n').map((l) => `  > ${l}`) : []);\n  if (written.length) {\n    out.push('', `## ${ui.comments}`);\n    for (const c of written) out.push(`- **${c.panel} \xB7 ${c.title}**`, ...quoted(c.text));\n  }\n  if (remarks.length) {\n    out.push('', `## ${ui.remarks}`);\n    for (const r of remarks) {\n      const label = [r.panel, ui.kinds?.[r.kind] ?? r.kind].filter(Boolean).join(' \xB7 ');\n      out.push(`- **${label}** \"${r.quote}\"`, ...quoted(r.note));\n    }\n  }\n  if (written.length || remarks.some((r) => r.note.trim())) out.push('', `_${ui.typed}_`);\n  return `${out.join('\\n')}\\n`;\n}\n\n// A letter of a right-to-left script. One definition for the page builder (src/bidi.js) and for the right-to-left page script\n// (src/runtime/reply-view.js), so the two cannot drift apart. A plain ES module; the page script gets this file in front of\n// reply-view.js, with its `export` keyword dropped and reply-view.js's import of it removed (src/runtime/compose.js).\nconst RTL_LETTER = /[\\p{Script=Hebrew}\\p{Script=Arabic}\\p{Script=Syriac}\\p{Script=Thaana}\\p{Script=Nko}\\p{Script=Samaritan}\\p{Script=Mandaic}]/u;\n\n// The reply as the reader sees it in the Reply sheet (src/runtime/reply.js): the Markdown that Copy copies, drawn as headings, bold answers\n// and quoted comments instead of raw \"# Re: ...\", \"1. [E] ...\" and \"- **A \xB7 ...**\" lines. Each line gets its own direction, so a\n// Hebrew reader sees Latin answers and paths in place; a line with no right-to-left letter reads left to right, as on any other page.\n// The raw Markdown stays in the sheet under a fold, so the copied text does not change.\n// A plain ES module for tests; the page gets it with its `export` keyword dropped and rtl-letter.js in front of it in place of the\n// import (src/runtime/compose.js).\n\nconst escHtml = (s) => s.replace(/[&<>\"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' })[c]);\n// A line with a right-to-left letter reads right to left; a line without one (an English comment, a path) reads left to right.\nconst dirOf = (s) => (RTL_LETTER.test(s) ? 'rtl' : 'ltr');\n\n// The only inline Markdown src/runtime/reply-text.js writes: **answer**, _(note)_ and the \"quote\" of a remark. Each piece is isolated in its own direction,\n// so a Latin answer inside a Hebrew line keeps its place, and \"A \xB7 title\" still starts with the panel letter.\nconst piece = (tag, text) => `<${tag}><bdi dir=\"${dirOf(text)}\">${text}</bdi></${tag}>`;\nfunction inline(s) {\n  return escHtml(s)\n    .replace(/\\*\\*(.+?)\\*\\*/g, (_, t) => piece('strong', t))\n    .replace(/(^|\\s)_(.+?)_(?=\\s|$)/g, (_, pre, t) => pre + piece('em', t))\n    // The quoted start of a marked block (\"- **A \xB7 concern** \"text\"\"): isolated, so Latin text in a Hebrew line keeps its place.\n    .replace(/&quot;(.+)&quot;$/, (_, t) => `&quot;<bdi dir=\"${dirOf(t)}\">${t}</bdi>&quot;`);\n}\n\n// The reply text (src/runtime/reply-text.js) as HTML, one block per line.\nfunction replyViewHtml(text) {\n  return text\n    .replace(/\\n$/, '')\n    .split('\\n')\n    .map((line) => {\n      const dir = dirOf(line);\n      let m;\n      if (!line.trim()) return '<div class=\"am-rv-gap\"></div>';\n      if ((m = line.match(/^(#{1,2}) (.*)$/))) return `<div class=\"am-rv-h${m[1].length}\" dir=\"${dir}\">${inline(m[2])}</div>`;\n      if ((m = line.match(/^(\\d+)\\. \\[([^\\]]*)\\] (.*)$/))) {\n        return `<div class=\"am-rv-q\" dir=\"${dir}\"><bdi>${m[1]}.</bdi> <bdi class=\"am-rv-tag\">${escHtml(m[2])}</bdi> ${inline(m[3])}</div>`;\n      }\n      if ((m = line.match(/^ {3}([\u2190\u2192]) (.*)$/))) return `<div class=\"am-rv-a\" dir=\"${dir}\">${m[1]} ${inline(m[2])}</div>`;\n      if ((m = line.match(/^- (.*)$/))) return `<div class=\"am-rv-c\" dir=\"${dir}\">${inline(m[1])}</div>`;\n      // A comment line is shown exactly as the reader typed it.\n      if ((m = line.match(/^ {2}> ?(.*)$/))) return `<div class=\"am-rv-quote\" dir=\"${dirOf(m[1])}\">${escHtml(m[1]) || '&nbsp;'}</div>`;\n      return `<div dir=\"${dir}\">${inline(line)}</div>`;\n    })\n    .join('');\n}\n\n// Answer on the page: every panel gets a Comment box, and the Reply button collects the ask answers, the comments and the remarks\n// into one Markdown reply (replyText) to copy back to the agent. Answers and comments stay in localStorage across reloads.\n// The remark script (remark.js) adds the blocks the reader marked, through window.__amRemarkData, and tells this script about a change\n// with an \"am-remark-change\" event on the document.\n// The Reply sheet shows the reply drawn (replyViewHtml) with the Markdown that Copy copies under a fold. Once the reader has given any\n// input, a bar at the bottom of the page shows the counts and copies the reply in one click, so there is no trip to the top-right button.\nconst replyBtn = document.querySelector('[data-am=\"reply\"]');\nconst COMMENT_ICON = '<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"></path></svg>';\nif (replyBtn) {\n  const ui = JSON.parse(replyBtn.dataset.ui);\n  const storeKey = `am-reply:${location.pathname}`;\n  // A page served by `am serve` runs without localStorage and the phone may discard its tab, so it keeps the answers on the\n  // server: data-am-save names the write route and data-am-state carries what the server already holds for this page version.\n  const serve = (() => {\n    const { amSave: save, amState: state } = document.body?.dataset ?? {};\n    if (!save) return null;\n    try {\n      return { save, restored: state ? JSON.parse(state) : null };\n    } catch {\n      return { save, restored: null };\n    }\n  })();\n  let saveTimer = null;\n  let pendingPatch = null;\n  const sendSave = (patch) => {\n    fetch(serve.save, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch), keepalive: true })\n      .catch(() => {}); // a page that cannot reach the server keeps its state until it closes, as before\n  };\n  // Typing must not put one request per keystroke on the server; localStorage is written at once, the network follows.\n  const saveSoon = (patch) => {\n    clearTimeout(saveTimer);\n    pendingPatch = patch;\n    saveTimer = setTimeout(() => {\n      pendingPatch = null;\n      sendSave(patch);\n    }, 400);\n  };\n  // A hidden or closing page sends the change it still holds, before the timer can run.\n  const flushSave = () => {\n    if (!pendingPatch) return;\n    clearTimeout(saveTimer);\n    sendSave(pendingPatch);\n    pendingPatch = null;\n  };\n  document.addEventListener('visibilitychange', () => {\n    if (document.visibilityState === 'hidden') flushSave();\n  });\n  window.addEventListener('pagehide', flushSave);\n  // A preview may draw a mock panel; it gets no comment box and cannot shadow the real panel's id.\n  const panels = [...document.querySelectorAll('.am-panel')].filter((panel) => !panel.closest('.am-ask-preview'));\n  // An ask inside a preview is part of the drawing, not a decision of the page.\n  const asks = [...document.querySelectorAll('.am-ask')].filter((a) => !a.closest('.am-ask-preview'));\n  // Answers are saved by question text, so they still match after am patch has renumbered the asks.\n  // Page text without the word joiners a right-to-left page puts after a Hebrew prefix hyphen (src/bidi.js): the reply and the saved\n  // answers hold the text as the draft wrote it, a formula too (src/runtime/math-text.js).\n  const WJ = new RegExp(String.fromCharCode(0x2060), 'g');\n  const textOf = (el) => el && textWithMath(el).replace(WJ, '').trim();\n  const keyOf = (ask) => textOf(ask.querySelector('legend')) ?? ask.dataset.ask;\n  const touched = new Set();\n  const boxes = new Map();\n  // The bar is built below with the sheet; the handlers that change the counts only call this.\n  let refreshBar = () => {};\n  // The textarea a failed copy keeps selected, so the reader can still use the keyboard shortcut.\n  let stuck = null;\n\n  const load = () => {\n    if (serve?.restored?.reply) return serve.restored.reply;\n    try {\n      return JSON.parse(localStorage.getItem(storeKey)) || {};\n    } catch {\n      return {};\n    }\n  };\n  const save = () => {\n    const state = {\n      asks: Object.fromEntries(asks.map((a) => [keyOf(a), { picked: picked(a), touched: touched.has(a) }])),\n      comments: Object.fromEntries([...boxes].map(([id, box]) => [id, box.value]).filter(([, text]) => text.trim())),\n    };\n    try {\n      localStorage.setItem(storeKey, JSON.stringify(state));\n    } catch {\n      // Storage may be off (private window, file:// policy); answers then last until the page closes.\n    }\n    if (serve) saveSoon({ reply: state });\n  };\n  // A preview can hold a mock form; those controls are a picture, not the reader's answer.\n  const inputsOf = (ask) => [...ask.querySelectorAll('input')].filter((i) => !i.closest('.am-ask-preview'));\n  const picked = (ask) => inputsOf(ask).filter((i) => i.checked).map((i) => i.value);\n  const panelOf = (el) => {\n    const panel = el.closest('.am-panel');\n    return { id: panel?.id.replace(/^panel-/, '') ?? '', title: textOf(panel?.querySelector('.am-panel-head h2')) ?? '' };\n  };\n\n  const saved = load();\n  for (const ask of asks) {\n    const inputs = inputsOf(ask);\n    const state = saved.asks?.[keyOf(ask)];\n    // A saved answer applies only while every picked option still exists on the page, and only if the reader clicked: older versions started\n    // with the suggestion selected and saved it untouched, and that state must come back unselected.\n    if (state?.touched && Array.isArray(state.picked) && state.picked.every((v) => inputs.some((i) => i.value === v))) {\n      for (const input of inputs) input.checked = state.picked.includes(input.value);\n      touched.add(ask);\n    }\n    // A click counts even on the option that is already picked: the reader confirms the suggestion.\n    const answer = (e) => {\n      if (e?.target?.closest?.('.am-ask-preview')) return;\n      touched.add(ask);\n      save();\n      refreshBar();\n    };\n    ask.addEventListener('change', answer);\n    ask.addEventListener('click', (e) => { if (e.target.matches('input')) answer(e); });\n    // In cards the whole card looks clickable, so a click on its preview picks the option too. A control in the drawing is not the answer; an image with the viewer opens the viewer instead.\n    ask.addEventListener('click', (e) => {\n      if (!ask.classList.contains('am-ask--cards')) return;\n      if (!e.target.closest?.('.am-ask-preview') || e.target.closest('input, button, a, select, textarea, summary, label')) return;\n      const input = e.target.closest('.am-ask-card')?.querySelector('input');\n      if (!input) return;\n      const wasPicked = input.checked;\n      input.click();\n      // A radio that is already on sends no change event, and the click still confirms the suggestion.\n      if (wasPicked && input.type === 'radio') answer();\n    });\n  }\n\n  for (const panel of panels) {\n    const id = panel.id.replace(/^panel-/, '');\n    // An icon only: narrow panels have no room for a word next to the title.\n    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'am-comment-btn', title: ui.comment, innerHTML: COMMENT_ICON });\n    btn.setAttribute('aria-label', `${ui.comment} ${id}`);\n    btn.setAttribute('aria-expanded', 'false');\n    const wrap = Object.assign(document.createElement('div'), { className: 'am-comment', hidden: true });\n    const box = Object.assign(document.createElement('textarea'), { rows: 3, placeholder: ui.commentHint, value: saved.comments?.[id] ?? '' });\n    box.setAttribute('aria-label', `${ui.comment} ${id}`);\n    wrap.append(box);\n    const show = (open) => {\n      wrap.hidden = !open;\n      btn.setAttribute('aria-expanded', String(open));\n    };\n    btn.addEventListener('click', () => {\n      show(wrap.hidden);\n      if (!wrap.hidden) box.focus();\n    });\n    box.addEventListener('input', () => {\n      btn.classList.toggle('am-comment-btn--on', Boolean(box.value.trim()));\n      save();\n      refreshBar();\n    });\n    btn.classList.toggle('am-comment-btn--on', Boolean(box.value.trim()));\n    if (ui.commentsOpen || box.value.trim()) show(true);\n    (panel.querySelector('.am-panel-head') ?? panel).append(btn);\n    panel.append(wrap);\n    boxes.set(id, box);\n  }\n\n  const sheet = document.createElement('dialog');\n  sheet.className = 'am-reply';\n  sheet.setAttribute('aria-label', ui.title);\n  sheet.innerHTML = '<div class=\"am-reply-head\"><strong></strong><span></span></div><div class=\"am-reply-view\" tabindex=\"0\"></div><details class=\"am-reply-raw\"><summary></summary><textarea readonly rows=\"10\"></textarea></details><div class=\"am-reply-actions\"><button type=\"button\" class=\"am-btn\" data-act=\"copy\"></button><button type=\"button\" class=\"am-btn\" data-act=\"close\"></button></div>';\n  sheet.querySelector('strong').textContent = ui.title;\n  sheet.querySelector('span').textContent = ui.hint;\n  sheet.querySelector('summary').textContent = ui.raw;\n  const view = sheet.querySelector('.am-reply-view');\n  const raw = sheet.querySelector('details');\n  const text = sheet.querySelector('textarea');\n  const copy = sheet.querySelector('[data-act=\"copy\"]');\n  const close = sheet.querySelector('[data-act=\"close\"]');\n  copy.textContent = ui.copy;\n  close.textContent = ui.close;\n  document.body.append(sheet);\n\n  const compose = () => {\n    const decisions = asks.map((ask) => ({\n      panel: panelOf(ask).id,\n      question: textOf(ask.querySelector('legend')) ?? '',\n      picked: picked(ask),\n      suggested: inputsOf(ask).filter((i) => i.hasAttribute('data-suggested')).map((i) => i.value),\n      touched: touched.has(ask),\n    }));\n    const comments = [...boxes].map(([id, box]) => ({ panel: id, title: panelOf(box).title, text: box.value }));\n    const remarks = window.__amRemarkData?.() ?? [];\n    const empty = !decisions.length && !comments.some((c) => c.text.trim()) && !remarks.length;\n    const title = textOf(document.querySelector('.am-head h1')) ?? document.title;\n    return empty ? '' : replyText({ title, decisions, comments, remarks, ui, rtl: document.documentElement.dir === 'rtl' });\n  };\n\n  // The text goes through the clipboard API; a page the browser treats as insecure (file://) falls back to selecting a temporary\n  // textarea, because the sheet's own textarea can sit inside a closed fold, where it cannot be selected.\n  // That fallback reports whether it worked. When it does not, the text stays selected (so Cmd/Ctrl+C still copies it) and the\n  // button says what to do instead of showing the \"Copied \u2713\" label the reader cannot trust.\n  const copyText = async (str, btn) => {\n    stuck?.remove();\n    stuck = null;\n    try {\n      await navigator.clipboard.writeText(str);\n      // The close_after_reply script (close-after-reply.js) closes the tab once the reply is on the clipboard.\n      document.dispatchEvent(new Event('am-reply-copied'));\n    } catch {\n      const tmp = Object.assign(document.createElement('textarea'), { value: str });\n      tmp.style.cssText = 'position:fixed;top:-100px;opacity:0';\n      // Inside the sheet while it is open: while a modal dialog is open the rest of the document cannot take focus, so a textarea\n      // in the body can be selected but not focused, and the keyboard shortcut the reader is told to press would copy nothing.\n      // The bottom bar copies while the sheet is closed, and a closed dialog is not rendered, so there the textarea goes in the body.\n      (sheet.open ? sheet : document.body).append(tmp);\n      tmp.select();\n      let copied = false;\n      try {\n        copied = document.execCommand('copy');\n      } catch {\n        copied = false;\n      }\n      if (!copied) {\n        stuck = tmp;\n        btn.textContent = ui.copyFailed;\n        setTimeout(() => { btn.textContent = ui.copy; }, 3000);\n        return;\n      }\n      tmp.remove();\n    }\n    btn.textContent = ui.done;\n    setTimeout(() => { btn.textContent = ui.copy; }, 1400);\n  };\n\n  const open = () => {\n    const reply = compose();\n    if (reply) view.innerHTML = replyViewHtml(reply);\n    else view.textContent = ui.empty;\n    view.scrollTop = 0;\n    text.value = reply;\n    raw.open = false;\n    raw.hidden = !reply;\n    copy.disabled = !reply;\n    if (sheet.showModal) sheet.showModal();\n    else sheet.setAttribute('open', '');\n    (reply ? copy : close).focus();\n  };\n  replyBtn.addEventListener('click', open);\n  close.addEventListener('click', () => (sheet.close ? sheet.close() : sheet.removeAttribute('open')));\n  // A failed copy leaves the text selected for Cmd/Ctrl+C; closing the sheet drops that textarea.\n  sheet.addEventListener('close', () => { stuck?.remove(); stuck = null; });\n  copy.addEventListener('click', () => copyText(text.value, copy));\n\n  const bar = Object.assign(document.createElement('div'), { className: 'am-reply-bar', hidden: true });\n  bar.setAttribute('role', 'region');\n  bar.setAttribute('aria-label', ui.title);\n  const summary = Object.assign(document.createElement('span'), { className: 'am-reply-bar-count' });\n  summary.setAttribute('aria-live', 'polite');\n  const preview = Object.assign(document.createElement('button'), { type: 'button', className: 'am-btn', textContent: ui.preview });\n  const barCopy = Object.assign(document.createElement('button'), { type: 'button', className: 'am-btn am-btn--reply', textContent: ui.copy });\n  preview.addEventListener('click', open);\n  barCopy.addEventListener('click', () => copyText(compose(), barCopy));\n  bar.append(summary, preview, barCopy);\n  document.body.append(bar);\n\n  // The bar shows only the counts that are above zero, and only once there is any input at all.\n  refreshBar = () => {\n    const counts = {\n      answered: touched.size,\n      comments: [...boxes.values()].filter((box) => box.value.trim()).length,\n      remarks: (window.__amRemarkData?.() ?? []).length,\n    };\n    const parts = Object.entries(counts).filter(([, n]) => n > 0).map(([kind, n]) => ui.count[kind].replace('{n}', n));\n    summary.textContent = parts.join(' \xB7 ');\n    bar.hidden = !parts.length;\n    document.body.classList.toggle('am-has-reply-bar', parts.length > 0);\n  };\n  document.addEventListener('am-remark-change', () => refreshBar());\n  // Saved remarks are restored by remark.js, which runs after this script in the same <script> element: its data is not there yet.\n  // A microtask runs when that whole element has finished, so the first count includes them.\n  queueMicrotask(() => refreshBar());\n}\n})();\n(() => {\n// Text helpers for remark mode (src/runtime/remark.js): how a marked block is named and quoted.\n// A plain ES module for tests; the page gets it with its `export` keyword dropped (src/runtime/compose.js).\n// A block keeps its mark across `am patch` because the key is its panel, its tag and the start of its text, not its position.\n\nconst collapse = (text) => String(text).replace(/\\s+/g, ' ').trim();\n\n// The start of a block's text with whitespace collapsed: the readable identity of the block.\nfunction fingerprint(text, len = 80) {\n  return collapse(text).slice(0, len);\n}\n\n// What the reply quotes of a block: the start of its text, with an ellipsis when it is cut.\nfunction quote(text, len = 60) {\n  const t = collapse(text);\n  return t.length > len ? `${t.slice(0, len).trimEnd()}\u2026` : t;\n}\n\n// Two blocks with the same text (two identical list items) get the same base key. The n-th one in the page gets \"\\t<n>\" added;\n// a tab cannot be in a fingerprint, which has its whitespace collapsed, so the new key never meets another base key.\nfunction occurrenceKeys(bases) {\n  const seen = new Map();\n  return bases.map((base) => {\n    const n = seen.get(base) ?? 0;\n    seen.set(base, n + 1);\n    return n ? `${base}\\t${n}` : base;\n  });\n}\n\n// Remark mode: the reader turns it on, clicks a block, tags it (suggestion, keep, question, concern) and may add a note.\n// A mark shows as a bar and a note chip inside the block, lives in localStorage like panel comments, and the Reply button carries it\n// back to the agent: reply.js calls window.__amRemarkData, and replyText (reply-text.js) writes the Remarks section.\n(() => {\n  const btn = document.querySelector('[data-am=\"remark\"]');\n  if (!btn) return;\n  const ui = JSON.parse(btn.dataset.ui);\n  const KINDS = ['suggestion', 'keep', 'question', 'concern'];\n  const storeKey = `am-remark:${location.pathname}`;\n  // A page served by `am serve` has no localStorage and the phone may discard its tab; it keeps the marks on the server, in the\n  // same record as the answers (reply.js), so a re-opened page finds them again.\n  const serve = (() => {\n    const { amSave: save, amState: state } = document.body?.dataset ?? {};\n    if (!save) return null;\n    try {\n      return { save, restored: state ? JSON.parse(state) : null };\n    } catch {\n      return { save, restored: null };\n    }\n  })();\n  let saveTimer = null;\n  let pendingPatch = null;\n  const sendSave = (patch) => {\n    fetch(serve.save, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch), keepalive: true })\n      .catch(() => {});\n  };\n  const saveSoon = (patch) => {\n    clearTimeout(saveTimer);\n    pendingPatch = patch;\n    saveTimer = setTimeout(() => {\n      pendingPatch = null;\n      sendSave(patch);\n    }, 400);\n  };\n  // A hidden or closing page sends the change it still holds, before the timer can run.\n  const flushSave = () => {\n    if (!pendingPatch) return;\n    clearTimeout(saveTimer);\n    sendSave(pendingPatch);\n    pendingPatch = null;\n  };\n  document.addEventListener('visibilitychange', () => {\n    if (document.visibilityState === 'hidden') flushSave();\n  });\n  window.addEventListener('pagehide', flushSave);\n  // The one definition of a block a reader can mark: the content under <main>. The page and panel titles are left out, because the\n  // reply reads them as text; a panel has its Comment button.\n  // A $$ block on its own is a div; a $$ formula inside a sentence is a span of its paragraph.\n  const BLOCK = 'main :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table,dd,dt,figure,div.am-math-block):not(.am-head *, .am-panel-head *, .am-toc *)';\n  // A click on these does what it always did.\n  const LIVE = '.am-remark-pop, .am-toolbar, a, button, input, textarea, select, label';\n  const blockAt = (target) => (target.closest(LIVE) ? null : target.closest(BLOCK));\n\n  const WJ = new RegExp(String.fromCharCode(0x2060), 'g'); // word joiners of a right-to-left page (src/bidi.js); not part of the draft's text\n  // A narrow horizontal timeline shows its date and title inline (src/themes/base.css). They stay parts of their own, so a block key\n  // does not change with the width of the window (#194).\n  const OWN_BOX = '.am-timeline--h .am-tl-when, .am-timeline--h .am-tl-title';\n  const inlineBox = new WeakMap();\n  const isInline = (el) => {\n    if (!inlineBox.has(el)) inlineBox.set(el, !el.matches(OWN_BOX) && getComputedStyle(el).display.startsWith('inline'));\n    return inlineBox.get(el);\n  };\n  // The text of a block as the reader sees it: separate lines, cells and timeline parts are joined by a space (textContent would run\n  // \"2026\" and \"Ship\" together), and the note chip is not part of it. A formula is one box and reads as the TeX the draft wrote\n  // (src/runtime/math-text.js), not as the MathML tokens.\n  const blockText = (el) => {\n    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);\n    let text = '';\n    let last = null;\n    for (let node = walker.nextNode(); node; node = walker.nextNode()) {\n      if (node.parentElement.closest('.am-mark-note')) continue;\n      let box = formulaOf(node) ?? node.parentElement;\n      while (box !== el && isInline(box)) box = box.parentElement;\n      if (last && box !== last) text += ' ';\n      text += nodeText(node).replace(WJ, '');\n      last = box;\n    }\n    return text;\n  };\n\n  const panelOf = (el) => el.closest('.am-panel')?.id.replace(/^panel-/, '') ?? '';\n  // Block keys, in page order. Built when first needed: a page nobody marked pays nothing.\n  let keys = null;\n  const keyMap = () => {\n    if (!keys) {\n      const blocks = [...document.querySelectorAll(BLOCK)];\n      const ids = occurrenceKeys(blocks.map((el) => `${panelOf(el)}|${el.localName}|${fingerprint(blockText(el))}`));\n      keys = new Map(blocks.map((el, i) => [el, ids[i]]));\n    }\n    return keys;\n  };\n\n  const load = () => {\n    const restored = serve?.restored?.remark;\n    if (Array.isArray(restored)) return restored.filter((m) => typeof m?.key === 'string' && KINDS.includes(m.kind));\n    try {\n      const saved = JSON.parse(localStorage.getItem(storeKey));\n      return Array.isArray(saved) ? saved.filter((m) => typeof m?.key === 'string' && KINDS.includes(m.kind)) : [];\n    } catch {\n      return [];\n    }\n  };\n  // A mark whose block is gone from the page stays stored (it may return with `am patch`); it is neither painted nor sent.\n  const marks = new Map(load().map((m) => [m.key, { key: m.key, kind: m.kind, note: String(m.note ?? '') }]));\n  // Kind and note of a popover closed without Save, by block key, until the page reloads (see open below).\n  const drafts = new Map();\n  const clearBtn = document.createElement('button');\n  clearBtn.type = 'button';\n  clearBtn.className = 'am-btn am-btn--remark-clear';\n  clearBtn.textContent = ui.clear;\n  // Clear all drops saved marks and drafts, so it shows while either exists.\n  const toClear = () => marks.size + drafts.size;\n  const showClear = () => { clearBtn.hidden = toClear() === 0; };\n  btn.insertAdjacentElement('afterend', clearBtn);\n  let clearTimer = null;\n  let clearArmed = false;\n  const resetClear = () => {\n    if (clearTimer !== null) clearTimeout(clearTimer);\n    clearTimer = null;\n    clearArmed = false;\n    clearBtn.classList.remove('is-armed');\n    clearBtn.textContent = ui.clear;\n    showClear();\n  };\n  const armClear = () => {\n    clearArmed = true;\n    clearBtn.classList.add('is-armed');\n    clearBtn.textContent = ui.clearConfirm.replace('{n}', toClear());\n    clearTimer = setTimeout(resetClear, 4000);\n  };\n  clearBtn.addEventListener('click', () => {\n    if (!clearArmed) {\n      armClear();\n      return;\n    }\n    for (const el of document.querySelectorAll('.am-mark')) unpaint(el);\n    marks.clear();\n    // A draft is a remark the reader has not saved yet; Clear all drops it too, so no block reopens with an old kind.\n    drafts.clear();\n    try {\n      localStorage.removeItem(storeKey);\n    } catch {\n      // Storage may be off (private window, a sandboxed page); the in-memory marks still clear.\n    }\n    if (serve) saveSoon({ remark: [] });\n    resetClear();\n    document.dispatchEvent(new Event('am-remark-change'));\n  });\n  const save = () => {\n    try {\n      localStorage.setItem(storeKey, JSON.stringify([...marks.values()]));\n    } catch {\n      // Storage may be off (private window, a sandboxed page); marks then last until the page closes.\n    }\n    if (serve) saveSoon({ remark: [...marks.values()] });\n    // The reply bar (reply.js) shows the number of marks.\n    document.dispatchEvent(new Event('am-remark-change'));\n    showClear();\n  };\n\n  const chip = (el, mark) => {\n    const note = document.createElement(el.localName === 'table' ? 'caption' : 'span');\n    note.className = 'am-mark-note';\n    const kind = document.createElement('b');\n    kind.textContent = ui.kinds[mark.kind];\n    note.append(kind, mark.note ? ` ${mark.note}` : '');\n    return note;\n  };\n  const clearChip = (el) => el.querySelector(':scope > .am-mark-note')?.remove();\n  const paint = (el, mark) => {\n    clearChip(el);\n    el.classList.add('am-mark');\n    el.dataset.kind = mark.kind;\n    // Inside the block, so a list item stays a child of its list. A table takes it as its caption; a list item with a sub-list shows\n    // it under its own text, before the sub-list.\n    const sub = el.querySelector(':scope > ul, :scope > ol');\n    if (el.localName === 'table') el.prepend(chip(el, mark));\n    else if (sub) sub.before(chip(el, mark));\n    else el.append(chip(el, mark));\n  };\n  const unpaint = (el) => {\n    clearChip(el);\n    el.classList.remove('am-mark');\n    delete el.dataset.kind;\n  };\n  showClear();\n  if (marks.size) for (const [el, key] of keyMap()) if (marks.has(key)) paint(el, marks.get(key));\n\n  // The popover edits one block. Save stays off until a kind is picked, and a hint says so. 1\u20134 pick a kind from the keyboard and\n  // move to the note; Ctrl / Cmd + Enter saves. A popover closed without Save keeps its kind and note as a draft for that block until the page reloads.\n  const pop = document.createElement('div');\n  pop.className = 'am-remark-pop';\n  pop.hidden = true;\n  pop.setAttribute('role', 'dialog');\n  pop.setAttribute('aria-label', ui.button);\n  document.body.append(pop);\n  let opener = null;\n  let anchor = null;\n  let keepDraft = null;\n  const close = (restoreFocus) => {\n    if (pop.hidden) return;\n    keepDraft?.();\n    keepDraft = null;\n    pop.hidden = true;\n    if (restoreFocus) (opener?.isConnected && opener !== document.body ? opener : btn).focus();\n  };\n  const place = () => {\n    const rect = anchor.getBoundingClientRect();\n    const rtl = getComputedStyle(document.documentElement).direction === 'rtl';\n    const x = rtl ? rect.right - pop.offsetWidth : rect.left;\n    // Under the block; a block taller than the window gets the popover at the bottom of the window instead.\n    const y = Math.min(rect.bottom + 6, window.innerHeight - pop.offsetHeight - 8);\n    pop.style.left = `${window.scrollX + Math.min(Math.max(8, x), window.innerWidth - pop.offsetWidth - 8)}px`;\n    pop.style.top = `${window.scrollY + Math.max(8, y)}px`;\n  };\n  const make = (tag, props) => Object.assign(document.createElement(tag), props);\n  const open = (el) => {\n    const key = keyMap().get(el);\n    const mark = marks.get(key);\n    const draft = drafts.get(key);\n    let kind = draft?.kind ?? mark?.kind ?? '';\n    opener = document.activeElement;\n    anchor = el;\n\n    const note = make('textarea', { rows: 2, placeholder: ui.hint, value: draft?.note ?? mark?.note ?? '' });\n    note.setAttribute('aria-label', ui.hint);\n    const keep = make('button', { type: 'button', className: 'am-btn', textContent: ui.save, disabled: !kind });\n    const need = make('span', { className: 'am-remark-need', textContent: ui.need, hidden: Boolean(kind) });\n    keepDraft = () => {\n      if (kind || note.value.trim()) drafts.set(key, { kind, note: note.value });\n      else drafts.delete(key);\n      showClear();\n    };\n    const done = () => { drafts.delete(key); keepDraft = null; showClear(); };\n    keep.addEventListener('click', () => {\n      done();\n      const saved = { key, kind, note: note.value.trim() };\n      marks.set(key, saved);\n      save();\n      paint(el, saved);\n      close(true);\n    });\n    const actions = make('div', { className: 'am-remark-actions' });\n    actions.append(keep);\n    if (mark) {\n      const drop = make('button', { type: 'button', className: 'am-btn', textContent: ui.remove });\n      drop.addEventListener('click', () => {\n        done();\n        marks.delete(key);\n        save();\n        unpaint(el);\n        close(true);\n      });\n      actions.append(drop);\n    }\n    const choose = (k) => {\n      kind = k;\n      for (const other of kindBtns) other.setAttribute('aria-pressed', String(other.dataset.kind === k));\n      keep.disabled = false;\n      need.hidden = true;\n    };\n    const kindBtns = KINDS.map((k, i) => {\n      const kb = make('button', { type: 'button', className: 'am-remark-kind', textContent: ui.kinds[k] });\n      kb.dataset.kind = k;\n      kb.dataset.n = i + 1;\n      kb.setAttribute('aria-pressed', String(k === kind));\n      kb.addEventListener('click', () => choose(k));\n      return kb;\n    });\n    // Ctrl / Cmd + Enter presses Save (nothing while Save waits for a kind). A digit types into the note, so it picks a kind\n    // only while the focus is outside the note.\n    pop.onkeydown = (e) => {\n      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) {\n        e.preventDefault();\n        if (!keep.disabled) keep.click();\n        return;\n      }\n      if (e.target === note || e.ctrlKey || e.metaKey || e.altKey || !/^[1-4]$/.test(e.key)) return;\n      e.preventDefault();\n      choose(KINDS[Number(e.key) - 1]);\n      note.focus();\n    };\n    actions.append(need);\n    pop.replaceChildren(make('div', { className: 'am-remark-kinds' }), note, actions);\n    pop.firstChild.append(...kindBtns);\n    pop.hidden = false;\n    place();\n    (kindBtns.find((b) => b.dataset.kind === kind) ?? kindBtns[0]).focus({ preventScroll: true });\n  };\n\n  // Picking works only while remark mode is on. A click on a marked block edits its mark, on a plain block starts one.\n  // The block under the pointer gets an outline: the same blockAt decides what is outlined and what a click picks.\n  let hover = null;\n  const track = (e) => {\n    const el = e.type === 'mouseout' && e.relatedTarget === null ? null : blockAt(e.target);\n    if (el === hover) return;\n    hover?.classList.remove('am-remark-hover');\n    hover = el;\n    hover?.classList.add('am-remark-hover');\n  };\n  const pick = (e) => {\n    const el = blockAt(e.target);\n    if (el) open(el);\n  };\n  // The keyboard picks too: while the mode is on, every block takes focus with Tab, and Enter or Space opens its popover. A block\n  // that already had a tabindex keeps it; only the ones the mode added lose it again.\n  const pickKey = (e) => {\n    if ((e.key !== 'Enter' && e.key !== ' ') || e.ctrlKey || e.metaKey || e.altKey || !e.target.hasAttribute?.('data-am-pick')) return;\n    e.preventDefault();\n    open(e.target);\n  };\n  const focusable = (on) => {\n    if (!on && !keys) return; // the mode starts off: a page nobody marked builds no block keys\n    for (const el of keyMap().keys()) {\n      if (on && !el.hasAttribute('tabindex')) {\n        el.tabIndex = 0;\n        el.setAttribute('data-am-pick', '');\n      } else if (!on && el.hasAttribute('data-am-pick')) {\n        el.removeAttribute('tabindex');\n        el.removeAttribute('data-am-pick');\n      }\n    }\n  };\n  const setMode = (on) => {\n    btn.classList.toggle('is-on', on);\n    btn.setAttribute('aria-pressed', String(on));\n    const toggle = on ? 'addEventListener' : 'removeEventListener';\n    document.body[toggle]('click', pick);\n    document.body[toggle]('mouseover', track);\n    document.body[toggle]('mouseout', track);\n    document.body[toggle]('keydown', pickKey);\n    focusable(on);\n    if (!on) {\n      track({ type: 'mouseout', relatedTarget: null });\n      close(false);\n    }\n  };\n  btn.addEventListener('click', () => setMode(btn.getAttribute('aria-pressed') !== 'true'));\n  document.addEventListener('keydown', (e) => {\n    if (e.key === 'Escape') close(true);\n  });\n  // A click outside the popover closes it; the same click may then start another mark.\n  document.addEventListener('click', (e) => {\n    if (!pop.hidden && !pop.contains(e.target)) close(false);\n  }, true);\n  setMode(false);\n\n  // What the Reply button reads: the marked blocks that are on the page, in page order.\n  window.__amRemarkData = () => {\n    if (!marks.size) return [];\n    const live = [];\n    for (const [el, key] of keyMap()) {\n      const mark = marks.get(key);\n      if (mark) live.push({ panel: panelOf(el), quote: quote(blockText(el)), kind: mark.kind, note: mark.note });\n    }\n    return live;\n  };\n})();\n})();\n(() => {\n// Pure planner for justified (\"photo wall\") rows on sheet pages. No DOM access.\n//\n// This file must stay inlinable into the page script: top-level declarations only, no imports, and the exports are\n// `planLayout` and the constants the DOM adapter shares (STEP, MAX_SCALE, MIN_SCALE). The page build strips the `export ` keyword,\n// and test/layout-plan.test.js checks that this still works.\n//\n// planLayout({ width, gap, cols, panels }) -> { rows: [{ columns: [{ panels: [index, ...], width }], height }] }\n//\n// Input (all lengths in px):\n//   width   container width\n//   gap     space between columns, and between two panels stacked in one column\n//   cols    most columns in one row (the planner never uses more than MAX_COLUMNS, but spans stay shares of `cols`)\n//   panels  one entry per panel, in reading order:\n//     samples   [{ w, h }] panel height at sampled widths, ascending by w (heights between samples are interpolated)\n//     minWidth  narrowest feasible width (clamped to `width`)\n//     maxWidth  widest useful width; beyond it the panel only gains empty space (default: no limit)\n//     natural   natural diagram width for a diagram-only panel (default: none)\n//     pad       panel width not used by the diagram (padding and border; default 0)\n//     span      the author's width hint in grid columns (default 1); span >= cols keeps the panel alone in its row\n//\n// Output: { rows, maxScale }. Rows are in reading order; a row is a list of columns (at most `cols`); a column holds one panel or two\n// consecutive panels, stacked. For integer inputs the column widths plus the gaps between them equal `width`.\n// Rows are chosen by dynamic programming over break points; widths by a search in STEP px steps. Cost per row:\n//   H = tallest column; waste = sum((H - columnHeight) * columnWidth) + sum over diagrams wider than maxWidth of (w - maxWidth) * h\n//   dev = sum(((w - preferred) / oneColumn)^2) + SCALE_WEIGHT * sum over diagrams of (ln(scale) / ln(MAX_SCALE))^2\n//   cost = waste / 1000 + PREF_WEIGHT * dev * H\n// Scale band: diagrams on one page stay at similar sizes. With the result's `maxScale` as the diagram size limit, a diagram is\n// shown at scale min(maxScale, (width - pad) / natural). The planner tries a few bands [lo, lo * BAND_RATIO] (lo in BAND_LOS) and\n// keeps the cheapest plan in which no diagram is narrower than scale lo and none is shown above the band's top, so the largest and\n// smallest diagram scale on the page differ by at most BAND_RATIO. A panel wider than its diagram's top size keeps the diagram at\n// that size, and the page script must set the diagram's max-width to natural * maxScale. The band starts no higher than the\n// largest scale the page allows the least roomy diagram, so one wide diagram lowers the band for the others.\n// If no band is feasible the plan is made without a band (maxScale = MAX_SCALE); if no plan fits (or the input is unusable) the\n// result is a single column: one panel per row at the full width.\n\nconst STEP = 10;\nconst MAX_SCALE = 1.25;\nconst MIN_SCALE = 0.75; // the narrowest a diagram is shown, as a share of its natural width\nconst MAX_COLUMNS = 6; // rows with more columns are unreadable, and the search grows steeply with the column count\nconst BAND_RATIO = 1.25; // the largest and smallest diagram scale on a page differ by at most this\nconst BAND_LOS = [MIN_SCALE, 0.85, 0.95, 1]; // lower ends tried for the band; lo * BAND_RATIO is the upper end (1.25 means no upper limit)\nconst SCALE_WEIGHT = 3;\nconst PREF_WEIGHT = 0.15;\n\nfunction heightAt(samples, w) {\n  const i = samples.findIndex((s) => s.w >= w);\n  if (i === -1) return samples[samples.length - 1].h;\n  if (i === 0) return samples[0].h;\n  const a = samples[i - 1];\n  const b = samples[i];\n  return a.h + ((b.h - a.h) * (w - a.w)) / (b.w - a.w);\n}\n\n// Every way to split `len` consecutive panels into columns of 1 or 2 panels, as lists of column sizes.\nfunction splits(len) {\n  if (len === 0) return [[]];\n  return [1, 2].filter((k) => k <= len).flatMap((k) => splits(len - k).map((rest) => [k, ...rest]));\n}\n\nfunction singleColumn(width, panels) {\n  return { rows: panels.map((_, i) => ({ columns: [{ panels: [i], width }], height: 0 })) };\n}\n\nfunction planLayout({ width, gap = 0, cols = 3, panels }) {\n  const usable = Number.isFinite(width) && width > 0 && panels.every((p) => Array.isArray(p.samples) && p.samples.length > 0);\n  if (!usable) return singleColumn(width, panels);\n\n  // `cols` stays the unit of the author's spans; no row gets more than MAX_COLUMNS columns however large `cols` is.\n  const maxColumns = Math.min(cols, MAX_COLUMNS);\n  const oneColumn = Math.max(1, (width - gap * (cols - 1)) / cols);\n  // Per-panel limits. With a band [lo, lo * BAND_RATIO], a diagram is no narrower than scale lo and shown at most at the top of the\n  // band: a wider panel keeps it at that size and gains empty space, which the cost counts as waste.\n  const prepare = (lo) => panels.map((p) => {\n    const pad = p.pad ?? 0;\n    const diagram = lo > 0 && p.natural > 0;\n    const scaleCap = diagram ? Math.min(MAX_SCALE, lo * BAND_RATIO) : MAX_SCALE;\n    return {\n      ...p,\n      minWidth: Math.min(width, Math.max(Math.ceil(p.minWidth || 0), diagram ? Math.ceil(p.natural * lo + pad) : 0)),\n      maxWidth: Math.min(p.maxWidth ?? Infinity, diagram ? p.natural * scaleCap + pad : Infinity),\n      scaleCap,\n      pad,\n      preferred: Math.min(width, (p.span ?? 1) * oneColumn + ((p.span ?? 1) - 1) * gap),\n      alone: (p.span ?? 1) >= cols,\n    };\n  });\n  let info = prepare(0);\n  // Beyond its maxWidth a panel only gains empty space, so its height stops changing there (matters when a band lowers maxWidth).\n  const heightOf = (p, w) => heightAt(p.samples, Math.min(w, p.maxWidth));\n  const columnHeight = (col, w) => col.reduce((h, k) => h + heightOf(info[k], w), 0) + gap * (col.length - 1);\n\n  function bestColumns(columns) {\n    const avail = width - gap * (columns.length - 1);\n    const mins = columns.map((c) => Math.max(...c.map((k) => info[k].minWidth)));\n    const minsFrom = mins.map((_, n) => mins.slice(n).reduce((s, w) => s + w, 0));\n    if (minsFrom[0] > avail) return null;\n    let best = null;\n    const evaluate = (ws) => {\n      const hs = ws.map((w, n) => columnHeight(columns[n], w));\n      const H = Math.max(...hs);\n      let waste = 0;\n      let dev = 0;\n      ws.forEach((w, n) => {\n        waste += (H - hs[n]) * w;\n        for (const k of columns[n]) {\n          const p = info[k];\n          if (w > p.maxWidth) waste += (w - p.maxWidth) * heightOf(p, w);\n          dev += ((w - p.preferred) / oneColumn) ** 2;\n          if (p.natural > 0) {\n            const scale = Math.min(p.scaleCap, Math.max(w - p.pad, 1) / p.natural);\n            dev += SCALE_WEIGHT * (Math.log(scale) / Math.log(MAX_SCALE)) ** 2;\n          }\n        }\n      });\n      const cost = waste / 1000 + PREF_WEIGHT * dev * H;\n      if (!best || cost < best.cost) best = { cost, ws, height: H, columns };\n    };\n    const choose = (n, used, ws) => {\n      if (n === columns.length - 1) {\n        const w = avail - used;\n        if (w >= mins[n]) evaluate([...ws, w]);\n        return;\n      }\n      for (let w = mins[n]; used + w + minsFrom[n + 1] <= avail; w += STEP) choose(n + 1, used + w, [...ws, w]);\n    };\n    choose(0, 0, []);\n    return best;\n  }\n\n  // Best columns for one row of panels i..j.\n  function bestRow(i, j) {\n    if (j > i && info.slice(i, j + 1).some((p) => p.alone)) return null;\n    let best = null;\n    for (const split of splits(j - i + 1)) {\n      if (split.length > maxColumns) continue;\n      let next = i;\n      const columns = split.map((size) => Array.from({ length: size }, () => next++));\n      const r = bestColumns(columns);\n      if (r && (!best || r.cost < best.cost)) best = r;\n    }\n    return best;\n  }\n\n  // Row breaks in reading order, for the band set up in `info`. A row holds at most 2 * maxColumns panels. Null if nothing fits.\n  function solve() {\n    const n = panels.length;\n    const total = Array(n + 1).fill(Infinity);\n    const from = Array(n + 1).fill(-1);\n    const chosen = Array(n + 1).fill(null);\n    total[0] = 0;\n    for (let j = 1; j <= n; j++) {\n      for (let i = Math.max(0, j - 2 * maxColumns); i < j; i++) {\n        if (total[i] === Infinity) continue;\n        const r = bestRow(i, j - 1);\n        if (r && total[i] + r.cost < total[j]) {\n          total[j] = total[i] + r.cost;\n          from[j] = i;\n          chosen[j] = r;\n        }\n      }\n    }\n    if (total[n] === Infinity) return null;\n    const rows = [];\n    for (let j = n; j > 0; j = from[j]) {\n      const r = chosen[j];\n      rows.unshift({ columns: r.columns.map((panelsInColumn, c) => ({ panels: panelsInColumn, width: r.ws[c] })), height: r.height });\n    }\n    return { rows, cost: total[n] };\n  }\n\n  let best = null;\n  const diagrams = panels.filter((p) => p.natural > 0);\n  if (diagrams.length > 1) {\n    // No diagram can be shown larger than the page allows, so the band cannot start above the smallest of those limits.\n    const reach = Math.min(...diagrams.map((p) => Math.min(MAX_SCALE, Math.max(width - (p.pad ?? 0), 1) / p.natural)));\n    for (const lo of new Set([...BAND_LOS.filter((x) => x < reach), reach])) {\n      info = prepare(lo);\n      const r = solve();\n      if (r && (!best || r.cost < best.cost)) best = { ...r, maxScale: Math.min(MAX_SCALE, lo * BAND_RATIO) };\n    }\n    info = prepare(0);\n  }\n  best ??= solve();\n  return best ? { rows: best.rows, maxScale: best.maxScale ?? MAX_SCALE } : singleColumn(width, panels);\n}\n\n// DOM adapter for the sheet's justified (\"photo wall\") layout. Not a module: compose.js puts it after src/runtime/layout-plan.js\n// (which defines planLayout and the shared STEP, MAX_SCALE, MIN_SCALE) inside one function scope of the page script.\n//\n// It measures every panel at sampled widths, asks planLayout for rows and column widths, and applies them with flexbox.\n// The rendered HTML keeps the plain CSS grid: with JavaScript off, at the single-column breakpoint, or while printing, the grid is what\n// shows (the planned widths belong to the screen width, so print never gets a mix of the two); after printing the layout comes back.\n\n// A diagram is never drawn under MIN_SCALE of its natural width, the floor the planner keeps: below it the text is too small to read,\n// so its figure scrolls sideways instead. This covers what the planner does not size: the plain grid, a phone, a one-panel page and a\n// panel that holds more than the diagram. The svg width follows the reader's text size (page.js), so the floor follows am-scale;\n// restore() puts it back after resetting the inline styles. Printing drops it (base.css).\nconst floorDiagrams = () => {\n  for (const svg of document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas) > svg')) {\n    const width = Number(svg.getAttribute('width'));\n    if (width > 0) svg.style.minWidth = `${Math.floor(width * MIN_SCALE)}px`;\n  }\n};\nfloorDiagrams();\naddEventListener('am-scale', floorDiagrams);\n\nconst grid = document.querySelector('.am-grid');\nconst panels = grid ? [...grid.children].filter((el) => el.classList.contains('am-panel')) : [];\n\nif (panels.length > 1) {\n  const SINGLE_COLUMN = '(max-width: 760px)'; // the single-column breakpoint in src/themes/base.css\n  const TWO_COLUMNS = '(max-width: 1100px)'; // below this the CSS grid has two columns\n  const SAMPLE_STEP = 20; // width sampling step, px; the planner interpolates between samples\n  // The width floors are text sizes (px at scale 1). They take the page scale on every pass, so a runtime change of --am-scale re-plans.\n  const TEXT_MIN = 260; // text keeps at least about 16 CJK characters per line\n  const TABLE_COL_MIN = 96; // per table column, px\n  const TABLE_COL_COMFORT = 220; // a table column this wide reads three or four words per line\n  const TABLE_WORD_MAX = 160; // a longer word (an id, a path) counts as this wide and may break inside its cell when room is short\n  const KV_COL_MIN = 120; // per key-value column, px: a value of two short words stays on one line\n  const DIAGRAM_MIN = 160;\n  const RESIZE_DELAY = 150;\n  const pageScale = () => {\n    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--am-scale'));\n    return Number.isFinite(scale) && scale > 0 ? scale : 1;\n  };\n  const OVERFLOWING = '.am-table-wrap, .am-diagram, .am-annot-scroll, pre';\n\n  // The first-row cells of each table carry the column widths fitTables() sets, so restore() resets them too.\n  const tables = [...grid.querySelectorAll('.am-table-wrap > table')];\n  const headCells = (table) => [...(table.rows[0]?.cells ?? [])];\n  const original = new Map([grid, ...panels, ...grid.querySelectorAll('.am-diagram > svg'), ...tables.flatMap(headCells)].map((el) => [el, el.getAttribute('style')]));\n  const restoreStyle = (el) => (original.get(el) === null ? el.removeAttribute('style') : el.setAttribute('style', original.get(el)));\n\n  // Back to the plain grid markup and styles.\n  const restore = () => {\n    for (const box of grid.querySelectorAll(':scope > .am-col')) box.replaceWith(...box.children);\n    for (const el of original.keys()) restoreStyle(el);\n    for (const table of tables) table.classList.remove('am-table-fit');\n    floorDiagrams();\n  };\n\n  // The author's width hint, rendered as data-span only when the author wrote one. The inline grid-column is the no-JavaScript fallback\n  // and may hold spans the server added, so it is never read here.\n  const spanHint = (el) => Number(el.dataset.span) || 1;\n  const diagramOnly = (el) => {\n    const body = el.querySelector(':scope > .am-panel-body');\n    return body && body.children.length === 1 ? body.querySelector(':scope > .am-diagram > svg') : null;\n  };\n  const naturalWidth = (svg) => Number(svg.getAttribute('width')) || 0;\n\n  // The width each column of a table reads well at: its natural width, but no wider than TABLE_COL_COMFORT unless its longest word\n  // needs more. Below it the cells wrap one word per line, so a panel with a table is not planned narrower than the sum, and\n  // fitTables() keeps each column at its share (the browser would otherwise give the room to the longest column).\n  // A column's floor is its longest word, but no more than TABLE_WORD_MAX: a long id would otherwise hold its column at full width and\n  // leave a prose column one word per line. fitTables() lets such a word break (am-table-fit) when the table is short of room.\n  const columnWidths = new Map();\n  function comfortableWidth(table, scale) {\n    const saved = table.getAttribute('style');\n    const columns = (width) => {\n      table.style.width = width;\n      return headCells(table).map((cell) => cell.getBoundingClientRect().width);\n    };\n    const most = columns('max-content');\n    const unbroken = columns('min-content');\n    const least = unbroken.map((w) => Math.min(w, TABLE_WORD_MAX * scale));\n    if (saved === null) table.removeAttribute('style');\n    else table.setAttribute('style', saved);\n    // A max-content column comes out a fraction under its text in Chrome, enough to wrap the last word, so it gets one pixel more.\n    const want = most.map((w, i) => Math.min(Math.ceil(w) + 1, Math.max(least[i], TABLE_COL_COMFORT * scale)));\n    // unbroken: each column's longest word. A column the browser lays out is at least that wide, whatever its min-width, so\n    // fitTables() turns am-table-fit on when the columns would not fit at those widths, even if the capped widths do.\n    columnWidths.set(table, { least, want, unbroken });\n    return want.reduce((sum, w) => sum + w, 0);\n  }\n\n  // After the layout: each column gets at least its comfortable width, scaled down toward its longest word when the panel came out\n  // narrower than planned (a page narrower than the table), so a table scrolls sideways only when even its longest words do not fit.\n  function fitTables() {\n    for (const [table, { least, want, unbroken }] of columnWidths) {\n      // Each width is rounded up to a whole pixel (a column a fraction too narrow wraps its last word), so keep a pixel per column spare.\n      const room = table.parentElement.clientWidth - want.length;\n      const low = least.reduce((s, w) => s + w, 0);\n      const high = want.reduce((s, w) => s + w, 0);\n      const k = high > room ? Math.max(0, (room - low) / (high - low || 1)) : 1;\n      const widths = want.map((w, i) => Math.ceil(least[i] + (w - least[i]) * k));\n      headCells(table).forEach((cell, i) => { cell.style.minWidth = `${widths[i]}px`; });\n      // Without am-table-fit a column holds its longest word, so a long id can widen the table past the room the widths left.\n      const whole = widths.reduce((s, w, i) => s + Math.max(w, unbroken[i]), 0);\n      table.classList.toggle('am-table-fit', high > room || whole > room);\n    }\n  }\n\n  // Height (and, for panels with tables or code, the narrowest width without sideways scrolling) at sampled widths.\n  // Only one panel is displayed while it is measured, so each width change lays out that panel alone.\n  function measure(width) {\n    const scale = pageScale();\n    grid.style.display = 'block';\n    for (const el of panels) {\n      el.style.display = 'none';\n      el.style.boxSizing = 'border-box';\n      for (const svg of el.querySelectorAll('.am-diagram > svg')) {\n        svg.style.width = '100%';\n        svg.style.maxWidth = `${naturalWidth(svg) * MAX_SCALE}px`;\n      }\n    }\n    const info = panels.map((el) => {\n      const svg = diagramOnly(el);\n      const svgs = [...el.querySelectorAll('.am-diagram > svg')];\n      const scrollers = el.querySelectorAll(OVERFLOWING);\n      const tableCols = Math.max(0, ...[...el.querySelectorAll('table tr:first-child')].map((tr) => tr.children.length));\n      el.style.display = '';\n      el.style.width = `${width}px`;\n      const pad = svg ? el.offsetWidth - svg.parentElement.clientWidth : 0;\n      const natural = svg ? naturalWidth(svg) : 0;\n      const shrunk = Math.max(0, ...svgs.map((s) => naturalWidth(s) * MIN_SCALE)) + (svg ? pad : 34);\n      const tableFloors = [...el.querySelectorAll('.am-table-wrap > table')].map((t) => comfortableWidth(t, scale) + el.offsetWidth - t.parentElement.clientWidth);\n      // A key-value grid gets the same care: the room a table gains must not squeeze a neighbouring grid to one word per line.\n      const kvs = [...el.querySelectorAll('.am-kv')].map((kv) => (Number(kv.style.getPropertyValue('--kv-cols')) || 1) * KV_COL_MIN * scale + el.offsetWidth - kv.clientWidth);\n      const floor = svg ? Math.max(DIAGRAM_MIN * scale, natural * MIN_SCALE + pad) : Math.max(TEXT_MIN * scale, shrunk, tableCols * TABLE_COL_MIN * scale + 34, ...tableFloors, ...kvs);\n      const from = Math.min(width, Math.floor(floor / STEP) * STEP);\n      const samples = [];\n      let fits = null;\n      for (let w = from; ; w += SAMPLE_STEP) {\n        w = Math.min(w, width);\n        el.style.width = `${w}px`;\n        if (fits === null && !svg && scrollers.length && ![...scrollers].some((s) => s.scrollWidth > s.clientWidth + 1)) fits = w;\n        samples.push({ w, h: el.offsetHeight });\n        if (w === width) break;\n      }\n      el.style.display = 'none';\n      return {\n        samples,\n        minWidth: svg ? floor : Math.max(floor, fits ?? (scrollers.length ? width : 0)),\n        maxWidth: svg ? natural * MAX_SCALE + pad : Infinity,\n        natural,\n        pad,\n        span: spanHint(el),\n      };\n    });\n    for (const el of panels) {\n      el.style.display = '';\n      el.style.width = '';\n    }\n    return info;\n  }\n\n  // Each column gets a fixed width. A row adds up to the full width, so flex-wrap breaks rows by itself.\n  // Stacked panels go into a column wrapper whose last panel absorbs the extra height.\n  function apply(plan, gap) {\n    grid.style.display = 'flex';\n    grid.style.flexWrap = 'wrap';\n    grid.style.alignItems = 'stretch';\n    grid.style.gap = `${gap}px`;\n    for (const el of panels) {\n      el.style.gridColumn = '';\n      el.style.gridRow = '';\n      el.style.flex = '0 0 auto';\n    }\n    for (const row of plan.rows) {\n      for (const col of row.columns) {\n        const width = `${col.width}px`;\n        if (col.panels.length === 1) {\n          panels[col.panels[0]].style.width = width;\n          continue;\n        }\n        const box = document.createElement('div');\n        box.className = 'am-col';\n        box.style.cssText = `width:${width};flex:0 0 auto;display:flex;flex-direction:column;gap:${gap}px`;\n        panels[col.panels[0]].before(box);\n        for (const k of col.panels) {\n          panels[k].style.width = '';\n          box.append(panels[k]);\n        }\n        panels[col.panels[col.panels.length - 1]].style.flex = '1 1 auto';\n      }\n    }\n  }\n\n  // Diagram-only panels show their diagram at most at the top of the page's scale band; a wider panel gains empty space instead.\n  function capDiagrams(maxScale) {\n    for (const el of panels) {\n      const svg = diagramOnly(el);\n      if (svg) svg.style.maxWidth = `${naturalWidth(svg) * maxScale}px`;\n    }\n  }\n\n  const containerWidth = () => Math.floor(grid.getBoundingClientRect().width);\n\n  function justify() {\n    if (printing || printQuery.matches) return;\n    try {\n      // A vertical scrollbar can appear or vanish once the rows change height; plan again if the width moved.\n      // A later pass plans for the width the previous layout left, not the grid's: restoring the grid first would bring back the\n      // grid's scrollbar, so a page whose grid scrolls and whose rows do not (or the reverse) would never settle.\n      let planned = -1;\n      let laidOut = NaN;\n      for (let pass = 0; pass < 3 && planned !== laidOut; pass++) {\n        restore();\n        if (matchMedia(SINGLE_COLUMN).matches) return;\n        planned = pass === 0 ? containerWidth() : laidOut;\n        const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;\n        const cols = Math.max(1, Number(getComputedStyle(grid).getPropertyValue('--cols')) || 3);\n        const plan = planLayout({ width: planned, gap, cols: matchMedia(TWO_COLUMNS).matches ? Math.min(cols, 2) : cols, panels: measure(planned) });\n        apply(plan, gap);\n        capDiagrams(plan.maxScale);\n        fitTables();\n        laidOut = containerWidth();\n      }\n      // The width never settled: columns planned for another width would overflow or leave gaps, so show the plain grid.\n      if (planned !== laidOut) restore();\n    } catch {\n      restore();\n    }\n  }\n\n  // Printing: back to the plain grid (spans and all), and the layout again afterwards. Browsers disagree on which of the\n  // `beforeprint` event and the print media query change fires first, or at all, so listen to both; both are idempotent.\n  // While `printing` is set (beforeprint to afterprint) justify() does nothing, so a late resize cannot bring flex widths into the print layout.\n  let printing = false;\n  const printQuery = matchMedia('print');\n  let timer = 0;\n  const later = () => {\n    clearTimeout(timer);\n    timer = setTimeout(justify, RESIZE_DELAY);\n  };\n  const toPrint = () => {\n    clearTimeout(timer);\n    restore();\n  };\n  justify();\n  addEventListener('resize', later);\n  // A reader's text size changes every panel's text widths and heights, so the sheet is planned again like a resize.\n  addEventListener('am-scale', later);\n  addEventListener('beforeprint', () => {\n    printing = true;\n    toPrint();\n  });\n  addEventListener('afterprint', () => {\n    printing = false;\n    later();\n  });\n  printQuery.addEventListener('change', (e) => (e.matches ? toPrint() : later()));\n  // Late changes to panel heights: web fonts arriving, and images inside the grid finishing their load (load does not bubble, so capture it).\n  // Only images: a <style> or <iframe> fires load again each time the layout moves its panel into or out of a column, which would loop.\n  document.fonts?.ready.then(later);\n  grid.addEventListener('load', (e) => {\n    if (e.target instanceof HTMLImageElement || e.target instanceof SVGImageElement) later();\n  }, true);\n  // Switching theme changes paddings and fonts, hence panel heights.\n  document.querySelector('[data-am=\"theme\"]')?.addEventListener('click', later);\n}\n})();\n// The outline rail of a doc page (src/templates/doc.js): the markup already works without a script, <details> opens the list and the\n// links jump. This adds the hover dwell, the open direction, the keys, the tap outside and the marking of the current section.\n(() => {\n  const nav = document.querySelector('nav.am-toc');\n  const box = nav && nav.querySelector('details.am-outline');\n  if (!box) return;\n  const sum = box.querySelector('summary');\n  const links = Array.from(box.querySelectorAll('.am-outline-list a'));\n  const persistentLinks = Array.from(nav.querySelectorAll('.am-contents a'));\n  const ticks = Array.from(box.querySelectorAll('.am-tick'));\n  const LIST_W = 240; // keep in step with .am-outline-list in src/themes/base.css\n  const EDGE = 10; // the 6px gap to the rail plus a margin to the viewport edge\n  let current = '';\n  let byHover = false;\n  let dwell = 0;\n  let leave = 0;\n\n  // Open away from the body when the room outside the rail fits the list; otherwise over the body. Never past the viewport.\n  const place = () => {\n    const r = sum.getBoundingClientRect();\n    const right = r.left + r.width / 2 > innerWidth / 2;\n    const room = right ? innerWidth - r.right : r.left;\n    nav.dataset.flow = room >= Math.min(LIST_W, innerWidth - 48) + EDGE ? 'out' : 'in';\n  };\n  const setOpen = (open) => {\n    if (open) place();\n    box.open = open;\n    if (!open) byHover = false;\n  };\n  const peek = (tick) => ticks.forEach((t) => t.classList.toggle('is-peek', t === tick));\n  const currentLink = () => links.find((a) => a.getAttribute('aria-current') === 'true') || links[0];\n\n  const mark = (id) => {\n    current = id;\n    ticks.forEach((t) => t.classList.toggle('is-current', t.dataset.id === id));\n    [...links, ...persistentLinks].forEach((a) => {\n      if (a.getAttribute('href') === `#panel-${id}`) a.setAttribute('aria-current', 'true');\n      else a.removeAttribute('aria-current');\n    });\n  };\n  const sections = ticks.map((t) => document.getElementById(`panel-${t.dataset.id}`)).filter(Boolean);\n  if (sections.length) mark(sections[0].id.slice(6));\n  if (sections.length && 'IntersectionObserver' in window) {\n    // A thin band a third of the way down the viewport: the section across it is the one being read.\n    const seen = new Set();\n    const io = new IntersectionObserver((entries) => {\n      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));\n      const hit = sections.filter((s) => seen.has(s)).pop();\n      if (hit && hit.id.slice(6) !== current) mark(hit.id.slice(6));\n    }, { rootMargin: '-30% 0px -65% 0px' });\n    sections.forEach((s) => io.observe(s));\n  }\n\n  place();\n  addEventListener('resize', place);\n\n  // Mouse: dwelling on the rail opens the list, leaving it closes a list opened that way. A tap or click opens it for good.\n  box.addEventListener('pointerenter', (e) => {\n    clearTimeout(leave);\n    if (e.pointerType !== 'mouse' || box.open) return;\n    dwell = setTimeout(() => { setOpen(true); byHover = true; }, 300);\n  });\n  box.addEventListener('pointerleave', () => {\n    clearTimeout(dwell);\n    // A link the keyboard moved into keeps the list open; focusout closes it once the focus leaves the nav.\n    if (byHover) leave = setTimeout(() => { if (!nav.contains(document.activeElement)) setOpen(false); }, 250);\n  });\n  sum.addEventListener('click', (e) => {\n    clearTimeout(dwell);\n    if (box.open && byHover) { e.preventDefault(); byHover = false; return; }\n    place();\n  });\n  box.addEventListener('toggle', () => { if (box.open) peek(null); });\n\n  // Keyboard: the summary opens with Enter or Space (native); arrows move through the links; Esc closes and returns to the rail.\n  sum.addEventListener('focus', () => {\n    if (sum.matches(':focus-visible')) peek(ticks.find((t) => t.dataset.id === current));\n  });\n  sum.addEventListener('blur', () => peek(null));\n  nav.addEventListener('keydown', (e) => {\n    if (e.key === 'Escape' && box.open) {\n      e.preventDefault();\n      setOpen(false);\n      sum.focus();\n      return;\n    }\n    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;\n    const at = links.indexOf(document.activeElement);\n    if (at < 0 && e.target !== sum) return;\n    e.preventDefault();\n    if (!box.open) setOpen(true);\n    let next;\n    if (e.key === 'Home') next = links[0];\n    else if (e.key === 'End') next = links[links.length - 1];\n    else if (at < 0) next = e.key === 'ArrowDown' ? currentLink() : links[links.length - 1];\n    else next = links[Math.min(links.length - 1, Math.max(0, at + (e.key === 'ArrowDown' ? 1 : -1)))];\n    next.focus();\n  });\n  nav.addEventListener('focusout', (e) => {\n    if (box.open && e.relatedTarget && !nav.contains(e.relatedTarget)) setOpen(false);\n  });\n\n  // Choosing a section or tapping outside closes the list.\n  links.forEach((a) => a.addEventListener('click', () => setOpen(false)));\n  document.addEventListener('pointerdown', (e) => { if (box.open && !nav.contains(e.target)) setOpen(false); });\n  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.open && !nav.contains(e.target)) setOpen(false); });\n})();\n\n// The toolbar's Export menu: Copy as image, Download PNG and Save as PDF. The menu is a native popover that src/render.js writes next to\n// the toolbar (a click on the button, Esc and a click outside open and close it with no script); this script shows the button, moves\n// focus with the arrow keys, says why an item cannot run, and does the work. A browser without popovers gets the same menu from a class\n// toggle instead of losing it.\n//\n// Copy and Download share one rasterizer. An item that cannot run is marked aria-disabled and carries the reason as its muted second\n// line (also its accessible description), never as the toolbar button's text: no rasterizer disables both; a preview frame whose feature\n// policy forbids clipboard-write, or a missing async Clipboard API / secure context, disables only Copy. Chromium and Firefox (as of\n// version 160) can rasterize the page; Safari and unknown browsers keep both items but carry a note that the effect is not guaranteed.\n// A refused copy reports a failure and never falls back to downloading. Save as PDF is the browser's print dialog and always works\n// (the page's print CSS hides the toolbar and the menu).\n//\n// Pipeline: clone the page body \u2192 inline every computed style (CSS variables are resolved there, so a clone keeps theme colours and\n// sizes) and the ::before / ::after decorations \u2192 wrap it in an SVG foreignObject \u2192 draw that image on a canvas \u2192 toBlob('image/png')\n// \u2192 navigator.clipboard.write(new ClipboardItem(...)), passing the blob as a promise so the write keeps the user's click activation,\n// or a download through <a download>.\n(() => {\n  const XHTML = 'http://www.w3.org/1999/xhtml';\n  const SVG = 'http://www.w3.org/2000/svg';\n  const MAX_DIM = 16384;        // Chrome refuses a canvas wider or taller than this\n  const MAX_AREA = 268435456;   // and one with more pixels than this (16384 * 16384)\n\n  const btn = document.querySelector('[data-am=\"export\"]');\n  const menu = document.getElementById('am-export');\n  if (!btn || !menu) return;\n  const main = document.querySelector('main.am-sheet, main.am-doc');\n  if (!main) return;\n  const items = [...menu.querySelectorAll('[data-export]')];\n  const item = (kind) => menu.querySelector(`[data-export=\"${kind}\"]`);\n  const [copyItem, downloadItem, pdfItem] = ['copy', 'download', 'pdf'].map(item);\n  const note = (el) => document.getElementById(el.getAttribute('aria-describedby'));\n  const text = menu.dataset;\n\n  const canRasterize = typeof XMLSerializer !== 'undefined' && typeof document.createElement('canvas').getContext === 'function';\n  const canCopy = window.isSecureContext && typeof ClipboardItem !== 'undefined' && typeof navigator.clipboard?.write === 'function';\n  // Chromium (including an embedded Chromium without navigator.userAgentData, whose UA still names Chrome/) and Firefox can rasterize\n  // the page. Safari and unknown browsers are not rejected outright: their items stay usable but carry a note that the effect is not\n  // guaranteed.\n  const brands = navigator.userAgentData?.brands;\n  const chromium = brands ? brands.some((b) => /Chromium/.test(b.brand)) : /\\bChrome\\//.test(navigator.userAgent);\n  const gecko = /\\bFirefox\\//.test(navigator.userAgent);\n  const native = Object.hasOwn(HTMLElement.prototype, 'popover') && typeof menu.showPopover === 'function';\n  btn.hidden = false;\n\n  const idle = btn.textContent;\n  // The button keeps its name (\"Export\") while its text shows progress, so a screen reader hears each result through a hidden live\n  // region beside it. aria-live, not\n  // role=\"status\": the live-update notice owns role=\"status\" (src/runtime/page.js), and the two must stay apart.\n  const status = document.createElement('span');\n  status.setAttribute('aria-live', 'polite');\n  status.dataset.am = 'export-status';\n  status.className = 'am-visually-hidden';\n  btn.after(status);\n  btn.setAttribute('aria-label', idle);\n  // Short feedback on the button itself, restored after a moment; the live region carries the same words.\n  const say = (message, restore) => {\n    btn.textContent = message;\n    status.textContent = message;\n    clearTimeout(say.timer);\n    if (restore) say.timer = setTimeout(() => { btn.textContent = idle; }, 1800);\n  };\n\n  // An item that can never run here (aria-disabled, reason as its second line), in the order of the conditions the page can act on.\n  const unavailable = new Map();\n  if (!canRasterize) {\n    unavailable.set(copyItem, text.unavailableBrowser);\n    unavailable.set(downloadItem, text.unavailableBrowser);\n  } else {\n    if (document.featurePolicy && document.featurePolicy.allowsFeature('clipboard-write') === false) unavailable.set(copyItem, text.unavailablePolicy);\n    else if (!canCopy) unavailable.set(copyItem, text.unavailableClipboard);\n    // Safari and unknown browsers can draw the page often enough to keep the items, but the result is not guaranteed.\n    if (!chromium && !gecko) for (const el of [copyItem, downloadItem]) if (!unavailable.has(el)) note(el).textContent = text.unverifiedEffect;\n  }\n  for (const [el, reason] of unavailable) note(el).textContent = reason;\n\n  // A running export blocks the next copy or download (a second full-page rasterization beside the first); Save as PDF stays free.\n  let busy = false;\n  const sync = () => {\n    for (const el of items) {\n      const off = unavailable.has(el) || (busy && el !== pdfItem);\n      if (off) el.setAttribute('aria-disabled', 'true');\n      else el.removeAttribute('aria-disabled');\n    }\n    if (busy) btn.setAttribute('aria-busy', 'true');\n    else btn.removeAttribute('aria-busy');\n  };\n  sync();\n\n  // A stylesheet of only the local font declarations, so a font a theme embeds still draws inside the SVG.\n  const fontFaceCss = () => {\n    let css = '';\n    for (const sheet of document.styleSheets) {\n      let rules;\n      try { rules = sheet.cssRules; } catch { continue; } // a cross-origin sheet has no readable rules; pages never carry one\n      for (const rule of rules) {\n        if (rule.type === 5 /* CSSRule.FONT_FACE_RULE */) css += `${rule.cssText}\\n`;\n      }\n    }\n    return css;\n  };\n\n  // Copy every computed declaration of src onto dst. The clone then needs no page stylesheet: var() is already resolved.\n  const inlineStyle = (src, dst) => {\n    const cs = getComputedStyle(src);\n    let css = '';\n    for (let i = 0; i < cs.length; i++) {\n      const name = cs[i];\n      const value = cs.getPropertyValue(name);\n      if (value) css += `${name}:${value};`;\n    }\n    dst.style.cssText = css;\n  };\n\n  // A ::before / ::after box exists only while the rule applies, so copy its computed declarations into a rule of its own. Each element\n  // that has one gets a data-cp marker; the marker keeps the rule from touching any other node in the picture.\n  let cpSeq = 0;\n  const pseudoRule = (src, dst, pseudo) => {\n    // The header's spacer keeps text clear of the toolbar (base.css); a picture has no toolbar, so it has no spacer.\n    if (pseudo === '::before' && src.classList.contains('am-head')) return '';\n    const cs = getComputedStyle(src, pseudo);\n    const content = cs.getPropertyValue('content');\n    if (!content || content === 'none' || content === 'normal') return '';\n    let css = '';\n    for (let i = 0; i < cs.length; i++) {\n      const name = cs[i];\n      const value = cs.getPropertyValue(name);\n      if (value) css += `${name}:${value};`;\n    }\n    if (!css) return '';\n    const mark = dst.getAttribute('data-cp') ?? String(++cpSeq);\n    dst.setAttribute('data-cp', mark);\n    return `[data-cp=\"${mark}\"]${pseudo}{${css}}\\n`;\n  };\n\n  // The page's chrome means nothing in a picture: remove the controls and the navigational rail from the clone; a runtime-made control opts out with data-export-skip.\n  const CHROME = '.am-code-copy, .am-diagram-expand, .am-table-controls, [class*=\"delta-switch\"], .am-toc, .am-remark-hover, .am-mark-note, .am-comment-btn, .am-comment, [data-export-skip]';\n\n  function buildSvg(width, height) {\n    const clone = main.cloneNode(true);\n    // The clone has the same node order as the original, so one index walks both trees.\n    const srcNodes = [main, ...main.querySelectorAll('*')];\n    const dstNodes = [clone, ...clone.querySelectorAll('*')];\n    for (let i = 0; i < srcNodes.length; i++) {\n      inlineStyle(srcNodes[i], dstNodes[i]);\n    }\n    let pseudoCss = '';\n    for (let i = 0; i < srcNodes.length; i++) {\n      pseudoCss += pseudoRule(srcNodes[i], dstNodes[i], '::before');\n      pseudoCss += pseudoRule(srcNodes[i], dstNodes[i], '::after');\n    }\n    for (const node of clone.querySelectorAll(CHROME)) node.remove();\n    // A rasterized image is a static snapshot, not a scrollable viewport. Inlined computed styles turn auto heights\n    // into fixed fractional heights on scrolling containers (.am-table-wrap, .am-diagram, .am-annot-scroll, .am-math-block, pre),\n    // and subpixel rounding inside the foreignObject can trigger unwanted scrollbars. Reset unconstrained containers to visible and auto.\n    // For containers with an author-specified finite max-height, keep inlined height and max-height, and hide overflow.\n    for (const scroller of clone.querySelectorAll('.am-table-wrap, .am-diagram, .am-annot-scroll, .am-math-block, pre')) {\n      const maxH = parseFloat(scroller.style.maxHeight || scroller.style.getPropertyValue('max-height'));\n      if (Number.isFinite(maxH) && maxH >= 0) {\n        scroller.style.setProperty('overflow', 'hidden', 'important');\n      } else {\n        scroller.style.setProperty('overflow', 'visible', 'important');\n        scroller.style.setProperty('height', 'auto', 'important');\n        scroller.style.setProperty('max-height', 'none', 'important');\n      }\n    }\n    clone.style.margin = '0';\n    clone.style.width = `${width}px`;\n    clone.style.maxWidth = 'none';\n\n    const wrap = document.createElementNS(XHTML, 'div');\n    wrap.setAttribute('xmlns', XHTML);\n    const body = getComputedStyle(document.body);\n    wrap.style.cssText = `width:${width}px;height:${height}px;margin:0;padding:0;box-sizing:border-box;color:${body.color};font-family:${body.fontFamily};font-size:${body.fontSize};line-height:${body.lineHeight};background-color:${body.backgroundColor};background-image:${body.backgroundImage};`;\n\n    const style = document.createElementNS(XHTML, 'style');\n    style.textContent = `${fontFaceCss()}\\n${pseudoCss}`;\n    wrap.append(style, clone);\n\n    const svg = document.createElementNS(SVG, 'svg');\n    svg.setAttribute('xmlns', SVG);\n    svg.setAttribute('width', String(width));\n    svg.setAttribute('height', String(height));\n    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);\n    const foreign = document.createElementNS(SVG, 'foreignObject');\n    foreign.setAttribute('x', '0');\n    foreign.setAttribute('y', '0');\n    foreign.setAttribute('width', String(width));\n    foreign.setAttribute('height', String(height));\n    foreign.append(wrap);\n    svg.append(foreign);\n    return new XMLSerializer().serializeToString(svg);\n  }\n\n  // A canvas may not exceed the browser's dimension or area limit: shrink the pixels rather than fail on a long page. No lower bound:\n  // one would let a very long page exceed the limits again.\n  const pixelScale = (width, height) => {\n    const wanted = Math.min(2, window.devicePixelRatio || 1);\n    return Math.min(wanted, MAX_DIM / width, MAX_DIM / height, Math.sqrt(MAX_AREA / (width * height)));\n  };\n\n  async function rasterize() {\n    await document.fonts?.ready;\n    const { scrollX: left, scrollY: top } = window;\n    // A steps block that is live on screen shows its static look in a picture, not the reader's selection (src/export.js does the same\n    // for image export); the page goes live again right after.\n    const live = [...document.querySelectorAll('.am-steps--live')];\n    for (const el of live) el.classList.remove('am-steps--live');\n    // The comment boxes and buttons are print chrome too. Hidden on the live page while the picture is measured and cloned, they leave\n    // no blank space: the inlined computed heights then match a page with no box open.\n    const hideComments = document.createElement('style');\n    hideComments.textContent = '.am-comment-btn, .am-comment { display: none !important; }';\n    document.head.append(hideComments);\n    const present = main.querySelector('[data-am-present]');\n    document.documentElement.setAttribute('data-am-exporting', '');\n    if (present) dispatchEvent(new Event('am:present'));\n    let width;\n    let height;\n    let svg;\n    try {\n      const rect = main.getBoundingClientRect();\n      width = Math.max(1, Math.ceil(Math.max(rect.width, main.scrollWidth)));\n      height = Math.max(1, Math.ceil(Math.max(rect.height, main.scrollHeight)));\n      svg = buildSvg(width, height);\n    } finally {\n      if (present) dispatchEvent(new Event('am:restore'));\n      document.documentElement.removeAttribute('data-am-exporting');\n      hideComments.remove();\n      for (const el of live) el.classList.add('am-steps--live');\n      // A page that fits the window while they are hidden scrolls to the top, and the browser does not scroll it back.\n      window.scrollTo({ left, top, behavior: 'instant' });\n    }\n    const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;\n    const image = new Image();\n    image.decoding = 'async';\n    await new Promise((resolve, reject) => {\n      image.onload = resolve;\n      image.onerror = () => reject(new Error('the browser cannot draw the page as an SVG image'));\n      image.src = url;\n    });\n    const scale = pixelScale(width, height);\n    const canvas = document.createElement('canvas');\n    canvas.width = Math.max(1, Math.round(width * scale));\n    canvas.height = Math.max(1, Math.round(height * scale));\n    const ctx = canvas.getContext('2d');\n    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);\n    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));\n    if (!blob) throw new Error('the browser could not encode the image');\n    return blob;\n  }\n\n  // The PNG is saved under the page title (letters and digits of any script, joined by dashes).\n  const fileName = () => {\n    const slug = (document.title || '').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '-').slice(0, 40).replace(/^-+|-+$/g, '');\n    return `${slug || 'page'}.png`;\n  };\n  const download = (blob) => {\n    const link = document.createElement('a');\n    link.href = URL.createObjectURL(blob);\n    link.download = fileName();\n    document.body.append(link);\n    link.click();\n    link.remove();\n    setTimeout(() => URL.revokeObjectURL(link.href), 4000);\n  };\n\n  // Start rasterizing, then hand the pending blob to ClipboardItem and write within the same click task so the browser keeps the\n  // user's activation. Awaiting the raster first would spend it, and the write would be rejected. The write can be refused at once\n  // while the page is still being drawn; wait for both to settle, so a retry cannot start a second rasterization beside the first.\n  const copy = async () => {\n    const blobPromise = rasterize();\n    const written = (async () => {\n      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);\n    })();\n    const [write] = await Promise.allSettled([written, blobPromise]);\n    if (write.status === 'rejected') throw write.reason;\n  };\n  const save = async () => { download(await rasterize()); };\n\n  async function run(work, done) {\n    busy = true;\n    sync();\n    say(text.working, false);\n    try {\n      await work();\n      say(done, true);\n    } catch (e) {\n      console.error('[am] export failed', e);\n      say(text.failed, true);\n    } finally {\n      busy = false;\n      sync();\n    }\n  }\n\n  // The menu. Native: the popover opens and closes itself and tells us through toggle events. Fallback: the same menu toggled by a\n  // class, with Esc and a click outside handled here.\n  const isOpen = () => (native ? menu.matches(':popover-open') : menu.classList.contains('is-open'));\n  // Under the button, aligned to its inline-end edge, and inside the viewport (the toolbar scrolls sideways on a phone, so the button\n  // can sit near an edge). On a short viewport the menu is cut to the space below the button and scrolls, so every item stays reachable.\n  const place = () => {\n    const r = btn.getBoundingClientRect();\n    // clientWidth, not 100vw: the viewport width in CSS includes a classic scrollbar, so a menu sized from it can stick out.\n    const room = document.documentElement.clientWidth - 16;\n    menu.style.maxWidth = `${room}px`;\n    menu.style.minWidth = `${Math.min(200, room)}px`;\n    const width = menu.offsetWidth;\n    const rtl = getComputedStyle(btn).direction === 'rtl';\n    const left = Math.max(8, Math.min(rtl ? r.left : r.right - width, document.documentElement.clientWidth - 8 - width));\n    const top = r.bottom + 6;\n    menu.style.top = `${top}px`;\n    menu.style.left = `${left}px`;\n    menu.style.maxHeight = `${Math.max(48, document.documentElement.clientHeight - 8 - top)}px`;\n  };\n  const firstEnabled = () => items.find((el) => el.getAttribute('aria-disabled') !== 'true');\n  const opened = () => {\n    btn.setAttribute('aria-expanded', 'true');\n    place();\n    menu.style.visibility = '';\n    firstEnabled()?.focus();\n  };\n  const closed = (restoreFocus) => {\n    btn.setAttribute('aria-expanded', 'false');\n    if (restoreFocus || menu.contains(document.activeElement)) btn.focus();\n  };\n  const close = (restoreFocus = true) => {\n    if (!isOpen()) return;\n    if (native) menu.hidePopover();\n    else { menu.classList.remove('is-open'); closed(restoreFocus); }\n  };\n\n  if (native) {\n    // Place the box before it is first drawn, so it never flashes in the wrong spot.\n    menu.addEventListener('beforetoggle', (e) => {\n      btn.setAttribute('aria-expanded', String(e.newState === 'open'));\n      if (e.newState === 'open') menu.style.visibility = 'hidden';\n    });\n    menu.addEventListener('toggle', (e) => { if (e.newState === 'open') opened(); else closed(false); });\n  } else {\n    // No popover: the browser must not half-handle the attributes, and the button toggles the class itself.\n    menu.removeAttribute('popover');\n    btn.removeAttribute('popovertarget');\n    btn.addEventListener('click', () => {\n      if (isOpen()) close();\n      else { menu.classList.add('is-open'); opened(); }\n    });\n    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { e.preventDefault(); close(); } });\n    document.addEventListener('pointerdown', (e) => { if (isOpen() && !menu.contains(e.target) && !btn.contains(e.target)) close(false); });\n  }\n  window.addEventListener('resize', () => { if (isOpen()) place(); });\n\n  menu.addEventListener('keydown', (e) => {\n    const at = items.indexOf(document.activeElement);\n    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[e.key];\n    if (to !== undefined) {\n      e.preventDefault();\n      items[(to + items.length) % items.length].focus();\n    } else if (e.key === 'Tab') {\n      close(true); // focus goes back to the button and Tab then moves on from there\n    }\n  });\n\n  menu.addEventListener('click', (e) => {\n    const el = e.target.closest('[data-export]');\n    if (!el || el.getAttribute('aria-disabled') === 'true') return;\n    close();\n    if (el === pdfItem) window.print();\n    else if (el === copyItem) run(copy, text.copied);\n    else run(save, text.saved);\n  });\n})();\n})();\n";
+var FOLD_JS = "// Native details needs no scripting on screen. Open the actual elements during print or export (also for engines without ::details-content).\n(() => {\n  let folds;\n  const open = () => {\n    if (folds) return;\n    folds = [...document.querySelectorAll('.am-fold:not([open])')];\n    folds.forEach((el) => { el.open = true; });\n  };\n  const close = () => {\n    folds?.forEach((el) => { el.open = false; });\n    folds = undefined;\n  };\n  addEventListener('beforeprint', open);\n  addEventListener('afterprint', close);\n  addEventListener('am:present', open);\n  addEventListener('am:restore', close);\n})();\n";
+var FOLD_CSS = ".am-fold { margin-block: 12px; min-width: 0; border: 1.5px solid var(--line-2); border-radius: 10px; background: var(--paper); }\n.am-fold summary { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; cursor: pointer; list-style: none; font: 500 16px/1.4 var(--am-reading-heading, var(--font-sans)); }\n.am-fold summary::-webkit-details-marker { display: none; }\n.am-fold summary::before { content: '\u25B8'; flex: none; color: var(--accent); transition: transform 120ms ease; }\n.am-fold[open] > summary::before { transform: rotate(90deg); }\n.am-fold summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: inherit; }\n.am-fold-where { color: var(--ink-2); margin-inline-start: auto; font-size: 11px; overflow-wrap: anywhere; text-align: end; }\n.am-fold-body { padding: 0 14px 14px; min-width: 0; }\n@supports (interpolate-size: allow-keywords) and selector(details::details-content) {\n  .am-fold { interpolate-size: allow-keywords; }\n  .am-fold::details-content { height: 0; overflow: clip; transition: height 180ms ease, content-visibility 180ms allow-discrete; }\n  .am-fold[open]::details-content { height: auto; }\n}\n@media (prefers-reduced-motion: reduce), print {\n  .am-fold::details-content { transition: none; }\n  .am-fold summary::before { transition: none; }\n}\n@media print {\n  .am-fold::details-content { content-visibility: visible; height: auto; overflow: visible; }\n}\n[data-am-exporting] .am-fold::details-content { transition: none; }\n[data-am-exporting] .am-fold summary::before { transition: none; }\n[data-am-exporting] .am-fold::details-content { content-visibility: visible; height: auto; overflow: visible; }\n";
+var TABS_JS = "// No panels are hidden until a tab group successfully initialises. All panels and their headings are available to print and export.\n(() => {\n  for (const group of document.querySelectorAll('.am-tabs')) {\n    const list = group.querySelector(':scope > .am-tablist');\n    const tabs = [...list.children];\n    const panels = [...group.querySelectorAll(':scope > .am-tab-panel')];\n    const select = (index, focus) => {\n      tabs.forEach((tab, i) => {\n        const selected = i === index;\n        tab.tabIndex = selected ? 0 : -1;\n        tab.setAttribute('aria-selected', String(selected));\n        panels[i].toggleAttribute('data-am-inactive', !selected);\n      });\n      if (focus) tabs[index].focus();\n      // The sheet layout measures its contents; a new tab can have a wider diagram or a taller code sample.\n      window.dispatchEvent(new Event('resize'));\n    };\n    tabs.forEach((tab, index) => {\n      tab.addEventListener('click', () => select(index, false));\n      tab.addEventListener('keydown', (e) => {\n        const rtl = getComputedStyle(list).direction === 'rtl';\n        let next;\n        if (e.key === 'ArrowRight') next = index + (rtl ? -1 : 1);\n        else if (e.key === 'ArrowLeft') next = index + (rtl ? 1 : -1);\n        else if (e.key === 'Home') next = 0;\n        else if (e.key === 'End') next = tabs.length - 1;\n        else return;\n        e.preventDefault();\n        e.stopPropagation();\n        select((next + tabs.length) % tabs.length, true);\n      });\n    });\n    select(0, false);\n    group.classList.add('am-tabs--active');\n  }\n})();\n";
+var TABS_CSS = '.am-tabs { margin-block: 12px; min-width: 0; }\n.am-tablist { display: none; }\n.am-tabs--active > .am-tablist {\n  display: flex; overflow: auto; gap: 2px; padding: 3px 3px 0; border: 1px solid var(--line-2); border-radius: 10px 10px 0 0;\n  background: var(--bg);\n}\n.am-tab {\n  font: 12px/1.5 var(--font-mono); white-space: nowrap; color: var(--ink); background: transparent; cursor: pointer;\n  padding: 7px 11px; border: 0; border-block-end: 2px solid transparent; border-radius: 6px 6px 0 0;\n  transition: background 140ms ease, border-color 140ms ease;\n}\n.am-tab:hover, .am-tab[aria-selected="true"] { background: var(--paper); }\n.am-tab[aria-selected="true"] { border-block-end-color: var(--accent); }\n.am-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }\n.am-tab-panel { min-width: 0; }\n.am-tab-heading { color: var(--ink-2); font: 500 12px/1.5 var(--font-mono); }\n.am-tabs--active > .am-tab-panel { padding: 10px; border: 1px solid var(--line-2); border-block-start: 0; border-radius: 0 0 10px 10px; background: var(--paper); }\n.am-tabs--active > .am-tab-panel > .am-tab-heading, .am-tabs--active > .am-tab-panel[data-am-inactive] { display: none; }\n@keyframes am-tab-reveal { from { opacity: 0; } to { opacity: 1; } }\n@media (prefers-reduced-motion: no-preference) {\n  .am-tabs--active > .am-tab-panel:not([data-am-inactive]) { animation: am-tab-reveal 120ms ease; }\n}\n@media (prefers-reduced-motion: reduce), print {\n  .am-tab { transition: none; }\n}\n@media print {\n  .am-tabs--active > .am-tablist { display: none; }\n  .am-tabs--active > .am-tab-panel, .am-tabs--active > .am-tab-panel[data-am-inactive] {\n    display: block; padding: 0; border: 0; animation: none !important;\n  }\n  .am-tabs--active > .am-tab-panel > .am-tab-heading { display: block; }\n}\n[data-am-exporting] .am-tabs--active > .am-tablist { display: none; }\n[data-am-exporting] .am-tabs--active > .am-tab-panel, [data-am-exporting] .am-tabs--active > .am-tab-panel[data-am-inactive] {\n  display: block; padding: 0; border: 0; animation: none !important;\n}\n[data-am-exporting] .am-tabs--active > .am-tab-panel > .am-tab-heading { display: block; }\n[data-am-exporting] .am-tab { transition: none; }\n';
 var TABLE_JS = "(() => {\n  const NUMBER = /^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?$/i;\n  const FORMATTED_NUMBER = /^[+-]?\\$?(?:(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d*)?|\\.\\d+)%?$/;\n  const INTEGER = /^[+-]?\\d+$/;\n  const ZERO_FRACTION = /^[+-]?\\d+\\.0*$/;\n  const DATE = /^\\d{4}-\\d{2}-\\d{2}(?:[T ]\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?(?:Z|[+-]\\d{2}:?\\d{2})?)?$/;\n  const INTERACTIVE = 'a, button, input, select, textarea, details, audio[controls], video[controls], [contenteditable], [tabindex]';\n  const validDate = (text) => {\n    if (!DATE.test(text)) return false;\n    const [year, month, day] = text.slice(0, 10).split('-').map(Number);\n    const date = new Date(0);\n    date.setUTCHours(0, 0, 0, 0);\n    date.setUTCFullYear(year, month - 1, day);\n    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day && Number.isFinite(Date.parse(text));\n  };\n  const numberValue = (text) => {\n    let normalized = text;\n    if (FORMATTED_NUMBER.test(text)) normalized = text.replace(/[$,%]/g, '');\n    else if (!NUMBER.test(text)) return null;\n    if (INTEGER.test(normalized)) return BigInt(normalized);\n    if (ZERO_FRACTION.test(normalized)) return BigInt(normalized.slice(0, normalized.indexOf('.')));\n    const value = Number(normalized);\n    return Number.isFinite(value) ? value : null;\n  };\n  const typedValue = (text) => {\n    const number = numberValue(text);\n    if (number !== null) return number;\n    return validDate(text) ? Date.parse(text) : null;\n  };\n  const relayout = () => window.dispatchEvent(new Event('resize'));\n\n  for (const table of document.querySelectorAll('table[data-am-table]')) {\n    const options = new Set(table.dataset.amTable.split(/\\s+/));\n    const body = table.tBodies[0];\n    if (!body) continue;\n\n    if (options.has('filter')) {\n      const controls = table.parentElement.previousElementSibling;\n      const input = controls?.classList.contains('am-table-controls') ? controls.querySelector('[data-am-table-filter]') : null;\n      if (input) {\n        controls.hidden = false;\n        input.addEventListener('input', () => {\n          const query = input.value.trim().toLocaleLowerCase();\n          for (const row of body.rows) row.hidden = Boolean(query) && !row.textContent.toLocaleLowerCase().includes(query);\n          relayout();\n        });\n      }\n    }\n\n    if (!options.has('sort')) continue;\n    const headers = [...(table.tHead?.rows[0]?.cells ?? [])];\n    headers.forEach((head, column) => {\n      const button = document.createElement('button');\n      button.type = 'button';\n      button.className = 'am-table-sort';\n      button.setAttribute('aria-label', head.textContent.trim());\n      const moved = [...head.childNodes].filter((child) => !(child.nodeType === 1 && (child.matches(INTERACTIVE) || child.querySelector(INTERACTIVE))));\n      head.insertBefore(button, moved[0] ?? null);\n      button.append(...moved);\n      button.addEventListener('click', () => {\n        const direction = head.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';\n        for (const cell of headers) cell.removeAttribute('aria-sort');\n        head.setAttribute('aria-sort', direction);\n        const rows = [...body.rows];\n        const texts = rows.map((row) => row.cells[column]?.textContent.trim() ?? '');\n        const numeric = texts.every((text) => numberValue(text) !== null);\n        const dates = texts.every(validDate);\n        const byValue = head.getAttribute('align') === 'right' || numeric || dates;\n        const sorted = rows.map((row, index) => ({ row, index, text: texts[index], value: byValue ? typedValue(texts[index]) : null }));\n        sorted.sort((a, b) => {\n          let compared;\n          if (byValue && (a.value !== null || b.value !== null)) {\n            if (a.value === null) compared = 1;\n            else if (b.value === null) compared = -1;\n            else compared = a.value < b.value ? -1 : a.value > b.value ? 1 : 0;\n          }\n          compared ??= a.text.localeCompare(b.text);\n          return compared === 0 ? a.index - b.index : direction === 'ascending' ? compared : -compared;\n        });\n        body.append(...sorted.map(({ row }) => row));\n        relayout();\n      });\n    });\n  }\n})();\n";
 var TABLE_CSS = `.am-table-controls { margin: 0 0 8px; }
 .am-table-filter { display: flex; align-items: center; gap: 8px; font-size: var(--am-fs-small); color: var(--ink-2); }
@@ -771,6 +828,8 @@ var TABLE_CSS = `.am-table-controls { margin: 0 0 8px; }
   .am-table-sort::after { content: none !important; }
 }
 `;
+var REVIEW_CSS = '/* Grid rows keep a note beside the first code row it covers. Notes live outside .am-ln so Copy and am patch still read only code. */\n.am-codeblock[data-am-review] { container: am-review / inline-size; }\n.am-codeblock[data-am-review] > .am-code > code { min-width: 0; }\n.am-review-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 34%); align-items: start; }\n.am-review-row > .am-ln { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }\n.am-review-row[data-review-tone] > .am-ln { border-inline-start: 3px solid var(--am-review-tone); }\n[data-review-tone="blocking"] { --am-review-tone: var(--err); }\n[data-review-tone="nit"] { --am-review-tone: var(--warn); }\n[data-review-tone="nice"] { --am-review-tone: var(--ok); }\n[data-review-tone="question"] { --am-review-tone: var(--accent); }\n.am-review-notes { display: grid; gap: 4px; margin: 0 8px 5px; white-space: normal; text-align: start; }\n.am-review-note { padding: 6px 9px; border: 1px solid var(--line-2); border-inline-start: 3px solid var(--am-review-tone); border-radius: 6px; background: var(--paper); color: var(--ink); font: var(--am-fs-text)/1.4 var(--font-sans); overflow-wrap: anywhere; }\n.am-review-label { display: block; color: var(--am-review-tone); margin-block-end: 2px; font: var(--am-fs-fine)/1.3 var(--font-mono); }\n@container am-review (max-width: 600px) {\n  .am-review-row { display: block; }\n  .am-review-notes { margin-block: 4px 8px; }\n}\n@media (max-width: 700px), print {\n  .am-review-row { display: block; }\n  .am-review-notes { margin-block: 4px 8px; }\n}\n@media print { .am-review-row { break-inside: avoid; } }\n';
+var COMPARE_CSS = "/* Comparison cards are self-contained; all palette colors follow the active page theme. */\n.am-compare { margin-block: 12px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(160px, calc((100% - (var(--am-compare-count) - 1) * 12px) / var(--am-compare-count)))), 1fr)); }\n.am-compare-option { min-width: 0; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); overflow-wrap: anywhere; transition: border-color 140ms ease, background-color 140ms ease; }\n.am-compare-option--preferred { border-color: var(--accent); }\n.am-compare-option h3 { margin: 0 0 5px; font: 500 var(--am-fs-heading)/1.25 var(--head-font, var(--font-sans)); color: var(--ink); }\n.am-compare-recommended, .am-compare-label { display: inline-block; margin: 0 5px 5px 0; padding: 2px 7px; border-radius: 999px; font: var(--am-fs-fine)/1.45 var(--font-mono); }\n.am-compare-recommended { color: var(--accent); background: var(--accent-bg); }\n.am-compare-label { color: var(--ink-2); background: var(--fill); }\n.am-compare-points { list-style: none; margin: 7px 0; padding: 0; }\n.am-compare-points li { display: flex; align-items: baseline; gap: 7px; margin-block: 3px; }\n.am-compare-mark { flex: none; width: 1em; color: var(--ink-2); }\n.am-compare-pro .am-compare-mark { color: var(--ok); }\n.am-compare-con .am-compare-mark { color: var(--err); }\n.am-compare-description > :first-child { margin-block-start: 6px; }\n.am-compare-description > :last-child { margin-block-end: 6px; }\n.am-compare-preview { margin-block-start: 8px; }\n@media (max-width: 700px) { .am-compare { grid-template-columns: minmax(0, 1fr); } }\n@media (prefers-reduced-motion: reduce), print { .am-compare-option { transition: none; } }\n@media print { .am-compare-option { break-inside: avoid; } }\n";
 var DIFF_CSS = "/* Diff block (only on pages that have one): red and green lines, a hunk row, and two gutters, old and new, drawn from data-o / data-n.\n   The hues are fixed and mixed into the theme's own --fill and --ink, so they read as green and red in every theme, light and dark. */\n.am-codeblock--diff { --diff-add: #1f9d4d; --diff-del: #d1344a; }\n.am-code-stat { display: inline-flex; gap: 6px; flex: none; font: var(--am-fs-small)/1.3 var(--font-mono); }\n.am-code-stat-add { color: color-mix(in srgb, var(--diff-add) 75%, var(--ink)); }\n.am-code-stat-del { color: color-mix(in srgb, var(--diff-del) 75%, var(--ink)); }\n.am-code--diff .am-ln { display: flex; padding: 0 14px 0 0; }\n.am-code--diff:not(.am-code--dnum) .am-ln { padding-left: 14px; }\n.am-code--dnum .am-ln::before, .am-code--dnum .am-ln::after {\n  flex: none; box-sizing: content-box; width: 3.5ch; padding: 0 6px; text-align: right; color: var(--ink-3);\n  user-select: none; -webkit-user-select: none;\n}\n.am-code--dnum .am-ln::before { content: attr(data-o); order: -2; }\n.am-code--dnum .am-ln::after { content: attr(data-n); order: -1; margin-right: 10px; }\n.am-ln--add { background: color-mix(in srgb, var(--diff-add) 14%, var(--fill)); }\n.am-ln--del { background: color-mix(in srgb, var(--diff-del) 14%, var(--fill)); }\n.am-ln--add::before, .am-ln--add::after { background: color-mix(in srgb, var(--diff-add) 28%, var(--fill)); }\n.am-ln--del::before, .am-ln--del::after { background: color-mix(in srgb, var(--diff-del) 28%, var(--fill)); }\n.am-code--diff .am-ln--hl { box-shadow: none; }\n.am-code--diff .am-ln--hl::before { box-shadow: inset 3px 0 0 var(--accent); }\n.am-code--diff .am-ln--ctx.am-ln--hl { background: var(--accent-bg); }\n.am-code--diff .am-ln--hunk { display: block; min-height: 0; padding: 1px 14px; font-size: var(--am-fs-fine); color: var(--ink-3); background: color-mix(in srgb, var(--accent) 8%, var(--fill)); }\n.am-code--dnum .am-ln--hunk::before, .am-code--dnum .am-ln--hunk::after { content: none; }\n.am-code--diff .am-ln--meta { display: none; }\n/* Long lines wrap, so a change at the end of a long prose line is on screen. A row with word marks keeps its text in .am-ln-text. */\n.am-code--diff code { min-width: 0; }\n.am-code--diff .am-ln { white-space: pre-wrap; overflow-wrap: anywhere; }\n.am-code--dnum .am-ln::before, .am-code--dnum .am-ln::after { white-space: pre; }\n.am-ln-text { flex: 1 1 auto; min-width: 0; }\n/* Word marks: the words that changed inside a - / + pair. */\n.am-code--diff del, .am-code--diff ins { color: var(--ink); border-radius: 2px; }\n.am-code--diff del {\n  background: color-mix(in srgb, var(--diff-del) 34%, var(--fill));\n  text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--diff-del) 80%, var(--ink));\n}\n.am-code--diff ins { background: color-mix(in srgb, var(--diff-add) 34%, var(--fill)); text-decoration: none; }\n/* Forced colors (high contrast) drop backgrounds, so added words get an underline there. */\n@media (forced-colors: active) { .am-code--diff ins { text-decoration: underline; } }\n";
 var DELTA_CSS = `/* Change markers (only on pages that have one). Only the Changes view (.am-view-changes) draws change styling: colors, strike-through, faded items
    and badges. Before and After look like a plain diagram, and the items that do not exist in the view are hidden.
@@ -894,7 +953,7 @@ var DELTA_CSS = `/* Change markers (only on pages that have one). Only the Chang
 @media print { .am-delta-switch { display: none !important; } }
 `;
 var RTL_CSS = '/* Right-to-left pages (html[dir="rtl"]: Hebrew, Arabic, Persian, Urdu, Yiddish). base.css uses logical properties, so the layout\n   mirrors by itself; this file holds only what logical properties cannot say. A left-to-right page never carries it. */\n\n/* Code, diffs and paths read left to right in every language. Inline code is isolated, so the text around it keeps its order. */\nhtml[dir="rtl"] .am-codeblock, html[dir="rtl"] .am-code, html[dir="rtl"] pre { direction: ltr; text-align: left; }\nhtml[dir="rtl"] :not(pre) > code { direction: ltr; unicode-bidi: isolate; }\n\n/* Small labels use the monospace font. No common monospace font has Hebrew or Arabic letters, so the browser borrows a fixed-width\n   fallback that spaces the letters apart; letter spacing and capitals also break these scripts. Labels use the sans font instead. */\nhtml[dir="rtl"] .am-md th, html[dir="rtl"] .am-kv dt, html[dir="rtl"] .am-head-meta b, html[dir="rtl"] .am-panel-meta,\nhtml[dir="rtl"] .am-annot-meta, html[dir="rtl"] .am-tree-tag, html[dir="rtl"] .am-timeline--v .am-tl-when,\nhtml[dir="rtl"] .am-diagram .am-cluster-label, html[dir="rtl"] .am-delta-bar, html[dir="rtl"] .am-lim-val,\nhtml[dir="rtl"] .am-colophon, html[dir="rtl"] .am-reply textarea {\n  font-family: var(--font-sans); letter-spacing: normal; text-transform: none;\n}\nhtml[dir="rtl"] .am-head h1 { letter-spacing: normal; }\n/* The annotated sentence is set in the sans font too; src/components/annot.js measures the placement of its notes in that font. */\nhtml[dir="rtl"] .am-annot-line { font-family: var(--font-sans); }\n\n/* Diagram text: the drawing is already mirrored (src/components/flow.js, sequence.js); the text inside reads right to left. */\nhtml[dir="rtl"] .am-diagram svg { direction: rtl; }\n\n/* Limits scale: the ticks are placed from the right (src/components/limits.js), so each one centres on its point from that side. */\nhtml[dir="rtl"] .am-lim-ticks span { transform: translateX(50%); }\nhtml[dir="rtl"] .am-lim-ticks span:first-child { transform: none; }\n\n/* The limits value is written in the page language (src/languages/he.js: "420 of 1000 KB" in Hebrew words), so it reads right to left\n   like the label. The label, its note and the value are isolated from each other: "Redis" at the end of a label and "70%" at the\n   start of its note would otherwise run together as one left-to-right piece. */\nhtml[dir="rtl"] .am-lim-head > span, html[dir="rtl"] .am-lim-note, html[dir="rtl"] .am-lim-val { unicode-bidi: isolate; }\n\n/* Horizontal timeline: a date written the Hebrew way (15.11.2026) is wider than a year, and in a narrow panel the dates of\n   neighbouring items ran into each other ("1.12.202615.11.2026"). The date shrinks to fit its column, never above its usual 15px. */\nhtml[dir="rtl"] .am-timeline--h .am-tl-when { font-size: min(var(--am-fs-heading), calc(100cqi / var(--n, 1) / 6.2)); white-space: nowrap; }\n@container (max-width: 560px) {\n  html[dir="rtl"] .am-timeline--h .am-tl-when { font-size: var(--am-fs-heading); }\n}\n\n/* Video player (src/video/render.js): the scenes lay out right to left like a page, and what video.css places with left / right mirrors here.\n   A theme mirrors its own placements with video.rtlCss. The controls row stays left to right, as in common video players: the play\n   button on the left, then the clock, the progress bar with its chapter ticks, the speed and the export button. */\nhtml[dir="rtl"][data-video] .amv-ruler--top span + span, html[dir="rtl"][data-video] .amv-ruler--bottom span + span { border-left: 0; border-right: 1px solid var(--line); }\nhtml[dir="rtl"][data-video] .amv-titleblock { text-align: right; }\n/* The title block labels and the scene header numbers use the monospace font in video.css: sans here, as for the small page labels above. */\nhtml[dir="rtl"][data-video] .amv-titleblock b, html[dir="rtl"][data-video] .amv-scene-meta { font-family: var(--font-sans); letter-spacing: normal; }\nhtml[dir="rtl"][data-video] .amv-titleblock div + div { border-left: 0; border-right: 1px solid var(--line); }\nhtml[dir="rtl"][data-video] .amv-controls { direction: ltr; }\n\n/* Remark mode: a note inside a code block reads in the page direction, not in the left-to-right direction of the code. */\nhtml[dir="rtl"] pre .am-mark-note { direction: rtl; }\n/* A code block reads left to right, so its inline start is its left edge; the mark bar goes to the right like the other marks. */\nhtml[dir="rtl"] pre.am-mark { border-inline-start: 0; padding-inline-start: 0; border-inline-end: 3px solid var(--mark); }\n';
-var CHART_CSS = '/* Charts (src/components/chart.js). Only a page with a chart carries this file, the way only a page with math carries the math styles.\n   Series colors are the diagram tokens --series-1 to --series-6 (docs/reference.md, "Diagram tokens"): a theme that sets one wins, and\n   the fallbacks are the fixed palette below (Tableau 10 style), a set for light and a set for dark. Bars carry their value, the legend names\n   the series and the data table holds the numbers, so a color is never the only way to read a bar. The axis, grid and labels read the usual\n   tokens, so a theme that sets nothing still gets a chart in its own colors. */\nhtml {\n  --am-ch-1: #4e79a7; --am-ch-2: #f28e2b; --am-ch-3: #e15759; --am-ch-4: #76b7b2; --am-ch-5: #59a14f; --am-ch-6: #b07aa1;\n}\nhtml[data-mode="dark"] {\n  --am-ch-1: #7aa6d6; --am-ch-2: #f5a55a; --am-ch-3: #ef7f80; --am-ch-4: #8fd0cb; --am-ch-5: #7cc472; --am-ch-6: #c99bbd;\n}\n@media (prefers-color-scheme: dark) {\n  html[data-mode="auto"] {\n    --am-ch-1: #7aa6d6; --am-ch-2: #f5a55a; --am-ch-3: #ef7f80; --am-ch-4: #8fd0cb; --am-ch-5: #7cc472; --am-ch-6: #c99bbd;\n  }\n}\n\n.am-ch-s1 { fill: var(--series-1, var(--am-ch-1)); }\n.am-ch-s2 { fill: var(--series-2, var(--am-ch-2)); }\n.am-ch-s3 { fill: var(--series-3, var(--am-ch-3)); }\n.am-ch-s4 { fill: var(--series-4, var(--am-ch-4)); }\n.am-ch-s5 { fill: var(--series-5, var(--am-ch-5)); }\n.am-ch-s6 { fill: var(--series-6, var(--am-ch-6)); }\n/* A highlighted row of a single series takes the accent color; in a chart with a highlight the other rows are gray (a line is never gray). */\n.am-ch-hi { fill: var(--accent, #1d5fbf); }\n.am-ch-row.is-dim .am-ch-bar, .am-ch-row.is-dim .am-ch-slice, .am-ch-row.is-dim .am-ch-sw { fill: var(--line-2, #d6dae1); fill: color-mix(in oklch, var(--ink-3, #8b929e) 40%, var(--paper, #ffffff)); }\n\n/* A line: a stroke in the series color, a dot on each point; the dot has an outline in the paper color where lines cross. A pie slice has\n   the same outline, which is the gap between slices. */\n.am-ch-line { fill: none; stroke-width: 2.5; stroke-linecap: round; }\n.am-ch-line.am-ch-s1 { stroke: var(--series-1, var(--am-ch-1)); }\n.am-ch-line.am-ch-s2 { stroke: var(--series-2, var(--am-ch-2)); }\n.am-ch-line.am-ch-s3 { stroke: var(--series-3, var(--am-ch-3)); }\n.am-ch-line.am-ch-s4 { stroke: var(--series-4, var(--am-ch-4)); }\n.am-ch-line.am-ch-s5 { stroke: var(--series-5, var(--am-ch-5)); }\n.am-ch-line.am-ch-s6 { stroke: var(--series-6, var(--am-ch-6)); }\n.am-ch-dot, .am-ch-slice { stroke: var(--paper, #ffffff); stroke-width: 1.5; }\n.am-ch-slice { stroke-width: 2; stroke-linejoin: round; }\n.am-ch-guide { stroke: var(--ink-3, #8b929e); stroke-width: 1; stroke-dasharray: 3 3; }\n\n.am-ch-grid { stroke: var(--line-2, #d6dae1); stroke-width: 1; }\n.am-ch-zero { stroke: var(--ink-3, #8b929e); stroke-width: 1; }\n.am-diagram .am-ch-cat, .am-diagram .am-ch-leg { fill: var(--ink-2, #4b5260); font-size: var(--am-fs-d-chartCat); }\n.am-diagram .am-ch-tick, .am-diagram .am-ch-val { fill: var(--ink-2, #4b5260); font-size: var(--am-fs-d-chartTick); }\n/* The value labels of a highlighted row in a chart with several series take the color of their series, in a heavier weight to read on it. */\n.am-diagram .am-ch-val.am-ch-s1, .am-diagram .am-ch-val.am-ch-s2, .am-diagram .am-ch-val.am-ch-s3, .am-diagram .am-ch-val.am-ch-s4, .am-diagram .am-ch-val.am-ch-s5, .am-diagram .am-ch-val.am-ch-s6 { font-weight: 600; }\n.am-diagram .am-ch-val.am-ch-s1 { fill: var(--series-1, var(--am-ch-1)); }\n.am-diagram .am-ch-val.am-ch-s2 { fill: var(--series-2, var(--am-ch-2)); }\n.am-diagram .am-ch-val.am-ch-s3 { fill: var(--series-3, var(--am-ch-3)); }\n.am-diagram .am-ch-val.am-ch-s4 { fill: var(--series-4, var(--am-ch-4)); }\n.am-diagram .am-ch-val.am-ch-s5 { fill: var(--series-5, var(--am-ch-5)); }\n.am-diagram .am-ch-val.am-ch-s6 { fill: var(--series-6, var(--am-ch-6)); }\n/* A value label may sit over a line or a guide: a halo in the paper color keeps it readable. */\n.am-diagram .am-ch-val { paint-order: stroke; stroke: var(--paper, #ffffff); stroke-width: 3px; stroke-linejoin: round; }\n.am-diagram .am-ch-num { fill: var(--ink-2, #4b5260); font-size: var(--am-fs-d-chartCat); font-variant-numeric: tabular-nums; }\n.am-diagram .am-ch-total { fill: var(--ink, #1a1d23); font-weight: 600; }\n\n/* The data table under the chart: collapsed, for a screen reader and for a reader who wants the numbers. It looks like a Markdown table. */\n.am-ch-data { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line-2); text-align: start; font-size: var(--am-fs-text); }\n.am-ch-data summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; font: var(--am-fs-label)/1.3 var(--font-mono); color: var(--ink-3); letter-spacing: .04em; }\n.am-ch-data summary::-webkit-details-marker { display: none; }\n.am-ch-data summary::before { content: ""; width: 0; height: 0; border-block: 4px solid transparent; border-inline-start: 6px solid currentColor; transition: transform .15s; }\n.am-ch-data[open] summary::before { transform: rotate(90deg); }\n/* The triangle points to the end side, which is the left on a right-to-left page: it turns the other way to point down. */\nhtml[dir="rtl"] .am-ch-data[open] summary::before { transform: rotate(-90deg); }\n@media (prefers-reduced-motion: reduce) { .am-ch-data summary::before { transition: none; } }\n.am-ch-data summary:hover { color: var(--ink); }\n.am-ch-data table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: var(--am-fs-text); }\n.am-ch-data thead th { font: var(--am-fs-label)/1.3 var(--font-mono); color: var(--ink-2); font-weight: 400; padding: 6px 10px; border-bottom: 1px solid var(--line); }\n.am-ch-data thead th::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-inline-end: 6px; }\n.am-ch-data thead th:nth-child(2)::before { background: var(--series-1, var(--am-ch-1)); }\n.am-ch-data thead th:nth-child(3)::before { background: var(--series-2, var(--am-ch-2)); }\n.am-ch-data thead th:nth-child(4)::before { background: var(--series-3, var(--am-ch-3)); }\n.am-ch-data thead th:nth-child(5)::before { background: var(--series-4, var(--am-ch-4)); }\n.am-ch-data thead th:nth-child(6)::before { background: var(--series-5, var(--am-ch-5)); }\n.am-ch-data thead th:nth-child(7)::before { background: var(--series-6, var(--am-ch-6)); }\n.am-ch-data--pie thead th::before { content: none; }\n.am-ch-data th, .am-ch-data td { padding: 7px 10px; font-variant-numeric: tabular-nums; }\n.am-ch-data th[scope="row"] { text-align: start; font-weight: 400; }\n/* Numbers read left to right in every language and line up on their right edge, under the series name. */\n.am-ch-data td, .am-ch-data thead th { text-align: right; }\n.am-ch-data tbody tr:nth-child(even) > * { background: var(--fill); }\n';
+var CHART_CSS = '/* Charts (src/components/chart.js). Only a page with a chart carries this file, the way only a page with math carries the math styles.\n   Series colors are the diagram tokens --series-1 to --series-6 (docs/reference.md, "Diagram tokens"): a theme that sets one wins, and\n   the fallbacks are the fixed palette below (Tableau 10 style), a set for light and a set for dark. Bars carry their value, the legend names\n   the series and the data table holds the numbers, so a color is never the only way to read a bar. The axis, grid and labels read the usual\n   tokens, so a theme that sets nothing still gets a chart in its own colors. */\nhtml {\n  --am-ch-1: #4e79a7; --am-ch-2: #f28e2b; --am-ch-3: #e15759; --am-ch-4: #76b7b2; --am-ch-5: #59a14f; --am-ch-6: #b07aa1;\n}\nhtml[data-mode="dark"] {\n  --am-ch-1: #7aa6d6; --am-ch-2: #f5a55a; --am-ch-3: #ef7f80; --am-ch-4: #8fd0cb; --am-ch-5: #7cc472; --am-ch-6: #c99bbd;\n}\n@media (prefers-color-scheme: dark) {\n  html[data-mode="auto"] {\n    --am-ch-1: #7aa6d6; --am-ch-2: #f5a55a; --am-ch-3: #ef7f80; --am-ch-4: #8fd0cb; --am-ch-5: #7cc472; --am-ch-6: #c99bbd;\n  }\n}\n\n.am-ch-s1 { fill: var(--series-1, var(--am-ch-1)); }\n.am-ch-s2 { fill: var(--series-2, var(--am-ch-2)); }\n.am-ch-s3 { fill: var(--series-3, var(--am-ch-3)); }\n.am-ch-s4 { fill: var(--series-4, var(--am-ch-4)); }\n.am-ch-s5 { fill: var(--series-5, var(--am-ch-5)); }\n.am-ch-s6 { fill: var(--series-6, var(--am-ch-6)); }\n/* A highlighted row of a single series takes the accent color; in a chart with a highlight the other rows are gray (a line is never gray). */\n.am-ch-hi { fill: var(--am-chart-highlight, var(--accent, #1d5fbf)); }\n.am-ch-row.is-dim .am-ch-bar, .am-ch-row.is-dim .am-ch-slice, .am-ch-row.is-dim .am-ch-sw { fill: var(--line-2, #d6dae1); fill: var(--am-chart-dim, color-mix(in oklch, var(--ink-3, #8b929e) 40%, var(--paper, #ffffff))); }\n\n/* A line: a stroke in the series color, a dot on each point; the dot has an outline in the paper color where lines cross. A pie slice has\n   the same outline, which is the gap between slices. */\n.am-ch-line { fill: none; stroke-width: 2.5; stroke-linecap: round; }\n.am-ch-line.am-ch-s1 { stroke: var(--series-1, var(--am-ch-1)); }\n.am-ch-line.am-ch-s2 { stroke: var(--series-2, var(--am-ch-2)); }\n.am-ch-line.am-ch-s3 { stroke: var(--series-3, var(--am-ch-3)); }\n.am-ch-line.am-ch-s4 { stroke: var(--series-4, var(--am-ch-4)); }\n.am-ch-line.am-ch-s5 { stroke: var(--series-5, var(--am-ch-5)); }\n.am-ch-line.am-ch-s6 { stroke: var(--series-6, var(--am-ch-6)); }\n.am-ch-dot, .am-ch-slice { stroke: var(--paper, #ffffff); stroke-width: 1.5; }\n.am-ch-slice { stroke-width: 2; stroke-linejoin: round; }\n.am-ch-guide { stroke: var(--ink-3, #8b929e); stroke-width: 1; stroke-dasharray: 3 3; }\n\n.am-ch-grid { stroke: var(--line-2, #d6dae1); stroke-width: 1; }\n.am-ch-zero { stroke: var(--ink-3, #8b929e); stroke-width: 1; }\n.am-diagram .am-ch-cat, .am-diagram .am-ch-leg { fill: var(--ink-2, #4b5260); font-size: var(--am-fs-d-chartCat); }\n.am-diagram .am-ch-tick, .am-diagram .am-ch-val { fill: var(--ink-2, #4b5260); font-size: var(--am-fs-d-chartTick); }\n/* The value labels of a highlighted row in a chart with several series take the color of their series, in a heavier weight to read on it. */\n.am-diagram .am-ch-val.am-ch-s1, .am-diagram .am-ch-val.am-ch-s2, .am-diagram .am-ch-val.am-ch-s3, .am-diagram .am-ch-val.am-ch-s4, .am-diagram .am-ch-val.am-ch-s5, .am-diagram .am-ch-val.am-ch-s6 { font-weight: 600; }\n.am-diagram .am-ch-val.am-ch-s1 { fill: var(--series-1, var(--am-ch-1)); }\n.am-diagram .am-ch-val.am-ch-s2 { fill: var(--series-2, var(--am-ch-2)); }\n.am-diagram .am-ch-val.am-ch-s3 { fill: var(--series-3, var(--am-ch-3)); }\n.am-diagram .am-ch-val.am-ch-s4 { fill: var(--series-4, var(--am-ch-4)); }\n.am-diagram .am-ch-val.am-ch-s5 { fill: var(--series-5, var(--am-ch-5)); }\n.am-diagram .am-ch-val.am-ch-s6 { fill: var(--series-6, var(--am-ch-6)); }\n/* A value label may sit over a line or a guide: a halo in the paper color keeps it readable. */\n.am-diagram .am-ch-val { paint-order: stroke; stroke: var(--paper, #ffffff); stroke-width: 3px; stroke-linejoin: round; }\n.am-diagram .am-ch-num { fill: var(--ink-2, #4b5260); font-size: var(--am-fs-d-chartCat); font-variant-numeric: tabular-nums; }\n.am-diagram .am-ch-total { fill: var(--ink, #1a1d23); font-weight: 600; }\n\n/* The data table under the chart: collapsed, for a screen reader and for a reader who wants the numbers. It looks like a Markdown table. */\n.am-ch-data { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line-2); text-align: start; font-size: var(--am-fs-text); }\n.am-ch-data summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; font: var(--am-fs-label)/1.3 var(--font-mono); color: var(--ink-3); letter-spacing: .04em; }\n.am-ch-data summary::-webkit-details-marker { display: none; }\n.am-ch-data summary::before { content: ""; width: 0; height: 0; border-block: 4px solid transparent; border-inline-start: 6px solid currentColor; transition: transform .15s; }\n.am-ch-data[open] summary::before { transform: rotate(90deg); }\n/* The triangle points to the end side, which is the left on a right-to-left page: it turns the other way to point down. */\nhtml[dir="rtl"] .am-ch-data[open] summary::before { transform: rotate(-90deg); }\n@media (prefers-reduced-motion: reduce) { .am-ch-data summary::before { transition: none; } }\n.am-ch-data summary:hover { color: var(--ink); }\n.am-ch-data table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: var(--am-fs-text); }\n.am-ch-data thead th { font: var(--am-fs-label)/1.3 var(--font-mono); color: var(--ink-2); font-weight: 400; padding: 6px 10px; border-bottom: 1px solid var(--line); }\n.am-ch-data thead th::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-inline-end: 6px; }\n.am-ch-data thead th:nth-child(2)::before { background: var(--series-1, var(--am-ch-1)); }\n.am-ch-data thead th:nth-child(3)::before { background: var(--series-2, var(--am-ch-2)); }\n.am-ch-data thead th:nth-child(4)::before { background: var(--series-3, var(--am-ch-3)); }\n.am-ch-data thead th:nth-child(5)::before { background: var(--series-4, var(--am-ch-4)); }\n.am-ch-data thead th:nth-child(6)::before { background: var(--series-5, var(--am-ch-5)); }\n.am-ch-data thead th:nth-child(7)::before { background: var(--series-6, var(--am-ch-6)); }\n.am-ch-data--pie thead th::before { content: none; }\n.am-ch-data th, .am-ch-data td { padding: 7px 10px; font-variant-numeric: tabular-nums; }\n.am-ch-data th[scope="row"] { text-align: start; font-weight: 400; }\n/* Numbers read left to right in every language and line up on their right edge, under the series name. */\n.am-ch-data td, .am-ch-data thead th { text-align: right; }\n.am-ch-data tbody tr:nth-child(even) > * { background: var(--fill); }\n';
 var SUBTITLE_CSS = '/* Node subtitles (flow, "Name | subtitle"). Only a page with one carries this file, the way only a page with a chart carries the chart styles.\n   The subtitle reads the usual tokens, so every theme and mode works. */\n.am-diagram .am-node-sub { fill: var(--ink-2, #4b5260); font-size: var(--am-fs-d-edge); font-weight: 400; }\n.am-diagram .am-node--hi .am-node-sub { fill: var(--hi-text, var(--accent, #1d5fbf)); }\n';
 var IMAGE_LIGHTBOX_CSS = "/* Image pages only: click an image to open it at full size. */\n.am-md img, .am-intro img, .am-panel-body img {\n  max-width: 100%; max-height: 70vh; height: auto; cursor: zoom-in;\n}\n.am-md img:focus-visible, .am-intro img:focus-visible, .am-panel-body img:focus-visible {\n  outline: 2px solid var(--accent); outline-offset: 3px;\n}\n\n/* \u2500\u2500 Image Lightbox \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.am-image-lightbox[hidden] { display: none !important; }\n.am-image-lightbox {\n  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;\n  padding: clamp(16px, 4vw, 48px); background: rgba(0, 0, 0, 0.78);\n  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);\n}\n.am-image-lightbox img {\n  display: block; width: auto; max-width: 100%; max-height: calc(100vh - 2 * clamp(16px, 4vw, 48px));\n  max-height: calc(100dvh - 2 * clamp(16px, 4vw, 48px)); height: auto;\n  object-fit: contain; cursor: zoom-out; box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);\n}\n.am-image-lightbox-close {\n  position: absolute; top: 14px; inset-inline-end: 14px; width: 36px; height: 36px; padding: 0;\n  border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 50%; background: rgba(0, 0, 0, 0.35);\n  color: #fff; font: var(--am-fs-heading)/1 var(--font-sans); cursor: pointer;\n}\n.am-image-lightbox-close:hover { background: rgba(0, 0, 0, 0.6); }\n.am-image-lightbox-close:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }\nbody.am-image-lightbox-open { overflow: hidden; }\n@media print { .am-image-lightbox { display: none !important; } }\n";
 var MATH_CSS = `
@@ -1883,7 +1942,9 @@ var zh_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "\u56FE\u8868", data: "\u6570\u636E", value: "\u6570\u503C", share: "\u5360\u6BD4" },
     api: { path: "\u8DEF\u5F84\u53C2\u6570", query: "\u67E5\u8BE2\u53C2\u6570", headers: "\u8BF7\u6C42\u5934", request: "\u8BF7\u6C42", response: "\u54CD\u5E94", field: "\u5B57\u6BB5", type: "\u7C7B\u578B", description: "\u8BF4\u660E", requirement: "\u5FC5\u586B\u6027", required: "\u5FC5\u586B", optional: "\u53EF\u9009" },
-    table: { filter: "\u7B5B\u9009\u8868\u683C" },
+    review: { blocking: "\u963B\u585E", nit: "\u5C0F\u5EFA\u8BAE", nice: "\u4EAE\u70B9", question: "\u95EE\u9898" },
+    recommended: "\u63A8\u8350",
+    table: { filter: "\u7B5B\u9009\u8868\u683C", risk: { low: "\u4F4E", med: "\u4E2D", high: "\u9AD8" } },
     steps: { prev: "\u2190 \u4E0A\u4E00\u6B65", next: "\u4E0B\u4E00\u6B65 \u2192", count: "\u7B2C {n} \u6B65\uFF0C\u5171 {m} \u6B65\uFF1A{item}", hint: "\u70B9\u8282\u70B9\u6216\u884C\u53F7\uFF1B\u2190 \u2192 \u5207\u6362\uFF0CEsc \u53D6\u6D88", hintExplain: "\u70B9\u8282\u70B9\u6216\u8BB2\u89E3\uFF1B\u2190 \u2192 \u5207\u6362\uFF0CEsc \u53D6\u6D88", bar: "\u6B65\u9AA4\u63A7\u5236", idle: "\u5171 {m} \u6B65", node: "\u7B2C {n} \u6B65\uFF1A{item}", list: "\u6B65\u9AA4", line: "\u7B2C {n} \u884C", lines: "\u7B2C {from}-{to} \u884C" },
     explorer: { play: "\u64AD\u653E", stop: "\u505C\u6B62", documentView: "\u6587\u6863\u89C6\u56FE", explorerView: "\u6D4F\u89C8\u89C6\u56FE", related: "\u76F8\u5173\u8282\u70B9", items: "\u6761\u76EE", back: "\u8FD4\u56DE\u5217\u8868", incoming: "\u6D41\u5165", outgoing: "\u6D41\u51FA", twoWay: "\u53CC\u5411", zoomIn: "\u653E\u5927", zoomOut: "\u7F29\u5C0F", fit: "\u9002\u5E94\u7A97\u53E3", collapse: "\u6536\u8D77\u4FA7\u680F", expand: "\u5C55\u5F00\u4FA7\u680F", resize: "\u8C03\u6574\u4FA7\u680F\u5BBD\u5EA6", selected: "\u5DF2\u9009\u4E2D\uFF1A{name}", cleared: "\u5DF2\u53D6\u6D88\u9009\u62E9", open: "\u6253\u5F00", openNamed: "\u6253\u5F00 {title}", breadcrumb: "\u5C42\u7EA7\u8DEF\u5F84", opened: "\u5DF2\u6253\u5F00\u5C42\u7EA7 {id}\uFF1A{title}" }
   },
@@ -1987,7 +2048,9 @@ var zh_Hant_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "\u5716\u8868", data: "\u8CC7\u6599", value: "\u6578\u503C", share: "\u5360\u6BD4" },
     api: { path: "\u8DEF\u5F91\u53C3\u6578", query: "\u67E5\u8A62\u53C3\u6578", headers: "\u8ACB\u6C42\u6A19\u982D", request: "\u8ACB\u6C42", response: "\u56DE\u61C9", field: "\u6B04\u4F4D", type: "\u578B\u5225", description: "\u8AAA\u660E", requirement: "\u5FC5\u586B\u6027", required: "\u5FC5\u586B", optional: "\u9078\u586B" },
-    table: { filter: "\u7BE9\u9078\u8868\u683C" },
+    review: { blocking: "\u963B\u64CB", nit: "\u5C0F\u5EFA\u8B70", nice: "\u4EAE\u9EDE", question: "\u554F\u984C" },
+    recommended: "\u63A8\u85A6",
+    table: { filter: "\u7BE9\u9078\u8868\u683C", risk: { low: "\u4F4E", med: "\u4E2D", high: "\u9AD8" } },
     steps: { prev: "\u2190 \u4E0A\u4E00\u6B65", next: "\u4E0B\u4E00\u6B65 \u2192", count: "\u7B2C {n} \u6B65\uFF0C\u5171 {m} \u6B65\uFF1A{item}", hint: "\u9EDE\u7BC0\u9EDE\u6216\u884C\u865F\uFF1B\u2190 \u2192 \u5207\u63DB\uFF0CEsc \u53D6\u6D88", hintExplain: "\u9EDE\u7BC0\u9EDE\u6216\u8B1B\u89E3\uFF1B\u2190 \u2192 \u5207\u63DB\uFF0CEsc \u53D6\u6D88", bar: "\u6B65\u9A5F\u63A7\u5236", idle: "\u5171 {m} \u6B65", node: "\u7B2C {n} \u6B65\uFF1A{item}", list: "\u6B65\u9A5F", line: "\u7B2C {n} \u884C", lines: "\u7B2C {from}-{to} \u884C" },
     explorer: { play: "\u64AD\u653E", stop: "\u505C\u6B62", documentView: "\u6587\u4EF6\u6AA2\u8996", explorerView: "\u700F\u89BD\u6AA2\u8996", related: "\u76F8\u95DC\u7BC0\u9EDE", items: "\u9805\u76EE", back: "\u8FD4\u56DE\u6E05\u55AE", incoming: "\u6D41\u5165", outgoing: "\u6D41\u51FA", twoWay: "\u96D9\u5411", zoomIn: "\u653E\u5927", zoomOut: "\u7E2E\u5C0F", fit: "\u7B26\u5408\u8996\u7A97", collapse: "\u6536\u5408\u5074\u6B04", expand: "\u5C55\u958B\u5074\u6B04", resize: "\u8ABF\u6574\u5074\u6B04\u5BEC\u5EA6", selected: "\u5DF2\u9078\u53D6\uFF1A{name}", cleared: "\u5DF2\u53D6\u6D88\u9078\u53D6", open: "\u958B\u555F", openNamed: "\u958B\u555F {title}", breadcrumb: "\u5C64\u7D1A\u8DEF\u5F91", opened: "\u5DF2\u958B\u555F\u5C64\u7D1A {id}\uFF1A{title}" }
   },
@@ -2085,7 +2148,9 @@ var en_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "Chart", data: "Data", value: "Value", share: "Share" },
     api: { path: "Path parameters", query: "Query parameters", headers: "Headers", request: "Request", response: "Response", field: "Field", type: "Type", description: "Description", requirement: "Requirement", required: "Required", optional: "Optional" },
-    table: { filter: "Filter table" },
+    review: { blocking: "blocking", nit: "nit", nice: "nice", question: "question" },
+    recommended: "Recommended",
+    table: { filter: "Filter table", risk: { low: "Low", med: "Medium", high: "High" } },
     steps: { prev: "\u2190 Previous", next: "Next \u2192", count: "Step {n} of {m}: {item}", hint: "Click an item or a line number; \u2190 \u2192 to move, Esc to clear", hintExplain: "Click an item or a step; \u2190 \u2192 to move, Esc to clear", bar: "Step controls", idle: "{m} steps", node: "Step {n}: {item}", list: "Steps", line: "Line {n}", lines: "Lines {from}-{to}" },
     explorer: { play: "Play", stop: "Stop", documentView: "Document view", explorerView: "Explorer view", related: "Related nodes", items: "Items", back: "Back to the list", incoming: "incoming", outgoing: "outgoing", twoWay: "two-way", zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit", collapse: "Collapse the sidebar", expand: "Expand the sidebar", resize: "Resize the sidebar", selected: "Selected: {name}", cleared: "Selection cleared", open: "Open", openNamed: "Open {title}", breadcrumb: "Breadcrumb", opened: "Opened level {id}: {title}" }
   },
@@ -2189,7 +2254,9 @@ var ja_default = {
     limits: { value: "{value} / max {limit}", limit: "max {limit}" },
     chart: { name: "\u30B0\u30E9\u30D5", data: "\u30C7\u30FC\u30BF", value: "\u5024", share: "\u5272\u5408" },
     api: { path: "\u30D1\u30B9\u30D1\u30E9\u30E1\u30FC\u30BF\u30FC", query: "\u30AF\u30A8\u30EA\u30D1\u30E9\u30E1\u30FC\u30BF\u30FC", headers: "\u30D8\u30C3\u30C0\u30FC", request: "\u30EA\u30AF\u30A8\u30B9\u30C8", response: "\u30EC\u30B9\u30DD\u30F3\u30B9", field: "\u30D5\u30A3\u30FC\u30EB\u30C9", type: "\u578B", description: "\u8AAC\u660E", requirement: "\u5FC5\u9808\u30FB\u4EFB\u610F", required: "\u5FC5\u9808", optional: "\u4EFB\u610F" },
-    table: { filter: "\u8868\u3092\u7D5E\u308A\u8FBC\u3080" },
+    review: { blocking: "\u4FEE\u6B63\u5FC5\u9808", nit: "\u8EFD\u5FAE", nice: "\u826F\u3044\u70B9", question: "\u8CEA\u554F" },
+    recommended: "\u63A8\u5968",
+    table: { filter: "\u8868\u3092\u7D5E\u308A\u8FBC\u3080", risk: { low: "\u4F4E", med: "\u4E2D", high: "\u9AD8" } },
     steps: { prev: "\u2190 \u524D\u3078", next: "\u6B21\u3078 \u2192", count: "\u30B9\u30C6\u30C3\u30D7 {n} / {m}\uFF1A{item}", hint: "\u9805\u76EE\u304B\u884C\u756A\u53F7\u3092\u30AF\u30EA\u30C3\u30AF\u3002\u2190 \u2192 \u3067\u79FB\u52D5\u3001Esc \u3067\u89E3\u9664", hintExplain: "\u9805\u76EE\u304B\u89E3\u8AAC\u3092\u30AF\u30EA\u30C3\u30AF\u3002\u2190 \u2192 \u3067\u79FB\u52D5\u3001Esc \u3067\u89E3\u9664", bar: "\u30B9\u30C6\u30C3\u30D7\u306E\u64CD\u4F5C", idle: "\u5168 {m} \u30B9\u30C6\u30C3\u30D7", node: "\u30B9\u30C6\u30C3\u30D7 {n}\uFF1A{item}", list: "\u30B9\u30C6\u30C3\u30D7", line: "{n} \u884C\u76EE", lines: "{from}-{to} \u884C\u76EE" },
     explorer: { play: "\u518D\u751F", stop: "\u505C\u6B62", documentView: "\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\u8868\u793A", explorerView: "\u30A8\u30AF\u30B9\u30D7\u30ED\u30FC\u30E9\u30FC\u8868\u793A", related: "\u95A2\u9023\u30CE\u30FC\u30C9", items: "\u9805\u76EE", back: "\u4E00\u89A7\u306B\u623B\u308B", incoming: "\u5165\u529B", outgoing: "\u51FA\u529B", twoWay: "\u53CC\u65B9\u5411", zoomIn: "\u62E1\u5927", zoomOut: "\u7E2E\u5C0F", fit: "\u5168\u4F53\u8868\u793A", collapse: "\u30B5\u30A4\u30C9\u30D0\u30FC\u3092\u9589\u3058\u308B", expand: "\u30B5\u30A4\u30C9\u30D0\u30FC\u3092\u958B\u304F", resize: "\u30B5\u30A4\u30C9\u30D0\u30FC\u306E\u5E45\u3092\u5909\u66F4", selected: "\u9078\u629E\u4E2D: {name}", cleared: "\u9078\u629E\u3092\u89E3\u9664\u3057\u307E\u3057\u305F", open: "\u958B\u304F", openNamed: "{title}\u3092\u958B\u304F", breadcrumb: "\u30D1\u30F3\u304F\u305A\u30EA\u30B9\u30C8", opened: "\u30EC\u30D9\u30EB {id} \u3092\u958B\u304D\u307E\u3057\u305F: {title}" }
   },
@@ -2291,7 +2358,9 @@ var he_default = {
     limits: { value: "{value} \u05DE\u05EA\u05D5\u05DA {limit}", limit: "\u05E2\u05D3 {limit}" },
     chart: { name: "\u05EA\u05E8\u05E9\u05D9\u05DD", data: "\u05E0\u05EA\u05D5\u05E0\u05D9\u05DD", value: "\u05E2\u05E8\u05DA", share: "\u05D7\u05DC\u05E7" },
     api: { path: "\u05E4\u05E8\u05DE\u05D8\u05E8\u05D9\u05DD \u05D1\u05E0\u05EA\u05D9\u05D1", query: "\u05E4\u05E8\u05DE\u05D8\u05E8\u05D9\u05DD \u05D1\u05E9\u05D0\u05D9\u05DC\u05EA\u05D4", headers: "\u05DB\u05D5\u05EA\u05E8\u05D5\u05EA", request: "\u05D1\u05E7\u05E9\u05D4", response: "\u05EA\u05D2\u05D5\u05D1\u05D4", field: "\u05E9\u05D3\u05D4", type: "\u05D8\u05D9\u05E4\u05D5\u05E1", description: "\u05EA\u05D9\u05D0\u05D5\u05E8", requirement: "\u05D3\u05E8\u05D9\u05E9\u05D4", required: "\u05D7\u05D5\u05D1\u05D4", optional: "\u05E8\u05E9\u05D5\u05EA" },
-    table: { filter: "\u05E1\u05D9\u05E0\u05D5\u05DF \u05D4\u05D8\u05D1\u05DC\u05D4" },
+    review: { blocking: "\u05DE\u05E2\u05DB\u05D1", nit: "\u05D4\u05E2\u05E8\u05D4 \u05E7\u05D8\u05E0\u05D4", nice: "\u05E0\u05E7\u05D5\u05D3\u05D4 \u05D8\u05D5\u05D1\u05D4", question: "\u05E9\u05D0\u05DC\u05D4" },
+    recommended: "\u05DE\u05D5\u05DE\u05DC\u05E5",
+    table: { filter: "\u05E1\u05D9\u05E0\u05D5\u05DF \u05D4\u05D8\u05D1\u05DC\u05D4", risk: { low: "\u05E0\u05DE\u05D5\u05DA", med: "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9", high: "\u05D2\u05D1\u05D5\u05D4" } },
     steps: { prev: "\u2192 \u05D4\u05E7\u05D5\u05D3\u05DD", next: "\u05D4\u05D1\u05D0 \u2190", count: "\u05E9\u05DC\u05D1 {n} \u05DE\u05EA\u05D5\u05DA {m}: {item}", hint: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D5 \u05E2\u05DC \u05DE\u05E1\u05E4\u05E8 \u05E9\u05D5\u05E8\u05D4; \u2190 \u2192 \u05DC\u05DE\u05E2\u05D1\u05E8, Esc \u05DC\u05D1\u05D9\u05D8\u05D5\u05DC", hintExplain: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D5 \u05E2\u05DC \u05E9\u05DC\u05D1; \u2190 \u2192 \u05DC\u05DE\u05E2\u05D1\u05E8, Esc \u05DC\u05D1\u05D9\u05D8\u05D5\u05DC", bar: "\u05D1\u05E7\u05E8\u05EA \u05E9\u05DC\u05D1\u05D9\u05DD", idle: "{m} \u05E9\u05DC\u05D1\u05D9\u05DD", node: "\u05E9\u05DC\u05D1 {n}: {item}", list: "\u05E9\u05DC\u05D1\u05D9\u05DD", line: "\u05E9\u05D5\u05E8\u05D4 {n}", lines: "\u05E9\u05D5\u05E8\u05D5\u05EA {from}-{to}" },
     explorer: { play: "\u05D4\u05E4\u05E2\u05DC\u05D4", stop: "\u05E2\u05E6\u05D9\u05E8\u05D4", documentView: "\u05EA\u05E6\u05D5\u05D2\u05EA \u05DE\u05E1\u05DE\u05DA", explorerView: "\u05EA\u05E6\u05D5\u05D2\u05EA \u05E1\u05D9\u05D9\u05E8", related: "\u05E6\u05DE\u05EA\u05D9\u05DD \u05E7\u05E9\u05D5\u05E8\u05D9\u05DD", items: "\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD", back: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05E8\u05E9\u05D9\u05DE\u05D4", incoming: "\u05E0\u05DB\u05E0\u05E1", outgoing: "\u05D9\u05D5\u05E6\u05D0", twoWay: "\u05D3\u05D5-\u05DB\u05D9\u05D5\u05D5\u05E0\u05D9", zoomIn: "\u05D4\u05D2\u05D3\u05DC\u05D4", zoomOut: "\u05D4\u05E7\u05D8\u05E0\u05D4", fit: "\u05D4\u05EA\u05D0\u05DE\u05D4 \u05DC\u05DE\u05E1\u05DA", collapse: "\u05DB\u05D9\u05D5\u05D5\u05E5 \u05E1\u05E8\u05D2\u05DC \u05D4\u05E6\u05D3", expand: "\u05D4\u05E8\u05D7\u05D1\u05EA \u05E1\u05E8\u05D2\u05DC \u05D4\u05E6\u05D3", resize: "\u05E9\u05D9\u05E0\u05D5\u05D9 \u05E8\u05D5\u05D7\u05D1 \u05E1\u05E8\u05D2\u05DC \u05D4\u05E6\u05D3", selected: "\u05E0\u05D1\u05D7\u05E8: {name}", cleared: "\u05D4\u05D1\u05D7\u05D9\u05E8\u05D4 \u05E0\u05D5\u05E7\u05EA\u05D4", open: "\u05E4\u05EA\u05D9\u05D7\u05D4", openNamed: "\u05E4\u05EA\u05D9\u05D7\u05EA {title}", breadcrumb: "\u05E4\u05D9\u05E8\u05D5\u05E8\u05D9 \u05DC\u05D7\u05DD", opened: "\u05E0\u05E4\u05EA\u05D7\u05D4 \u05E8\u05DE\u05D4 {id}: {title}" }
   },
@@ -2405,7 +2474,9 @@ var tr_default = {
     limits: { value: "{value} / en fazla {limit}", limit: "en fazla {limit}" },
     chart: { name: "Grafik", data: "Veri", value: "De\u011Fer", share: "Pay" },
     api: { path: "Yol parametreleri", query: "Sorgu parametreleri", headers: "Ba\u015Fl\u0131klar", request: "\u0130stek", response: "Yan\u0131t", field: "Alan", type: "T\xFCr", description: "A\xE7\u0131klama", requirement: "Gereklilik", required: "Zorunlu", optional: "\u0130ste\u011Fe ba\u011Fl\u0131" },
-    table: { filter: "Tabloyu filtrele" },
+    review: { blocking: "Engelleyici", nit: "K\xFC\xE7\xFCk not", nice: "Olumlu", question: "Soru" },
+    recommended: "\xD6nerilen",
+    table: { filter: "Tabloyu filtrele", risk: { low: "D\xFC\u015F\xFCk", med: "Orta", high: "Y\xFCksek" } },
     steps: { prev: "\u2190 \xD6nceki", next: "Sonraki \u2192", count: "Ad\u0131m {n} / {m}: {item}", hint: "Bir \xF6\u011Feye veya sat\u0131r numaras\u0131na t\u0131klay\u0131n; \u2190 \u2192 ile gezin, Esc ile temizleyin", hintExplain: "Bir \xF6\u011Feye veya ad\u0131ma t\u0131klay\u0131n; \u2190 \u2192 ile gezin, Esc ile temizleyin", bar: "Ad\u0131m denetimleri", idle: "{m} ad\u0131m", node: "Ad\u0131m {n}: {item}", list: "Ad\u0131mlar", line: "Sat\u0131r {n}", lines: "Sat\u0131r {from}-{to}" },
     explorer: { play: "Oynat", stop: "Durdur", documentView: "Belge g\xF6r\xFCn\xFCm\xFC", explorerView: "Gezgin g\xF6r\xFCn\xFCm\xFC", related: "\u0130lgili d\xFC\u011F\xFCmler", items: "\xD6\u011Feler", back: "Listeye d\xF6n", incoming: "gelen", outgoing: "giden", twoWay: "\xE7ift y\xF6nl\xFC", zoomIn: "Yak\u0131nla\u015Ft\u0131r", zoomOut: "Uzakla\u015Ft\u0131r", fit: "S\u0131\u011Fd\u0131r", collapse: "Kenar \xE7ubu\u011Funu daralt", expand: "Kenar \xE7ubu\u011Funu geni\u015Flet", resize: "Kenar \xE7ubu\u011Funu yeniden boyutland\u0131r", selected: "Se\xE7ildi: {name}", cleared: "Se\xE7im temizlendi", open: "A\xE7", openNamed: "A\xE7: {title}", breadcrumb: "Gezinti yolu", opened: "{id} d\xFCzeyi a\xE7\u0131ld\u0131: {title}" },
     export: {
@@ -2655,6 +2726,211 @@ var paper_default = {
 & .am-md table { font-family: var(--font-sans); }`
 };
 
+// src/themes/claude.js
+var claude_default = {
+  "name": "claude",
+  "summary": "Claude artifact style",
+  "scope": [
+    "page"
+  ],
+  "label": {
+    "zh": "Claude",
+    "zh-Hant": "Claude",
+    "en": "Claude",
+    "ja": "Claude",
+    "he": "Claude",
+    "tr": "Claude"
+  },
+  "tokens": {
+    "common": {
+      "--radius": "12px",
+      "--am-reading-heading": "var(--head-font)",
+      "--am-syntax-keyword": "var(--accent)",
+      "--am-syntax-string": "var(--ok)",
+      "--am-syntax-number": "var(--warn)",
+      "--am-syntax-comment": "var(--ink-3)",
+      "--am-syntax-function": "var(--ink)",
+      "--am-syntax-function-weight": "650",
+      "--am-chart-highlight": "var(--am-clay)",
+      "--am-chart-dim": "var(--am-oat)",
+      "--shadow": "none",
+      "--bw": "1.5px",
+      "--font-sans": 'system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif',
+      "--font-mono": 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+      "--head-font": 'ui-serif, Georgia, "Times New Roman", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "Microsoft YaHei", serif',
+      "--node-radius": "10px",
+      "--node-width": "1.5px",
+      "--cluster-fill": "transparent",
+      "--edge-width": "1.5px"
+    },
+    "light": {
+      "--bg": "#FAF9F5",
+      "--am-clay": "#D97757",
+      "--am-oat": "#E3DACC",
+      "--paper": "#FFFFFF",
+      "--ink": "#141413",
+      "--ink-2": "#3D3D3A",
+      "--ink-3": "#6E6D68",
+      "--line": "#D1CFC5",
+      "--line-2": "#E6E3DA",
+      "--fill": "#F0EEE6",
+      "--accent": "#A9522F",
+      "--accent-bg": "#FBF0EA",
+      "--ok": "#5A6E42",
+      "--ok-bg": "#EDF0E6",
+      "--err": "#B04A3F",
+      "--err-bg": "#FAEEEC",
+      "--warn": "#8A5A14",
+      "--warn-bg": "#F3EADB",
+      "--head-bg": "#141413",
+      "--head-fg": "#FAF9F5",
+      "--node-fill": "#FFFFFF",
+      "--node-stroke": "#D1CFC5",
+      "--node-text": "#141413",
+      "--hi-fill": "#FBF0EA",
+      "--hi-stroke": "#D97757",
+      "--hi-text": "#141413",
+      "--edge-color": "#87867F",
+      "--note-fill": "#F3EEE4",
+      "--note-stroke": "#E3DACC",
+      "--cluster-stroke": "#E3DACC",
+      "--series-1": "#C8643F",
+      "--series-2": "#5F7A45",
+      "--series-3": "#6A6862",
+      "--series-4": "#A0772F",
+      "--series-5": "#4F6F86",
+      "--series-6": "#8E5A72"
+    },
+    "dark": {
+      "--bg": "#262624",
+      "--am-clay": "#E8956F",
+      "--am-oat": "#514638",
+      "--paper": "#30302E",
+      "--ink": "#FAF9F5",
+      "--ink-2": "#D9D6CC",
+      "--ink-3": "#A3A198",
+      "--line": "#4A4945",
+      "--line-2": "#3B3A37",
+      "--fill": "#2B2A28",
+      "--accent": "#E8956F",
+      "--accent-bg": "#45322A",
+      "--ok": "#A9BE8C",
+      "--ok-bg": "#2F3527",
+      "--err": "#EC8F84",
+      "--err-bg": "#462B27",
+      "--warn": "#E1B36A",
+      "--warn-bg": "#40341F",
+      "--head-bg": "#FAF9F5",
+      "--head-fg": "#141413",
+      "--node-fill": "#30302E",
+      "--node-stroke": "#5A5954",
+      "--node-text": "#FAF9F5",
+      "--hi-fill": "#45322A",
+      "--hi-stroke": "#E8956F",
+      "--hi-text": "#FAF9F5",
+      "--edge-color": "#A3A198",
+      "--note-fill": "#2B2A28",
+      "--note-stroke": "#4A4945",
+      "--cluster-stroke": "#4A4945",
+      "--series-1": "#E8956F",
+      "--series-2": "#A9BE8C",
+      "--series-3": "#BDBAB0",
+      "--series-4": "#E1B36A",
+      "--series-5": "#8FB3CC",
+      "--series-6": "#D49AB4"
+    }
+  },
+  css: `& body { font-size: var(--am-fs-heading); line-height: 1.6; color: var(--ink-2); }
+& .am-sheet { max-width: 1180px; padding-block-start: 56px; }
+& .am-doc:not([data-ex]) { max-width: 856px; padding-block-start: 56px; }
+& .am-head h1 {
+  color: var(--ink); font-family: var(--head-font); font-weight: 500;
+  font-size: clamp(var(--am-fs-title-compact), calc(4vw * var(--am-scale, 1)), var(--am-fs-title-wide)); letter-spacing: -.01em;
+}
+& .am-head-meta, & .am-eyebrow, & .am-panel-meta {
+  font: var(--am-fs-label)/1.4 var(--font-mono); color: var(--ink-3); letter-spacing: .08em; text-transform: uppercase;
+}
+& .am-intro {
+  max-width: none; padding: 14px 18px; background: var(--paper); border: 1.5px solid var(--line);
+  border-inline-start: 3px solid var(--am-clay); border-radius: 10px;
+}
+& .am-panel-head { background: transparent; color: var(--ink); border-block-end: 1px solid var(--line-2); }
+& .am-panel-head h2 {
+  font-family: var(--head-font); font-weight: 500; color: var(--ink); letter-spacing: -.005em;
+  font-size: var(--am-fs-section); display: block; align-self: center; min-width: 0; overflow-wrap: anywhere;
+}
+& .am-panel-id {
+  background: transparent; color: var(--ink-3); border: 1.5px solid var(--line);
+  border-radius: 999px; font: var(--am-fs-label)/1 var(--font-mono);
+  min-width: 24px; height: 24px; padding-inline: 5px; margin-block: 9px; margin-inline: 14px 0;
+}
+& .am-doc:not([data-ex]) .am-panel {
+  border: 0; border-radius: 0; overflow: visible; background: transparent; box-shadow: none;
+}
+& .am-doc:not([data-ex]) .am-panel-head h2 { padding-inline: 0; }
+& .am-doc:not([data-ex]) .am-panel-id {
+  border: 0; border-radius: 0; min-width: auto; margin-inline: 0 12px; padding-inline: 0;
+}
+& .am-doc:not([data-ex]) .am-panel-body { padding-inline: 0; }
+& .am-doc:not([data-ex]) .am-panel + .am-panel { margin-block-start: 28px; }
+& .am-md .am-table-wrap { background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; }
+& .am-md th {
+  font: 600 var(--am-fs-label)/1.3 var(--font-mono); color: var(--ink-3); background: var(--fill);
+  letter-spacing: .06em; text-transform: uppercase;
+}
+& .am-md td { border-block-end-color: var(--fill); }
+& .am-md tbody tr:last-child td { border-block-end: 0; }
+& .am-md tbody tr:nth-child(even) td { background: transparent; }
+& .am-md tbody tr:hover td { background: var(--bg); }
+& .am-codeblock .am-code { background: var(--paper); }
+& .am-code-head { background: var(--fill); }
+& .am-callout {
+  border: 1px solid var(--am-oat); border-radius: 10px;
+  background: color-mix(in srgb, var(--am-oat) 35%, var(--paper));
+}
+& .am-callout--ok { border-color: var(--ok); background: var(--ok-bg); }
+& .am-callout--warn { border-color: var(--warn); background: var(--warn-bg); }
+& .am-callout--err { border-color: var(--err); background: var(--err-bg); }
+& .am-callout-title::before { content: "\u25C6" / ""; color: var(--am-clay); margin-inline-end: 8px; }
+& .am-callout--ok .am-callout-title::before { color: var(--ok); }
+& .am-callout--warn .am-callout-title::before { color: var(--warn); }
+& .am-callout--err .am-callout-title::before { color: var(--err); }
+& .am-md ul > li:not(:has(input[type="checkbox"])) { position: relative; list-style: none; }
+& .am-md ul > li:not(:has(input[type="checkbox"]))::before {
+  content: ""; position: absolute; inset-inline-start: -1em; inset-block-start: .6em;
+  width: 7px; height: 7px; border-radius: 2px; background: var(--am-clay);
+}
+& .am-md a, & .am-panel a { text-decoration: none; }
+& .am-md a:hover, & .am-panel a:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+@media screen and (min-width: 1250px) {
+  & .am-doc:not([data-ex]) .am-toc { top: 72px; }
+  & .am-doc:not([data-ex]) .am-toc > .am-outline { display: none; }
+  & .am-doc:not([data-ex]) .am-contents {
+    display: block; position: absolute; inset-inline-end: calc(100% + 20px); width: 154px;
+    max-height: calc(100vh - 84px); overflow: auto;
+  }
+  & .am-toc[data-side="end"][data-side-explicit] > .am-contents {
+    inset-inline-end: auto; inset-inline-start: calc(100% + 20px);
+  }
+  & .am-contents p {
+    margin: 0 0 8px; font: var(--am-fs-label)/1.4 var(--font-mono);
+    color: var(--ink-3); letter-spacing: .08em; text-transform: uppercase;
+  }
+  & .am-contents ol { list-style: none; margin: 0; padding: 0; }
+  & .am-contents a {
+    display: block; padding: 5px 8px; border-inline-start: 2px solid var(--line-2);
+    color: var(--ink-2); text-decoration: none; overflow-wrap: anywhere;
+  }
+  & .am-contents a:hover { color: var(--ink); background: var(--fill); }
+  & .am-contents a[aria-current="true"] { color: var(--ink); border-inline-start-color: var(--ink); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  &:not([data-am-exporting]) :is(.am-panel, .am-btn, .am-pick, .am-md tbody td) {
+    transition: border-color .14s ease, background-color .14s ease, box-shadow .14s ease;
+  }
+}`
+};
+
 // src/themes/3b1b.js
 var TITLE_HEAD = '"CMU Serif", "Latin Modern Roman", "Iowan Old Style", "Palatino"';
 var b1b_default = {
@@ -2863,7 +3139,7 @@ function normalizeTheme(name2, data, builtinNames = []) {
   if (!NAME.test(name2)) errors.push(`the name "${name2}" must use lowercase letters, digits and -`);
   if (builtinNames.includes(name2)) errors.push(`"${name2}" is a built-in theme; rename the file`);
   if (!data || typeof data !== "object" || Array.isArray(data)) return { theme: null, errors: [...errors, "the file must hold a JSON object"] };
-  const tokens = data.tokens ?? {};
+  const tokens2 = data.tokens ?? {};
   const group = (where, g) => {
     if (g === void 0) return {};
     if (!g || typeof g !== "object" || Array.isArray(g)) {
@@ -2880,9 +3156,9 @@ function normalizeTheme(name2, data, builtinNames = []) {
     }
     return out;
   };
-  const common = group("tokens.common", tokens.common);
-  const light = group("tokens.light", tokens.light);
-  const dark = group("tokens.dark", tokens.dark);
+  const common = group("tokens.common", tokens2.common);
+  const light = group("tokens.light", tokens2.light);
+  const dark = group("tokens.dark", tokens2.dark);
   for (const [mode, set] of [["light", { ...common, ...light }], ["dark", { ...common, ...dark }]]) {
     const missing = COLOR_TOKENS.filter((k) => set[k] === void 0);
     if (missing.length) errors.push(`${mode} mode is missing ${missing.join(" ")}`);
@@ -2973,7 +3249,7 @@ function externalResources(css) {
   return found;
 }
 function themeLinks(theme) {
-  const groups = (where, tokens) => ["common", "light", "dark"].flatMap((mode) => Object.entries(tokens?.[mode] ?? {}).map(([k, v2]) => ({ where: `${where}.${mode} ${k}`, text: v2 })));
+  const groups = (where, tokens2) => ["common", "light", "dark"].flatMap((mode) => Object.entries(tokens2?.[mode] ?? {}).map(([k, v2]) => ({ where: `${where}.${mode} ${k}`, text: v2 })));
   const sources = [
     { where: "css", text: theme?.css },
     { where: "video.css", text: theme?.video?.css },
@@ -3084,15 +3360,14 @@ function readUserThemes(home, builtinNames) {
 }
 
 // src/themes/registry.js
-var ALL = Object.freeze([blueprint_default, shadcn_default, paper_default, b1b_default]);
+var ALL = Object.freeze([blueprint_default, shadcn_default, paper_default, claude_default, b1b_default]);
 var BUILTIN_NAMES = ALL.map((t) => t.name);
 var themes = (scope) => ALL.filter((t) => t.scope.includes(scope));
 var themeNames = (scope) => themes(scope).map((t) => t.name);
 var getTheme = (name2) => ALL.find((t) => t.name === name2);
 var AUTO = "auto";
-function pickTheme({ scope, template, visuals }) {
-  if (scope === "video") return "blueprint";
-  return template === "doc" || !visuals ? "paper" : "blueprint";
+function pickTheme({ scope }) {
+  return scope === "video" ? "blueprint" : "claude";
 }
 function themeSet(user = [], broken = /* @__PURE__ */ new Map(), folderWarning) {
   const all = [...ALL, ...user];
@@ -3575,19 +3850,19 @@ ${R3}`;
           for (; e; ) {
             let Pe2 = e.split(`
 `, 1)[0], j;
-            if (m = Pe2, this.options.pedantic ? (m = m.replace(this.rules.other.listReplaceNesting, "  "), j = m) : j = m.replace(this.rules.other.leadingSpaceTab, (C) => te(C)), re2.test(m) || q2.test(m) || X2.test(m) || se2.test(m) || L.test(m) || K3.test(m)) break;
+            if (m = Pe2, this.options.pedantic ? (m = m.replace(this.rules.other.listReplaceNesting, "  "), j = m) : j = m.replace(this.rules.other.leadingSpaceTab, (C2) => te(C2)), re2.test(m) || q2.test(m) || X2.test(m) || se2.test(m) || L.test(m) || K3.test(m)) break;
             if (j.search(this.rules.other.nonSpaceChar) >= R3 || !m.trim()) p += `
 ` + j.slice(R3), ce2 = false;
             else {
               if (S2) break;
-              let C = k;
+              let C2 = k;
               if (!this.options.pedantic && !p.includes(`
 `) && !k.includes("	")) {
                 let F;
-                for (; !K3.test(C) && (F = this.rules.other.nestedBlockMarker.exec(C)); ) C = C.slice(F[0].length);
-                if (!C.trim()) break;
+                for (; !K3.test(C2) && (F = this.rules.other.nestedBlockMarker.exec(C2)); ) C2 = C2.slice(F[0].length);
+                if (!C2.trim()) break;
               }
-              if (C.replace(this.rules.other.tabCharGlobal, "    ").search(this.rules.other.nonSpaceChar) >= 4 || re2.test(C) || q2.test(C) || X2.test(C) || K3.test(C)) break;
+              if (C2.replace(this.rules.other.tabCharGlobal, "    ").search(this.rules.other.nonSpaceChar) >= 4 || re2.test(C2) || q2.test(C2) || X2.test(C2) || K3.test(C2)) break;
               if (!this.options.pedantic && !ce2) {
                 let F = k.replace(this.rules.other.nestedContainerMarkers, "");
                 if (this.rules.block.fences.test(F) || this.rules.block.heading.test(F) || this.rules.block.hr.test(F)) break;
@@ -4688,7 +4963,11 @@ var Xn = w.lex;
 // src/themes/type-scale.js
 var SCALE = Object.freeze({ min: 0.8, max: 1.5, step: 0.05 });
 var SIZES = Object.freeze({
+  metric: 42,
   title: 24,
+  "title-compact": 32,
+  "title-wide": 38,
+  section: 22,
   stat: 17,
   lead: 15.5,
   heading: 15,
@@ -4951,8 +5230,8 @@ function cleanTag(tag, note2) {
   if (removed.length) note2(tag.text, `removed ${removed.join(", ")} from <${tag.name}>${removed.some((n) => URL_ATTRS.has(n.toLowerCase())) ? " (unsafe URL)" : ""}`);
   return tag.text.slice(0, head) + attrs;
 }
-function htmlTokens(tokens, out = []) {
-  for (const t of tokens ?? []) {
+function htmlTokens(tokens2, out = []) {
+  for (const t of tokens2 ?? []) {
     if (t.type === "html") out.push(t);
     else htmlTokens(t.tokens, out);
   }
@@ -4976,17 +5255,17 @@ function unpaired(found) {
   open.forEach((o) => hidden.set(o, "unclosed"));
   return hidden;
 }
-function filterRun(tokens, note2) {
-  const found = htmlTokens(tokens).map((token) => ({ token, tag: readTag(token.text) })).filter((item) => item.tag);
+function filterRun(tokens2, note2) {
+  const found = htmlTokens(tokens2).map((token) => ({ token, tag: readTag(token.text) })).filter((item) => item.tag);
   const hidden = unpaired(found);
   for (const item of found) {
     const reason2 = hidden.get(item);
     item.token.text = reason2 ? hide(item.tag, reason2, note2) : cleanTag(item.tag, note2);
   }
 }
-function filterInline(tokens, note2) {
-  filterRun(tokens, note2);
-  return tokens;
+function filterInline(tokens2, note2) {
+  filterRun(tokens2, note2);
+  return tokens2;
 }
 function relexReason(raw) {
   const special = /^ {0,3}(<[?!](?!--)\[?\w*|<!--)/.exec(raw);
@@ -5009,13 +5288,13 @@ var filterHtmlBlock = (text2, note2) => mapTags(text2, (tag) => {
   return reason2 ? hide(tag, reason2, note2) : cleanTag(tag, note2);
 }, note2);
 var tight = (block2) => block2.type === "paragraph" ? { ...block2, type: "text" } : block2;
-function filterBlocks(tokens, ctx) {
-  for (let k = 0; k < tokens.length; k++) {
-    const t = tokens[k];
+function filterBlocks(tokens2, ctx) {
+  for (let k = 0; k < tokens2.length; k++) {
+    const t = tokens2[k];
     const plan = t.type === "html" ? relexReason(t.raw) : null;
     if (plan) {
       const again = relex(t, plan, ctx);
-      tokens.splice(k, 1, ...again);
+      tokens2.splice(k, 1, ...again);
       k += again.length - 1;
     } else if (t.type === "html") {
       t.text = filterHtmlBlock(t.text, ctx.note);
@@ -5032,7 +5311,7 @@ function filterBlocks(tokens, ctx) {
       filterRun(t.tokens, ctx.note);
     }
   }
-  return tokens;
+  return tokens2;
 }
 
 // src/math.js
@@ -5188,21 +5467,123 @@ function coerce(key, value) {
   return value;
 }
 
+// src/report-markup.js
+var REPORT_EXAMPLES = Object.freeze({
+  task: "- [ ] Run the test suite | Devon | Mar 21",
+  tag: "Backend [[Ready|ok]]",
+  risk: "| Change | Risk |\n| --- | --- |\n| Cache | risk:low |"
+});
+var TAG = /^\[\[([^\[\]\n]*)\]\](?![\[(\]])/;
+var TAG_TONES = /* @__PURE__ */ new Set(["ok", "warn", "err", "accent"]);
+var RISK_LEVELS = { low: "Low", med: "Medium", high: "High" };
+var TASK_MARKER = /^\[[ xX]\](?:\s+|$)/;
+function reportTag(enabled, invalid) {
+  return {
+    extensions: [{
+      name: "amReportTag",
+      level: "inline",
+      start(src) {
+        if (enabled()) return src.indexOf("[[");
+      },
+      tokenizer(src) {
+        if (!enabled() || this.lexer.state.inLink) return;
+        const match = TAG.exec(src);
+        if (!match) return;
+        const parts = match[1].split("|").map((s) => s.trim());
+        const [label, tone] = parts;
+        if (!label || parts.length > 2 || parts.length === 2 && !TAG_TONES.has(tone)) {
+          return { type: "amReportTag", raw: match[0], label: match[0], invalid: true };
+        }
+        return { type: "amReportTag", raw: match[0], label, tone };
+      },
+      renderer({ label, tone, invalid: bad }) {
+        if (bad) {
+          invalid(label, "tag", "a tag needs text and can use only ok, warn, err, or accent as a color");
+          return esc(label);
+        }
+        return `<span class="am-tag${tone ? ` am-tag--${tone}` : ""}">${esc(label)}</span>`;
+      }
+    }]
+  };
+}
+function tableWithTags(src) {
+  const match = this.rules.block.table.exec(src);
+  if (!match || !match[0].includes("[[")) return false;
+  const insertions = [];
+  const rewritten = match[0].replace(/(`+)[^\n]*?\1|(?<!\\)\[\[([^\[\]\n]*)\]\](?![\[(\]])/g, (raw, code, tag, start) => {
+    if (code || !tag.includes("|")) return raw;
+    return raw.replace(/(?<!\\)\|/g, (_2, offset) => {
+      insertions.push(start + offset + insertions.length);
+      return "\\|";
+    });
+  });
+  if (!insertions.length) return false;
+  const table = $.prototype.table.call(this, rewritten);
+  if (!table) return false;
+  const additions = insertions.filter((at3) => at3 < table.raw.length).length;
+  table.raw = src.slice(0, table.raw.length - additions);
+  return table;
+}
+function taskFields(text2, options) {
+  if (!text2.includes("|") || text2.includes("\n")) return null;
+  const parts = [""];
+  for (const token of w.lexInline(text2, options)) {
+    const segments = token.type === "text" ? token.raw.split(/(?<!\S)\|(?!\S)/) : [token.raw];
+    parts[parts.length - 1] += segments[0];
+    parts.push(...segments.slice(1));
+  }
+  return parts.length === 1 ? null : parts.map((s) => s.trim());
+}
+function taskItem(item, parser, options, mdInline2, invalid) {
+  if (!item.task) return false;
+  const blocks = [...item.tokens];
+  if (blocks[0]?.type === "checkbox") blocks.shift();
+  const body = blocks[0];
+  if (!body || !["text", "paragraph"].includes(body.type) || !body.tokens) return false;
+  const desc = body.text.replace(TASK_MARKER, "");
+  const fields2 = taskFields(desc, options);
+  if (fields2 && (fields2.length > 3 || fields2.some((f2) => !f2))) {
+    invalid(item.raw.split("\n")[0].trim(), "task", "a task needs an action and up to two non-empty fields for its owner and due date");
+    return false;
+  }
+  const text2 = fields2 ? mdInline2(fields2[0]) : parser.parseInline(body.tokens.filter(({ type }) => type !== "checkbox"));
+  const metadata = fields2 ? `<span class="am-task-meta">${fields2.slice(1).map((value, i) => `<span class="am-task-${i ? "due" : "owner"}">${mdInline2(value)}</span>`).join("")}</span>` : "";
+  return `<li class="am-task"><div class="am-task-row"><input class="am-task-check" type="checkbox" aria-label="${esc(fields2?.[0] ?? desc)}"${item.checked ? " checked" : ""}><span class="am-task-text">${text2}</span>${metadata}</div>${parser.parse(blocks.slice(1))}</li>
+`;
+}
+function riskCell(cell, mdInline2, tableUi2, invalid) {
+  if (cell.header || !cell.text.startsWith("risk:")) return false;
+  const match = cell.text.match(/^risk:(low|med|high)(?:\s+([\s\S]*))?$/);
+  if (!match) {
+    invalid(cell.text, "risk", "a risk cell must start with risk:low, risk:med, or risk:high");
+    return false;
+  }
+  const [, level, detail] = match;
+  const label = esc(tableUi2?.risk?.[level] ?? RISK_LEVELS[level]);
+  const align = cell.align ? ` align="${cell.align}"` : "";
+  return `<td${align}><span class="am-risk am-risk--${level}"><span class="am-risk-dot" aria-hidden="true"></span><span>${label}</span></span>${detail ? ` ${mdInline2(detail)}` : ""}</td>
+`;
+}
+
 // src/markdown.js
 var sink = null;
 var note = (at3, message) => sink?.push({ at: at3, message });
 var mathOn = true;
-function collectHtmlNotes(render, { math: math2 = true } = {}) {
+var reportsOn = true;
+function collectHtmlNotes(render, { math: math2 = true, reports = true } = {}) {
   const outer = sink;
   const outerMath = mathOn;
+  const outerReports = reportsOn;
   const notes = [];
   sink = notes;
   mathOn = math2;
+  reportsOn = reports;
   try {
     return { result: render(), notes };
   } finally {
     sink = outer;
     mathOn = outerMath;
+    reportsOn = outerReports;
   }
 }
 var marked = new ne({ gfm: true });
@@ -5210,15 +5591,15 @@ var inline = new ne({ gfm: true });
 var TABLE_ATTR = /^\{table\s+([^{}]*)\}$/;
 var tableUi;
 var tableInteractive = true;
-function tableOptions(tokens) {
-  for (let k = 0; k < tokens.length; k++) {
-    const token = tokens[k];
+function tableOptions(tokens2) {
+  for (let k = 0; k < tokens2.length; k++) {
+    const token = tokens2[k];
     if (token.type === "table") {
       const row = token.rows.at(-1);
       const rowOption = row?.[0]?.text.trim().match(TABLE_ATTR);
       const rowMatch = rowOption && row.length > 1 && row.slice(1).every((cell) => !cell.text.trim()) && rowOption;
-      const nextIndex = tokens.findIndex((candidate, index) => index > k && candidate.type !== "space");
-      const next = tokens[nextIndex];
+      const nextIndex = tokens2.findIndex((candidate, index) => index > k && candidate.type !== "space");
+      const next = tokens2[nextIndex];
       const paragraphMatch = next?.type === "paragraph" && next.text.trim().match(TABLE_ATTR);
       const match = rowMatch || paragraphMatch;
       if (match) {
@@ -5226,7 +5607,7 @@ function tableOptions(tokens) {
         if (["sort", "filter"].some((flag) => options[flag] === true)) {
           token.amTable = options;
           if (rowMatch) token.rows.pop();
-          else tokens.splice(nextIndex, 1);
+          else tokens2.splice(nextIndex, 1);
         } else {
           note(match[0], "unrecognized table option; use {table sort}, {table filter}, or {table sort filter}");
         }
@@ -5239,10 +5620,10 @@ function tableOptions(tokens) {
       tableOptions(token.tokens);
     }
   }
-  return tokens;
+  return tokens2;
 }
-var blockPass = (tokens) => filterBlocks(tableOptions(tokens), { lex: (source) => tableOptions(marked.lexer(source)), note });
-var inlinePass = (tokens) => filterInline(tokens, note);
+var blockPass = (tokens2) => filterBlocks(tableOptions(tokens2), { lex: (source) => tableOptions(marked.lexer(source)), note });
+var inlinePass = (tokens2) => filterInline(tokens2, note);
 marked.use({ hooks: { processAllTokens: blockPass } });
 inline.use({ hooks: { processAllTokens: inlinePass } });
 marked.use({ extensions: [{
@@ -5260,6 +5641,23 @@ marked.use({ extensions: [{
 var math = mathExtension({ enabled: () => mathOn, note: (at3, message) => sink?.push({ at: at3, message, math: true }) });
 marked.use(math);
 inline.use(math);
+var reportIssue = (at3, syntax, message) => sink?.push({ at: at3, message, syntax, example: REPORT_EXAMPLES[syntax] });
+var tags = reportTag(() => reportsOn, reportIssue);
+marked.use(tags);
+inline.use(tags);
+marked.use({
+  tokenizer: { table(src) {
+    return reportsOn ? tableWithTags.call(this, src) : false;
+  } },
+  renderer: {
+    listitem(item) {
+      return reportsOn ? taskItem(item, this.parser, inline.defaults, mdInline, reportIssue) : false;
+    },
+    tablecell(cell) {
+      return reportsOn ? riskCell(cell, mdInline, tableUi, reportIssue) : false;
+    }
+  }
+});
 var STATUS = {
   ok: { cls: "ok", icon: "\u2713" },
   no: { cls: "no", icon: "\u2717" },
@@ -5298,26 +5696,50 @@ function md(text2, { ui, interactive = true } = {}) {
   }
 }
 function codeSpans(text2, { inline: inlineField = false } = {}) {
-  const source = wrapSpacedImages(String(text2 ?? ""));
   const spans = [];
+  scanTokens(text2, inlineField, (token, offset, lineAt) => {
+    if (token.type === "codespan") spans.push({ text: token.text, line: lineAt(offset) });
+  });
+  return spans;
+}
+function reportSyntaxLocations(text2) {
+  const locations = /* @__PURE__ */ new Map();
+  const add2 = (kind2, raw, line) => {
+    const key = `${kind2}: ${raw}`;
+    if (locations.has(key)) locations.get(key).push(line);
+    else locations.set(key, [line]);
+  };
+  scanTokens(text2, false, (token, offset, lineAt) => {
+    if (token.type === "amReportTag" && token.invalid) add2("tag", token.raw, lineAt(offset));
+    if (token.type === "list_item" && token.task) add2("task", token.raw.split("\n")[0].trim(), lineAt(offset));
+  }, (cell, line) => {
+    if (!cell.header && cell.text.startsWith("risk:")) add2("risk", cell.text, line);
+  });
+  return locations;
+}
+function scanTokens(text2, inlineField, onToken, onCell) {
+  const source = wrapSpacedImages(String(text2 ?? ""));
   const lineAt = (index) => source.slice(0, index).split("\n").length - 1;
   const find = (raw, from, to) => {
     const places = (raw.includes("|") ? [raw, raw.replaceAll("|", "\\|")] : [raw]).map((written) => ({ at: source.indexOf(written, from), length: written.length })).filter(({ at: at3, length }) => at3 >= 0 && at3 + length <= to);
     return places.sort((a, b2) => a.at - b2.at)[0] ?? null;
   };
-  const walk2 = (tokens, from, to) => {
+  const walk2 = (tokens2, from, to) => {
     let cursor = from;
-    for (const token of Array.isArray(tokens) ? tokens : []) {
+    for (const token of Array.isArray(tokens2) ? tokens2 : []) {
       const found = token.raw ? find(token.raw, cursor, to) : null;
       const start = found ? found.at : cursor;
       const end = found ? found.at + found.length : to;
       let inner = start;
-      if (token.type === "codespan") spans.push({ text: token.text, line: lineAt(start) });
-      else if (token.type !== "image") {
+      onToken(token, start, lineAt);
+      if (token.type !== "image" && token.type !== "codespan") {
         inner = walk2(token.tokens, inner, end);
         inner = walk2(token.items, inner, end);
         for (const row of [token.header, ...token.rows ?? []]) {
-          for (const cell of Array.isArray(row) ? row : []) inner = walk2(cell.tokens, inner, end);
+          for (const cell of Array.isArray(row) ? row : []) {
+            if (onCell) onCell(cell, lineAt(find(cell.text, inner, end)?.at ?? inner));
+            inner = walk2(cell.tokens, inner, end);
+          }
         }
       }
       cursor = found ? end : Math.max(cursor, inner);
@@ -5331,7 +5753,6 @@ function codeSpans(text2, { inline: inlineField = false } = {}) {
   } finally {
     sink = outer;
   }
-  return spans;
 }
 function mdInline(text2) {
   return inline.parseInline(wrapSpacedImages(String(text2 ?? "")));
@@ -5611,8 +6032,8 @@ function isolateLtrRuns(html) {
   const flush = () => {
     if (!run2.length) return;
     const text2 = run2.filter((t) => !t.startsWith("<")).join("");
-    const tags = run2.filter((t) => t.startsWith("<") && !t.startsWith("<!--"));
-    const balanced = tags.filter((t) => !t.startsWith("</")).length === tags.filter((t) => t.startsWith("</")).length;
+    const tags2 = run2.filter((t) => t.startsWith("<") && !t.startsWith("<!--"));
+    const balanced = tags2.filter((t) => !t.startsWith("</")).length === tags2.filter((t) => t.startsWith("</")).length;
     const first = run2.findIndex((t) => t.trim());
     const last = run2.length - 1 - [...run2].reverse().findIndex((t) => t.trim());
     if (balanced && isLtrOnly(text2) && NEUTRAL.test(decode2(text2).trim())) {
@@ -7452,8 +7873,8 @@ function te2(e, n, t, r, o) {
   Wt2(h, c);
   let g = {}, m = false;
   for (let v2 = 0; v2 < h.length; v2++) for (let x = v2 + 1; x < h.length; x++) if (!(!h[v2] || !h[x] || !((y2 = h[v2]) != null && y2.barycenter) || !((b2 = h[x]) != null && b2.barycenter)) && ((p = h[v2]) == null ? void 0 : p.barycenter) === h[x].barycenter) {
-    let G2 = (w2 = (E2 = h[v2]) == null ? void 0 : E2.vs[0]) != null ? w2 : "", N2 = (_2 = (k = h[x]) == null ? void 0 : k.vs[0]) != null ? _2 : "", C = e.node(G2), B = e.node(N2);
-    if (C.dummy === "edge" && B.dummy === "edge" && ((O = C.edgeObj) == null ? void 0 : O.v) === ((j = B.edgeObj) == null ? void 0 : j.v) && ((R3 = C.edgeObj) == null ? void 0 : R3.w) === ((I2 = B.edgeObj) == null ? void 0 : I2.w)) if (C.edgeLabel.reversed) {
+    let G2 = (w2 = (E2 = h[v2]) == null ? void 0 : E2.vs[0]) != null ? w2 : "", N2 = (_2 = (k = h[x]) == null ? void 0 : k.vs[0]) != null ? _2 : "", C2 = e.node(G2), B = e.node(N2);
+    if (C2.dummy === "edge" && B.dummy === "edge" && ((O = C2.edgeObj) == null ? void 0 : O.v) === ((j = B.edgeObj) == null ? void 0 : j.v) && ((R3 = C2.edgeObj) == null ? void 0 : R3.w) === ((I2 = B.edgeObj) == null ? void 0 : I2.w)) if (C2.edgeLabel.reversed) {
       g[N2] = h[v2], h.splice(v2, 1), v2--;
       break;
     } else g[G2] || (g[G2] = h[x], h.splice(x, 1), x--);
@@ -7838,16 +8259,16 @@ function In(e, n, t) {
       w2.forEach((G2) => {
         let N2 = { ...e.node(G2) };
         E2.setNode(G2, N2);
-        let C = e.parent(G2);
-        C && C !== b2 && w2.includes(C) && E2.setParent(G2, C);
+        let C2 = e.parent(G2);
+        C2 && C2 !== b2 && w2.includes(C2) && E2.setParent(G2, C2);
       });
       let k = /* @__PURE__ */ new Set();
       e.edges().forEach((G2) => {
-        let N2 = _n(e, G2.v, b2), C = _n(e, G2.w, b2);
-        if (N2 === G2.v && C === G2.w) E2.setEdge(G2, { ...e.edge(G2) });
-        else if (N2 && C && N2 !== C) {
-          let B = `${N2}\0${C}`;
-          k.has(B) || (k.add(B), E2.setEdge(N2, C, { ...e.edge(G2) }));
+        let N2 = _n(e, G2.v, b2), C2 = _n(e, G2.w, b2);
+        if (N2 === G2.v && C2 === G2.w) E2.setEdge(G2, { ...e.edge(G2) });
+        else if (N2 && C2 && N2 !== C2) {
+          let B = `${N2}\0${C2}`;
+          k.has(B) || (k.add(B), E2.setEdge(N2, C2, { ...e.edge(G2) }));
         }
       }), In(E2, n, t);
       let _2 = Rn(E2);
@@ -7913,14 +8334,14 @@ function In(e, n, t) {
   }), i.forEach(({ clusterId: b2, subgraph: p, bounds: E2, removedNodes: w2, removedEdges: k }) => {
     var v2, x;
     let _2 = e.node(b2), O = (v2 = _2 == null ? void 0 : _2.x) != null ? v2 : 0, j = (x = _2 == null ? void 0 : _2.y) != null ? x : 0, R3 = (E2.minX + E2.maxX) / 2, I2 = (E2.minY + E2.maxY) / 2;
-    w2.forEach(({ id: G2, node: N2, parent: C }) => {
-      e.setNode(G2, N2), C !== void 0 && e.setParent(G2, C);
+    w2.forEach(({ id: G2, node: N2, parent: C2 }) => {
+      e.setNode(G2, N2), C2 !== void 0 && e.setParent(G2, C2);
     }), k.forEach(({ edge: G2, label: N2 }) => {
       e.setEdge(G2, N2);
     }), p.nodes().forEach((G2) => {
       if (G2 === b2) return;
-      let N2 = p.node(G2), C = e.node(G2);
-      C && N2 && typeof N2.x == "number" && typeof N2.y == "number" && (C.x = O + (N2.x - R3), C.y = j + (N2.y - I2));
+      let N2 = p.node(G2), C2 = e.node(G2);
+      C2 && N2 && typeof N2.x == "number" && typeof N2.y == "number" && (C2.x = O + (N2.x - R3), C2.y = j + (N2.y - I2));
     }), On(e, p, O - R3, j - I2), delete _2._dagreClusterSubgraph;
   }), r.forEach((b2) => {
     var w2, k;
@@ -7931,8 +8352,8 @@ function In(e, n, t) {
         if (v2 === b2) return;
         let x = _2.node(v2), G2 = e.node(v2);
         if (G2 && x && typeof x.x == "number" && typeof x.y == "number") {
-          let N2 = x.x - R3, C = x.y - I2;
-          G2.x = O + N2, G2.y = j + C;
+          let N2 = x.x - R3, C2 = x.y - I2;
+          G2.x = O + N2, G2.y = j + C2;
         }
       }), On(e, _2, O - R3, j - I2), delete p._dagreClusterSubgraph;
     }
@@ -9171,12 +9592,12 @@ function settleField(field, mark, entity, n) {
   return state ? { ...field, state } : field;
 }
 function parseField(line, n) {
-  const tokens = line.split(/\s+/);
-  const name2 = tokens.shift();
-  const arrow = tokens.indexOf("->");
-  const head = arrow === -1 ? tokens : tokens.slice(0, arrow);
-  const ref = arrow === -1 ? null : tokens[arrow + 1];
-  if (arrow !== -1 && (ref === void 0 || arrow + 2 !== tokens.length)) {
+  const tokens2 = line.split(/\s+/);
+  const name2 = tokens2.shift();
+  const arrow = tokens2.indexOf("->");
+  const head = arrow === -1 ? tokens2 : tokens2.slice(0, arrow);
+  const ref = arrow === -1 ? null : tokens2[arrow + 1];
+  if (arrow !== -1 && (ref === void 0 || arrow + 2 !== tokens2.length)) {
     throw new ComponentError(`"${line}": write the entity a field points at as "-> Entity", after the key marker`, n);
   }
   if (ref !== null && head.at(-1) !== "FK") {
@@ -10318,8 +10739,247 @@ Ship: The warehouse sends the parcel.
   }
 };
 
+// src/components/stats.js
+var MAX_CARDS = 6;
+var TONES = /* @__PURE__ */ new Set(["ok", "warn", "err"]);
+var stats_default = {
+  name: "stats",
+  summary: "Compact metric cards with optional changes and emphasis",
+  syntax: "```stats\n[*]value | label [| note [{ok}|{warn}|{err}]]\n```\nWrite 1\u20136 cards, one per line. Start a value with * to highlight its card. Notes beginning with + or \u2191 are positive; -, \u2212 or \u2193 are negative. A trailing tone overrides that color.",
+  example: "```stats\n14 | PRs merged | +3 this week\n*255ms | Latency | Stable {warn}\n```",
+  render(text2, { args = "" } = {}) {
+    const errors = [];
+    const fail = (message, line) => errors.push(new ComponentError(message, line));
+    if (args.trim()) fail("stats does not take options on the opening fence", 0);
+    const lines = contentLines(text2);
+    if (!lines.length) fail("stats needs at least one value | label line", 0);
+    if (lines.length > MAX_CARDS) fail("stats accepts up to six cards", lines[MAX_CARDS].line);
+    const cards = [];
+    for (const { text: row, line } of lines) {
+      const highlighted = row.startsWith("*");
+      const cells = fields(highlighted ? row.slice(1) : row);
+      const [value, label, rawNote = ""] = cells;
+      let note2 = rawNote;
+      if (cells.length < 2 || cells.length > 3 || !value || !label || cells.length === 3 && !note2) {
+        fail("stats needs a value and a label, with an optional non-empty note separated by |", line);
+        continue;
+      }
+      const suffix = note2.match(/\s*\{([^{}]+)\}$/);
+      const tone = suffix?.[1] ?? (/^[+↑]/u.test(note2) ? "ok" : /^[-−↓]/u.test(note2) ? "err" : "");
+      if (suffix) {
+        note2 = note2.slice(0, -suffix[0].length).trim();
+        if (!TONES.has(tone) || !note2) {
+          fail("stats note color must be {ok}, {warn}, or {err}, after a non-empty note", line);
+          continue;
+        }
+      }
+      cards.push({ value, label, note: note2, tone, highlighted });
+    }
+    if (errors.length === 1) throw errors[0];
+    if (errors.length) throw Object.assign(errors[0], { errors: [...errors] });
+    return `<dl class="am-stats">${cards.map(({ value, label, note: note2, tone, highlighted }) => `<div class="am-stat${highlighted ? " am-stat--highlight" : ""}"><dt class="am-stat-label">${mdInline(label)}</dt><dd class="am-stat-value">${esc(value)}</dd>${note2 ? `<dd class="am-stat-note${tone ? ` am-stat-note--${tone}` : ""}">${mdInline(note2)}</dd>` : ""}</div>`).join("")}</dl>`;
+  }
+};
+
+// src/components/compare.js
+var PREVIEW = /^(\s+):::([^\s:]+)(?:\s+(.*))?$/;
+var POINT = /^([+~-])\s+(.+)$/;
+var EMPTY_POINT = /^[+~-]$/;
+var PREF = /^\*\s*/;
+var SENTENCE = /[.!?。！？](?:["'”’）)])?$/u;
+function readCompare(text2) {
+  const lines = String(text2).split("\n");
+  const options = [];
+  let current;
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.startsWith("//")) continue;
+    const fail = (message) => {
+      throw new ComponentError(`compare: ${message}`, i + 1);
+    };
+    const open = raw.match(PREVIEW);
+    if (open) {
+      if (!current) fail("put a preview under an option");
+      if (current.preview) fail("one preview per option");
+      const close = previewEnd(lines, i);
+      if (close === -1) fail("the preview block is not closed");
+      const indent = open[1].length;
+      const content = lines.slice(i + 1, close).map((line) => line.slice(Math.min(indent, line.match(/^\s*/)[0].length)));
+      current.preview = { lang: open[2].toLowerCase(), args: (open[3] ?? "").trim(), text: content.join("\n"), line: i + 1 };
+      i = close;
+      continue;
+    }
+    if (trimmed.startsWith(":::")) fail("indent a preview under its option and close it with a matching :::");
+    const point = trimmed.match(POINT);
+    if (point || EMPTY_POINT.test(trimmed)) {
+      if (!current) fail("write an option title before its points");
+      if (!point) fail("write text after the point marker");
+      current.parts.push({ kind: point[1], text: point[2] });
+      continue;
+    }
+    const preferred = PREF.test(trimmed);
+    const description = !preferred && (/^\s/.test(raw) || !trimmed.includes("|") && SENTENCE.test(trimmed));
+    if (description) {
+      if (!current) fail("start with an option title");
+      current.parts.push({ kind: "description", text: trimmed });
+      continue;
+    }
+    const [title, tag, ...rest] = fields(trimmed.replace(PREF, ""));
+    if (!title || tag === "" || rest.length) fail("write a title, optionally followed by | and one non-empty tag");
+    current = { title, tag, preferred, line: i + 1, parts: [], preview: null };
+    options.push(current);
+  }
+  if (options.length < 2 || options.length > 4) {
+    throw new ComponentError(`compare: write 2 to 4 options, not ${options.length}`, options[4]?.line ?? options[0]?.line ?? 1);
+  }
+  return options;
+}
+var POINTS = { "+": ["pro", "\u2713"], "-": ["con", "\u2717"], "~": ["neutral", "\u2022"] };
+function partsHtml(parts) {
+  const chunks = [];
+  for (const part of parts) {
+    const kind2 = part.kind === "description" ? "description" : "points";
+    if (chunks.at(-1)?.kind !== kind2) chunks.push({ kind: kind2, items: [] });
+    chunks.at(-1).items.push(part);
+  }
+  return chunks.map(({ kind: kind2, items }) => {
+    if (kind2 === "description") return `<div class="am-compare-description">${md(items.map((item) => item.text).join("\n"), { interactive: false })}</div>`;
+    const list2 = items.map((item) => {
+      const [className, icon] = POINTS[item.kind];
+      return `<li class="am-compare-${className}"><span class="am-compare-mark" aria-hidden="true">${icon}</span><span>${mdInline(item.text)}</span></li>`;
+    });
+    return `<ul class="am-compare-points">${list2.join("")}</ul>`;
+  }).join("");
+}
+var compare_default = {
+  name: "compare",
+  summary: "Side-by-side options with a recommendation",
+  pageOnly: true,
+  scalesOwnSvg: true,
+  syntax: `\`\`\`compare
+Inline debounce
+Small diff, but timers can leak.
++ No new hook
+- Clear the timer yourself
+* Debounce hook | Reusable
++ Shared between views
+~ One more import
+  :::flow
+  Type -> Wait -> Search
+  :::
+\`\`\`
+- Write 2 to 4 options. Each option starts with an unindented title. Optionally add | tag and mark a recommendation with *.
+- Write +, -, or ~ and a space for a pro, con, or neutral point. Indent description lines if they could look like titles; unindented sentences ending in punctuation also work.
+- An option can have one indented :::language or :::component preview, closed with ::: at the same indent.`,
+  example: "```compare\nInline debounce\n+ No new hook\n* Debounce hook | Reusable\n+ Shared between views\n```",
+  render(text2, { ui = {}, line = 0, render }) {
+    const options = readCompare(text2);
+    const cards = options.map((option) => {
+      const { title, tag, preferred, parts, preview: preview2 } = option;
+      const badge = preferred ? `<span class="am-compare-recommended">${esc(ui.recommended ?? "Recommended")}</span>` : "";
+      const label = tag ? `<span class="am-compare-label">${mdInline(tag)}</span>` : "";
+      let detail = "";
+      if (preview2 && render) {
+        detail = `<div class="am-compare-preview">${render([{ ...preview2, type: "fence", line: line + preview2.line }])}</div>`;
+      }
+      return `<article class="am-compare-option${preferred ? " am-compare-option--preferred" : ""}"><header><h3>${mdInline(title)}</h3>${badge}${label}</header>${partsHtml(parts)}${detail}</article>`;
+    });
+    return `<div class="am-compare" style="--am-compare-count: ${options.length}">${cards.join("")}</div>`;
+  }
+};
+
+// src/components/review.js
+var TONES2 = ["blocking", "nit", "nice", "question"];
+var BY_PRIORITY = ["blocking", "question", "nit", "nice"];
+var ENTRY = /^(\d+)(?:-(\d+))?\s+([A-Za-z]+):\s*(.*)$/;
+var REVIEW_MOVED = "review: put it immediately after the code or diff block in the same panel";
+function readReview(text2, report) {
+  const lines = contentLines(text2);
+  if (!lines.length) report("review: write at least one note");
+  return lines.flatMap(({ text: row, line }) => {
+    const match = row.match(ENTRY);
+    if (!match) {
+      report("review: write line or start-end, then severity: note", line);
+      return [];
+    }
+    const [, a, b2 = a, tone, text3] = match;
+    const from = Number(a);
+    const to = Number(b2);
+    if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 1 || to < from) {
+      report("review: use positive line numbers in ascending order", line);
+    } else if (!TONES2.includes(tone)) {
+      report(`review: unknown severity "${tone}"; use ${TONES2.join(", ")}`, line);
+    } else if (!text3.trim()) {
+      report("review: write a note after the colon", line);
+    } else {
+      return [{ from, to, tone, text: text3, line }];
+    }
+    return [];
+  });
+}
+var lineName = ({ from, to }) => from === to ? String(from) : `${from}-${to}`;
+function reviewRows(notes, numbers, { report, labels: labels2, counts, dir }) {
+  const seen = /* @__PURE__ */ new Map();
+  for (const n of numbers) seen.set(n, (seen.get(n) ?? 0) + 1);
+  const byLine = /* @__PURE__ */ new Map();
+  const atStart = /* @__PURE__ */ new Map();
+  for (const note2 of notes) {
+    let missing = note2.to - note2.from >= numbers.length;
+    let ambiguous = false;
+    for (let n = note2.from; !missing && n <= note2.to; n++) {
+      missing = !seen.has(n);
+      ambiguous ||= seen.get(n) > 1;
+    }
+    if (missing || ambiguous) {
+      report(`review: line(s) ${lineName(note2)} ${missing ? "not all numbered in the code or on the new side of the diff" : "are ambiguous in this diff"}`, note2.line);
+      continue;
+    }
+    for (let n = note2.from; n <= note2.to; n++) {
+      const row = byLine.get(n) ?? /* @__PURE__ */ new Set();
+      row.add(note2.tone);
+      byLine.set(n, row);
+    }
+    const first = atStart.get(note2.from) ?? [];
+    first.push(note2);
+    atStart.set(note2.from, first);
+    if (counts) counts[note2.tone] = (counts[note2.tone] ?? 0) + 1;
+  }
+  return (row, n) => {
+    const tone = BY_PRIORITY.find((t) => byLine.get(n)?.has(t));
+    const notes2 = (atStart.get(n) ?? []).map((note2) => `<span class="am-review-note" data-review-tone="${note2.tone}" role="note"><span class="am-review-label">${esc(labels2[note2.tone] ?? note2.tone)} <bdi>${lineName(note2)}</bdi></span>${esc(note2.text)}</span>`).join("");
+    return `<span class="am-review-row"${tone ? ` data-review-tone="${tone}"` : ""}>${row}${notes2 ? `<span class="am-review-notes" dir="${dir ?? "ltr"}">${notes2}</span>` : ""}</span>`;
+  };
+}
+function reviewSummary(counts, labels2 = {}) {
+  return TONES2.filter((tone) => counts[tone]).map((tone) => `${counts[tone]} ${labels2[tone] ?? tone}`).join(" \xB7 ");
+}
+var EXAMPLE = "```review\n12 blocking: Re-check the session after refreshing\n13-14 nit: Name the time unit\n```";
+var SPECIMEN = `\`\`\`js start=12
+refresh(session);
+const ttl = 60;
+return cache(session, ttl);
+\`\`\`
+${EXAMPLE}`;
+var review_default = {
+  name: "review",
+  summary: "Attach code-review notes to displayed lines",
+  pageOnly: true,
+  panelOnly: true,
+  syntax: `- Put review immediately after a code or diff block in the same panel.
+- One note per line: line or first-last, then blocking:, nit:, nice:, or question: and the note.
+- Use file lines for src=, start= for pasted snippets (default 1), and new-file lines for a diff with @@ headers or start=.
+- A range must include only lines shown in the snippet; notes appear beside their first line, or underneath it in a narrow layout.`,
+  example: EXAMPLE,
+  specimen: SPECIMEN,
+  // A correctly placed block is attached to its code before rendering. An orphan cannot target any other block.
+  render() {
+    throw new ComponentError(REVIEW_MOVED);
+  }
+};
+
 // src/components/index.js
-var ALL2 = [callout_default, kv_default, timeline_default, annot_default, tree_default, limits_default, chart_default, sequence_default, flow_default, state_default, er_default, class_default, api_default, ask_default, steps_default];
+var ALL2 = [callout_default, kv_default, timeline_default, annot_default, tree_default, limits_default, chart_default, sequence_default, flow_default, state_default, er_default, class_default, api_default, ask_default, steps_default, stats_default, compare_default, review_default];
 var COMPONENTS = new Map(ALL2.map((c) => [c.name, c]));
 var RAW_LANGS = /* @__PURE__ */ new Set(["html", "svg"]);
 
@@ -10412,7 +11072,7 @@ function frontmatterLine(source, key) {
   const found = lines.slice(1, end === -1 ? 1 : end).map((l3, i) => stripLineComment(l3).trim().match(FRONT_ENTRY)?.[1] === key ? i + 2 : 0).filter(Boolean);
   return found.at(-1) ?? 0;
 }
-var KNOWN_KEYS = /* @__PURE__ */ new Set([...Object.keys(DEFAULT_META), "subtitle", "lang", "file"]);
+var KNOWN_KEYS = /* @__PURE__ */ new Set([...Object.keys(DEFAULT_META), "subtitle", "lang", "file", "eyebrow"]);
 var HEX_COLOR = /^#(?=[0-9]*[a-f])(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 function parseFrontmatter(lines, base, allowed, notes) {
   if (lines[0]?.trim() !== "---") return { meta: { ...base }, bodyStart: 0 };
@@ -10567,7 +11227,7 @@ function fenceClose2(lines, openIdx, mark) {
 function findColonClose(lines, openIdx, marker, name2) {
   const stack = [marker.length];
   for (let j = openIdx + 1; j < lines.length; j++) {
-    if (name2 === "ask") {
+    if (name2 === "ask" || name2 === "compare") {
       const end = previewEnd(lines, j);
       if (end !== -1) {
         j = end;
@@ -10707,22 +11367,24 @@ function panelHtml(panel, { cols = 3, grid = true, hints = {}, attrs: extra = ""
   const hinted = Math.floor(Number(hints.span));
   const data = grid && hinted >= 1 ? ` data-span="${Math.min(hinted, cols)}"` : "";
   const cls = `${span > 1 ? " am-span-wide" : ""}${attrs.bare ? " am-panel--bare" : ""}`;
-  const meta = attrs.meta ? `<span class="am-panel-meta">${esc(attrs.meta)}</span>` : "";
+  const metaText = [attrs.meta, panel.reviewMeta].filter(Boolean).join(" \xB7 ");
+  const meta = metaText ? `<span class="am-panel-meta">${esc(metaText)}</span>` : "";
   const head = attrs.bare ? "" : `<header class="am-panel-head"><span class="am-panel-id">${esc(panel.id)}</span><h2>${esc(panel.title)}</h2>${meta}</header>
 `;
   return `<section class="am-panel${cls}" id="panel-${esc(panel.id)}"${style}${data}${extra}>
 ${head}<div class="am-panel-body">${panel.html}</div>
 </section>`;
 }
-var RESERVED = /* @__PURE__ */ new Set(["template", "theme", "style", "mode", "cols", "title", "subtitle", "lang", "outline", "file"]);
+var RESERVED = /* @__PURE__ */ new Set(["template", "theme", "style", "mode", "cols", "title", "subtitle", "lang", "outline", "file", "eyebrow"]);
 function headHtml(meta, introHtml, language = {}) {
   const extras = Object.entries(meta).filter(([k, v2]) => !RESERVED.has(k) && v2 !== "");
   const names2 = language.metaKeys ?? {};
   const value = (v2) => language.dir === "rtl" ? `<bdi${hasRtl(v2) ? ' dir="rtl"' : ""}>${esc(v2)}</bdi>` : esc(v2);
   const metaRow = extras.length ? `<div class="am-head-meta">${extras.map(([k, v2]) => `<span><b>${esc(names2[k.toLowerCase()] ?? k)}</b>${value(v2)}</span>`).join("")}</div>` : "";
+  const eyebrow = meta.eyebrow ? `<p class="am-eyebrow">${value(meta.eyebrow)}</p>` : "";
   const sub = meta.subtitle ? `<p class="am-sub">${esc(meta.subtitle)}</p>` : "";
   const intro = introHtml ? `<div class="am-intro am-md">${introHtml}</div>` : "";
-  return `<header class="am-head"><h1>${esc(meta.title || "Untitled")}</h1>${sub}${metaRow}${intro}</header>`;
+  return `<header class="am-head">${eyebrow}<h1>${esc(meta.title || "Untitled")}</h1>${sub}${metaRow}${intro}</header>`;
 }
 
 // src/templates/sheet.js
@@ -10778,17 +11440,17 @@ ${placed.map((p, i) => panelHtml(p, { cols, hints: { span: panels[i].attrs.span 
 }
 
 // src/templates/doc.js
-function outlineRail(panels, where, label) {
+function outlineRail(panels, where, label, explicit) {
   const name2 = esc(label);
   const ticks = panels.map((p) => `<i class="am-tick" data-id="${esc(p.id)}" data-title="${esc(p.id)} \xB7 ${esc(p.title)}"></i>`).join("");
   const links = panels.map((p) => `<li><a href="#panel-${esc(p.id)}">${esc(p.id)} \xB7 ${esc(p.title)}</a></li>`).join("");
-  return `<nav class="am-toc" aria-label="${name2}" data-side="${where}" data-flow="in"><details class="am-outline"><summary aria-label="${name2}"><span class="am-ticks" aria-hidden="true">${ticks}</span></summary><ol class="am-outline-list">${links}</ol></details></nav>
+  return `<nav class="am-toc" aria-label="${name2}" data-side="${where}" data-flow="in"${explicit ? " data-side-explicit" : ""}><details class="am-outline"><summary aria-label="${name2}"><span class="am-ticks" aria-hidden="true">${ticks}</span></summary><ol class="am-outline-list">${links}</ol></details><div class="am-contents"><p>${name2}</p><ol>${links}</ol></div></nav>
 `;
 }
-function doc({ meta, introHtml, panels, ui, language }, { main: main2 = "am-doc", mainAttrs = "", lead = "", panelAttrs = () => "" } = {}) {
+function doc({ meta, introHtml, panels, ui, language, explicitOutline }, { main: main2 = "am-doc", mainAttrs = "", lead = "", panelAttrs = () => "" } = {}) {
   const withToc = panels.length >= 3;
   const where = meta.outline === "left" ? "start" : "end";
-  const toc = withToc ? outlineRail(panels, where, ui?.toc ?? "Contents") : "";
+  const toc = withToc ? outlineRail(panels, where, ui?.toc ?? "Contents", explicitOutline) : "";
   return `<main class="${main2}"${mainAttrs}>
 ${headHtml(meta, introHtml, language)}
 <div class="am-doc-layout${withToc ? ` am-doc-layout--rail-${where}` : ""}">
@@ -10838,11 +11500,11 @@ var videoSel = (t) => `html[data-video][data-theme="${t.name}"]`;
 var scoped = (css, sel) => css.replace(/&/g, sel);
 var languageFontCss = () => fontLanguages().map((l3) => block(langSelector(l3, "html", "[data-theme][data-mode]"), { "--font-sans": l3.fonts.sans }));
 var ownLanguageFont = (t) => fontLanguages().map((l3) => block(langSelector(l3, "html", `[data-theme="${t.name}"][data-mode]`), { "--font-sans": t.tokens.common["--font-sans"] }));
-function pageCss(list2 = themes("page"), { diff = false, delta = false, rtl = false, math: math2 = false, chart = false, subtitle = false, steps: steps2 = false, explorer: explorer2 = false, image = false, table = false, update: update2 = false, closeAfter = false, fonts = true, scale = 1 } = {}) {
+function pageCss(list2 = themes("page"), { compare = false, review = false, diff = false, delta = false, rtl = false, math: math2 = false, chart = false, subtitle = false, steps: steps2 = false, explorer: explorer2 = false, image = false, table = false, update: update2 = false, closeAfter = false, fonts = true, scale = 1 } = {}) {
   const decorations = list2.filter((t) => t.css).map((t) => scoped(t.css, pageSel(t)));
   const fontFaces = fonts ? [...new Set(list2.map((t) => t.font).filter((f2) => f2 && FONT_CSS[f2]))].map((f2) => FONT_CSS[f2]) : [];
   const ownFonts = list2.filter((t) => t.ownFont).flatMap(ownLanguageFont);
-  return [list2.map((t) => tokenCss(pageSel(t), t.tokens, t.mode)).join("\n\n"), ...languageFontCss(), ...ownFonts, typeScaleCss(), ...scale === 1 ? [] : [`html { --am-scale: ${scale}; }`], BASE_CSS, ...math2 ? [MATH_CSS] : [], ...chart ? [CHART_CSS] : [], ...subtitle ? [SUBTITLE_CSS] : [], ...table ? [TABLE_CSS] : [], ...diff ? [DIFF_CSS] : [], ...delta ? [DELTA_CSS] : [], ...steps2 ? [STEPS_CSS] : [], ...explorer2 ? [EXPLORER_CSS] : [], ...image ? [IMAGE_LIGHTBOX_CSS] : [], ...update2 ? [UPDATE_CSS] : [], ...closeAfter ? [CLOSE_AFTER_CSS] : [], ...rtl ? [RTL_CSS] : [], ...fontFaces, ...decorations].join("\n\n");
+  return [list2.map((t) => tokenCss(pageSel(t), t.tokens, t.mode)).join("\n\n"), ...languageFontCss(), ...ownFonts, typeScaleCss(), ...scale === 1 ? [] : [`html { --am-scale: ${scale}; }`], BASE_CSS, ...math2 ? [MATH_CSS] : [], ...chart ? [CHART_CSS] : [], ...subtitle ? [SUBTITLE_CSS] : [], ...table ? [TABLE_CSS] : [], ...review ? [REVIEW_CSS] : [], ...compare ? [COMPARE_CSS] : [], ...diff ? [DIFF_CSS] : [], ...delta ? [DELTA_CSS] : [], ...steps2 ? [STEPS_CSS] : [], ...explorer2 ? [EXPLORER_CSS] : [], ...image ? [IMAGE_LIGHTBOX_CSS] : [], ...update2 ? [UPDATE_CSS] : [], ...closeAfter ? [CLOSE_AFTER_CSS] : [], ...rtl ? [RTL_CSS] : [], ...fontFaces, ...decorations].join("\n\n");
 }
 function videoCss(list2 = themes("video"), { diff = false, delta = false, rtl = false, chart = false, subtitle = false } = {}) {
   const parts = list2.filter((t) => t.video).flatMap((t) => [
@@ -11229,6 +11891,62 @@ import { fileURLToPath } from "node:url";
 import { readFileSync as readFileSync2, realpathSync, statSync } from "node:fs";
 import { basename as basename2, extname, isAbsolute, relative, resolve, sep } from "node:path";
 
+// src/code-syntax.js
+var keywords = (words3) => new Set(words3.split(" "));
+var JS = keywords("as async await break case catch class const continue default delete do else enum export extends false finally for from function if implements import in instanceof interface let new null of private protected public readonly return static super switch this throw true try type typeof undefined var void while yield");
+var PY = keywords("and as assert async await break case class continue def del elif else except False finally for from global if import in is lambda match None nonlocal not or pass raise return True try while with yield");
+var SHELL = keywords("case do done elif else esac export fi for function if in local readonly return set then until while");
+var C = keywords("auto bool break case char class const continue default do double else enum extern false float for if inline int long new nullptr private public return short signed static struct switch true typedef unsigned void volatile while");
+var SQL = keywords("and as asc by case create cross delete desc distinct drop else end false from group having inner insert into is join left limit not null offset on or order outer right select set table then true union update values when where with");
+var profiles = [
+  [/^(?:[cm]?js|jsx|tsx?|javascript|typescript|json|jsonc)$/i, JS, "//", true],
+  [/^(?:py|python)$/i, PY, "#", false],
+  [/^(?:sh|bash|shell|zsh)$/i, SHELL, "#", false],
+  [/^(?:c|cpp|c\+\+|h|hpp|java)$/i, C, "//", true],
+  [/^sql$/i, SQL, "--", true, true]
+];
+var tokens = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|0[xX][\da-fA-F]+|(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?|[$\p{L}_][$\p{L}\p{N}_]*/gu;
+var marked2 = (raw, kind2) => `<i data-am-syntax="${kind2}">${esc(raw)}</i>`;
+function colorCode(lines, lang) {
+  const profile = profiles.find(([name2]) => name2.test(lang));
+  if (!profile) return lines.map(esc);
+  const [, words3, marker, blockComments, foldCase] = profile;
+  const chunks = new RegExp(`${blockComments ? "/\\*|" : ""}${marker}.*|${tokens.source}`, "gu");
+  let comment = false;
+  return lines.map((line) => {
+    let html = "";
+    let at3 = 0;
+    while (at3 < line.length) {
+      if (comment) {
+        const end = line.indexOf("*/", at3);
+        const to = end < 0 ? line.length : end + 2;
+        html += marked2(line.slice(at3, to), "comment");
+        at3 = to;
+        comment = end < 0;
+        continue;
+      }
+      chunks.lastIndex = at3;
+      const m = chunks.exec(line);
+      if (!m) break;
+      html += esc(line.slice(at3, m.index));
+      at3 = m.index + m[0].length;
+      const raw = m[0];
+      if (raw === "/*") {
+        const end = line.indexOf("*/", at3);
+        at3 = end < 0 ? line.length : end + 2;
+        comment = end < 0;
+        html += marked2(line.slice(m.index, at3), "comment");
+      } else if (raw.startsWith(marker)) {
+        html += marked2(raw, "comment");
+      } else {
+        const kind2 = /^["'`]/.test(raw) ? "string" : /^(?:\d|\.\d)/.test(raw) ? "number" : words3.has(foldCase ? raw.toLowerCase() : raw) ? "keyword" : /^[$\p{L}_]/u.test(raw) && /^\s*\(/.test(line.slice(at3)) ? "function" : "";
+        html += kind2 ? marked2(raw, kind2) : esc(raw);
+      }
+    }
+    return html + esc(line.slice(at3));
+  });
+}
+
 // src/word-diff.js
 var CJK = "\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}";
 var JOINED = "(?:[\\p{M}\\u{1F3FB}-\\u{1F3FF}\\u{E0020}-\\u{E007F}]|\\u200D\\S)*";
@@ -11372,7 +12090,7 @@ var MAX_LINE_TOKEN_PAIRS = 25e4;
 var MAX_BLOCK_TOKEN_PAIRS = 5e7;
 function wordPairs(rows) {
   const lines = rows.filter((r) => !(r.kind === "meta" && r.text.startsWith("\\")));
-  const tokens = new Map(lines.filter((r) => r.kind === "del" || r.kind === "add").map((r) => [r, tokensOf(r.text.slice(1))]));
+  const tokens2 = new Map(lines.filter((r) => r.kind === "del" || r.kind === "add").map((r) => [r, tokensOf(r.text.slice(1))]));
   const segmentsByRow = /* @__PURE__ */ new Map();
   let tokenPairsLeft = MAX_BLOCK_TOKEN_PAIRS;
   lines.forEach((row, i) => {
@@ -11381,10 +12099,10 @@ function wordPairs(rows) {
     const adds = runOf(lines, i + dels.length, "add");
     for (const del of dels) {
       for (const add2 of adds) {
-        const tokenPairs = tokens.get(del).length * tokens.get(add2).length;
+        const tokenPairs = tokens2.get(del).length * tokens2.get(add2).length;
         if (segmentsByRow.has(add2) || tokenPairs > MAX_LINE_TOKEN_PAIRS || tokenPairs > tokenPairsLeft) continue;
         tokenPairsLeft -= tokenPairs;
-        const words3 = wordDiff(tokens.get(del), tokens.get(add2));
+        const words3 = wordDiff(tokens2.get(del), tokens2.get(add2));
         if (!words3) continue;
         segmentsByRow.set(del, words3.del).set(add2, words3.ins);
         break;
@@ -11393,15 +12111,16 @@ function wordPairs(rows) {
   });
   return segmentsByRow;
 }
-function diffRowsHtml({ rows, numbered }, hl) {
+function diffRowsHtml({ rows, numbered }, hl, wrapRow) {
   const segmentsByRow = wordPairs(rows);
   return rows.map((r) => {
-    const marked2 = r.n !== void 0 && hl.has(r.n) ? " am-ln--hl" : "";
+    const marked3 = r.n !== void 0 && hl.has(r.n) ? " am-ln--hl" : "";
     const nums = numbered ? `${r.o === void 0 ? "" : ` data-o="${r.o}"`}${r.n === void 0 ? "" : ` data-n="${r.n}"`}` : "";
     const segments = segmentsByRow.get(r);
     const tag = r.kind === "del" ? "del" : "ins";
     const words3 = segments?.some((s) => s.changed) ? segments.map((s) => s.changed ? `<${tag}>${esc(s.text)}</${tag}>` : esc(s.text)).join("") : null;
-    return `<span class="am-ln am-ln--${r.kind}${marked2}"${nums}>${words3 === null ? esc(r.text) : `<span class="am-ln-text">${esc(r.text[0])}${words3}</span>`}</span>`;
+    const row = `<span class="am-ln am-ln--${r.kind}${marked3}"${nums}>${words3 === null ? esc(r.text) : `<span class="am-ln-text">${esc(r.text[0])}${words3}</span>`}</span>`;
+    return wrapRow ? wrapRow(row, r.n) : row;
   }).join("");
 }
 
@@ -11502,10 +12221,10 @@ var LINE_SPAN = /<span class="am-ln[^"]*"[^>]*>([\s\S]*?)<\/span>/g;
 function readEmbeddedCode(html) {
   return new Map([...String(html).matchAll(EMBEDDED_BLOCK)].map(([, src, lines = "", inner]) => [
     `${unescapeHtml(src)}#${lines}`,
-    [...inner.matchAll(LINE_SPAN)].map((m) => unescapeHtml(m[1]))
+    [...inner.matchAll(LINE_SPAN)].map((m) => unescapeHtml(m[1].replace(/<i data-am-syntax="(?:comment|string|number|keyword|function)">([\s\S]*?)<\/i>/g, "$1")))
   ]));
 }
-function renderCode({ lang, args, text: text2, linked = false }, { baseDir = process.cwd(), known = /* @__PURE__ */ new Map(), ui = {}, copy = true } = {}) {
+function renderCode({ lang, args, text: text2, linked = false }, { baseDir = process.cwd(), known = /* @__PURE__ */ new Map(), ui = {}, copy = true, syntax = false, decorate: decorate2 } = {}) {
   const isDiff = lang === "diff";
   const opts = parseCodeArgs(args, isDiff);
   if (isDiff && opts.src) throw new CodeError("a diff block takes the diff you paste; src= is not supported for it yet, so paste the diff into the block", 0, DIFF_EXAMPLE);
@@ -11530,25 +12249,28 @@ function renderCode({ lang, args, text: text2, linked = false }, { baseDir = pro
   if (SECRET_TEXT.test(slice)) throw new CodeError(`${opts.src ? `"${opts.src}"` : "the block"} looks like it holds a key or a token; it is not embedded. Quote other lines or write a sketch`);
   const copyButton = copy ? `<button class="am-code-copy" type="button" data-am="copy-code" data-done="${esc(ui.done ?? "Copied \u2713")}" data-failed="${esc(ui.failed ?? "Copy failed")}">${esc(ui.copyCode ?? "Copy")}</button>` : "";
   const long = body.length > LONG_CODE_LINES ? [{ rule: "code-length", message: `the block has ${body.length} lines; readers skim past long code. Pick the 10 to ${LONG_CODE_LINES} lines that make the point` }] : [];
-  if (isDiff) return renderDiff(text2, opts, { copyButton, long });
+  if (isDiff) return renderDiff(text2, opts, { copyButton, long, decorate: decorate2 });
   const last = first + body.length - 1;
   const hl = opts.hl ? parseHighlight(opts.hl) : /* @__PURE__ */ new Set();
   const outside = [...hl].find((n) => n < first || n > last);
   if (outside !== void 0) throw new CodeError(`hl=${opts.hl}: line ${outside} is not in the block (lines ${first}-${last})`);
   const shownLang = lang || (opts.src ? extname(opts.src).slice(1).toLowerCase() : "");
-  const numbered = Boolean(opts.src || opts.start || linked);
+  const numbered = Boolean(opts.src || opts.start || linked || decorate2);
+  const wrapRow = decorate2?.(body.map((_2, i) => first + i));
   const where = opts.src ? `${opts.src}${range ? `:${range.from === range.to ? range.from : `${range.from}-${range.to}`}` : ""}` : "";
   const title = opts.title ?? where;
-  const lines = body.map((l3, i) => {
+  const formatted = syntax ? colorCode(body, shownLang) : body.map(esc);
+  const lines = formatted.map((l3, i) => {
     const n = first + i;
-    return `<span class="am-ln${hl.has(n) ? " am-ln--hl" : ""}"${numbered ? ` data-n="${n}"` : ""}>${esc(l3)}</span>`;
+    const row = `<span class="am-ln${hl.has(n) ? " am-ln--hl" : ""}"${numbered ? ` data-n="${n}"` : ""}>${l3}</span>`;
+    return wrapRow ? wrapRow(row, n) : row;
   }).join("");
   const source = opts.src ? ` data-am-src="${esc(opts.src)}"${opts.lines ? ` data-am-lines="${esc(opts.lines)}"` : ""}` : "";
   const head = `<figcaption class="am-code-head"><span class="am-code-title"${opts.title && where ? ` title="${esc(where)}"` : ""}>${esc(title)}</span>${shownLang ? `<span class="am-code-lang">${esc(shownLang)}</span>` : ""}${copyButton}</figcaption>`;
-  const html = `<figure class="am-codeblock"${source}>${head}<pre class="am-code${numbered ? " am-code--num" : ""}"><code${shownLang ? ` data-lang="${esc(shownLang)}"` : ""}>${lines}</code></pre></figure>`;
+  const html = `<figure class="am-codeblock"${source}${wrapRow ? " data-am-review" : ""}>${head}<pre class="am-code${numbered ? " am-code--num" : ""}"><code${shownLang ? ` data-lang="${esc(shownLang)}"` : ""}>${lines}</code></pre></figure>`;
   return { html, file: where || null, warnings: long };
 }
-function renderDiff(text2, opts, { copyButton, long }) {
+function renderDiff(text2, opts, { copyButton, long, decorate: decorate2 }) {
   const diff = (() => {
     try {
       return parseDiff(text2, opts.start ? parseRange(opts.start, "start").from : void 0);
@@ -11561,11 +12283,12 @@ function renderDiff(text2, opts, { copyButton, long }) {
   if (hl.size && !diff.numbered) throw new CodeError("hl= on a diff needs line numbers: add an @@ header or start=");
   const outside = [...hl].find((n) => !diff.newLines.has(n));
   if (outside !== void 0) throw new CodeError(`hl=${opts.hl}: line ${outside} is not a new-side line of the diff`);
+  const wrapRow = decorate2?.(diff.numbered ? diff.rows.filter((r) => r.n !== void 0).map((r) => r.n) : []);
   const file = opts.file ?? diff.title;
   const shownLang = extname(file).slice(1).toLowerCase() || "diff";
   const stat2 = `<span class="am-code-stat"><span class="am-code-stat-add">+${diff.add}</span> <span class="am-code-stat-del">\u2212${diff.del}</span></span>`;
   const head = `<figcaption class="am-code-head"><span class="am-code-title"${opts.title && file ? ` title="${esc(file)}"` : ""}>${esc(opts.title ?? file)}</span>${stat2}<span class="am-code-lang">${esc(shownLang)}</span>${copyButton}</figcaption>`;
-  const html = `<figure class="am-codeblock am-codeblock--diff">${head}<pre class="am-code am-code--diff${diff.numbered ? " am-code--dnum" : ""}"><code data-lang="${esc(shownLang)}">${diffRowsHtml(diff, hl)}</code></pre></figure>`;
+  const html = `<figure class="am-codeblock am-codeblock--diff"${wrapRow ? " data-am-review" : ""}>${head}<pre class="am-code am-code--diff${diff.numbered ? " am-code--dnum" : ""}"><code data-lang="${esc(shownLang)}">${diffRowsHtml(diff, hl, wrapRow)}</code></pre></figure>`;
   return { html, file: null, warnings: [...diff.warnings, ...long] };
 }
 
@@ -11707,8 +12430,8 @@ function checkRefs(blocks, { baseDir }) {
   const warnings = [];
   for (const { text: text2, line, inline: inline2 } of blocks.flatMap(inlineTexts)) {
     for (const span of codeSpans(text2, { inline: inline2 })) {
-      const problem = checkRef(span.text.trim(), baseDir, files);
-      if (problem) warnings.push({ line: line + span.line, rule: "ref", message: problem });
+      const problem2 = checkRef(span.text.trim(), baseDir, files);
+      if (problem2) warnings.push({ line: line + span.line, rule: "ref", message: problem2 });
     }
   }
   return warnings.sort((a, b2) => a.line - b2.line);
@@ -11832,24 +12555,215 @@ function cspMeta(scripts, { live = false } = {}) {
   return `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
 }
 
+// src/reading.js
+var CODE_TABS_EXAMPLE = "```js title=Browser\nstart()\n```\n```sh title=Shell\nam help\n```\n{tabs}";
+var SECTION_TABS_EXAMPLE = "### Overview {tab}\nA short description.\n### Examples {tab}\nAn example.";
+var CODE_TABS = /^ {0,3}\{tabs(?=\s|\}|$)/;
+var TAB = /\s*\{tab(?=\s|\}|$)(.*)$/;
+var READING_MARK = /\{(?:fold|tabs?)(?=\s|\}|$)/m;
+var FOLD_EXAMPLE = '### Implementation {fold where="src/app.js:8-12"}\nDetails go here.';
+var HEADING = /^ {0,3}###\s+(.*?)(?:[ \t]+#+)?[ \t]*$/;
+var FOLD = /\s*\{fold(?=\s|\}|$)(.*)$/;
+var FOLD_ATTR = /^(?:\s+(open|where=(?:"[^"\n]+"|'[^'\n]+'|[^\s"'{}]+)))*\s*$/;
+var FILE_ATTR = /where=(?:"([^"]+)"|'([^']+)'|([^\s"'{}]+))/;
+function splitMarkdown(block2) {
+  if (block2.type !== "md" || !READING_MARK.test(block2.text) && !/^ {0,3}###\s/m.test(block2.text)) return [block2];
+  let offset = 0;
+  let start = 0;
+  let line = block2.line;
+  let startLine = line;
+  const result = [];
+  const add2 = (end) => {
+    const text2 = block2.text.slice(start, end);
+    if (text2.trim()) result.push({ ...block2, line: startLine, text: text2 });
+  };
+  for (const token of w.lex(block2.text, { gfm: true })) {
+    const raw = token.raw;
+    const isHeading = token.type === "heading" && token.depth === 3;
+    const heading = isHeading ? raw.split("\n")[0].match(HEADING) : null;
+    if (heading) {
+      add2(offset);
+      result.push({ type: "reading-heading", title: heading[1], text: raw, line });
+      start = offset + raw.length;
+      startLine = line + raw.split("\n").length - 1;
+    } else if (token.type === "paragraph") {
+      let rowOffset = offset;
+      let rowLine = line;
+      for (const row of raw.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
+        if (CODE_TABS.test(row.trimEnd())) {
+          add2(rowOffset);
+          result.push({ type: "code-tabs", text: row.trim(), line: rowLine });
+          start = rowOffset + row.length;
+          startLine = rowLine + 1;
+        }
+        rowOffset += row.length;
+        rowLine++;
+      }
+    }
+    offset += raw.length;
+    line += raw.split("\n").length - 1;
+  }
+  add2(block2.text.length);
+  return result;
+}
+function problem(ctx, host, message, line, component = "fold", example = FOLD_EXAMPLE) {
+  const err = new host.RenderError(message, { component, line, example });
+  if (!ctx.errors) throw err;
+  ctx.errors.push(err);
+}
+function foldSettings(rest) {
+  if (!rest.endsWith("}")) return null;
+  const attrs = rest.slice(0, -1);
+  if (!FOLD_ATTR.test(attrs)) return null;
+  const files = [...attrs.matchAll(new RegExp(FILE_ATTR.source, "g"))];
+  const openFlags = attrs.replace(new RegExp(FILE_ATTR.source, "g"), "").trim().split(/\s+/).filter(Boolean);
+  if (files.length > 1 || openFlags.length > 1) return null;
+  const where = files[0]?.slice(1).find((part) => part !== void 0);
+  return { where, open: openFlags.length === 1 };
+}
+var toMarkdown = (block2) => ({ type: "md", text: block2.text, line: block2.line });
+var isCode = (block2) => block2?.type === "fence" && !COMPONENTS.has(block2.lang) && !RAW_LANGS.has(block2.lang);
+var tabsProblem = (ctx, host, message, line, code) => problem(ctx, host, "tabs: " + message, line, "tabs", code ? CODE_TABS_EXAMPLE : SECTION_TABS_EXAMPLE);
+function checkReadingPlacement(blocks, ctx, host, reason2) {
+  for (const b2 of blocks.flatMap((b3) => b3.type === "md" && READING_MARK.test(b3.text) ? splitMarkdown(b3) : [])) {
+    if (b2.type === "reading-heading" && FOLD.test(b2.title)) problem(ctx, host, "fold " + reason2, b2.line);
+    if (b2.type === "code-tabs" || b2.type === "reading-heading" && TAB.test(b2.title)) {
+      tabsProblem(ctx, host, reason2, b2.line, b2.type === "code-tabs");
+    }
+  }
+}
+function tabsHtml(items, ctx, panelTitle) {
+  const id = `am-tabs-${ctx.readingSeq = (ctx.readingSeq ?? 0) + 1}`;
+  ctx.stats.components.tabs = (ctx.stats.components.tabs ?? 0) + 1;
+  const labels2 = items.map(({ title }, i) => `<button type="button" class="am-tab" id="${id}-label-${i}" role="tab" aria-controls="${id}-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(title)}</button>`).join("");
+  const panels = items.map(({ title, body }, i) => `<section class="am-tab-panel" id="${id}-panel-${i}" role="tabpanel" aria-labelledby="${id}-label-${i}" tabindex="0"><h3 class="am-tab-heading">${esc(title)}</h3>${body}</section>`).join("");
+  return `<div class="am-tabs" data-am-present><div class="am-tablist" role="tablist" aria-label="${esc(panelTitle)}">${labels2}</div>${panels}</div>`;
+}
+function codeTitle(block2) {
+  const { title, src } = parseAttrs(block2.args);
+  const basename7 = typeof src === "string" ? src.split(/[\\/]/).filter(Boolean).at(-1) : "";
+  return typeof title === "string" && title.trim() || basename7 || block2.lang || "text";
+}
+function renderWithCodeTabs(blocks, ctx, host, renderPanel2, panelTitle) {
+  const output = [];
+  let bucket = [];
+  for (const block2 of blocks) {
+    if (block2.type !== "code-tabs") {
+      bucket.push(block2);
+      continue;
+    }
+    let first = bucket.length;
+    while (first > 0 && isCode(bucket[first - 1])) first--;
+    if (block2.text !== "{tabs}" || bucket.length - first < 2 || bucket.length - first > 6) {
+      tabsProblem(ctx, host, "write {tabs} alone right after 2\u20136 consecutive code blocks", block2.line, true);
+      continue;
+    }
+    output.push(renderPanel2(bucket.slice(0, first), ctx, host));
+    output.push(tabsHtml(bucket.slice(first).map((code) => ({ title: codeTitle(code), body: renderPanel2([code], ctx, host) })), ctx, panelTitle));
+    bucket = [];
+  }
+  output.push(renderPanel2(bucket, ctx, host));
+  return output.filter(Boolean).join("\n");
+}
+function renderReadingPanel(blocks, ctx, host, renderPanel2, panelTitle) {
+  if (!blocks.some((b2) => b2.type === "md" && READING_MARK.test(b2.text))) return renderPanel2(blocks, ctx, host);
+  const parts = blocks.flatMap(splitMarkdown);
+  if (!parts.some((b2) => b2.type === "code-tabs" || b2.type === "reading-heading" && (FOLD.test(b2.title) || TAB.test(b2.title)))) {
+    return renderPanel2(blocks, ctx, host);
+  }
+  const output = [];
+  let bucket = [];
+  let section;
+  let tabs = [];
+  const flush = () => {
+    if (!bucket.length && !section) return;
+    const body = renderWithCodeTabs(bucket, ctx, host, renderPanel2, panelTitle);
+    if (section?.type === "fold") {
+      const location = section.where ? `<code class="am-fold-where">${esc(section.where)}</code>` : "";
+      output.push(`<details class="am-fold" data-am-present${section.open ? " open" : ""}><summary><span>${esc(section.title)}</span>${location}</summary><div class="am-fold-body">${body}</div></details>`);
+    } else if (section?.type === "tab") {
+      tabs.push({ ...section, body });
+    } else {
+      output.push(body);
+    }
+    bucket = [];
+    section = void 0;
+  };
+  const flushTabs = () => {
+    if (!tabs.length) return;
+    if (tabs.length === 1) tabsProblem(ctx, host, "put at least two consecutive ### headings with {tab} in a group", tabs[0].line, false);
+    else output.push(tabsHtml(tabs, ctx, panelTitle));
+    tabs = [];
+  };
+  for (const block2 of parts) {
+    if (block2.type !== "reading-heading") {
+      bucket.push(block2);
+      continue;
+    }
+    const fold = block2.title.match(FOLD);
+    const tab = block2.title.match(TAB);
+    if (!fold && !tab && !section && !tabs.length) {
+      bucket.push(toMarkdown(block2));
+      continue;
+    }
+    flush();
+    if (!tab) flushTabs();
+    if (!fold && !tab) {
+      bucket.push(toMarkdown(block2));
+      continue;
+    }
+    const title = block2.title.slice(0, (fold ?? tab).index).trim();
+    if (fold) {
+      const settings = foldSettings(fold[1]);
+      if (!title || !settings) {
+        problem(ctx, host, 'fold: use a title, an optional open flag and one optional where="file:line" label', block2.line);
+        continue;
+      }
+      section = { type: "fold", title, ...settings };
+      ctx.stats.components.fold = (ctx.stats.components.fold ?? 0) + 1;
+    } else if (!title || tab[1] !== "}") {
+      tabsProblem(ctx, host, "use a title followed by the bare {tab} marker", block2.line, false);
+    } else {
+      section = { type: "tab", title, line: block2.line };
+    }
+  }
+  flush();
+  flushTabs();
+  return output.filter(Boolean).join("\n");
+}
+
+// src/review-blocks.js
+var isReview = (block2) => block2.type === "fence" && block2.lang === "review";
+var isCode2 = (block2) => block2.type === "fence" && !COMPONENTS.has(block2.lang) && !RAW_LANGS.has(block2.lang);
+function bindReviews(blocks) {
+  if (!blocks.some(isReview)) return blocks;
+  const out = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const block2 = blocks[i];
+    if (isCode2(block2) && blocks[i + 1] && isReview(blocks[i + 1])) out.push({ ...block2, review: blocks[++i] });
+    else out.push(block2);
+  }
+  return out;
+}
+
 // src/steps-panel.js
 var isFence = (b2, lang) => b2.type === "fence" && b2.lang === lang;
-var isCode = (b2) => b2.type === "fence" && !COMPONENTS.has(b2.lang) && !RAW_LANGS.has(b2.lang);
+var isCode3 = (b2) => b2.type === "fence" && !COMPONENTS.has(b2.lang) && !RAW_LANGS.has(b2.lang);
 var DIAGRAMS = /* @__PURE__ */ new Set(["flow", "state", "tree", "er", "class", "sequence", "timeline", "chart"]);
 var LINKED = ["flow", "state", "tree"];
 var article = (word) => /^[aeiou]/.test(word) ? "an" : "a";
 var quote = (labels2) => [...new Set(labels2.map((l3) => String(l3).replace(/`/g, "")).filter((l3) => !l3.includes(":")))].slice(0, 8).join(", ");
-function pickBlocks(rest, first, problem) {
-  const codes = rest.filter(isCode);
+function pickBlocks(rest, first, problem2) {
+  const codes = rest.filter(isCode3);
   const diagrams = rest.filter((b2) => b2.type === "fence" && DIAGRAMS.has(b2.lang));
-  if (codes.length === 0 && diagrams.length === 0) return problem("steps: needs a code block or a diagram in the same panel; add the code the steps walk through, or the diagram they explain", first.line);
-  if (codes.length > 1) return problem(`steps: link one code block, not ${codes.length}; give each code block its own panel and steps block`, first.line);
-  if (diagrams.length > 1) return problem(`steps: link one diagram, not ${diagrams.length}; give each diagram its own panel and steps block`, first.line);
+  if (codes.length === 0 && diagrams.length === 0) return problem2("steps: needs a code block or a diagram in the same panel; add the code the steps walk through, or the diagram they explain", first.line);
+  if (codes.length > 1) return problem2(`steps: link one code block, not ${codes.length}; give each code block its own panel and steps block`, first.line);
+  if (diagrams.length > 1) return problem2(`steps: link one diagram, not ${diagrams.length}; give each diagram its own panel and steps block`, first.line);
   const [code] = codes;
   const [diagram] = diagrams;
-  if (code?.lang === "diff") return problem("steps: a diff block is not linked; link a code block, which shows its own line numbers", first.line);
+  if (code?.lang === "diff") return problem2("steps: a diff block is not linked; link a code block, which shows its own line numbers", first.line);
   if (diagram && !LINKED.includes(diagram.lang)) {
-    return problem(`steps: ${article(diagram.lang)} ${diagram.lang} diagram is not linked yet; steps links flow, state and tree diagrams`, first.line);
+    return problem2(`steps: ${article(diagram.lang)} ${diagram.lang} diagram is not linked yet; steps links flow, state and tree diagrams`, first.line);
   }
   return { code, diagram };
 }
@@ -11858,30 +12772,31 @@ function renderPanel(blocks, ctx, host) {
   const { renderBlocks: renderBlocks2, RenderError: RenderError2 } = host;
   const [first, ...extra] = blocks.filter((b2) => isFence(b2, "steps"));
   if (!first || ctx.video) return renderBlocks2(blocks, ctx);
+  blocks = bindReviews(blocks);
   const rest = blocks.filter((b2) => !isFence(b2, "steps"));
-  const explain = !rest.some(isCode) && rest.some((b2) => b2.type === "fence" && DIAGRAMS.has(b2.lang));
+  const explain = !rest.some(isCode3) && rest.some((b2) => b2.type === "fence" && DIAGRAMS.has(b2.lang));
   const example = explain ? EXPLAIN_EXAMPLE : COMPONENTS.get("steps").example;
-  const problem = (message, line) => {
+  const problem2 = (message, line) => {
     const err = new RenderError2(message, { line, component: "steps", example });
     if (!ctx.errors) throw err;
     ctx.errors.push(err);
     return null;
   };
   ctx.stats.components.steps = (ctx.stats.components.steps ?? 0) + 1;
-  for (const b2 of extra) problem("steps: one steps block per panel; put the second one under its own ## heading, with its own code block", b2.line);
-  const picked = pickBlocks(rest, first, problem);
+  for (const b2 of extra) problem2("steps: one steps block per panel; put the second one under its own ## heading, with its own code block", b2.line);
+  const picked = pickBlocks(rest, first, problem2);
   if (!picked) return renderBlocks2(rest, ctx);
   let steps2;
   try {
     steps2 = parseSteps(first.text, picked.code ? "code" : "explain");
   } catch (err) {
     if (!(err instanceof ComponentError)) throw err;
-    problem(err.message, first.line + (err.line || 0));
+    problem2(err.message, first.line + (err.line || 0));
     return renderBlocks2(rest, ctx);
   }
-  return assemble({ blocks, rest, ...picked, steps: steps2, first }, ctx, host, problem);
+  return assemble({ blocks, rest, ...picked, steps: steps2, first }, ctx, host, problem2);
 }
-function assemble({ blocks, rest, code, diagram, steps: steps2, first }, ctx, host, problem) {
+function assemble({ blocks, rest, code, diagram, steps: steps2, first }, ctx, host, problem2) {
   const { renderBlocks: renderBlocks2, renderBlock: renderBlock2, RenderError: RenderError2 } = host;
   const attempt = (draw2) => {
     try {
@@ -11897,7 +12812,7 @@ function assemble({ blocks, rest, code, diagram, steps: steps2, first }, ctx, ho
   const link = makeLink(steps2, ctx.ui);
   const diagramHtml = diagram ? attempt(() => renderBlock2({ ...diagram, link }, ctx)) : "";
   if (diagramHtml === null) return renderBlocks2(rest.filter((b2) => b2 !== diagram), ctx);
-  checkSteps(steps2, { link, hasDiagram: Boolean(diagram), codeHtml }, (message, step) => problem(message, first.line + step.line));
+  checkSteps(steps2, { link, hasDiagram: Boolean(diagram), codeHtml }, (message, step) => problem2(message, first.line + step.line));
   const diagramPart = diagram ? `<div class="am-steps-diagram">${groupSvg(diagramHtml)}</div>` : "";
   const second = code ? markCodeLines(codeHtml, steps2) : explainList(steps2, ctx.ui);
   const secondFirst = blocks.indexOf(code ?? first) < blocks.indexOf(diagram);
@@ -11989,11 +12904,11 @@ function splitDetails(blocks) {
   }
   return { own, sections };
 }
-function parseExplorer({ intro, panels }, problem) {
+function parseExplorer({ intro, panels }, problem2) {
   const first = /* @__PURE__ */ new Map();
   const levels = panels.map((panel) => {
     const title = normalize(panel.title);
-    if (first.has(title)) problem(`level ${panel.id} "${panel.title}" has the same title as level ${first.get(title).id} (L${first.get(title).line}); a node opens a level by its title, so give each level its own title`, panel.line);
+    if (first.has(title)) problem2(`level ${panel.id} "${panel.title}" has the same title as level ${first.get(title).id} (L${first.get(title).line}); a node opens a level by its title, so give each level its own title`, panel.line);
     else first.set(title, panel);
     const split = splitDetails(panel.blocks);
     const { own } = split;
@@ -12005,18 +12920,18 @@ function parseExplorer({ intro, panels }, problem) {
     const under = (s) => `"### ${s.item}" (L${s.line}), which reads as the details of a step`;
     const lost = [!flow && holding("flow"), !stepsFence && holding("steps")];
     if (lost[0] && lost[0] === lost[1]) {
-      problem(`${name2} has its flow and steps block under ${under(lost[0])}; put the level's flow and steps before its first ### line`, lost[0].line);
+      problem2(`${name2} has its flow and steps block under ${under(lost[0])}; put the level's flow and steps before its first ### line`, lost[0].line);
     } else {
-      if (!flow && lost[0]) problem(`${name2} has its flow under ${under(lost[0])}; put the level's flow before its first ### line`, lost[0].line);
-      else if (!flow) problem(`${name2} needs a flow: draw the level with one flow block`, panel.line);
-      if (!stepsFence && lost[1]) problem(`${name2} has its steps block under ${under(lost[1])}; put the level's steps block before its first ### line`, lost[1].line);
-      else if (!stepsFence) problem(`${name2} needs a steps block: one line for each item, written as <item>: <explanation>`, panel.line);
+      if (!flow && lost[0]) problem2(`${name2} has its flow under ${under(lost[0])}; put the level's flow before its first ### line`, lost[0].line);
+      else if (!flow) problem2(`${name2} needs a flow: draw the level with one flow block`, panel.line);
+      if (!stepsFence && lost[1]) problem2(`${name2} has its steps block under ${under(lost[1])}; put the level's steps block before its first ### line`, lost[1].line);
+      else if (!stepsFence) problem2(`${name2} needs a steps block: one line for each item, written as <item>: <explanation>`, panel.line);
     }
-    for (const b2 of moreFlows) problem("explorer: one flow per level; put a second diagram under a ### section of the step it explains, or in its own level", b2.line);
-    for (const b2 of moreSteps) problem("explorer: one steps block per level", b2.line);
+    for (const b2 of moreFlows) problem2("explorer: one flow per level; put a second diagram under a ### section of the step it explains, or in its own level", b2.line);
+    for (const b2 of moreSteps) problem2("explorer: one steps block per level", b2.line);
     if (stepsFence) {
       for (const s of split.sections) {
-        for (const b2 of s.blocks.filter((x) => isFence2(x, "steps"))) problem(`explorer: a steps block belongs to the level, before its first ### line, not under "### ${s.item}"; one steps block per level`, b2.line);
+        for (const b2 of s.blocks.filter((x) => isFence2(x, "steps"))) problem2(`explorer: a steps block belongs to the level, before its first ### line, not under "### ${s.item}"; one steps block per level`, b2.line);
       }
     }
     let steps2 = [];
@@ -12025,7 +12940,7 @@ function parseExplorer({ intro, panels }, problem) {
         steps2 = parseSteps(stepsFence.text, "explain");
       } catch (err) {
         if (!(err instanceof ComponentError)) throw err;
-        problem(err.message, stepsFence.line + (err.line || 0));
+        problem2(err.message, stepsFence.line + (err.line || 0));
       }
     }
     const details = /* @__PURE__ */ new Map();
@@ -12033,9 +12948,9 @@ function parseExplorer({ intro, panels }, problem) {
       const step = steps2.find((s) => normalize(s.item) === normalize(section.item));
       if (!step && stepsFence) {
         const named = steps2.map((s) => s.item).slice(0, 8).join(", ");
-        problem(`explorer: "### ${section.item}" is not a step of level ${panel.id}; a ### section holds the details of a step, written as the step is${named ? ` (${named})` : ""}`, section.line);
+        problem2(`explorer: "### ${section.item}" is not a step of level ${panel.id}; a ### section holds the details of a step, written as the step is${named ? ` (${named})` : ""}`, section.line);
       } else if (step && details.has(step.item)) {
-        problem(`explorer: "### ${section.item}" is a second section for the step "${step.item}"; put all its details under one ### line`, section.line);
+        problem2(`explorer: "### ${section.item}" is a second section for the step "${step.item}"; put all its details under one ### line`, section.line);
       } else if (step) {
         details.set(step.item, section.blocks);
       }
@@ -12089,7 +13004,7 @@ function groupOf(model, item) {
   const node = [...model.nodes.values()].find((n) => normalize(n.label) === normalize(item));
   return node ? model.groups.find((g) => g.members.includes(node.id))?.name : void 0;
 }
-function renderLevel(level, ctx, host, problem) {
+function renderLevel(level, ctx, host, problem2) {
   const { renderBlocks: renderBlocks2, renderBlock: renderBlock2, RenderError: RenderError2 } = host;
   const text2 = level.text.length ? `<div class="am-level-text">${renderBlocks2(level.text, ctx)}</div>` : "";
   const plain = (withFlow = true) => [text2, renderBlocks2([...level.sections.flatMap((s) => s.blocks), ...level.extra, ...withFlow && level.flow ? [level.flow] : []], ctx)].filter(Boolean).join("\n");
@@ -12104,7 +13019,7 @@ function renderLevel(level, ctx, host, problem) {
     ctx.errors.push(err);
     return plain(false);
   }
-  checkSteps(level.steps, { link, hasDiagram: true, codeHtml: null }, (message, step) => problem(message, level.stepsFence.line + step.line, "steps"));
+  checkSteps(level.steps, { link, hasDiagram: true, codeHtml: null }, (message, step) => problem2(message, level.stepsFence.line + step.line, "steps"));
   const model = parseFlow(level.flow.text);
   const entries = level.steps.map((step, i) => {
     const group = groupOf(model, step.item);
@@ -12195,9 +13110,9 @@ function renderDoc(source, overrides = {}, defaults2 = {}, { themes: themes2 = B
   const { doc: parsed, errors, notes } = parseDocLoose(source, { defaults: defaults2, choices });
   const meta = applyOverrides(parsed.meta, overrides, { ...CHOICES, ...choices });
   if (meta.template === "video") throw new ParseError("template: video is a video draft; render it with am video", 0);
-  const problem = themes2.problem(meta.theme, "page");
-  if (problem) throw new ParseError(problem, 0);
-  const doc2 = { ...parsed, meta: meta.theme === AUTO ? { ...meta, theme: pickTheme({ scope: "page", template: meta.template, visuals: hasVisuals(parsed) }) } : meta };
+  const problem2 = themes2.problem(meta.theme, "page");
+  if (problem2) throw new ParseError(problem2, 0);
+  const doc2 = { ...parsed, meta: meta.theme === AUTO ? { ...meta, theme: pickTheme({ scope: "page" }) } : meta };
   const language = resolveLanguage({ declared: doc2.meta.lang, previous: previousLanguage, text: source });
   const warnings = doc2.meta.style === "off" ? [] : lintDoc(doc2, language);
   if (doc2.meta.style === "strict" && warnings.length) {
@@ -12214,23 +13129,28 @@ function renderDoc(source, overrides = {}, defaults2 = {}, { themes: themes2 = B
   }
   const introHtml = renderBlocks(doc2.intro.filter((b2) => !loose.includes(b2)), ctx);
   const host = { renderBlocks, renderBlock, RenderError };
+  checkReadingPlacement(doc2.intro, ctx, host, "belongs under a ## panel heading");
   const explorer2 = doc2.meta.template === "explorer";
+  if (explorer2) for (const p of doc2.panels) checkReadingPlacement(p.blocks, ctx, host, "is not available in explorer; ### headings belong to explorer steps");
   const draftError = (message, line, component = "explorer") => errors.push(new RenderError(message, { line, component, example: EXPLORER_EXAMPLE }));
   if (explorer2) explorerWarnings(doc2, source, (w2) => stats.componentWarnings.push({ ...w2, component: "explorer" }));
   const levels = explorer2 ? parseExplorer(doc2, draftError).levels : [];
   if (explorer2 && !levels.length) draftError("an explorer page needs at least one ## level: every ## heading is a level with its own flow and steps block", frontmatterLine(source, "template") || 1);
-  const panels = explorer2 ? levels.map((level) => ({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === void 0 ? {} : { meta: level.attrs.meta }, parent: level.parent, html: renderLevel(level, ctx, host, draftError) })) : doc2.panels.map((p) => ({ ...p, html: renderPanel(p.blocks, ctx, host) }));
+  const withReviewMeta = (panel, draw2) => {
+    ctx.reviewCounts = {};
+    const html2 = draw2();
+    const reviewMeta = reviewSummary(ctx.reviewCounts, ui.review);
+    return { ...panel, html: html2, ...reviewMeta ? { reviewMeta } : {} };
+  };
+  const panels = explorer2 ? levels.map((level) => withReviewMeta({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === void 0 ? {} : { meta: level.attrs.meta }, parent: level.parent }, () => renderLevel(level, ctx, host, draftError))) : doc2.panels.map((p) => withReviewMeta(p, () => renderReadingPanel(p.blocks, ctx, host, renderPanel, p.title)));
   raiseAll(errors);
-  const page = TEMPLATES[doc2.meta.template]({ meta: doc2.meta, introHtml, panels, ui, language });
+  const page = TEMPLATES[doc2.meta.template]({ meta: doc2.meta, introHtml, panels, ui, language, explicitOutline: Boolean(frontmatterLine(source, "outline")) });
   const body = language.dir === "rtl" ? isolateLtrRuns(page) : page;
   const html = shell({ meta: doc2.meta, language, body, source, embedded: themes2.embedFor(doc2.meta.theme, "page"), update: update2, closeAfter, commentsOpen, colophon: colophon2, scale });
   return { html, warnings, stats, meta: doc2.meta, language };
 }
-function hasVisuals({ intro, panels }) {
-  return [...intro, ...panels.flatMap((p) => p.blocks)].some((b2) => b2.type === "fence" && (COMPONENTS.has(b2.lang) || RAW_LANGS.has(b2.lang)));
-}
 function renderBlocks(blocks, ctx) {
-  return blocks.map((b2) => {
+  return (ctx.video ? blocks : bindReviews(blocks)).map((b2) => {
     if (!ctx.errors) return renderBlock(b2, ctx);
     try {
       return renderBlock(b2, ctx);
@@ -12242,8 +13162,9 @@ function renderBlocks(blocks, ctx) {
   }).join("\n");
 }
 function renderBlock(b2, ctx) {
-  const { result, notes } = collectHtmlNotes(() => b2.type === "md" ? `<div class="am-md">${md(b2.text, { ui: ctx.ui, interactive: !ctx.video })}</div>` : renderFence(b2, ctx), { math: !ctx.video });
-  noteHtml(b2, notes.filter((n) => !n.math), ctx);
+  const { result, notes } = collectHtmlNotes(() => b2.type === "md" ? `<div class="am-md">${md(b2.text, { ui: ctx.ui, interactive: !ctx.video })}</div>` : renderFence(b2, ctx), { math: !ctx.video, reports: !ctx.video });
+  noteHtml(b2, notes.filter((n) => !n.math && !n.syntax), ctx);
+  noteSyntax(b2, notes.filter((n) => n.syntax), ctx);
   noteMath(b2, notes.filter((n) => n.math), ctx);
   const out = embedImages(b2, result, ctx);
   noteRemoteImages(b2, out, ctx);
@@ -12275,6 +13196,27 @@ function noteHtml(block2, notes, ctx) {
     ctx.stats.htmlWarnings.push({ line: first + (places[Math.min(n, places.length - 1)] ?? 0), message });
   }
 }
+function noteSyntax(block2, notes, ctx) {
+  if (!notes.length) return;
+  const lines = block2.text.split("\n");
+  const first = block2.type === "md" ? block2.line : block2.line + 1;
+  const locations = block2.type === "md" ? reportSyntaxLocations(block2.text) : /* @__PURE__ */ new Map();
+  const used = /* @__PURE__ */ new Map();
+  const errors = notes.map(({ at: at3, message, syntax, example }) => {
+    const source = at3.split("\n")[0];
+    const key = `${syntax}: ${source}`;
+    const places = locations.get(key) ?? lines.flatMap((line, i) => {
+      if (syntax === "task") return line.replace(/^\s*(?:>\s*)*/, "").trim() === source ? [i] : [];
+      const original = line.includes(source) ? line : line.replaceAll("\\|", "|");
+      return Array(original.split(source).length - 1).fill(i);
+    });
+    const index = used.get(key) ?? 0;
+    used.set(key, index + 1);
+    return new RenderError(message, { line: first + (places[Math.min(index, places.length - 1)] ?? 0), component: syntax, example });
+  });
+  if (!ctx.errors) raiseAll(errors);
+  ctx.errors.push(...errors);
+}
 function noteMath(block2, notes, ctx) {
   if (!notes.length || !ctx.stats.mathWarnings) return;
   const first = block2.type === "md" ? block2.line : block2.line + 1;
@@ -12285,7 +13227,7 @@ function noteMath(block2, notes, ctx) {
     ctx.stats.mathWarnings.push({ line: first + (index < 0 ? 0 : block2.text.slice(0, index).split("\n").length - 1), message });
   }
 }
-var MARKDOWN_FENCES = /* @__PURE__ */ new Set(["callout", "kv", "tree", "timeline"]);
+var MARKDOWN_FENCES = /* @__PURE__ */ new Set(["callout", "kv", "tree", "timeline", "compare"]);
 function embedImages(block2, html, ctx) {
   try {
     return inlineImages(html, { ...ctx.images, checkText: block2.type === "md" || MARKDOWN_FENCES.has(block2.lang) });
@@ -12328,16 +13270,33 @@ function renderFence(block2, ctx) {
     return ctx.video || comp.scalesOwnSvg ? html : scaleSvgBoxes(html, ctx.scale ?? 1);
   } catch (err) {
     if (!(err instanceof ComponentError)) throw err;
-    throw new RenderError(err.message, {
-      line: line + (err.line || 0),
+    const errors = (err.errors ?? [err]).map((issue) => new RenderError(issue.message, {
+      line: line + (issue.line || 0),
       component: lang,
-      example: comp.example
-    });
+      example: lang === "review" ? comp.specimen : comp.example
+    }));
+    if (!err.errors || !ctx.errors) raiseAll(errors);
+    ctx.errors.push(...errors);
+    return "";
   }
 }
 function codeBlock(block2, ctx) {
   try {
-    const { html, file, warnings } = renderCode(block2, { ...ctx.code, ui: ctx.ui, copy: !ctx.video });
+    const review = block2.review;
+    let decorate2;
+    if (review) {
+      const { specimen: example } = COMPONENTS.get("review");
+      const report = (message, line = 0) => {
+        const error = new RenderError(message, { line: review.line + line, component: "review", example });
+        if (!ctx.errors) throw error;
+        ctx.errors.push(error);
+      };
+      if (review.args) report("review: the fence does not take options");
+      const notes = readReview(review.text, report);
+      decorate2 = (numbers) => reviewRows(notes, numbers, { report, labels: ctx.ui?.review ?? {}, counts: ctx.reviewCounts, dir: ctx.dir });
+      ctx.stats.components.review = (ctx.stats.components.review ?? 0) + 1;
+    }
+    const { html, file, warnings } = renderCode(block2, { ...ctx.code, ui: ctx.ui, copy: !ctx.video, syntax: !ctx.video, decorate: decorate2 });
     if (file && ctx.stats.code) ctx.stats.code.push(file);
     if (ctx.stats.codeWarnings) ctx.stats.codeWarnings.push(...warnings.map((w2) => ({ line: block2.line, ...w2 })));
     return html;
@@ -12443,10 +13402,12 @@ function shell({ meta, language, body, source, embedded, update: update2, closeA
   const root = { lang: language.htmlLang, dir: language.dir, theme: meta.theme, mode: meta.mode, style: meta.style, scale };
   const interactiveTable = body.includes("<table data-am-table=");
   const hasImages = hasImageTag(body);
+  const hasTabs = body.includes('<div class="am-tabs"');
+  const hasFolds = body.includes('<details class="am-fold"');
   const isExplorer = body.includes('<main class="am-doc am-explorer"');
   const imageAttrs = hasImages ? ` data-am-image-open="${esc(ui.image.open)}" data-am-image-close="${esc(ui.image.close)}" data-am-image-sep="${esc(ui.colon)}"` : "";
   const script = `
-${RUNTIME_JS}${interactiveTable ? TABLE_JS : ""}${hasDelta(body) ? DELTA_JS : ""}${hasSteps(body) ? STEPS_JS : ""}${isExplorer ? EXPLORER_JS : ""}${hasImages ? IMAGE_LIGHTBOX_JS : ""}${update2 ? UPDATE_JS : ""}${closeAfter ? CLOSE_AFTER_JS : ""}`;
+${RUNTIME_JS}${hasFolds ? FOLD_JS : ""}${hasTabs ? TABS_JS : ""}${interactiveTable ? TABLE_JS : ""}${hasDelta(body) ? DELTA_JS : ""}${hasSteps(body) ? STEPS_JS : ""}${isExplorer ? EXPLORER_JS : ""}${hasImages ? IMAGE_LIGHTBOX_JS : ""}${update2 ? UPDATE_JS : ""}${closeAfter ? CLOSE_AFTER_JS : ""}`;
   return `<!doctype html>
 ${rootTag(root)}
 <head>
@@ -12456,7 +13417,9 @@ ${cspMeta([script], { live: true })}
 <meta name="generator" content="Answer me with HTML ${VERSION}">
 <title>${esc(meta.title || "Answer me with HTML")}</title>
 <style>
-${pageCss(embedded, { diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === "rtl", math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update2), closeAfter, scale })}
+${pageCss(embedded, { compare: body.includes('class="am-compare"'), review: body.includes(" data-am-review>"), diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === "rtl", math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update2), closeAfter, scale })}${hasFolds ? `
+${FOLD_CSS}` : ""}${hasTabs ? `
+${TABS_CSS}` : ""}
 </style>
 </head>
 <body>
@@ -12534,7 +13497,7 @@ var ConfigError = class extends Error {
 };
 var CONFIG_KEYS = Object.freeze({
   open: { type: "bool", default: true, label: "Open the page in the browser after it is made" },
-  theme: { type: "enum", choices: CHOICES.theme, default: AUTO, label: "Default theme (auto: paper for long text, blueprint for diagrams)" },
+  theme: { type: "enum", choices: CHOICES.theme, default: AUTO, label: "Default theme (auto: Claude for pages, Blueprint for video)" },
   mode: { type: "enum", choices: CHOICES.mode, default: "auto", label: "Default light/dark mode" },
   style: { type: "enum", choices: CHOICES.style, default: "80", label: "STE writing-check strictness" },
   scale: { type: "number", min: SCALE.min, max: SCALE.max, step: SCALE.step, default: 1, label: "Text size on the page (1 = default, 1.2 = 20% larger; diagrams and charts grow with it)" },
@@ -13068,6 +14031,19 @@ var THEME_SELECTORS = Object.freeze([
   // The panel comment button (inside the panel head) and its "has a comment" state, so it stays visible on a dark or coloured head.
   ".am-comment-btn",
   ".am-comment-btn--on",
+  // Page containers, contents, code cards, scrolling tables and toolbar controls.
+  ".am-sheet",
+  ".am-doc",
+  ".am-toc",
+  ".am-outline",
+  ".am-contents",
+  ".am-eyebrow",
+  ".am-codeblock",
+  ".am-code",
+  ".am-code-head",
+  ".am-table-wrap",
+  ".am-btn",
+  ".am-pick",
   // The drawing frame and its rulers (blueprint).
   ".am-frame",
   ".am-ruler"
@@ -13778,8 +14754,8 @@ async function renderVideo(source, { provider = null, cacheDir, defaults: defaul
   const themeChoices = themes2.choices("video");
   const video = parseVideo(source, { defaults: defaults2, themeChoices });
   const picked = applyOverrides(video.meta, overrides, { ...CHOICES, theme: themeChoices });
-  const problem = themes2.problem(picked.theme, "video");
-  if (problem) throw new ParseError(problem, 0);
+  const problem2 = themes2.problem(picked.theme, "video");
+  if (problem2) throw new ParseError(problem2, 0);
   const meta = picked.theme === AUTO ? { ...picked, theme: pickTheme({ scope: "video" }) } : picked;
   const language = resolveLanguage({ declared: meta.lang, previous: previousLanguage, text: source });
   const warnings = meta.style === "off" ? [] : lintDoc(video.doc, language).filter((w2) => w2.rule !== "paragraph-length");
@@ -14371,6 +15347,8 @@ async function writePngSlices(page, htmlFile, folder, onWarn = () => {
     for (const el of document.querySelectorAll('.am-steps--live')) el.classList.remove('am-steps--live');
     // An explorer page opens in its explorer view; a picture shows the Document view.
     document.documentElement.classList.remove('am-ex');
+    document.documentElement.setAttribute('data-am-exporting', '');
+    if (document.querySelector('[data-am-present]')) dispatchEvent(new Event('am:present'));
     await document.fonts.ready;
     await new Promise((r) => setTimeout(r, ${SETTLE_MS}));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -15372,9 +16350,10 @@ var FORMAT = `Draft format (extended Markdown)
 
 ---
 template: sheet        # sheet: blueprint board (default, multi-panel grid) | doc: linear explainer (one column + contents)
-theme: auto            # auto (default): paper for the doc template or text only, blueprint with diagrams | blueprint | shadcn | paper; switchable in the page
+theme: auto            # auto (default): claude for pages | claude | blueprint | shadcn | paper; switchable in the page
 title: Page title      # or use "# Title" as the first line of the body
 subtitle: Subtitle     # optional
+eyebrow: Research      # optional small label above the title
 file: tcp-handshake    # optional: the file name, ASCII letters and digits; use it when the title has few or none
 cols: 3                # number of sheet grid columns, default 3
 style: 80              # STE check strictness: off | 80 (default, warn only) | strict (no page if it fails)
@@ -15405,7 +16384,19 @@ A -> B
   TeX that cannot be read stays as raw TeX in red, with a warning and its line: fix it and render again with --replace.
 - A placeholder such as <host> is shown as text. Inside a sentence only text-level tags stay (b, i, kbd, sup, a, span, br, img ...), and tags that break the page (script, style, iframe ...) are shown as text too. Put raw markup in an html or svg fence and code in backticks.
 - Any other fence language is a code block; \`\`\`ts src=path lines=18-30 quotes real code from a file; see am help code.
+- Reports: - [ ] Task | Person | Due, [[label|ok]], and table cells like risk:high. See am help task, tag and risk.
+- Reading: ### Title {fold where=path:line}, consecutive ### Title {tab}, or {tabs} after code fences. See am help fold and tabs.
 - For the component list see am list; for one component's syntax see am help <component>.`;
+var DRAFT_HELP = {
+  task: "task \u2014 GFM task checklist\n\n- [ ] Add a test | Devon | Mar 21\n- [x] Ship the fix | Mira\n\nUse optional owner and due date fields. Checked state is local to the open page.",
+  tag: "tag \u2014 Inline chip\n\n[[Ready]] or [[In review|warn]]. Optional tones: ok, warn, err, accent. In a Markdown table, both | and \\| work between the text and tone.",
+  risk: "risk \u2014 Table cell status\n\nUse risk:low, risk:med, or risk:high at the start of a cell, optionally followed by a space and a note.",
+  fold: 'fold \u2014 Collapsible subsection\n\n### Rollout {fold where="src/release.ts:40-62"}\nContent stays in the fold until the next ### or ##. Add open to expand by default. Not available in explorer. Print/export shows all content.',
+  tabs: "tabs \u2014 Group related alternatives\n\nAdd {tabs} on its own line after 2\u20136 adjacent code fences. Labels use title=, then the src= file name, then language. In a panel, at least two consecutive ### Name {tab} subsections form a group. Not available in explorer. Print/export and pages without scripts show every tab."
+};
+DRAFT_HELP.tab = DRAFT_HELP.tabs;
+DRAFT_HELP.tasks = DRAFT_HELP.task;
+DRAFT_HELP.label = DRAFT_HELP.tag;
 var IMAGE_HELP = `Images: a screenshot, photo or render that already exists as a file
 
 ![What the picture shows](/absolute/path/to/screenshot.png)
@@ -15869,9 +16860,9 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
     fail(`\u2717 ${e.message}`);
     return 1;
   }
-  const problem = ctx.themes.problem(page.theme, video ? "video" : "page");
-  if (problem && !opts.theme) {
-    fail(`\u2717 The page uses theme "${page.theme}", which is not installed or cannot be used (${problem}); add --theme <name> to pick another`);
+  const problem2 = ctx.themes.problem(page.theme, video ? "video" : "page");
+  if (problem2 && !opts.theme) {
+    fail(`\u2717 The page uses theme "${page.theme}", which is not installed or cannot be used (${problem2}); add --theme <name> to pick another`);
     return 1;
   }
   const config = loadConfig(ctx);
@@ -16350,11 +17341,20 @@ function cmdList({ print, fail, themes: themes2 }) {
   print("  video   explainer video: render with am video, see am help video");
   print("\nThemes (theme):");
   const note2 = (t) => t.user ? " (yours)" : t.scope.includes("page") ? "" : " (video only)";
-  for (const t of themes2.list("video")) print(`  ${t.name.padEnd(10)}${t.summary}${note2(t)}`);
+  print("  auto      claude for pages (default); video selection is unchanged");
+  for (const t of new Map([...themes2.list("page"), ...themes2.list("video")].map((t2) => [t2.name, t2])).values()) print(`  ${t.name.padEnd(10)}${t.summary}${note2(t)}`);
   print("\nComponents (fence language):");
   for (const c of COMPONENTS.values()) print(`  ${c.name.padEnd(10)}${c.summary}`);
   print("  html/svg  embed as-is (escape hatch)");
   print("  <other>   code block; src=path lines=a-b quotes a file (am help code)");
+  print("\nMarkdown extensions:");
+  for (const [key, summary] of [
+    ["task", "task checklist, optional owner and due date"],
+    ["tag", "inline [[label]] with an optional tone"],
+    ["risk", "table-cell risk level"],
+    ["fold", "collapsible subsection"],
+    ["tabs", "tabbed code or subsections"]
+  ]) print(`  ${key.padEnd(10)}${summary}`);
   print("\nSyntax: am help <component>; draft format: am help format");
 }
 function specimenDraft(name2, mode) {
@@ -16388,8 +17388,8 @@ function cmdTheme(action, target, opts, ctx) {
     fail(`\u2717 No theme named "${target}": ${path} does not exist`);
     return 2;
   }
-  const tokens = theme?.tokens ?? theme?.video?.tokens;
-  const colors = tokens ? checkColors({ tokens }) : { errors: [], warnings: [] };
+  const tokens2 = theme?.tokens ?? theme?.video?.tokens;
+  const colors = tokens2 ? checkColors({ tokens: tokens2 }) : { errors: [], warnings: [] };
   const warnings = [...colors.warnings, ...externalResourceWarnings(theme)];
   const all = [...errors, ...colors.errors];
   all.forEach((e) => print(`\u2717 ${e}`));
@@ -16412,6 +17412,7 @@ function cmdTheme(action, target, opts, ctx) {
 }
 function cmdHelp(name2, { print, fail }) {
   if (!name2) return print(USAGE), 0;
+  if (Object.hasOwn(DRAFT_HELP, name2)) return print(DRAFT_HELP[name2]), 0;
   if (name2 === "format") return print(FORMAT), 0;
   if (name2 === "image") return print(IMAGE_HELP), 0;
   if (name2 === "code") return print(CODE_HELP), 0;
@@ -16423,7 +17424,7 @@ function cmdHelp(name2, { print, fail }) {
   if (name2 === "html" || name2 === "svg") return print(RAW_HELP.replace(/LANG/g, name2)), 0;
   const comp = COMPONENTS.get(name2);
   if (!comp) {
-    fail(`\u2717 No component named "${name2}". Available: ${[...COMPONENTS.keys()].join(", ")}, html, svg, format, code, image, video, export, patch, theme, explorer`);
+    fail(`\u2717 No component named "${name2}". Available: ${[...COMPONENTS.keys()].join(", ")}, html, svg, format, code, image, video, export, patch, theme, explorer, task, tag, risk, fold, tabs`);
     return 2;
   }
   print(`${comp.name} \u2014 ${comp.summary}

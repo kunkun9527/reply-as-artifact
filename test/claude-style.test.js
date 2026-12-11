@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { renderDoc } from '../src/render.js';
+import { readPage } from '../src/page.js';
+import { colorCode } from '../src/code-syntax.js';
+
+test('Claude: eyebrow is optional, escaped, appears above the title and stays in patch source', () => {
+  const source = '---\ntitle: Report\neyebrow: Research · <api>\n---\nLead.\n## Details\nBody.';
+  const { html } = renderDoc(source);
+  assert.match(html, /<p class="am-eyebrow">Research · &lt;api&gt;<\/p><h1>Report<\/h1>/);
+  assert.doesNotMatch(html, /<b>eyebrow<\/b>/);
+  assert.equal(readPage(html).source, source);
+  assert.doesNotMatch(renderDoc('## Details\nBody.').html, /<p class="am-eyebrow">/);
+});
+
+test('Claude: code styles do not introduce executable markup or alter unknown languages', () => {
+  const [line, continued, end] = colorCode([
+    'const fn = call(42, "<tag>"); /* comment',
+    '// lexical comment',
+    '*/ return fn;',
+  ], 'ts');
+  assert.match(line, /^<i data-am-syntax="keyword">const<\/i> fn = <i data-am-syntax="function">call<\/i>\(<i data-am-syntax="number">42<\/i>, <i data-am-syntax="string">&quot;&lt;tag&gt;&quot;<\/i>/);
+  assert.match(line, /<i data-am-syntax="comment">\/\* comment<\/i>$/);
+  assert.equal(continued, '<i data-am-syntax="comment">// lexical comment</i>');
+  assert.match(end, /^<i data-am-syntax="comment">\*\/<\/i> <i data-am-syntax="keyword">return<\/i>/);
+  assert.deepEqual(colorCode(['const <tag>'], 'unknown'), ['const &lt;tag&gt;']);
+});
+
+test('Claude: its sheet and doc styles are scoped, and transitions are never applied during print or export', () => {
+  const { html } = renderDoc('## Next\nText.');
+  assert.match(html, /html\[data-theme="claude"\] \.am-sheet \{ max-width: 1180px; padding-block-start: 56px; \}/);
+  assert.match(html, /html\[data-theme="claude"\] \.am-doc:not\(\[data-ex\]\) \.am-panel \{\s*border: 0;/);
+  assert.match(html, /@media screen and \(prefers-reduced-motion: no-preference\) \{\s+html\[data-theme="claude"\]:not\(\[data-am-exporting\]\) :is\([^}]+transition:/);
+});

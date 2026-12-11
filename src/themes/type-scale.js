@@ -6,7 +6,11 @@ export const SCALE = Object.freeze({ min: 0.8, max: 1.5, step: 0.05 });
 
 // Page (HTML) text sizes in px at scale 1, one entry per distinct size page CSS uses, named by role.
 export const SIZES = Object.freeze({
+  metric: 42,
   title: 24,
+  'title-compact': 32,
+  'title-wide': 38,
+  section: 22,
   stat: 17,
   lead: 15.5,
   heading: 15,

@@ -48,7 +48,7 @@ test('cli render: reads stdin, writes to AM_HOME/pages, prints the path and stat
   const file = r.out.match(/✓ (.+\.html)/)[1];
   assert.ok(file.startsWith(join(dir, 'pages', 'cli-')));
   assert.match(readFileSync(file, 'utf8'), /<h1>CLI 测试<\/h1>/);
-  assert.match(r.out, /sheet · blueprint · 1 panel · flow×1/);
+  assert.match(r.out, /sheet · claude · 1 panel · flow×1/);
   assert.match(r.out, /STE ✓ 0 warnings/);
 });
 

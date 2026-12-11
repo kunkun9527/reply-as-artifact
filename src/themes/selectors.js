@@ -11,6 +11,9 @@ export const THEME_SELECTORS = Object.freeze([
   '.am-md', '.am-callout', '.am-callout--ok', '.am-callout--warn', '.am-callout--err', '.am-callout-title', '.am-kv',
   // The panel comment button (inside the panel head) and its "has a comment" state, so it stays visible on a dark or coloured head.
   '.am-comment-btn', '.am-comment-btn--on',
+  // Page containers, contents, code cards, scrolling tables and toolbar controls.
+  '.am-sheet', '.am-doc', '.am-toc', '.am-outline', '.am-contents', '.am-eyebrow',
+  '.am-codeblock', '.am-code', '.am-code-head', '.am-table-wrap', '.am-btn', '.am-pick',
   // The drawing frame and its rulers (blueprint).
   '.am-frame', '.am-ruler',
 ]);

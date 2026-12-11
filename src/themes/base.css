@@ -7,6 +7,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 code, pre, kbd { font-family: var(--font-mono); }
+[data-am-syntax] { font-style: inherit; }
+[data-am-syntax="keyword"] { color: var(--am-syntax-keyword, inherit); }
+[data-am-syntax="string"] { color: var(--am-syntax-string, inherit); }
+[data-am-syntax="number"] { color: var(--am-syntax-number, inherit); }
+[data-am-syntax="comment"] { color: var(--am-syntax-comment, inherit); }
+[data-am-syntax="function"] { color: var(--am-syntax-function, inherit); font-weight: var(--am-syntax-function-weight, inherit); }
 /* Korean is written with spaces between words, so break lines at the spaces, not between syllables. A word longer than the line still breaks. */
 :lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 :lang(ko) :is(pre, code, kbd), :is(pre, code, kbd):lang(ko) { word-break: normal; overflow-wrap: normal; }
@@ -43,6 +49,7 @@ code, pre, kbd { font-family: var(--font-mono); }
 .am-bar-fit .am-head { padding-inline-end: 0; }
 .am-bar-fit .am-head::before { content: ""; float: inline-end; width: var(--am-bar-w, 0px); height: var(--am-bar-h, 0px); }
 .am-head h1 { margin: 0; font-size: var(--am-fs-title); line-height: 1.25; letter-spacing: -0.01em; }
+.am-eyebrow { margin: 0 0 6px; font: var(--am-fs-label)/1.4 var(--font-mono); color: var(--ink-3); }
 .am-sub { margin: 4px 0 0; color: var(--ink-2); }
 .am-head-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: var(--am-fs-small); color: var(--ink-2); }
 .am-head-meta b { font-family: var(--font-mono); font-weight: 400; color: var(--ink-3); margin-inline-end: 6px; }
@@ -556,6 +563,7 @@ body.am-has-reply-bar { padding-block-end: 72px; }
    body, "in" over it (src/runtime/outline.js picks it from the room left in the viewport; the markup starts with "in"). */
 /* Above panels and the diagram expand button (2), below the fixed toolbar and reply bar (10). */
 .am-toc { position: sticky; top: 72px; height: 0; z-index: 5; font-size: var(--am-fs-text); }
+.am-contents { display: none; }
 .am-outline { position: absolute; top: 0; inset-inline-start: calc(100% + 8px); }
 .am-toc[data-side="start"] .am-outline { inset-inline-start: auto; inset-inline-end: calc(100% + 8px); }
 .am-outline > summary { display: block; width: 16px; list-style: none; cursor: pointer; border-radius: 4px; }
@@ -712,3 +720,48 @@ table.am-mark { background: none; }
 .am-remark-need { align-self: center; color: var(--ink-3); font-size: var(--am-fs-small); }
 .am-remark-kind::before { content: attr(data-n); margin-inline-end: 5px; color: var(--ink-3); font-family: var(--font-mono); font-size: var(--am-fs-label); }
 @media print { .am-remark-pop { display: none !important; } }
+
+/* Metric cards. dt stays first for the description-list semantics; the value is visually first. */
+.am-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 1em; }
+.am-stat {
+  display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere;
+  padding: 20px 22px 18px; border: var(--bw, 1.5px) solid var(--line); border-radius: var(--radius, 12px);
+  background: var(--paper); break-inside: avoid;
+}
+.am-stat--highlight { border-inline-start: 4px solid var(--am-clay, var(--accent)); }
+.am-stat-value {
+  order: -1; margin: 0 0 8px; color: var(--ink); font: 500 var(--am-fs-metric)/1 var(--head-font, Georgia, serif);
+  letter-spacing: -.025em;
+}
+.am-stat-label { color: var(--ink-3); font-size: var(--am-fs-small); text-transform: uppercase; letter-spacing: .05em; }
+.am-stat-note { margin: 6px 0 0; color: var(--ink-3); font: var(--am-fs-label)/1.4 var(--font-mono); }
+.am-stat-note--ok { color: var(--ok); }
+.am-stat-note--warn { color: var(--warn); }
+.am-stat-note--err { color: var(--err); }
+@media (max-width: 720px) {
+  .am-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .am-stat { padding: 14px; }
+}
+
+/* GFM task metadata and inline report markers. Native controls track state without a script. */
+.am-md li.am-task { list-style: none; }
+.am-md li.am-task::before { display: none; }
+.am-task-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.am-task-check { flex: none; align-self: center; margin: 0; accent-color: var(--ok); cursor: pointer; }
+.am-task-text { flex: 1 1 10em; }
+.am-task-check:checked + .am-task-text { color: var(--ink-3); }
+.am-task-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-inline-start: auto; color: var(--ink-3); font-size: var(--am-fs-small); }
+.am-task-due { font-family: var(--font-mono); }
+.am-tag {
+  display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--fill);
+  color: var(--ink-2); font-size: var(--am-fs-label); font-weight: 500; overflow-wrap: anywhere;
+}
+.am-tag--ok { color: var(--ok); background: var(--ok-bg); }
+.am-tag--warn { color: var(--warn); background: var(--warn-bg); }
+.am-tag--err { color: var(--err); background: var(--err-bg); }
+.am-tag--accent { color: var(--accent); background: var(--accent-bg); }
+.am-risk { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--am-fs-small); }
+.am-risk-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; print-color-adjust: exact; }
+.am-risk--low .am-risk-dot { color: var(--ok); }
+.am-risk--med .am-risk-dot { color: var(--am-clay, var(--accent)); }
+.am-risk--high .am-risk-dot { color: var(--err); }

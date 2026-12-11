@@ -1,7 +1,7 @@
 // Draft → single-file HTML. Pipeline: parse → STE lint → render panels (markdown / components / raw) → apply template → inline CSS and runtime.
 
 import { parseDocLoose, ParseError, raiseAll, applyOverrides, frontmatterLine, CHOICES } from './parse.js';
-import { md, collectHtmlNotes } from './markdown.js';
+import { md, collectHtmlNotes, reportSyntaxLocations } from './markdown.js';
 import { COMPONENTS, RAW_LANGS, ComponentError } from './components/index.js';
 import { TEMPLATES } from './templates/index.js';
 import { pageCss } from './themes/index.js';
@@ -10,7 +10,7 @@ import { lintDoc } from './lint/ste.js';
 import { esc } from './svg/text.js';
 import { scaleSvgBoxes } from './svg/shapes.js';
 import { SCALE } from './themes/type-scale.js';
-import { VERSION, RUNTIME_JS, TABLE_JS, DELTA_JS, IMAGE_LIGHTBOX_JS, STEPS_JS, EXPLORER_JS, UPDATE_JS, CLOSE_AFTER_JS } from './assets.js';
+import { VERSION, RUNTIME_JS, FOLD_JS, FOLD_CSS, TABS_JS, TABS_CSS, TABLE_JS, DELTA_JS, IMAGE_LIGHTBOX_JS, STEPS_JS, EXPLORER_JS, UPDATE_JS, CLOSE_AFTER_JS } from './assets.js';
 import { rootTag, rootCarrierAttrs, sourceTag } from './page.js';
 import { resolveLanguage } from './language.js';
 import { inlineImages, remoteImages, ImageError, IMAGE_EXAMPLE } from './images.js';
@@ -19,6 +19,9 @@ import { checkRefs } from './refs.js';
 import { isolateLtrRuns } from './bidi.js';
 import { hasMath } from './math.js';
 import { cspMeta } from './csp.js';
+import { renderReadingPanel, checkReadingPlacement } from './reading.js';
+import { bindReviews } from './review-blocks.js';
+import { readReview, reviewRows, reviewSummary } from './components/review.js';
 import { renderPanel } from './steps-panel.js';
 import { parseExplorer, renderLevel, explorerWarnings, EXPLORER_EXAMPLE } from './explorer.js';
 
@@ -58,7 +61,7 @@ export function renderDoc(source, overrides = {}, defaults = {}, { themes = BUIL
   const problem = themes.problem(meta.theme, 'page');
   if (problem) throw new ParseError(problem, 0);
   // theme: auto becomes a real theme here, so the page, the summary and later patches name the theme that was used.
-  const doc = { ...parsed, meta: meta.theme === AUTO ? { ...meta, theme: pickTheme({ scope: 'page', template: meta.template, visuals: hasVisuals(parsed) }) } : meta };
+  const doc = { ...parsed, meta: meta.theme === AUTO ? { ...meta, theme: pickTheme({ scope: 'page' }) } : meta };
 
   const language = resolveLanguage({ declared: doc.meta.lang, previous: previousLanguage, text: source });
   const warnings = doc.meta.style === 'off' ? [] : lintDoc(doc, language);
@@ -79,31 +82,34 @@ export function renderDoc(source, overrides = {}, defaults = {}, { themes = BUIL
   }
   const introHtml = renderBlocks(doc.intro.filter((b) => !loose.includes(b)), ctx);
   const host = { renderBlocks, renderBlock, RenderError };
+  checkReadingPlacement(doc.intro, ctx, host, 'belongs under a ## panel heading');
   const explorer = doc.meta.template === 'explorer';
+  if (explorer) for (const p of doc.panels) checkReadingPlacement(p.blocks, ctx, host, 'is not available in explorer; ### headings belong to explorer steps');
   const draftError = (message, line, component = 'explorer') => errors.push(new RenderError(message, { line, component, example: EXPLORER_EXAMPLE }));
   if (explorer) explorerWarnings(doc, source, (w) => stats.componentWarnings.push({ ...w, component: 'explorer' }));
   const levels = explorer ? parseExplorer(doc, draftError).levels : [];
   if (explorer && !levels.length) draftError('an explorer page needs at least one ## level: every ## heading is a level with its own flow and steps block', frontmatterLine(source, 'template') || 1);
+  const withReviewMeta = (panel, draw) => {
+    ctx.reviewCounts = {};
+    const html = draw();
+    const reviewMeta = reviewSummary(ctx.reviewCounts, ui.review);
+    return { ...panel, html, ...(reviewMeta ? { reviewMeta } : {}) };
+  };
   const panels = explorer
-    ? levels.map((level) => ({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === undefined ? {} : { meta: level.attrs.meta }, parent: level.parent, html: renderLevel(level, ctx, host, draftError) }))
-    : doc.panels.map((p) => ({ ...p, html: renderPanel(p.blocks, ctx, host) }));
+    ? levels.map((level) => withReviewMeta({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === undefined ? {} : { meta: level.attrs.meta }, parent: level.parent }, () => renderLevel(level, ctx, host, draftError)))
+    : doc.panels.map((p) => withReviewMeta(p, () => renderReadingPanel(p.blocks, ctx, host, renderPanel, p.title)));
   raiseAll(errors);
-  const page = TEMPLATES[doc.meta.template]({ meta: doc.meta, introHtml, panels, ui, language });
+  const page = TEMPLATES[doc.meta.template]({ meta: doc.meta, introHtml, panels, ui, language, explicitOutline: Boolean(frontmatterLine(source, 'outline')) });
   // A right-to-left page isolates each run of text with no right-to-left letter as left to right (src/bidi.js).
   const body = language.dir === 'rtl' ? isolateLtrRuns(page) : page;
   const html = shell({ meta: doc.meta, language, body, source, embedded: themes.embedFor(doc.meta.theme, 'page'), update, closeAfter, commentsOpen, colophon, scale });
   return { html, warnings, stats, meta: doc.meta, language };
 }
 
-// A diagram, another component or a raw html / svg block anywhere in the draft.
-function hasVisuals({ intro, panels }) {
-  return [...intro, ...panels.flatMap((p) => p.blocks)].some((b) => b.type === 'fence' && (COMPONENTS.has(b.lang) || RAW_LANGS.has(b.lang)));
-}
-
 // ctx.errors: an array that collects the RenderError of each block, so one run finds every broken block; a failing block renders
 // nothing and the next one goes on. Without it the first error throws. The caller throws what was collected (raiseAll in src/parse.js).
 export function renderBlocks(blocks, ctx) {
-  return blocks.map((b) => {
+  return (ctx.video ? blocks : bindReviews(blocks)).map((b) => {
     if (!ctx.errors) return renderBlock(b, ctx);
     try {
       return renderBlock(b, ctx);
@@ -116,8 +122,9 @@ export function renderBlocks(blocks, ctx) {
 }
 
 function renderBlock(b, ctx) {
-  const { result, notes } = collectHtmlNotes(() => (b.type === 'md' ? `<div class="am-md">${md(b.text, { ui: ctx.ui, interactive: !ctx.video })}</div>` : renderFence(b, ctx)), { math: !ctx.video });
-  noteHtml(b, notes.filter((n) => !n.math), ctx);
+  const { result, notes } = collectHtmlNotes(() => (b.type === 'md' ? `<div class="am-md">${md(b.text, { ui: ctx.ui, interactive: !ctx.video })}</div>` : renderFence(b, ctx)), { math: !ctx.video, reports: !ctx.video });
+  noteHtml(b, notes.filter((n) => !n.math && !n.syntax), ctx);
+  noteSyntax(b, notes.filter((n) => n.syntax), ctx);
   noteMath(b, notes.filter((n) => n.math), ctx);
   const out = embedImages(b, result, ctx);
   noteRemoteImages(b, out, ctx);
@@ -154,6 +161,29 @@ function noteHtml(block, notes, ctx) {
   }
 }
 
+// Markdown report syntax points back to the same spelling in the draft, including escaped table separators.
+function noteSyntax(block, notes, ctx) {
+  if (!notes.length) return;
+  const lines = block.text.split('\n');
+  const first = block.type === 'md' ? block.line : block.line + 1;
+  const locations = block.type === 'md' ? reportSyntaxLocations(block.text) : new Map();
+  const used = new Map();
+  const errors = notes.map(({ at, message, syntax, example }) => {
+    const source = at.split('\n')[0];
+    const key = `${syntax}: ${source}`;
+    const places = locations.get(key) ?? lines.flatMap((line, i) => {
+      if (syntax === 'task') return line.replace(/^\s*(?:>\s*)*/, '').trim() === source ? [i] : [];
+      const original = line.includes(source) ? line : line.replaceAll('\\|', '|');
+      return Array(original.split(source).length - 1).fill(i);
+    });
+    const index = used.get(key) ?? 0;
+    used.set(key, index + 1);
+    return new RenderError(message, { line: first + (places[Math.min(index, places.length - 1)] ?? 0), component: syntax, example });
+  });
+  if (!ctx.errors) raiseAll(errors);
+  ctx.errors.push(...errors);
+}
+
 // The math notes of one block, each with the draft line of its formula. The nth note about the same formula points at its nth place in the block.
 function noteMath(block, notes, ctx) {
   if (!notes.length || !ctx.stats.mathWarnings) return;
@@ -167,7 +197,7 @@ function noteMath(block, notes, ctx) {
 }
 
 // Components that read their text as Markdown. Only there is ![a](b) an image the author meant; in raw html and in diagram text it is literal.
-const MARKDOWN_FENCES = new Set(['callout', 'kv', 'tree', 'timeline']);
+const MARKDOWN_FENCES = new Set(['callout', 'kv', 'tree', 'timeline', 'compare']);
 
 // Local images in a block's html become data URIs; a missing or oversize file is reported at the line that names it.
 function embedImages(block, html, ctx) {
@@ -211,18 +241,35 @@ function renderFence(block, ctx) {
     return ctx.video || comp.scalesOwnSvg ? html : scaleSvgBoxes(html, ctx.scale ?? 1);
   } catch (err) {
     if (!(err instanceof ComponentError)) throw err;
-    throw new RenderError(err.message, {
-      line: line + (err.line || 0),
+    const errors = (err.errors ?? [err]).map((issue) => new RenderError(issue.message, {
+      line: line + (issue.line || 0),
       component: lang,
-      example: comp.example,
-    });
+      example: lang === 'review' ? comp.specimen : comp.example,
+    }));
+    if (!err.errors || !ctx.errors) raiseAll(errors);
+    ctx.errors.push(...errors);
+    return '';
   }
 }
 
 // A fence that is not a component is code. In a video the block has no copy button.
 function codeBlock(block, ctx) {
   try {
-    const { html, file, warnings } = renderCode(block, { ...ctx.code, ui: ctx.ui, copy: !ctx.video });
+    const review = block.review;
+    let decorate;
+    if (review) {
+      const { specimen: example } = COMPONENTS.get('review');
+      const report = (message, line = 0) => {
+        const error = new RenderError(message, { line: review.line + line, component: 'review', example });
+        if (!ctx.errors) throw error;
+        ctx.errors.push(error);
+      };
+      if (review.args) report('review: the fence does not take options');
+      const notes = readReview(review.text, report);
+      decorate = (numbers) => reviewRows(notes, numbers, { report, labels: ctx.ui?.review ?? {}, counts: ctx.reviewCounts, dir: ctx.dir });
+      ctx.stats.components.review = (ctx.stats.components.review ?? 0) + 1;
+    }
+    const { html, file, warnings } = renderCode(block, { ...ctx.code, ui: ctx.ui, copy: !ctx.video, syntax: !ctx.video, decorate });
     if (file && ctx.stats.code) ctx.stats.code.push(file);
     if (ctx.stats.codeWarnings) ctx.stats.codeWarnings.push(...warnings.map((w) => ({ line: block.line, ...w })));
     return html;
@@ -372,9 +419,11 @@ function shell({ meta, language, body, source, embedded, update, closeAfter, com
   // The one inline script, as the browser reads it: the policy pins a hash of exactly this text.
   const interactiveTable = body.includes('<table data-am-table=');
   const hasImages = hasImageTag(body);
+  const hasTabs = body.includes('<div class="am-tabs"');
+  const hasFolds = body.includes('<details class="am-fold"');
   const isExplorer = body.includes('<main class="am-doc am-explorer"');
   const imageAttrs = hasImages ? ` data-am-image-open="${esc(ui.image.open)}" data-am-image-close="${esc(ui.image.close)}" data-am-image-sep="${esc(ui.colon)}"` : '';
-  const script = `\n${RUNTIME_JS}${interactiveTable ? TABLE_JS : ''}${hasDelta(body) ? DELTA_JS : ''}${hasSteps(body) ? STEPS_JS : ''}${isExplorer ? EXPLORER_JS : ''}${hasImages ? IMAGE_LIGHTBOX_JS : ''}${update ? UPDATE_JS : ''}${closeAfter ? CLOSE_AFTER_JS : ''}`;
+  const script = `\n${RUNTIME_JS}${hasFolds ? FOLD_JS : ''}${hasTabs ? TABS_JS : ''}${interactiveTable ? TABLE_JS : ''}${hasDelta(body) ? DELTA_JS : ''}${hasSteps(body) ? STEPS_JS : ''}${isExplorer ? EXPLORER_JS : ''}${hasImages ? IMAGE_LIGHTBOX_JS : ''}${update ? UPDATE_JS : ''}${closeAfter ? CLOSE_AFTER_JS : ''}`;
   return `<!doctype html>
 ${rootTag(root)}
 <head>
@@ -384,7 +433,7 @@ ${cspMeta([script], { live: true })}
 <meta name="generator" content="Answer me with HTML ${VERSION}">
 <title>${esc(meta.title || 'Answer me with HTML')}</title>
 <style>
-${pageCss(embedded, { diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}
+${pageCss(embedded, { compare: body.includes('class="am-compare"'), review: body.includes(' data-am-review>'), diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}${hasFolds ? `\n${FOLD_CSS}` : ''}${hasTabs ? `\n${TABS_CSS}` : ''}
 </style>
 </head>
 <body>

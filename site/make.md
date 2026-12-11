@@ -12,7 +12,7 @@ You are an agent. Your user wants a theme for Answer me with HTML, a tool that t
 
 1. Read the catalog list: https://answer-me-with-html.com/themes/index.json (name, label, description of each theme).
 2. Pick the theme whose look is closest to what the user asked for. Catalog themes already pass every catalog rule, so a start from one of them passes too in most cases.
-3. Pick a name for the new theme: lowercase letters, digits and `-`, at most 40 characters. It must not be a built-in theme (`blueprint`, `shadcn`, `paper`, `3b1b`), `index`, `new`, or a name in the catalog list.
+3. Pick a name for the new theme: lowercase letters, digits and `-`, at most 40 characters. It must not be a built-in theme (`blueprint`, `shadcn`, `paper`, `claude`, `3b1b`), `index`, `new`, or a name in the catalog list.
 4. Download the start and save it as `~/.answer-me-with-html/themes/<name>.json` (`$AM_HOME/themes/` when `AM_HOME` is set):
 
 ```bash
@@ -43,7 +43,7 @@ The file has these fields. Keep all of them.
 
 **Chart series tokens.** Optional, and they do not count toward the 8: `--series-1` `--series-2` `--series-3` `--series-4` `--series-5` `--series-6` color the bars, lines and slices of a `chart`. Leave them out and the chart uses a fixed palette, a light set and a dark set. A token you set should keep contrast 3:1 against `--paper`, in light and dark; a lower contrast is a warning, not an error, because the values are written on the chart and in its data table.
 
-**css.** It may target only these classes: `.am-head` `.am-head h1` `.am-head-meta` `.am-intro` `.am-panel` `.am-panel--bare` `.am-panel-head` `.am-panel-head h2` `.am-panel-id` `.am-panel-meta` `.am-panel-body` `.am-md` `.am-callout` `.am-callout--ok` `.am-callout--warn` `.am-callout--err` `.am-callout-title` `.am-kv` `.am-comment-btn` `.am-comment-btn--on` `.am-frame` `.am-ruler`, plus elements such as `body`. Do not style diagrams with css (`.am-node`, `svg` and so on); use the diagram tokens.
+**css.** It may target only these classes: `.am-head` `.am-head h1` `.am-head-meta` `.am-intro` `.am-panel` `.am-panel--bare` `.am-panel-head` `.am-panel-head h2` `.am-panel-id` `.am-panel-meta` `.am-panel-body` `.am-md` `.am-callout` `.am-callout--ok` `.am-callout--warn` `.am-callout--err` `.am-callout-title` `.am-kv` `.am-comment-btn` `.am-comment-btn--on` `.am-frame` `.am-ruler` `.am-sheet` `.am-doc` `.am-toc` `.am-outline` `.am-contents` `.am-eyebrow` `.am-codeblock` `.am-code` `.am-code-head` `.am-table-wrap` `.am-btn` `.am-pick`, plus elements such as `body`. Do not style diagrams with css (`.am-node`, `svg` and so on); use the diagram tokens.
 
 **Rules.**
 
