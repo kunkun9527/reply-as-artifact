@@ -147,6 +147,7 @@ After a table, `{table sort}` enables header sorting, `{table filter}` adds a te
 
 Write a component as a fenced code block (```` ```flow ```` … ```` ``` ````); a `:::flow` … `:::` block is accepted too.
 
+<!-- component-syntax: all -->
 | Shape of the information | Component | Minimal syntax |
 |---|---|---|
 | What connects to what, architecture, decision branches | `flow [LR]` | `A -> B: label`, `A --> C` dashed, `A -> B & C` fan-out, `A <-> B` two-way, `Name \| subtitle` second line (a subtitle with `:` or `&` goes in brackets: `[Cache \| TTL: 60 s]`), `{decision?}` `(start)` `[(database)]`, `*emphasis`, `group name: A, B`, no node IDs: `{OK?}`, not `B{OK?}` |
@@ -176,6 +177,7 @@ Write a component as a fenced code block (```` ```flow ```` … ```` ``` ````); 
 | A plan, refactor or PR summary that changes structure | `flow`, `state`, `tree`, `er` or `api` with change markers | start a line with `+ ` added, `- ` removed, `~ ` changed (a node, field, entity, state, endpoint or section only): `+ A -> B`, `- A -> B`, `~ Node`, tree `+ file.js`, `- dir/`, er `+ Coupon`, `  + phone string`, `+ User 1--* Coupon` |
 | A change to code | diff block | ```` ```diff file=path/to/file.ts ```` and the unified diff inside |
 | Code that does not exist yet, or a command | code block | ```` ```ts title="name · sketch" ```` with the code inside |
+<!-- /component-syntax -->
 
 For `api`, field syntax is `name type [required|optional] | description`. The first unescaped `|` starts the description; write `\|` only for a literal pipe in a type, such as `string \| null`.
 
