@@ -151,3 +151,17 @@ C · Server-side throttle
 - `skills/answer-me-with-html/SKILL.md`：第 3 节 frontmatter 示例加 `eyebrow:`，theme 默认说明改为 claude；第 4 节表格为 `stats`、任务清单/标签、`{fold}`、`{tabs}`、`compare`、`review` 各加一行；遵守 0.2 的体积限制。
 - `am help <组件>`、`am help format`、`docs/reference.md` 同步。
 - 每次改动后 `npm run build` 重新生成 `skills/answer-me-with-html/scripts/am.mjs`（`test/bundle.test.js` 会检查）。
+
+## 6. 视频（第二轮）
+
+目标：视频画面和播放器看起来与 claude 主题的页面是同一套设计（第 1–3 节的配色、字体、描边、圆角），不再是蓝图图纸风格。现在的样子：蓝图网格底、四周标尺和图框、标题下方「DRAWN / DATE / SCENES / DURATION」图签表、黑色播放器栏。
+
+- **主题与默认**：`src/themes/claude.js` 的 scope 加上 `video`，在同一个文件里加 `video` 段（写法参照 `blueprint.js`、`3b1b.js`）。`theme: auto` 的视频也选 claude（`pickTheme` 改为页面和视频都返回 claude）。`theme: blueprint`、`theme: 3b1b`、`theme: shadcn` 照常可选，外观不变。claude 视频默认浅色，`mode: dark` 用 Claude 深色。
+- **画面底**：纯色，浅色 ivory `#FAF9F5`，深色 `#262624`；不要网格、标尺、图框（`.amv-sheet`、`.amv-ruler`）。
+- **标题卡**：标题用 claude 的衬线标题字体，400–500 字重，约 96px，slate 色；标题上方一条 64×4px 的 clay 短横线；副标题用正文无衬线字体，约 36px，灰色（`--ink-3`）。图签表（`.amv-titleblock`）不显示，换成副标题下方一行等宽小字：18px、大写、`letter-spacing: .08em`、灰色，内容为场景数和时长（如 `3 SCENES · 0:53`），文字走现有的本地化标签。
+- **场景标题**：左上角。场景字母用等宽 18px 灰色；标题用衬线 44px slate；下方一条贯穿画面宽度的 1px 分隔线（同页面 h2）。不加卡片框。
+- **字幕**：白色卡片（深色为 `#30302E`），1.5px 描边，12px 圆角，左侧 4px clay 竖条（同页面 TL;DR 卡），文字 slate、无衬线、36–40px，不要文字阴影。
+- **图表与高亮**：节点、连线、文字沿用 claude 页面的图表颜色；当前讲到的元素（`.amv-hl`）用 clay 描边和淡 clay 填充，`--v-glow` 设为 `none`。
+- **播放器**：信箱边（`--v-letterbox`）浅色用 `#F0EEE6`、深色用 `#1F1F1D`。控制栏底色与页面一致（浅色 ivory、深色 `#262624`），1px 分隔线，文字 slate/浅灰；进度条和当前位置用 clay。章节条做成页面上的胶囊标签：等宽 12px、1.5px 描边、全圆角，当前章节 clay 描边。大播放按钮：白底（深色为 `#30302E`）、1.5px 描边、clay 三角。
+- **动效**：沿用现有场景切换和高亮节奏，不加新动画。
+- **导出**：`--mp4` / `--webm` 导出的画面与播放器里的画面一致。
