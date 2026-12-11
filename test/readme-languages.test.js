@@ -83,7 +83,7 @@ function linkTargets(prose) {
   return targets.filter((t) => !t.startsWith('#'));
 }
 
-const inlineCode = (prose) => [...prose.matchAll(/`[^`\n]+`/g)].map((m) => m[0]);
+const inlineCode = (prose) => [...prose.matchAll(/`[^`\n]+`|<code>[^<]*<\/code>/g)].map((m) => m[0]);
 
 const headingLevels = (prose) =>
   prose.split('\n').filter((l) => /^#{1,6}\s/.test(l)).map((l) => l.match(/^#+/)[0].length);
