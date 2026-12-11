@@ -443,7 +443,7 @@ test('renderVideo: the title duration carries to 1:00, not 0:60', async () => {
     provider: { name: 'fake', id: 'fake', concurrency: 1, synth: async () => samples },
   });
   assert.ok(Math.abs(r.duration - 59.6) < 0.05, r.duration);
-  assert.match(r.html, /DURATION<\/b><span>1:00<\/span>/);
+  assert.match(r.html, /class="amv-title-meta">1 SCENES · 1:00<\/p>/);
 });
 
 test('renderVideo: without voice, the player page uses estimated durations with all scenes and data', async () => {
@@ -477,11 +477,19 @@ test('renderVideo: multi-line narration is not a long paragraph; strict still bl
   await assert.rejects(renderVideo(`---\nstyle: strict\n---\n## 场景\n> 我们对系统进行优化。\n`), /STE/);
 });
 
-test('video theme: blueprint light by default; a draft may set 3b1b; the command-line argument wins', async () => {
+test('video theme: claude light by default; a draft may set 3b1b; the command-line argument wins', async () => {
   const def = await renderVideo(SRC);
-  assert.match(def.html, /data-theme="blueprint" data-mode="light" data-style="80" data-video/);
-  assert.match(def.html, /class="amv-sheet"/, 'sheet frame');
-  assert.match(def.html, /图 01 \/ 02/); // lang-ok: the Chinese scene header under test
+  assert.match(def.html, /data-theme="claude" data-mode="light" data-style="80" data-video/);
+  assert.doesNotMatch(def.html, /class="amv-(sheet|titleblock|ruler|scene-meta)"/);
+  assert.match(def.html, /class="amv-title-meta">2 场景 · \d+:\d{2}</); // lang-ok: localized title metadata
+  const classic = await renderVideo(SRC, { overrides: { theme: 'blueprint' } });
+  assert.match(classic.html, /data-theme="blueprint" data-mode="light" data-style="80" data-video/);
+  assert.match(classic.html, /class="amv-sheet"/, 'sheet frame');
+  assert.match(classic.html, /图 01 \/ 02/); // lang-ok: the Chinese scene header under test
+  assert.doesNotMatch(classic.html, /data-video\]\[data-theme="claude"/, 'no Claude video stylesheet on Blueprint');
+  const claudeDark = await renderVideo(SRC, { overrides: { theme: 'claude', mode: 'dark' } });
+  assert.match(claudeDark.html, /data-theme="claude" data-mode="dark"/);
+  assert.match(claudeDark.html, /--v-letterbox: #1F1F1D;/);
   const dark = await renderVideo(`---\ntheme: 3b1b\n---\n${SRC.split('---\n').slice(2).join('---\n')}`);
   assert.match(dark.html, /data-theme="3b1b" data-mode="dark"/);
   const cli = await renderVideo(SRC, { overrides: { theme: 'shadcn', mode: 'dark' } });
@@ -504,7 +512,7 @@ test('player: a chapter strip, a tick per scene and a playback speed button, in 
 
 // The title block cells and the scene header of the video are labels of the draft language (#172).
 const sheetLabels = async (lang, body = '## One\n- point\n> A line.\n\n## Two\n- point\n> Another line.\n') => {
-  const { html } = await renderVideo(`${lang ? `---\nlang: ${lang}\n---\n` : ''}${body}`);
+  const { html } = await renderVideo(`---\ntheme: blueprint\n${lang ? `lang: ${lang}\n` : ''}---\n${body}`);
   return {
     cells: [...html.matchAll(/<div><b>([^<]*)<\/b><span>/g)].map((m) => m[1]),
     heads: [...html.matchAll(/<span class="amv-scene-meta">([^<]*)<\/span>/g)].map((m) => m[1]),

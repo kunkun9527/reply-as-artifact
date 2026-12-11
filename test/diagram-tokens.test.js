@@ -39,8 +39,8 @@ test('base.css: every diagram token is read with a fallback, so a theme that set
     assert.match(css, new RegExp(`var\\(${token}, `), `the page styles read ${token} with a fallback`);
     assert.doesNotMatch(css, new RegExp(`var\\(${token}\\)`), `${token} is never read without a fallback`);
   }
-  // The built-in themes set none of them.
-  for (const t of themes('video')) {
+  // The original video themes set none of them; Claude uses the page palette.
+  for (const t of themes('video').filter((theme) => theme.name !== 'claude')) {
     for (const set of [t.tokens, t.video?.tokens].filter(Boolean).flatMap((g) => [g.common, g.light, g.dark])) {
       for (const token of DIAGRAM_TOKENS) assert.ok(!(token in (set ?? {})), `${t.name} does not set ${token}`);
     }

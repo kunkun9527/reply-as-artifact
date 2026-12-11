@@ -17,10 +17,10 @@ export const themes = (scope) => ALL.filter((t) => t.scope.includes(scope));
 export const themeNames = (scope) => themes(scope).map((t) => t.name);
 export const getTheme = (name) => ALL.find((t) => t.name === name);
 
-// Auto is Claude for pages and stays Blueprint for video.
+// Auto uses the same Claude palette for pages and video.
 export const AUTO = 'auto';
-export function pickTheme({ scope }) {
-  return scope === 'video' ? 'blueprint' : 'claude';
+export function pickTheme() {
+  return 'claude';
 }
 
 // A set of themes: the built-in ones plus user themes. broken maps a skipped file's theme name to { file, reason }; folderWarning
@@ -50,7 +50,8 @@ function themeSet(user = [], broken = new Map(), folderWarning) {
     embedFor: (name, scope) => {
       const builtins = themes(scope);
       const own = user.filter((t) => t.name === name && t.scope.includes(scope));
-      if (scope !== 'page') return [...builtins, ...own];
+      // The new video stylesheet is only needed for the Claude player.
+      if (scope !== 'page') return [...builtins.filter((t) => t.name !== 'claude' || t.name === name), ...own];
       return [...builtins, ...user.filter((t) => t.scope.includes(scope)).sort((a, b) => a.name.localeCompare(b.name))];
     },
     warnings: [...(folderWarning ? [folderWarning] : []), ...[...broken.values()].map(({ file, reason }) => `${file} skipped: ${reason}`)],

@@ -1,4 +1,4 @@
-// theme: auto picks Claude for pages and Blueprint for video, and the toolbar uses drop-down lists.
+// theme: auto picks Claude for pages and video, and the toolbar uses drop-down lists.
 // Seam: the CLI with a temporary AM_HOME, and the rendered page.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -60,15 +60,15 @@ test('auto: a theme set in config wins; --theme auto overrides it', async () => 
   assert.equal((await run(['config', 'set', 'theme', 'auto'])).code, 0);
 });
 
-test('auto: video picks blueprint; paper is a page-only theme', async () => {
+test('auto: video picks claude; paper is a page-only theme', async () => {
   const VIDEO = '## A\n- 画面\n> 客户端先发送请求。\n';
   const r = await run(['video', '-', '--no-open', '--voice', 'off'], VIDEO);
   assert.equal(r.code, 0, r.err);
-  assert.match(readFileSync(r.out.match(/✓ (.+\.html)/)[1], 'utf8'), /data-theme="blueprint"/);
+  assert.match(readFileSync(r.out.match(/✓ (.+\.html)/)[1], 'utf8'), /data-theme="claude"/);
   assert.ok(themeNames('page').includes('paper'));
   assert.ok(!themeNames('video').includes('paper'));
   assert.ok(themeNames('page').includes('claude'));
-  assert.ok(!themeNames('video').includes('claude'));
+  assert.ok(themeNames('video').includes('claude'));
 });
 
 test('toolbar: theme and mode are drop-down lists with the current value selected', async () => {
