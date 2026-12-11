@@ -37,7 +37,6 @@ export { parseVersion, newer };
 // The update command for each install method, as the user types it. dsh needs the
 // profile and the package name, so it is filled in by dshUpdateCommand.
 export const UPDATE_COMMANDS = Object.freeze({
-  plugin: 'claude plugin update answer-me-with-html@answer-me-with-html',
   repo: 'git pull && npm install',
   skills: 'npx skills update answer-me-with-html -y',
   dsh: 'dsh plugin --profile <profile> up <package>',
@@ -45,7 +44,6 @@ export const UPDATE_COMMANDS = Object.freeze({
 
 // How this copy was installed. scriptPath is the path of the running am script.
 export function installMethod(scriptPath = '') {
-  if (/[\\/]\.claude[\\/]plugins[\\/]/.test(scriptPath)) return 'plugin';
   if (/[\\/]bin[\\/]am\.js$/.test(scriptPath)) return 'repo';
   if (/[\\/]\.dsh[\\/]profiles[\\/][^\\/]+[\\/]node_modules[\\/]/.test(scriptPath)) return 'dsh';
   return 'skills';
@@ -67,9 +65,6 @@ function dshUpdateCommand(scriptPath = '') {
 // Give the update command for the install method, as an instruction for the Agent.
 export function updateCommand(scriptPath = '') {
   const method = installMethod(scriptPath);
-  if (method === 'plugin') {
-    return `run ${UPDATE_COMMANDS.plugin} in a terminal (or click Update now on the Installed tab of /plugin), then /reload-plugins`;
-  }
   if (method === 'repo') return `run ${UPDATE_COMMANDS.repo} in the answer-me-with-html repository`;
   if (method === 'dsh') return `run ${dshUpdateCommand(scriptPath)}`;
   return `run ${UPDATE_COMMANDS.skills}`;

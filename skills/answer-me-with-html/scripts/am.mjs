@@ -15578,13 +15578,11 @@ function parseHighlights(data, version) {
   return lists.length ? Object.fromEntries(lists) : null;
 }
 var UPDATE_COMMANDS = Object.freeze({
-  plugin: "claude plugin update answer-me-with-html@answer-me-with-html",
   repo: "git pull && npm install",
   skills: "npx skills update answer-me-with-html -y",
   dsh: "dsh plugin --profile <profile> up <package>"
 });
 function installMethod(scriptPath = "") {
-  if (/[\\/]\.claude[\\/]plugins[\\/]/.test(scriptPath)) return "plugin";
   if (/[\\/]bin[\\/]am\.js$/.test(scriptPath)) return "repo";
   if (/[\\/]\.dsh[\\/]profiles[\\/][^\\/]+[\\/]node_modules[\\/]/.test(scriptPath)) return "dsh";
   return "skills";
@@ -15600,9 +15598,6 @@ function dshUpdateCommand(scriptPath = "") {
 }
 function updateCommand(scriptPath = "") {
   const method = installMethod(scriptPath);
-  if (method === "plugin") {
-    return `run ${UPDATE_COMMANDS.plugin} in a terminal (or click Update now on the Installed tab of /plugin), then /reload-plugins`;
-  }
   if (method === "repo") return `run ${UPDATE_COMMANDS.repo} in the answer-me-with-html repository`;
   if (method === "dsh") return `run ${dshUpdateCommand(scriptPath)}`;
   return `run ${UPDATE_COMMANDS.skills}`;
