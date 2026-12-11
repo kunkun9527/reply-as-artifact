@@ -106,14 +106,13 @@ am video examples/video-tcp.en.md --voice off --no-open -o tcp-video.html
 npx -y skills add kunkun9527/answer-me-with-html -g -y
 ```
 
-### Claude Code 插件
+在 Claude Code 中，用同一个 skill，指定安装目标：
 
 ```bash
-claude plugin marketplace add kunkun9527/answer-me-with-html
-claude plugin install answer-me-with-html@answer-me-with-html
+npx -y skills add kunkun9527/answer-me-with-html -g -y -a claude-code
 ```
 
-开一个新会话就能加载插件。也可以把[安装指南](INSTALL.md)交给 Agent，让它帮你配置。
+想让 Agent 帮你安装，就把[安装指南](INSTALL.md)发给它。
 
 ### 手动安装
 
@@ -149,7 +148,6 @@ am help format
 am config set theme claude
 am config set mode light
 npx -y skills update answer-me-with-html -y
-claude plugin update answer-me-with-html@answer-me-with-html
 ```
 
 ## 开发
