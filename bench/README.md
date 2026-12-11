@@ -130,3 +130,29 @@ Each run happens in a fresh temp folder. The "direct" runs may only use the Writ
 复现：普通环境用 `BENCH_LEAN=1 node bench/run.mjs sonnet bench/results/lean 3`（原始数据在 [results/lean/results.json](results/lean/results.json)）；视频用 `BENCH_KIND=video BENCH_TOPICS=tcp node bench/run.mjs sonnet bench/results/video 2`。原始数据在 [results/video/results.json](results/video/results.json)，生成的页面不入库。
 
 复现方法见上方 "Run it yourself"。
+
+## Fork vs upstream (2026-12)
+
+OpenAI Dot generated one answer to each of five questions in each group. Each of the 15 drafting sessions started with a fresh context and saw one question and its assigned directions. Plain wrote self-contained HTML with inline CSS and SVG when useful, without a skill. Upstream read the skill at `735ae1a`; fork read the skill at `e5c5d79`. No session read an extra reference file or another sample.
+
+Counted UTF-8 bytes and `o200k_base` tokens with Python `tiktoken 0.14.0`. This is not Claude's tokenizer. The counts compare relative source size, not model input, hidden reasoning, cache usage, or billing. Runtime usage was not available.
+
+| Topic | Plain HTML tokens / bytes | Upstream draft tokens / bytes | Fork draft tokens / bytes | Fork vs upstream, tokens |
+| --- | ---: | ---: | ---: | ---: |
+| TCP connection | 2,098 / 7,001 | 477 / 2,140 | 410 / 1,822 | -14.05% |
+| Redis vs Memcached | 1,752 / 6,844 | 500 / 2,361 | 501 / 2,430 | +0.20% |
+| Git merge vs rebase | 1,508 / 5,255 | 519 / 1,991 | 453 / 1,705 | -12.72% |
+| Postgres vs MySQL | 1,573 / 6,061 | 371 / 1,724 | 440 / 2,118 | +18.60% |
+| JavaScript retry review | 835 / 3,434 | 379 / 1,728 | 377 / 1,717 | -0.53% |
+| **Mean** | 1,553.2 / 5,719.0 | 449.2 / 1,988.8 | 436.2 / 1,958.4 | **-2.89%** |
+
+| Input files per session | Upstream tokens / bytes | Fork tokens / bytes |
+| --- | ---: | ---: |
+| `SKILL.md` | 7,604 / 30,522 | 7,778 / 31,078 |
+| References actually read | 0 / 0 | 0 / 0 |
+
+Fork drafts use **2.89% fewer tokens** and **1.53% fewer bytes** than upstream in the mean. Upstream and fork use 71.08% and 71.92% fewer tokens than plain HTML, and 65.22% and 65.76% fewer bytes. The cache draft costs 1 more token in fork; the database draft costs 69 more.
+
+The draft format leaves HTML, CSS and SVG expansion to the renderer. Fork writes 13.0 fewer output tokens per question than upstream, but its guide costs 174 more tokens to read. Guide plus source output is 8,214.2 tokens in fork versus 8,053.2 in upstream, or 2.00% more in these fresh sessions. None of the fork writers selected stats, tabs, fold, compare, review, or task checklists. These samples do not isolate those components' cost.
+
+From each pinned checkout, `node skills/answer-me-with-html/scripts/am.mjs render DRAFT --no-open -o PAGE` rendered its drafts with zero errors. The fork Git draft needed one wording edit in response to a renderer lint warning; all ten final renders had zero warnings. Headless Chrome opened all five plain pages. [Drafts and per-file counts](results/fork-2026-12/) record the final measured source, not generated HTML.
