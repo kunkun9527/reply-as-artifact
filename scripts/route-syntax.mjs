@@ -7,8 +7,8 @@ const rows = JSON.parse(read(new URL('./component-syntax.json', import.meta.url)
 const core = 'table callout kv fold tabs quote code image math';
 export const routeComponents = Object.freeze({
   explain: 'flow state sequence tree timeline steps',
-  compare: 'compare table ask stats kv',
-  review: 'quote diff review annot tasks',
+  compare: 'compare table flow ask stats kv',
+  review: 'quote diff review flow annot tasks',
   report: 'stats chart limits tableOptions tasks timeline',
   plan: 'changes er class api diff tasks',
 });

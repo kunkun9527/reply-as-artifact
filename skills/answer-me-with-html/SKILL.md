@@ -98,6 +98,8 @@ Read just one most relevant file below (two only if needed). Paths are relative 
 | Plan, refactor, PR summary, API or data model | `references/routes/plan.md` |
 | Explain a repository, architecture or source layout | `references/codebase.md` |
 
+When an answer identifies a problem with a supported remedy, keep a distinct recommendation or next-step section. Use a `callout` for a priority, warning or operational rule that readers need to find quickly; do not repeat the lead.
+
 Use `ask` only for a choice that changes what you do next. Place it in the affected panel, mark your recommendation, and send any host question only after the page link. See compare for full choice rules. Use `chart`, not hand-written SVG, for number comparisons; use `limits` for one value versus one bound. Without real numbers, do not use them; label any illustrative data as such. See report.
 
 ## 5. Page replies
