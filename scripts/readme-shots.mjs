@@ -1,19 +1,26 @@
 // Regenerate every README PNG: node scripts/readme-shots.mjs
 // Use Node 22+ and an installed Chrome (RAA_CHROME selects the executable).
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openPage } from '../src/chrome.js';
-import { renderDoc } from '../src/render.js';
-import { renderVideo } from '../src/video/render.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const cli = join(root, 'skills/reply-as-artifact/scripts/raa.mjs');
 const output = join(root, 'docs/images');
 const work = mkdtempSync(join(tmpdir(), 'raa-readme-shots-'));
 const images = new Map();
+const siteImages = new Map();
 const draftPath = (file) => join(root, file);
-const source = (file) => readFileSync(draftPath(file), 'utf8');
+const env = { ...process.env, RAA_HOME: work };
+function render(command, input, output, ...options) {
+  const path = join(work, output);
+  execFileSync(process.execPath, [cli, command, draftPath(input), ...options, '--no-open', '-o', path],
+    { cwd: root, env });
+  return readFileSync(path, 'utf8');
+}
 const rect = (width, height) => ({ x: 0, y: 0, width, height, scale: 1 });
 const settled = 'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))';
 
@@ -31,21 +38,21 @@ async function withPage(file, html, width, height, visit, deviceScaleFactor = 2)
   }
 }
 
-async function capture(player, name, clip) {
+async function capture(player, name, clip, target = images) {
   await player.evaluate(settled);
   const { data } = await player.page('Page.captureScreenshot', {
     format: 'png', captureBeyondViewport: true, clip,
   });
   const png = Buffer.from(data, 'base64');
-  if (png.byteLength > 300_000) throw new Error(`${name}.png exceeds 300 KB`);
-  images.set(`readme-${name}.png`, png);
+  const budget = target === images ? 300_000 : 750_000;
+  if (png.byteLength > budget) throw new Error(`${name}.png exceeds ${budget} bytes`);
+  target.set(`${target === images ? 'readme-' : ''}${name}.png`, png);
 }
 
 async function pageShots(file, suffix) {
   for (const mode of ['light', 'dark']) {
-    const { html } = renderDoc(source(file), { theme: 'claude', template: 'doc', mode }, {},
-      { baseDir: dirname(draftPath(file)), colophon: false });
     const name = `page-${mode}${suffix}`;
+    const html = render('render', file, `${name}.html`, '--template', 'doc', '--theme', 'claude', '--mode', mode);
     await withPage(`${name}.html`, html, 1120, 920, async (page) => {
       // End after the complete first panel, before any part of the next heading.
       const clip = await page.evaluate(`(() => {
@@ -87,7 +94,7 @@ const gallery = {
 
 async function galleryShots() {
   const file = 'docs/fork/samples/all-components.md';
-  const { html } = renderDoc(source(file), { theme: 'claude', mode: 'light' });
+  const html = render('render', file, 'gallery.html', '--theme', 'claude', '--mode', 'light');
   await withPage('gallery.html', html, 1120, 900, async (player) => {
     for (const [name, selectors] of Object.entries(gallery)) {
       const clip = await player.evaluate(`(async () => {
@@ -112,7 +119,7 @@ async function galleryShots() {
 }
 
 async function videoShots(file, suffix) {
-  const { html } = await renderVideo(source(file), { overrides: { theme: 'claude', mode: 'light' } });
+  const html = render('video', file, `video${suffix}.html`, '--theme', 'claude', '--mode', 'light', '--voice', 'off');
   await withPage(`video${suffix}.html`, html, 1920, 1080, async (player) => {
     const sceneTime = await player.evaluate(`(() => {
       window.__amv.exportMode();
@@ -128,20 +135,72 @@ async function videoShots(file, suffix) {
   }, 1);
 }
 
+// Legacy site screenshots still have canonical Markdown sources. Keep their themes
+// and uses while regenerating their actual page content through the same bundle.
+async function sitePageShots() {
+  for (const [file, name, mode] of [
+    ['examples/tcp.en.md', 'tcp-en', 'light'],
+    ['examples/tcp.md', 'tcp', 'light'],
+    ['examples/tcp.en.md', 'tcp-en-dark', 'dark'],
+    ['examples/ste100.md', 'ste100', 'light'],
+  ]) {
+    const html = render('render', file, `site-${name}.html`, '--theme', 'blueprint', '--mode', mode);
+    await withPage(`site-${name}.html`, html, 1120, 800, async (player) => {
+      const height = await player.evaluate('document.documentElement.scrollHeight');
+      await capture(player, name, rect(1120, height), siteImages);
+    }, 1.5);
+  }
+}
+
+async function siteVideoSheet(file, lang) {
+  const html = render('video', file, `site-video-${lang}.html`, '--theme', 'blueprint', '--mode', 'light', '--voice', 'off');
+  const frames = [];
+  await withPage(`site-video-${lang}.html`, html, 1920, 1080, async (player) => {
+    const times = await player.evaluate(`(() => {
+      window.__amv.exportMode();
+      return JSON.parse(document.querySelector('#amv-data').textContent).segments.map(segment => {
+        const beat = segment.beats.find(beat => beat.focus) || segment.beats.at(-1);
+        return beat ? beat.start + Math.min(1, (beat.end - beat.start) / 2) : segment.start + 1;
+      });
+    })()`);
+    if (times.length !== 4) throw new Error('Expected a title and three video scenes');
+    for (const time of times) {
+      await player.evaluate(`render(${time})`);
+      await player.evaluate(settled);
+      const { data } = await player.page('Page.captureScreenshot', { format: 'png', clip: rect(1920, 1080) });
+      frames.push(data);
+    }
+  }, 1);
+  const width = 1600;
+  const height = 902;
+  const sheet = `<!doctype html><meta charset="utf-8"><style>
+    body { margin: 0; background: #fff; display: grid; grid-template-columns: 795px 795px; gap: 10px; }
+    img { display: block; width: 795px; height: 447px; }
+  </style>` + frames.map(data => `<img src="data:image/png;base64,${data}">`).join('');
+  await withPage(`site-sheet-${lang}.html`, sheet, width, height, async (player) => {
+    await player.evaluate('Promise.all([...document.images].map(image => image.decode()))');
+    await capture(player, 'video-' + lang, rect(width, height), siteImages);
+  }, 1);
+}
+
 try {
+  writeFileSync(join(work, 'config.json'), JSON.stringify({ colophon: false, update_check: false }));
   await pageShots('examples/tcp.en.md', '');
   await pageShots('examples/tcp.md', '-zh');
   await galleryShots();
   await videoShots('examples/video-tcp.en.md', '');
   await videoShots('examples/video-tcp.md', '-zh');
+  await sitePageShots();
+  await siteVideoSheet('examples/video-tcp.en.md', 'en');
+  await siteVideoSheet('examples/video-tcp.md', 'zh');
   const bytes = [...images.values()].reduce((n, png) => n + png.byteLength, 0);
   if (bytes > 3_000_000) throw new Error('README PNGs exceed 3 MB in total');
   mkdirSync(output, { recursive: true });
-  for (const [name, png] of images) {
+  for (const [name, png] of [...images, ...siteImages]) {
     writeFileSync(join(output, name), png);
     console.log(`${name}: ${png.byteLength} bytes`);
   }
-  console.log(`${images.size} screenshots; ${bytes} bytes`);
+  console.log(`${images.size} README and ${siteImages.size} site screenshots; ${bytes} README bytes`);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

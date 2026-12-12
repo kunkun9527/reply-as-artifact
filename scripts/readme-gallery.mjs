@@ -1,14 +1,14 @@
 // Regenerate each README gallery image from its full, runnable Markdown fixture.
 // Use Node.js 22+ and Chrome; RAA_CHROME selects the executable.
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openPage } from '../src/chrome.js';
-import { loadMath } from '../src/math-load.js';
-import { renderDoc } from '../src/render.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const cli = join(root, 'skills/reply-as-artifact/scripts/raa.mjs');
 const samples = join(root, 'docs/fork/samples/gallery');
 const images = join(root, 'docs/images/gallery');
 const fixture = (id) => id.replace('/', '-');
@@ -34,16 +34,20 @@ if (!syncOnly && !checkOnly) {
   mkdirSync(images, { recursive: true });
   const work = mkdtempSync(join(tmpdir(), 'reply-gallery-'));
   try {
+    writeFileSync(join(work, 'config.json'), JSON.stringify({ colophon: false, update_check: false }));
+    const env = { ...process.env, RAA_HOME: work };
     for (const locale of locales) {
       for (const [group, items] of chunks.entries()) {
         const draft = [`---\ntitle: Reply as Artifact\nlang: ${locale}\n---`,
           ...items.map((entry, i) => `## ${String.fromCharCode(65 + i)} ${entry[locale].title}\n\n${readBody(entry.id, locale)}`)].join('\n\n') + '\n';
-        await loadMath(draft);
-        const { html, warnings } = renderDoc(draft, { template: 'doc', theme: 'claude', mode: 'light', style: 'off' }, {},
-          { baseDir: fixtureDir(locale), codeDir: root, colophon: false });
-        if (warnings.length) throw new Error(JSON.stringify(warnings));
         const file = join(work, `gallery-${locale}-${group}.html`);
-        writeFileSync(file, html);
+        // The draft lives beside its fixtures so relative image references resolve as documented.
+        const input = join(fixtureDir(locale), `.${basename(work)}-${group}.md`);
+        writeFileSync(input, draft, { flag: 'wx' });
+        try {
+          execFileSync(process.execPath, [cli, 'render', input, '--template', 'doc', '--theme', 'claude',
+            '--mode', 'light', '--style', 'off', '--no-open', '-o', file], { cwd: root, env });
+        } finally { rmSync(input, { force: true }); }
         const page = await openPage(pathToFileURL(file).href, { width: 1120, height: 900, deviceScaleFactor: 2 });
         try {
           const count = await page.evaluate(`(async () => {
