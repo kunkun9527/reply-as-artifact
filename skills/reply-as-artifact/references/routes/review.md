@@ -10,7 +10,7 @@
 | Tasks, labels and risk | Markdown | `- [ ] Task \| Owner \| Due`, `[[Ready]]`, `risk:high` in a cell |
 <!-- /component-syntax -->
 
-Lead with the finding or diagnosis and separate evidence from inference. Put `review` directly after code or diff in the same panel. Use `blocking`, `nit`, `nice` or `question`; for a diff use the new file's line numbers. Use ranges or a single line to anchor each finding; use `annot` for word-level comments on a text passage. Rank issues with `risk:low`, `risk:med` or `risk:high` cells; use tasks and tags for ownership and next steps. Quote actual project code by path and line range, never recreate it from memory. Use a sketch title for proposed code, and omit invented findings. For code conventions and diff hunk rules, use the core and `raa help code`.
+Lead with the finding or diagnosis and separate evidence from inference. Put `review` directly after code or diff in the same panel. Use `blocking`, `nit`, `nice` or `question`; for a diff use the new file's line numbers. Use ranges or a single line to anchor each finding; use `annot` for word-level comments on a text passage. Rank issues with `risk:low`, `risk:med` or `risk:high` cells; use tasks and tags for ownership and next steps. Quote actual project code by path and line range, never recreate it from memory. Use a sketch title for proposed code, and omit invented findings. For a supplied snippet use a plain fenced code block. For a diff, keep every hunk line and check its `@@` counts. Use `raa help brief diff` for syntax; read `raa help code` only for unresolved details.
 
 Give each finding either a code note or a findings-table row, not both. Put issues tied to a source line in its note. Reserve a table for issues or checks not already in the notes.
 
