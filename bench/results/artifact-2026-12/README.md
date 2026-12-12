@@ -19,3 +19,17 @@ Six matched briefs, three approaches, 18 isolated Dot subagent sessions. The fou
 - **Result:** current reads **48.0% less** than the original skill and writes **4.1% more**; the sum of these two measured surfaces is **45.8% smaller**. It writes **71.0% less** than direct HTML, but the extra instructions make the measured sum **3.32×** the direct group on these short first-use tasks. These are text counts, not provider cost.
 
 The [briefs](briefs/), [frozen outputs](samples/), and [job instructions](job-instructions.txt) preserve the inputs and accepted artifacts. For a rerun, use the matching skill at each commit, one fresh agent context per sample, and no other sources. Tokenize each observed text item separately with `o200k_base` and sum its category; byte counts and SHA-256 digests are in the results for auditing. This single trial per pairing is a comparison, not an estimate of model variation.
+
+## Illustrative Claude Opus 5.5 API cost
+
+[Anthropic's standard Claude Opus 5.5 rates](https://www.anthropic.com/claude-opus-5-5), checked December 12, 2026 (USD per million tokens): base input $4, output $20, five-minute cache write $5, cache read $0.20. Output costs 5× ordinary input. This is an estimate using the measured `o200k_base` text counts as a proxy; no Opus API billing or warm run was measured.
+
+| Approach | First use, no cache | First use, with cache write | Follow-up, full hit on reusable input |
+| --- | ---: | ---: | ---: |
+| Direct HTML | $0.0280 | $0.0280 | $0.0280 |
+| Original skill | $0.0424 | $0.0510 | $0.0098 |
+| **Reply as Artifact** | $0.0261 | $0.0305 | $0.0093 |
+
+Let **B** be the mean brief tokens (104.83 for each arm), **R** the mean measured read tokens, and **W** the mean written tokens. The three cost formulas in USD are `(4R + 20W) / 1e6`, `(4B + 5(R − B) + 20W) / 1e6`, and `(4B + 0.20(R − B) + 20W) / 1e6`. Formulas use the unrounded counts in [results.json](results.json). The direct group reads no guide or help text, so its estimated cost is the same in all three columns.
+
+The cache scenarios assume all measured guide/reference/help text is an eligible identical prefix, with no hits on the task brief, and the same output size. [Claude prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) depends on how the host sends the prefix, minimum cache length and expiry. Reusing a conversation can avoid reading guides again as files, but content sent back to the model still incurs an input charge, discounted only on a cache hit. Actual totals also include any conversation history, system and tool text, reasoning billed by the provider, and other tokens omitted from the benchmark.

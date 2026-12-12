@@ -38,6 +38,18 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 读取包括题目、实际读到的说明和命令帮助；写出只算模型写的 HTML 或 Markdown。按 `o200k_base` 统计，不是 Claude 账单，也不把工具渲染出来的 HTML 算成模型输出。[逐题读写数据、18 份样本和验证记录](bench/results/artifact-2026-12/README.md)。
 
+### 换成美元是多少
+
+按 [Claude Opus 5.5 的标准 API 费率](https://www.anthropic.com/claude-opus-5-5)，每百万 Token：**普通输入 $4，输出 $20，写入 5 分钟缓存 $5，命中后读取 $0.20**。每个输出 Token 的单价是普通输入的 **5 倍**。下表用六道题的平均用量估算每次任务的美元成本。
+
+| 做法 | 首次，不用缓存 | 首次，写入缓存 | 续用，可复用输入全命中 |
+| --- | ---: | ---: | ---: |
+| 直接写 HTML | $0.0280 | $0.0280 | $0.0280 |
+| 上游原版 skill | $0.0424 | $0.0510 | $0.0098 |
+| **Reply as Artifact** | $0.0261 | $0.0305 | $0.0093 |
+
+即使不走缓存，本项目虽然多读，估算费用仍比直接写 HTML **低约 7%**；可复用输入全命中时，**低约 67%**。续用不是免费：只有未变、未过期且符合条件的[提示前缀](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)按折扣价计费，新输入和新输出照常付费。续用一栏假设实测的说明书和帮助内容全部命中，题目与输出规模不变。这是按实测文本量套用费率，不是 Opus 实跑账单，也没有测实际命中率。[计算方式与假设](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost)。
+
 ### 另外两项工作流实测
 
 在新版 CLI 上，组件速查五组请求共读 **4,065 → 611** Token（−85.0%）；改单个面板的三个示例共读 **1,730 → 378**（−78.2%）。这两项只算对应操作的读取量，不算答案输出。[查看按需读取实测](bench/README.md#artifact-workflow-scoped-reads-2026-12)。

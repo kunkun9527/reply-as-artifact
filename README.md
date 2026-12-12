@@ -38,6 +38,18 @@ Against the original skill, Reply as Artifact reads **48.0% less** and writes **
 
 Read counts the prompt and the guide or command help actually read. Written counts only the HTML or Markdown the model authored. These are `o200k_base` text counts, not Claude billing or renderer output. [See every task, all 18 samples, and validation notes](bench/results/artifact-2026-12/README.md).
 
+### What those tokens cost
+
+At [Claude Opus 5.5 standard API rates](https://www.anthropic.com/claude-opus-5-5), one million tokens cost **$4 to read at full price, $20 to write, $5 to write into the five-minute cache, and $0.20 to read from cache**. Output costs **5×** regular input per token. The table estimates USD per task from the six-task averages.
+
+| Approach | First use, no cache | First use, with cache write | Follow-up, full hit on reusable input |
+| --- | ---: | ---: | ---: |
+| Direct HTML | $0.0280 | $0.0280 | $0.0280 |
+| Original skill | $0.0424 | $0.0510 | $0.0098 |
+| **Reply as Artifact** | $0.0261 | $0.0305 | $0.0093 |
+
+Without caching, Reply as Artifact costs about **7% less than direct HTML** in this estimate despite reading more. On a full hit it costs about **67% less**. Only an unchanged, eligible [prompt prefix](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) gets the discount; new input and output still cost their normal rates. The follow-up column assumes that all measured guide and help text hits the cache and that the task and output stay the same size. This is pricing applied to the measured text, not an Opus run or a measured hit rate. [Calculation and assumptions](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost).
+
 ### Separate workflow measurements
 
 On the newer CLI, component syntax lookup read **4,065 → 611** tokens (−85.0% across five requests), and revising one panel read **1,730 → 378** (−78.2% across three pages). These measure the text read during those operations, not answer output. [See the scoped-read benchmark](bench/README.md#artifact-workflow-scoped-reads-2026-12).
