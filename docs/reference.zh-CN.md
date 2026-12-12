@@ -2,6 +2,8 @@
 
 [English](reference.md)
 
+命令示例里的 `am` 是[自带 Node.js CLI 入口](../INSTALL.md#run-the-bundled-cli)的简写。安装 skill 不会往终端里加全局命令。
+
 ## 稿件格式
 
 ````markdown

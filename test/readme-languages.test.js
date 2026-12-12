@@ -174,3 +174,17 @@ test('README opens with the product and reserves the upstream credit for its lic
     assert.ok(prose.indexOf(credit) > license, file);
   }
 });
+
+test('the gallery gives each catalog component its own closed disclosure', () => {
+  const catalog = Object.keys(JSON.parse(read('scripts/component-syntax.json')))
+    .flatMap((key) => key === 'tasks' ? ['task', 'tag', 'risk'] : [key]);
+  const expected = [...catalog, 'html/svg'].sort();
+  for (const file of READMES) {
+    const readme = read(file);
+    const entries = [...readme.matchAll(/<details>\n<summary>[^\n]+<code>([^<]+)<\/code><\/summary>/g)]
+      .map((m) => m[1]).sort();
+    assert.deepEqual(entries, expected, file);
+    assert.equal([...readme.matchAll(/^<\/details>$/gm)].length, expected.length, file);
+    assert.doesNotMatch(readme, /^am\s+\w+/m, file);
+  }
+});

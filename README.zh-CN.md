@@ -52,53 +52,331 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ## 组件画廊
 
-选最适合内容的结构：趋势用图表，取舍用对比卡，发现就写在证据旁边。
+点开任意一项，就能看到它的用途、写法和可用截图。
 
-### 对比方案
-
-一张卡讲一个方案，推荐和取舍放在一起，方便直接比较。
-
-![两个上线方案的对比卡](docs/images/readme-compare.png)
-
-### 审查代码
-
-把发现标在对应代码行上，即使那段代码引自另一个文件。
-
-![代码旁边的逐行审查意见](docs/images/readme-review.png)
-
-### 展示交接过程
-
-写清谁给谁发了什么，渲染器把这些消息画成时序图。
-
-![三方参与的发布时序图](docs/images/readme-diagram.png)
+### 数据与决策
 
 <details>
-<summary>更多组件：指标、图表、标签页、折叠说明、任务、差异和表格</summary>
+<summary>指标卡 · <code>stats</code></summary>
 
-| 组件 | 适合展示 |
-| --- | --- |
-| [指标卡](docs/images/readme-stats.png) | 并排展示少量关键数字和变化。 |
-| [图表](docs/images/readme-chart.png) | 把一小组数据画成带单位和标签的图。 |
-| [标签页](docs/images/readme-tabs.png) | 在同一主题的不同视图间切换。 |
-| [折叠说明](docs/images/readme-fold.png) | 正文先讲重点，细节随手展开。 |
-| [任务和标签](docs/images/readme-tasks.png) | 把负责人、期限和状态放在最相关的位置。 |
-| [代码差异](docs/images/readme-diff.png) | 连同必要的上下文展示改动行。 |
-| [表格](docs/images/readme-table.png) | 并列摆出证据，在对应单元格标明风险。 |
+把关键数字和变化并排放在一条里。
+
+草稿写法: `*14 | Checks passed | +3`
+
+![指标卡](docs/images/readme-stats.png)
 
 </details>
 
-查看[完整画廊草稿](docs/fork/samples/all-components.md)和[语法手册](docs/reference.md)。
+<details>
+<summary>条形图、折线图和饼图 · <code>chart</code></summary>
+
+按项目对比、看时间趋势或展示占比。
+
+草稿写法: `chart bar unit=ms`
+
+![条形图、折线图和饼图](docs/images/readme-chart.png)
+
+</details>
+
+<details>
+<summary>限值条 · <code>limits</code></summary>
+
+把实测值和上限放在同一把尺上。
+
+草稿写法: `Latency | 13 / 20 | ms`
+
+</details>
+
+<details>
+<summary>键值信息格 · <code>kv</code></summary>
+
+把元数据和简短事实排成紧凑的信息格。
+
+草稿写法: `Owner: Devon`
+
+</details>
+
+<details>
+<summary>表格 · <code>table</code></summary>
+
+按列对照结构化信息。
+
+草稿写法: `| Item | Result |`
+
+![表格](docs/images/readme-table.png)
+
+</details>
+
+<details>
+<summary>可排序、可筛选的表格 · <code>tableOptions</code></summary>
+
+读者可以按列排序，也可以筛行，无需修改草稿。
+
+草稿写法: `{table sort filter}`
+
+</details>
+
+<details>
+<summary>对比卡 · <code>compare</code></summary>
+
+把推荐方案和其他选项的取舍摆在一起。
+
+草稿写法: `* Stage the rollout`
+
+![对比卡](docs/images/readme-compare.png)
+
+</details>
+
+<details>
+<summary>读者选择 · <code>ask</code></summary>
+
+让读者选一个方案，用 Reply 收回答案。
+
+草稿写法: `* Stage the rollout | Lower risk`
+
+</details>
+
+### 系统与流程
+
+<details>
+<summary>时序图 · <code>sequence</code></summary>
+
+按顺序跟踪参与者之间的消息。
+
+草稿写法: `Build -> Gate: Publish`
+
+![时序图](docs/images/readme-diagram.png)
+
+</details>
+
+<details>
+<summary>流程图与架构图 · <code>flow</code></summary>
+
+表示依赖、分支和方向，不用手摆坐标。
+
+草稿写法: `Client -> Server: Request`
+
+</details>
+
+<details>
+<summary>状态图 · <code>state</code></summary>
+
+标出哪些事件会让系统在状态之间切换。
+
+草稿写法: `Idle -> Open: connect()`
+
+</details>
+
+<details>
+<summary>树与层级图 · <code>tree</code></summary>
+
+展示目录、分类树或组织层级。
+
+草稿写法: `tree list`
+
+</details>
+
+<details>
+<summary>时间线 · <code>timeline</code></summary>
+
+按先后排出阶段和里程碑。
+
+草稿写法: `Week 1 | Pilot | Check the results`
+
+</details>
+
+<details>
+<summary>实体关系图 · <code>er</code></summary>
+
+同时展示实体、字段和关系基数。
+
+草稿写法: `User 1--* Order: places`
+
+</details>
+
+<details>
+<summary>UML 类图 · <code>class</code></summary>
+
+呈现接口、方法和类之间的关系。
+
+草稿写法: `User ..> Store: uses`
+
+</details>
+
+<details>
+<summary>API 与 RPC 契约 · <code>api</code></summary>
+
+列出端点、参数、请求与响应结构。
+
+草稿写法: `GET /users/{id}`
+
+</details>
+
+<details>
+<summary>分步讲解 · <code>steps</code></summary>
+
+按图里的节点逐步讲，有需要时关联代码行。
+
+草稿写法: `Retry: Requeue the job`
+
+</details>
+
+<details>
+<summary>图中的变更标记 · <code>changes</code></summary>
+
+在支持的图里标记新增、删除和改动。
+
+草稿写法: `+ Cache -> Worker`
+
+</details>
+
+### 代码与证据
+
+<details>
+<summary>代码与命令 · <code>code</code></summary>
+
+用语言高亮显示可运行的代码和终端命令。
+
+草稿写法: `js title="retry.js"`
+
+</details>
+
+<details>
+<summary>源文件摘录 · <code>quote</code></summary>
+
+直接摘出真实文件的行，不让模型重抄。
+
+草稿写法: `js src=worker.js lines=12-20`
+
+</details>
+
+<details>
+<summary>代码差异 · <code>diff</code></summary>
+
+连同上下文查看新增与删除。
+
+草稿写法: `diff js title="retry.js"`
+
+![代码差异](docs/images/readme-diff.png)
+
+</details>
+
+<details>
+<summary>逐行代码审查 · <code>review</code></summary>
+
+把发现贴到对应的行或变更块旁边。
+
+草稿写法: `13 blocking: Check retry safety`
+
+![逐行代码审查](docs/images/readme-review.png)
+
+</details>
+
+<details>
+<summary>逐词旁注 · <code>annot</code></summary>
+
+直接解释一个词句的意思，或指出为什么要改。
+
+草稿写法: `[retry]{A second attempt}`
+
+</details>
+
+<details>
+<summary>图片 · <code>image</code></summary>
+
+把已有截图或插图放进页面，并加上说明。
+
+草稿写法: `![Dashboard](docs/images/readme-chart.png)`
+
+</details>
+
+<details>
+<summary>公式 · <code>math</code></summary>
+
+在正文里写行内公式或独立公式。
+
+草稿写法: `$x^2$`
+
+</details>
+
+<details>
+<summary>自定义 HTML 或 SVG · <code>html/svg</code></summary>
+
+内置组件不合适时可嵌入自定义标记；内嵌 HTML 脚本不会运行。
+
+草稿写法: `svg`
+
+</details>
+
+### 阅读与跟进
+
+<details>
+<summary>结论与提示框 · <code>callout</code></summary>
+
+把结论、说明或警告从正文里提出来。
+
+草稿写法: `callout warn Check before deploying`
+
+</details>
+
+<details>
+<summary>标签页 · <code>tabs</code></summary>
+
+在相关小节或不同代码视图之间切换。
+
+草稿写法: `### Setup {tab}`
+
+![标签页](docs/images/readme-tabs.png)
+
+</details>
+
+<details>
+<summary>折叠小节 · <code>fold</code></summary>
+
+收起背景和细节，保留需要时展开的入口。
+
+草稿写法: `### Recovery {fold open}`
+
+![折叠小节](docs/images/readme-fold.png)
+
+</details>
+
+<details>
+<summary>任务清单 · <code>task</code></summary>
+
+把待办、负责人和日期写在一起。
+
+草稿写法: `- [ ] Add retry test | Devon | Mar 21`
+
+![任务清单](docs/images/readme-tasks.png)
+
+</details>
+
+<details>
+<summary>行内标签 · <code>tag</code></summary>
+
+直接在相关文字旁标明状态。
+
+草稿写法: `[[Ready|ok]]`
+
+</details>
+
+<details>
+<summary>风险标记 · <code>risk</code></summary>
+
+在表格单元格里直接标出风险等级。
+
+草稿写法: `risk:med Staged deployment`
+
+</details>
+
+查看[完整画廊草稿](docs/fork/samples/all-components.md)与[语法手册](docs/reference.md)。
 
 ## 只改一处，其余保留
 
 页面自带 Markdown 草稿。读者可以用 Reply 按钮收集批注和选项，再发回 Agent。小改动时，[只读、只替换一个面板](docs/fork/panel-inspect.md)，不用重新生成整份草稿。
 
-```bash
-am inspect report.html
-am inspect report.html --panel B
-am patch report.html --panel B --from revision.md
-am help brief stats chart
-```
+> 只改 B 面板，更新发布条件，其他面板原样保留。
 
 忘了写法可以用[组件速查](docs/fork/brief-component-help.md)，想看完整示例再翻语法手册。
 
@@ -114,19 +392,7 @@ am help brief stats chart
 
 ## 设置
 
-用 `am config` 改默认主题和模式。更新时沿用 skill 的注册名：
-
-```bash
-am config set theme claude
-am config set mode light
-npx -y skills update answer-me-with-html -y
-```
-
-### 高频模式
-
-如果希望每个有实质内容的回答都附上一页，把下面的规则加到 Agent 的全局指令。
-
-> 帮我打开 Reply as Artifact 的高频模式：在你的全局规则文件里加一条规则——"[answer-me-with-html always-on] 只要回复里给出了结论、总结、方案、对比、评审或讲解，就同时用 answer-me-with-html skill 生成一页 HTML（日常结论用 2～4 个面板），先渲染页面，再写文字回复，回复最后按 SKILL.md 对当前宿主的要求附上页面链接，不要先写文字再渲染。哪怕回答很短也要出，不要因为答案不长就跳过。渲染时加 --no-open，不要弹出浏览器。闲聊、没有结论的一两句话、纯命令输出、我要求纯文本时除外。另外，子 Agent 向父 Agent 汇报属于内部材料，不是给用户的回复：按父 Agent 的要求返回完整结论与证据，除了任务明确要求出页面，否则不要生成页面。"
+想换默认主题，或者只让这一页用深色，直接告诉 Agent。想从终端运行，请看[自带的 CLI 入口](INSTALL.md#run-the-bundled-cli)：安装 skill 不会同时安装全局命令。更新方式也写在[安装指南](INSTALL.md)里。
 
 ## 开发
 

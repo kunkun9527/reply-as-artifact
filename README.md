@@ -52,38 +52,321 @@ On the newer CLI, component syntax lookup read **4,065 → 611** tokens (−85.0
 
 ## Component gallery
 
-Choose the structure that fits the material. A chart shows the trend, a comparison card explains the trade-off, and an inline note puts a finding beside the evidence.
+Open any component to see what it does, how to write it, and a screenshot where available.
 
-### Compare options
-
-Give each option its own card, with the recommendation and trade-offs visible together.
-
-![Two rollout options shown as comparison cards](docs/images/readme-compare.png)
-
-### Review code
-
-Put findings beside the lines that matter, including the lines quoted from another file.
-
-![Review notes aligned with the code they describe](docs/images/readme-review.png)
-
-### Show a handoff
-
-Draw a sequence diagram from named participants and their messages.
-
-![A release sequence diagram with three participants](docs/images/readme-diagram.png)
+### Evidence and decisions
 
 <details>
-<summary>More components: metrics, charts, tabs, collapsible notes, tasks, diffs, and tables</summary>
+<summary>Metric cards · <code>stats</code></summary>
 
-| Component | Use it for |
-| --- | --- |
-| [Stats cards](docs/images/readme-stats.png) | Put a few key numbers and their changes side by side. |
-| [Charts](docs/images/readme-chart.png) | Turn a small data table into a chart with units and labels. |
-| [Tabs](docs/images/readme-tabs.png) | Switch between views of the same subject. |
-| [Collapsible notes](docs/images/readme-fold.png) | Keep details within reach without interrupting the reading flow. |
-| [Tasks and tags](docs/images/readme-tasks.png) | Show ownership, deadlines, and status where they matter. |
-| [Code diffs](docs/images/readme-diff.png) | Show changed lines with enough context to judge them. |
-| [Tables](docs/images/readme-table.png) | Compare structured evidence and flag risks in place. |
+Key figures and changes in one strip.
+
+Draft syntax: `*14 | Checks passed | +3`
+
+![Metric cards](docs/images/readme-stats.png)
+
+</details>
+
+<details>
+<summary>Bar, line and pie charts · <code>chart</code></summary>
+
+Turn rows into a comparison, a trend, or shares of a whole.
+
+Draft syntax: `chart bar unit=ms`
+
+![Bar, line and pie charts](docs/images/readme-chart.png)
+
+</details>
+
+<details>
+<summary>Values against limits · <code>limits</code></summary>
+
+Put a measured value and its limit on the same scale.
+
+Draft syntax: `Latency | 13 / 20 | ms`
+
+</details>
+
+<details>
+<summary>Key–value grid · <code>kv</code></summary>
+
+Give metadata and short facts a compact home.
+
+Draft syntax: `Owner: Devon`
+
+</details>
+
+<details>
+<summary>Tables · <code>table</code></summary>
+
+Compare structured facts in columns.
+
+Draft syntax: `| Item | Result |`
+
+![Tables](docs/images/readme-table.png)
+
+</details>
+
+<details>
+<summary>Sortable and filterable tables · <code>tableOptions</code></summary>
+
+Let readers pick a column or search rows without changing the draft.
+
+Draft syntax: `{table sort filter}`
+
+</details>
+
+<details>
+<summary>Option cards · <code>compare</code></summary>
+
+Give a recommendation and put each alternative’s trade-offs next to it.
+
+Draft syntax: `* Stage the rollout`
+
+![Option cards](docs/images/readme-compare.png)
+
+</details>
+
+<details>
+<summary>Reader decisions · <code>ask</code></summary>
+
+Ask the reader to pick an option; Reply collects the answer.
+
+Draft syntax: `* Stage the rollout | Lower risk`
+
+</details>
+
+### Systems and time
+
+<details>
+<summary>Sequence diagrams · <code>sequence</code></summary>
+
+Follow messages between participants in order.
+
+Draft syntax: `Build -> Gate: Publish`
+
+![Sequence diagrams](docs/images/readme-diagram.png)
+
+</details>
+
+<details>
+<summary>Flowcharts and architecture · <code>flow</code></summary>
+
+Show dependencies, choices, and direction without drawing coordinates.
+
+Draft syntax: `Client -> Server: Request`
+
+</details>
+
+<details>
+<summary>State diagrams · <code>state</code></summary>
+
+Show the events that move a system between states.
+
+Draft syntax: `Idle -> Open: connect()`
+
+</details>
+
+<details>
+<summary>Trees and hierarchies · <code>tree</code></summary>
+
+Lay out a directory, taxonomy, or organization.
+
+Draft syntax: `tree list`
+
+</details>
+
+<details>
+<summary>Timelines · <code>timeline</code></summary>
+
+Put phases or milestones in order.
+
+Draft syntax: `Week 1 | Pilot | Check the results`
+
+</details>
+
+<details>
+<summary>Entity relationships · <code>er</code></summary>
+
+Show entities, fields, and cardinalities.
+
+Draft syntax: `User 1--* Order: places`
+
+</details>
+
+<details>
+<summary>UML class diagrams · <code>class</code></summary>
+
+Show interfaces, methods, and links between classes.
+
+Draft syntax: `User ..> Store: uses`
+
+</details>
+
+<details>
+<summary>API and RPC contracts · <code>api</code></summary>
+
+List endpoints, parameters, requests, and response shapes.
+
+Draft syntax: `GET /users/{id}`
+
+</details>
+
+<details>
+<summary>Guided walkthroughs · <code>steps</code></summary>
+
+Walk through diagram nodes in order, with code lines when needed.
+
+Draft syntax: `Retry: Requeue the job`
+
+</details>
+
+<details>
+<summary>Diagram change markers · <code>changes</code></summary>
+
+Mark additions, removals, and changes inside supported diagrams.
+
+Draft syntax: `+ Cache -> Worker`
+
+</details>
+
+### Code and evidence
+
+<details>
+<summary>Code and commands · <code>code</code></summary>
+
+Display runnable snippets and terminal commands with language highlighting.
+
+Draft syntax: `js title="retry.js"`
+
+</details>
+
+<details>
+<summary>Source excerpts · <code>quote</code></summary>
+
+Quote the lines from an actual file instead of retyping them.
+
+Draft syntax: `js src=worker.js lines=12-20`
+
+</details>
+
+<details>
+<summary>Code diffs · <code>diff</code></summary>
+
+Read additions and removals in context.
+
+Draft syntax: `diff js title="retry.js"`
+
+![Code diffs](docs/images/readme-diff.png)
+
+</details>
+
+<details>
+<summary>Inline code review · <code>review</code></summary>
+
+Attach a finding to the line or hunk it describes.
+
+Draft syntax: `13 blocking: Check retry safety`
+
+![Inline code review](docs/images/readme-review.png)
+
+</details>
+
+<details>
+<summary>Phrase annotations · <code>annot</code></summary>
+
+Explain what a specific phrase means or why it should change.
+
+Draft syntax: `[retry]{A second attempt}`
+
+</details>
+
+<details>
+<summary>Images · <code>image</code></summary>
+
+Include an existing screenshot or illustration with a caption.
+
+Draft syntax: `![Dashboard](docs/images/readme-chart.png)`
+
+</details>
+
+<details>
+<summary>Equations · <code>math</code></summary>
+
+Write inline or display math in the prose.
+
+Draft syntax: `$x^2$`
+
+</details>
+
+<details>
+<summary>Custom HTML or SVG · <code>html/svg</code></summary>
+
+Embed the markup when a built-in component does not fit. Embedded HTML scripts do not run.
+
+Draft syntax: `svg`
+
+</details>
+
+### Reading and follow-through
+
+<details>
+<summary>Callouts · <code>callout</code></summary>
+
+Pull a conclusion, note, or warning out of the text.
+
+Draft syntax: `callout warn Check before deploying`
+
+</details>
+
+<details>
+<summary>Tabs · <code>tabs</code></summary>
+
+Let readers switch between related sections or code views.
+
+Draft syntax: `### Setup {tab}`
+
+![Tabs](docs/images/readme-tabs.png)
+
+</details>
+
+<details>
+<summary>Collapsible sections · <code>fold</code></summary>
+
+Keep the page short without dropping background or details.
+
+Draft syntax: `### Recovery {fold open}`
+
+![Collapsible sections](docs/images/readme-fold.png)
+
+</details>
+
+<details>
+<summary>Task checklists · <code>task</code></summary>
+
+Keep track of tasks, owners, and dates.
+
+Draft syntax: `- [ ] Add retry test | Devon | Mar 21`
+
+![Task checklists](docs/images/readme-tasks.png)
+
+</details>
+
+<details>
+<summary>Inline labels · <code>tag</code></summary>
+
+Mark status right where it matters.
+
+Draft syntax: `[[Ready|ok]]`
+
+</details>
+
+<details>
+<summary>Risk markers · <code>risk</code></summary>
+
+Show the level of a risk in a table cell.
+
+Draft syntax: `risk:med Staged deployment`
 
 </details>
 
@@ -93,12 +376,7 @@ See the [complete gallery draft](docs/fork/samples/all-components.md) and the [s
 
 Each page carries its Markdown draft. Use the built-in Reply button to collect comments and choices, then send them back to your agent. For a small revision, [inspect and replace one panel](docs/fork/panel-inspect.md) instead of regenerating the whole draft.
 
-```bash
-am inspect report.html
-am inspect report.html --panel B
-am patch report.html --panel B --from revision.md
-am help brief stats chart
-```
+> Revise panel B only. Update the rollout criteria and leave every other panel as it was.
 
 Use [brief help](docs/fork/brief-component-help.md) for a syntax reminder, and the full reference for worked examples.
 
@@ -114,19 +392,7 @@ For a timed explanation, add narration to a [video draft](docs/video.md). The pl
 
 ## Settings
 
-Open `am config` to set your default theme and mode. Update the installed skill by its registered name:
-
-```bash
-am config set theme claude
-am config set mode light
-npx -y skills update answer-me-with-html -y
-```
-
-### Always-on mode
-
-Put the rule below in your agent’s global instructions if you want a page with each substantive reply.
-
-> Turn on always-on mode for Reply as Artifact: add a global rule — "[answer-me-with-html always-on] Whenever a reply gives a conclusion, summary, plan, comparison, review or explanation, even a short one, also make a page with the answer-me-with-html skill (2 to 4 panels for routine answers), render it with --no-open before you write the reply, and end the reply with the page link in the format SKILL.md specifies for your host. Skip casual chat, one- or two-sentence replies with no conclusion, pure command output, and requests for plain text. An internal report to another agent is not a user reply: return the findings and evidence the parent asked for, and make no page unless the task explicitly asks for one."
+Ask your agent to change the default theme or to render one page in dark mode. For terminal use, see the [bundled CLI entry point](INSTALL.md#run-the-bundled-cli): installing the skill does not install a global executable. The [installation guide](INSTALL.md) also explains how to update.
 
 ## Develop
 

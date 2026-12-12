@@ -2,6 +2,8 @@
 
 [简体中文](reference.zh-CN.md)
 
+In command examples, `am` stands for the [bundled Node.js CLI](../INSTALL.md#run-the-bundled-cli). The skill installer does not add a command to your terminal.
+
 ## Draft format
 
 ````markdown

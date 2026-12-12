@@ -27,7 +27,6 @@ Server -> Client: SYN-ACK
 > The client sends a SYN to ask for a connection.
 > The [Server] answers with a SYN-ACK.`;
 
-const ALWAYS_RULE = 'Turn on always-on mode for Reply as Artifact: add a global rule — "[answer-me-with-html always-on] Whenever a reply gives a conclusion, summary, plan, comparison, review or explanation, even a short one, also make a page with the answer-me-with-html skill (2 to 4 panels for routine answers), render it with --no-open before you write the reply, and end the reply with the page link in the format SKILL.md specifies for your host. Skip casual chat, one- or two-sentence replies with no conclusion, pure command output, and requests for plain text. An internal report to another agent is not a user reply: return the findings and evidence the parent asked for, and make no page unless the task explicitly asks for one."';
 
 // Strings the scripts read at run time ({n}, {ms} … are filled in by the script).
 const ui = {
@@ -379,18 +378,18 @@ export default {
   i_rec: 'recommended',
   i_agent_d: 'Paste this into Claude Code, Codex, Cursor, OpenCode or any other agent:',
   i_agent_prompt: 'Install Reply as Artifact: read https://raw.githubusercontent.com/kunkun9527/reply-as-artifact/main/INSTALL.md and follow it.',
-  i_agent_note: '<a href="https://github.com/kunkun9527/reply-as-artifact/blob/main/INSTALL.md">INSTALL.md</a> is written for agents. It keeps an existing install, asks you nothing, and ends with one report after it checks the result with the TCP page.',
+  i_agent_note: '<a href="https://github.com/kunkun9527/reply-as-artifact/blob/main/INSTALL.md">INSTALL.md</a> shows how to install the skill and check that it can render a page.',
   i_dsh_d: 'Run this in a terminal. It installs the skill as a DeepSeek Harness plugin:',
   i_dsh_note: 'Use the profile you run in; <code>web</code> is the shipped one. The skill is available in the next session.',
   i_npx_d: 'This command installs the skill for Claude Code. To use another agent, replace <code>claude-code</code> with its name. The installer, <a href="https://github.com/vercel-labs/skills">vercel-labs/skills</a>, supports more than 70 agents.',
   i_manual: 'Manual',
   i_manual_d: 'Copy the <code>skills/answer-me-with-html</code> folder into your agent’s skill folder. For Claude Code:',
   i_manual_note: 'Other agents: Codex <code>~/.codex/skills/</code>, Cursor <code>~/.cursor/skills/</code>, OpenCode <code>~/.config/opencode/skill/</code>.',
-  i_always_k: 'Recommended',
-  i_always_t: 'Always-on mode',
-  i_always_d: 'By default the agent makes a page only for questions that need one. With always-on mode, every conclusion, summary, plan or comparison comes with a small page of 2 to 4 panels. These pages never pop open. Paste this to your agent so it writes the rule into its own rules file:',
-  i_always_prompt: ALWAYS_RULE,
-  i_always_note: 'To turn it off, delete the rule from the file.',
+  i_first_k: 'Example',
+  i_first_t: 'Ask for one artifact',
+  i_first_d: 'Start with the thing you want to explain or review. The skill renders the page and returns its link.',
+  i_first_prompt: 'Turn this rollout plan into an HTML artifact. Show what ships first and what could block it.',
+  i_first_note: 'Ask for a page when you need one. No global rule is required.',
   i_req_k: 'Needs',
   i_req_npm: 'not needed',
   i_req_net: 'Network',
