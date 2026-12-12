@@ -4,11 +4,9 @@
 
 Turn a short Markdown draft into a single HTML page with diagrams, charts, code, and room for reader feedback.
 
-[Open the interactive TCP example](docs/demo/) · [Quick start](#quick-start)
-
 ![TCP handshake explainer in the light Claude theme](docs/images/readme-page-light.png)
 
-[View the dark theme](docs/images/readme-page-dark.png)
+[View the dark theme](docs/images/readme-page-dark.png) · [Download the TCP example HTML (no installation)](docs/demo/)
 
 ## Quick start
 

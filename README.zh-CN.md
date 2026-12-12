@@ -4,11 +4,9 @@
 
 写一份短 Markdown，就能生成一张带图表、代码和批注功能的 HTML 页面。
 
-[打开可交互的 TCP 示例](docs/demo/) · [快速开始](#快速开始)
-
 ![Claude 浅色主题下的 TCP 握手讲解](docs/images/readme-page-light-zh.png)
 
-[查看深色主题](docs/images/readme-page-dark-zh.png)
+[查看深色主题](docs/images/readme-page-dark-zh.png) · [下载 TCP 示例 HTML（无需安装）](docs/demo/)
 
 ## 快速开始
 
