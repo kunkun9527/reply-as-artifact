@@ -1,0 +1,131 @@
+[
+  {
+    "group": "plain",
+    "mode": "sheet",
+    "plainBrowser": {
+      "title": "Trial rollout | Decision board",
+      "width": 390,
+      "scrollWidth": 390,
+      "chars": 725
+    },
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "upstream",
+    "mode": "sheet",
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "current",
+    "mode": "sheet",
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "plain",
+    "mode": "doc",
+    "plainBrowser": {
+      "title": "Safe payment retries",
+      "width": 390,
+      "scrollWidth": 390,
+      "chars": 2803
+    },
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "upstream",
+    "mode": "doc",
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "current",
+    "mode": "doc",
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "plain",
+    "mode": "explorer",
+    "plainBrowser": {
+      "title": "Order pipeline · Architecture explorer",
+      "width": 390,
+      "scrollWidth": 390,
+      "chars": 568
+    },
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "upstream",
+    "mode": "explorer",
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "current",
+    "mode": "explorer",
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "plain",
+    "mode": "video",
+    "plainBrowser": {
+      "title": "The 30-second cache · Visual explainer",
+      "width": 390,
+      "scrollWidth": 390,
+      "chars": 436
+    },
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "upstream",
+    "mode": "video",
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "current",
+    "mode": "video",
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "plain",
+    "mode": "report",
+    "plainBrowser": {
+      "title": "Warehouse rollout | Pilot report",
+      "width": 390,
+      "scrollWidth": 390,
+      "chars": 849
+    },
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "upstream",
+    "mode": "report",
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "current",
+    "mode": "report",
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "plain",
+    "mode": "review",
+    "plainBrowser": {
+      "title": "Code review: retry(job)",
+      "width": 390,
+      "scrollWidth": 390,
+      "chars": 1805
+    },
+    "sourceSpotChecksMissing": []
+  },
+  {
+    "group": "upstream",
+    "mode": "review",
+    "sourceSpotChecksMissing": [
+      "side effect"
+    ],
+    "manualSpotCheck": "The draft explicitly warns that a write can already have committed before its acknowledgment fails and can be duplicated by a retry. The literal phrase is absent."
+  },
+  {
+    "group": "current",
+    "mode": "review",
+    "sourceSpotChecksMissing": []
+  }
+]

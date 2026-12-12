@@ -24,19 +24,19 @@ Then ask your agent: **“Turn this rollout plan into an HTML artifact. Show wha
 
 ## Less text for the model to write
 
-**The same five questions, three ways to make the page.** The model either writes the complete HTML or uses one of the two skills and writes a Markdown draft. Both skills leave layout, CSS, and SVG to the renderer.
+**Six matched tasks, three approaches, fresh contexts.** The study covers the board, document, architecture explorer, and captioned video formats, plus a report and a code review.
 
-![Mean output tokens over the same five questions: direct HTML 1553.2, original skill 449.2, Reply as Artifact 436.2](docs/images/readme-token-comparison.svg)
+![Mean read and written tokens: direct HTML 104.8 / 1,376.7, original skill 8,692.7 / 383.7, Reply as Artifact 4,521.7 / 399.5](docs/images/readme-token-comparison.svg)
 
-| Approach | Mean output tokens | vs. direct HTML |
-| --- | ---: | ---: |
-| Model writes HTML directly | 1,553.2 | Baseline |
-| Original skill | 449.2 | −71.1% |
-| **Reply as Artifact** | **436.2** | **−71.9%** |
+| Approach | Mean tokens read | Mean tokens written | Read + written |
+| --- | ---: | ---: | ---: |
+| Direct HTML | 104.8 | 1,376.7 | 1,481.5 |
+| Original skill | 8,692.7 | 383.7 | 9,076.3 |
+| **Reply as Artifact** | 4,521.7 | 399.5 | 4,921.2 |
 
-Reply as Artifact wrote **2.9% fewer output tokens than the original skill** in this benchmark. Both skills saved about 71% against direct HTML. The tested Reply as Artifact revision read **174 more instruction tokens** than the original; counting just those instructions plus the written draft, it used **2.0% more**, not less.
+Against the original skill, Reply as Artifact reads **48.0% less** and writes **4.1% more**, for **45.8% less** across those two surfaces. Against direct HTML, it writes **71.0% less** but reads a skill first; the measured sum is still **3.32×** the direct approach.
 
-This December 2026 experiment used 15 independent drafting sessions. The original skill was pinned at `735ae1a` and this project at `e5c5d79`. Counts use `o200k_base`, not Claude billing or the latest version’s end-to-end usage. [See the per-question results and method](bench/README.md#fork-vs-upstream-2026-12).
+Read counts the prompt and the guide or command help actually read. Written counts only the HTML or Markdown the model authored. These are `o200k_base` text counts, not Claude billing or renderer output. [See every task, all 18 samples, and validation notes](bench/results/artifact-2026-12/README.md).
 
 ### Separate workflow measurements
 
@@ -52,325 +52,63 @@ On the newer CLI, component syntax lookup read **4,065 → 611** tokens (−85.0
 
 ## Component gallery
 
-Open any component to see what it does, how to write it, and a screenshot where available.
+<!-- gallery-table:start -->
+
+Select an image or component name to see the full-size render, usage notes, and exact Markdown.
 
 ### Evidence and decisions
 
-<details>
-<summary>Metric cards · <code>stats</code></summary>
-
-Key figures and changes in one strip.
-
-Draft syntax: `*14 | Checks passed | +3`
-
-![Metric cards](docs/images/readme-stats.png)
-
-</details>
-
-<details>
-<summary>Bar, line and pie charts · <code>chart</code></summary>
-
-Turn rows into a comparison, a trend, or shares of a whole.
-
-Draft syntax: `chart bar unit=ms`
-
-![Bar, line and pie charts](docs/images/readme-chart.png)
-
-</details>
-
-<details>
-<summary>Values against limits · <code>limits</code></summary>
-
-Put a measured value and its limit on the same scale.
-
-Draft syntax: `Latency | 13 / 20 | ms`
-
-</details>
-
-<details>
-<summary>Key–value grid · <code>kv</code></summary>
-
-Give metadata and short facts a compact home.
-
-Draft syntax: `Owner: Devon`
-
-</details>
-
-<details>
-<summary>Tables · <code>table</code></summary>
-
-Compare structured facts in columns.
-
-Draft syntax: `| Item | Result |`
-
-![Tables](docs/images/readme-table.png)
-
-</details>
-
-<details>
-<summary>Sortable and filterable tables · <code>tableOptions</code></summary>
-
-Let readers pick a column or search rows without changing the draft.
-
-Draft syntax: `{table sort filter}`
-
-</details>
-
-<details>
-<summary>Option cards · <code>compare</code></summary>
-
-Give a recommendation and put each alternative’s trade-offs next to it.
-
-Draft syntax: `* Stage the rollout`
-
-![Option cards](docs/images/readme-compare.png)
-
-</details>
-
-<details>
-<summary>Reader decisions · <code>ask</code></summary>
-
-Ask the reader to pick an option; Reply collects the answer.
-
-Draft syntax: `* Stage the rollout | Lower risk`
-
-</details>
+| Preview | Component | What it does |
+| :--- | :--- | :--- |
+| <a href="docs/fork/samples/gallery/components.md#stats"><img src="docs/images/gallery/stats.png" width="168" alt="Metric cards"></a> | [**Metric cards**](docs/fork/samples/gallery/components.md#stats) · `stats` | Key figures and changes in one strip. |
+| <a href="docs/fork/samples/gallery/components.md#chart"><img src="docs/images/gallery/chart.png" width="168" alt="Bar, line and pie charts"></a> | [**Bar, line and pie charts**](docs/fork/samples/gallery/components.md#chart) · `chart` | Turn rows into a comparison, a trend, or shares of a whole. |
+| <a href="docs/fork/samples/gallery/components.md#limits"><img src="docs/images/gallery/limits.png" width="168" alt="Values against limits"></a> | [**Values against limits**](docs/fork/samples/gallery/components.md#limits) · `limits` | Put a measured value and its limit on the same scale. |
+| <a href="docs/fork/samples/gallery/components.md#kv"><img src="docs/images/gallery/kv.png" width="168" alt="Key–value grid"></a> | [**Key–value grid**](docs/fork/samples/gallery/components.md#kv) · `kv` | Give metadata and short facts a compact home. |
+| <a href="docs/fork/samples/gallery/components.md#table"><img src="docs/images/gallery/table.png" width="168" alt="Tables"></a> | [**Tables**](docs/fork/samples/gallery/components.md#table) · `table` | Compare structured facts in columns. |
+| <a href="docs/fork/samples/gallery/components.md#tableoptions"><img src="docs/images/gallery/tableOptions.png" width="168" alt="Sortable and filterable tables"></a> | [**Sortable and filterable tables**](docs/fork/samples/gallery/components.md#tableoptions) · `tableOptions` | Let readers pick a column or search rows without changing the draft. |
+| <a href="docs/fork/samples/gallery/components.md#compare"><img src="docs/images/gallery/compare.png" width="168" alt="Option cards"></a> | [**Option cards**](docs/fork/samples/gallery/components.md#compare) · `compare` | Give a recommendation and put each alternative’s trade-offs next to it. |
+| <a href="docs/fork/samples/gallery/components.md#ask"><img src="docs/images/gallery/ask.png" width="168" alt="Reader decisions"></a> | [**Reader decisions**](docs/fork/samples/gallery/components.md#ask) · `ask` | Ask the reader to pick an option; Reply collects the answer. |
 
 ### Systems and time
 
-<details>
-<summary>Sequence diagrams · <code>sequence</code></summary>
-
-Follow messages between participants in order.
-
-Draft syntax: `Build -> Gate: Publish`
-
-![Sequence diagrams](docs/images/readme-diagram.png)
-
-</details>
-
-<details>
-<summary>Flowcharts and architecture · <code>flow</code></summary>
-
-Show dependencies, choices, and direction without drawing coordinates.
-
-Draft syntax: `Client -> Server: Request`
-
-</details>
-
-<details>
-<summary>State diagrams · <code>state</code></summary>
-
-Show the events that move a system between states.
-
-Draft syntax: `Idle -> Open: connect()`
-
-</details>
-
-<details>
-<summary>Trees and hierarchies · <code>tree</code></summary>
-
-Lay out a directory, taxonomy, or organization.
-
-Draft syntax: `tree list`
-
-</details>
-
-<details>
-<summary>Timelines · <code>timeline</code></summary>
-
-Put phases or milestones in order.
-
-Draft syntax: `Week 1 | Pilot | Check the results`
-
-</details>
-
-<details>
-<summary>Entity relationships · <code>er</code></summary>
-
-Show entities, fields, and cardinalities.
-
-Draft syntax: `User 1--* Order: places`
-
-</details>
-
-<details>
-<summary>UML class diagrams · <code>class</code></summary>
-
-Show interfaces, methods, and links between classes.
-
-Draft syntax: `User ..> Store: uses`
-
-</details>
-
-<details>
-<summary>API and RPC contracts · <code>api</code></summary>
-
-List endpoints, parameters, requests, and response shapes.
-
-Draft syntax: `GET /users/{id}`
-
-</details>
-
-<details>
-<summary>Guided walkthroughs · <code>steps</code></summary>
-
-Walk through diagram nodes in order, with code lines when needed.
-
-Draft syntax: `Retry: Requeue the job`
-
-</details>
-
-<details>
-<summary>Diagram change markers · <code>changes</code></summary>
-
-Mark additions, removals, and changes inside supported diagrams.
-
-Draft syntax: `+ Cache -> Worker`
-
-</details>
+| Preview | Component | What it does |
+| :--- | :--- | :--- |
+| <a href="docs/fork/samples/gallery/components.md#sequence"><img src="docs/images/gallery/sequence.png" width="168" alt="Sequence diagrams"></a> | [**Sequence diagrams**](docs/fork/samples/gallery/components.md#sequence) · `sequence` | Follow messages between participants in order. |
+| <a href="docs/fork/samples/gallery/components.md#flow"><img src="docs/images/gallery/flow.png" width="168" alt="Flowcharts and architecture"></a> | [**Flowcharts and architecture**](docs/fork/samples/gallery/components.md#flow) · `flow` | Show dependencies, choices, and direction without drawing coordinates. |
+| <a href="docs/fork/samples/gallery/components.md#state"><img src="docs/images/gallery/state.png" width="168" alt="State diagrams"></a> | [**State diagrams**](docs/fork/samples/gallery/components.md#state) · `state` | Show the events that move a system between states. |
+| <a href="docs/fork/samples/gallery/components.md#tree"><img src="docs/images/gallery/tree.png" width="168" alt="Trees and hierarchies"></a> | [**Trees and hierarchies**](docs/fork/samples/gallery/components.md#tree) · `tree` | Lay out a directory, taxonomy, or organization. |
+| <a href="docs/fork/samples/gallery/components.md#timeline"><img src="docs/images/gallery/timeline.png" width="168" alt="Timelines"></a> | [**Timelines**](docs/fork/samples/gallery/components.md#timeline) · `timeline` | Put phases or milestones in order. |
+| <a href="docs/fork/samples/gallery/components.md#er"><img src="docs/images/gallery/er.png" width="168" alt="Entity relationships"></a> | [**Entity relationships**](docs/fork/samples/gallery/components.md#er) · `er` | Show entities, fields, and cardinalities. |
+| <a href="docs/fork/samples/gallery/components.md#class"><img src="docs/images/gallery/class.png" width="168" alt="UML class diagrams"></a> | [**UML class diagrams**](docs/fork/samples/gallery/components.md#class) · `class` | Show interfaces, methods, and links between classes. |
+| <a href="docs/fork/samples/gallery/components.md#api"><img src="docs/images/gallery/api.png" width="168" alt="API and RPC contracts"></a> | [**API and RPC contracts**](docs/fork/samples/gallery/components.md#api) · `api` | List endpoints, parameters, requests, and response shapes. |
+| <a href="docs/fork/samples/gallery/components.md#steps"><img src="docs/images/gallery/steps.png" width="168" alt="Guided walkthroughs"></a> | [**Guided walkthroughs**](docs/fork/samples/gallery/components.md#steps) · `steps` | Walk through diagram nodes in order, with code lines when needed. |
+| <a href="docs/fork/samples/gallery/components.md#changes"><img src="docs/images/gallery/changes.png" width="168" alt="Diagram change markers"></a> | [**Diagram change markers**](docs/fork/samples/gallery/components.md#changes) · `changes` | Mark additions, removals, and changes inside supported diagrams. |
 
 ### Code and evidence
 
-<details>
-<summary>Code and commands · <code>code</code></summary>
-
-Display runnable snippets and terminal commands with language highlighting.
-
-Draft syntax: `js title="retry.js"`
-
-</details>
-
-<details>
-<summary>Source excerpts · <code>quote</code></summary>
-
-Quote the lines from an actual file instead of retyping them.
-
-Draft syntax: `js src=worker.js lines=12-20`
-
-</details>
-
-<details>
-<summary>Code diffs · <code>diff</code></summary>
-
-Read additions and removals in context.
-
-Draft syntax: `diff js title="retry.js"`
-
-![Code diffs](docs/images/readme-diff.png)
-
-</details>
-
-<details>
-<summary>Inline code review · <code>review</code></summary>
-
-Attach a finding to the line or hunk it describes.
-
-Draft syntax: `13 blocking: Check retry safety`
-
-![Inline code review](docs/images/readme-review.png)
-
-</details>
-
-<details>
-<summary>Phrase annotations · <code>annot</code></summary>
-
-Explain what a specific phrase means or why it should change.
-
-Draft syntax: `[retry]{A second attempt}`
-
-</details>
-
-<details>
-<summary>Images · <code>image</code></summary>
-
-Include an existing screenshot or illustration with a caption.
-
-Draft syntax: `![Dashboard](docs/images/readme-chart.png)`
-
-</details>
-
-<details>
-<summary>Equations · <code>math</code></summary>
-
-Write inline or display math in the prose.
-
-Draft syntax: `$x^2$`
-
-</details>
-
-<details>
-<summary>Custom HTML or SVG · <code>html/svg</code></summary>
-
-Embed the markup when a built-in component does not fit. Embedded HTML scripts do not run.
-
-Draft syntax: `svg`
-
-</details>
+| Preview | Component | What it does |
+| :--- | :--- | :--- |
+| <a href="docs/fork/samples/gallery/components.md#code"><img src="docs/images/gallery/code.png" width="168" alt="Code and commands"></a> | [**Code and commands**](docs/fork/samples/gallery/components.md#code) · `code` | Display runnable snippets and terminal commands with language highlighting. |
+| <a href="docs/fork/samples/gallery/components.md#quote"><img src="docs/images/gallery/quote.png" width="168" alt="Source excerpts"></a> | [**Source excerpts**](docs/fork/samples/gallery/components.md#quote) · `quote` | Quote the lines from an actual file instead of retyping them. |
+| <a href="docs/fork/samples/gallery/components.md#diff"><img src="docs/images/gallery/diff.png" width="168" alt="Code diffs"></a> | [**Code diffs**](docs/fork/samples/gallery/components.md#diff) · `diff` | Read additions and removals in context. |
+| <a href="docs/fork/samples/gallery/components.md#review"><img src="docs/images/gallery/review.png" width="168" alt="Inline code review"></a> | [**Inline code review**](docs/fork/samples/gallery/components.md#review) · `review` | Attach a finding to the line or hunk it describes. |
+| <a href="docs/fork/samples/gallery/components.md#annot"><img src="docs/images/gallery/annot.png" width="168" alt="Phrase annotations"></a> | [**Phrase annotations**](docs/fork/samples/gallery/components.md#annot) · `annot` | Explain what a specific phrase means or why it should change. |
+| <a href="docs/fork/samples/gallery/components.md#image"><img src="docs/images/gallery/image.png" width="168" alt="Images"></a> | [**Images**](docs/fork/samples/gallery/components.md#image) · `image` | Include an existing screenshot or illustration with a caption. |
+| <a href="docs/fork/samples/gallery/components.md#math"><img src="docs/images/gallery/math.png" width="168" alt="Equations"></a> | [**Equations**](docs/fork/samples/gallery/components.md#math) · `math` | Write inline or display math in the prose. |
+| <a href="docs/fork/samples/gallery/components.md#html-svg"><img src="docs/images/gallery/html-svg.png" width="168" alt="Custom HTML or SVG"></a> | [**Custom HTML or SVG**](docs/fork/samples/gallery/components.md#html-svg) · `html/svg` | Embed the markup when a built-in component does not fit. Embedded HTML scripts do not run. |
 
 ### Reading and follow-through
 
-<details>
-<summary>Callouts · <code>callout</code></summary>
+| Preview | Component | What it does |
+| :--- | :--- | :--- |
+| <a href="docs/fork/samples/gallery/components.md#callout"><img src="docs/images/gallery/callout.png" width="168" alt="Callouts"></a> | [**Callouts**](docs/fork/samples/gallery/components.md#callout) · `callout` | Pull a conclusion, note, or warning out of the text. |
+| <a href="docs/fork/samples/gallery/components.md#tabs"><img src="docs/images/gallery/tabs.png" width="168" alt="Tabs"></a> | [**Tabs**](docs/fork/samples/gallery/components.md#tabs) · `tabs` | Let readers switch between related sections or code views. |
+| <a href="docs/fork/samples/gallery/components.md#fold"><img src="docs/images/gallery/fold.png" width="168" alt="Collapsible sections"></a> | [**Collapsible sections**](docs/fork/samples/gallery/components.md#fold) · `fold` | Keep the page short without dropping background or details. |
+| <a href="docs/fork/samples/gallery/components.md#task"><img src="docs/images/gallery/task.png" width="168" alt="Task checklists"></a> | [**Task checklists**](docs/fork/samples/gallery/components.md#task) · `task` | Keep track of tasks, owners, and dates. |
+| <a href="docs/fork/samples/gallery/components.md#tag"><img src="docs/images/gallery/tag.png" width="168" alt="Inline labels"></a> | [**Inline labels**](docs/fork/samples/gallery/components.md#tag) · `tag` | Mark status right where it matters. |
+| <a href="docs/fork/samples/gallery/components.md#risk"><img src="docs/images/gallery/risk.png" width="168" alt="Risk markers"></a> | [**Risk markers**](docs/fork/samples/gallery/components.md#risk) · `risk` | Show the level of a risk in a table cell. |
 
-Pull a conclusion, note, or warning out of the text.
-
-Draft syntax: `callout warn Check before deploying`
-
-</details>
-
-<details>
-<summary>Tabs · <code>tabs</code></summary>
-
-Let readers switch between related sections or code views.
-
-Draft syntax: `### Setup {tab}`
-
-![Tabs](docs/images/readme-tabs.png)
-
-</details>
-
-<details>
-<summary>Collapsible sections · <code>fold</code></summary>
-
-Keep the page short without dropping background or details.
-
-Draft syntax: `### Recovery {fold open}`
-
-![Collapsible sections](docs/images/readme-fold.png)
-
-</details>
-
-<details>
-<summary>Task checklists · <code>task</code></summary>
-
-Keep track of tasks, owners, and dates.
-
-Draft syntax: `- [ ] Add retry test | Devon | Mar 21`
-
-![Task checklists](docs/images/readme-tasks.png)
-
-</details>
-
-<details>
-<summary>Inline labels · <code>tag</code></summary>
-
-Mark status right where it matters.
-
-Draft syntax: `[[Ready|ok]]`
-
-</details>
-
-<details>
-<summary>Risk markers · <code>risk</code></summary>
-
-Show the level of a risk in a table cell.
-
-Draft syntax: `risk:med Staged deployment`
-
-</details>
-
-See the [complete gallery draft](docs/fork/samples/all-components.md) and the [syntax reference](docs/reference.md).
+<!-- gallery-table:end -->
 
 ## Change one part, keep the rest
 

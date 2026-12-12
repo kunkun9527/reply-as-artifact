@@ -101,7 +101,7 @@ test('readme languages: both editions have the same structure, examples and link
   const [en, zh] = READMES.map((file) => splitFences(read(file)));
   assert.deepEqual(zh.code, en.code, 'code blocks');
   assert.deepEqual(inlineCode(zh.prose), inlineCode(en.prose), 'inline code spans');
-  const pngLocale = (target) => target.replace(/-zh(?=\.png$)/, '');
+  const pngLocale = (target) => target.replace(/-zh(?=\.png$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '');
   assert.deepEqual(linkTargets(zh.prose).map(pngLocale), linkTargets(en.prose), 'link targets');
   assert.deepEqual(headingLevels(zh.prose), headingLevels(en.prose), 'heading levels');
 });
@@ -175,16 +175,38 @@ test('README opens with the product and reserves the upstream credit for its lic
   }
 });
 
-test('the gallery gives each catalog component its own closed disclosure', () => {
-  const catalog = Object.keys(JSON.parse(read('scripts/component-syntax.json')))
-    .flatMap((key) => key === 'tasks' ? ['task', 'tag', 'risk'] : [key]);
-  const expected = [...catalog, 'html/svg'].sort();
-  for (const file of READMES) {
+test('the gallery shows four tables with a linked preview and description for every component', () => {
+  const checks = Object.keys(JSON.parse(read('scripts/component-syntax.json')))
+    .flatMap((key) => key === 'tasks' ? ['task', 'tag', 'risk'] : [key]).concat('html/svg').sort();
+  for (const [lang, file] of READMES.entries()) {
     const readme = read(file);
-    const entries = [...readme.matchAll(/<details>\n<summary>[^\n]+<code>([^<]+)<\/code><\/summary>/g)]
-      .map((m) => m[1]).sort();
-    assert.deepEqual(entries, expected, file);
-    assert.equal([...readme.matchAll(/^<\/details>$/gm)].length, expected.length, file);
+    const body = readme.split('<!-- gallery-table:start -->')[1].split('<!-- gallery-table:end -->')[0];
+    const rows = body.split('\n').filter((line) => line.startsWith('| <a href='));
+    const gallery = lang ? 'components.zh-CN.md' : 'components.md';
+    const details = read('docs/fork/samples/gallery/' + gallery);
+    const keys = rows.map(r => r.match(/ · `([^`]+)` \|/)[1]);
+    assert.deepEqual([...keys].sort(), checks, file);
+    assert.equal([...body.matchAll(/^\| :--- \| :--- \| :--- \|$/gm)].length, 4, file);
+    assert.doesNotMatch(body, /<details>/i, file);
+    const screenshots = new Set();
+    for (const [i, id] of keys.entries()) {
+      const key = id.replace('/', '-');
+      const path = `docs/images/gallery/${key}.png`;
+      const anchor = `docs/fork/samples/gallery/${gallery}#${key.toLowerCase()}`;
+      const row = rows[i];
+      assert.ok(row.includes(`href="${anchor}"><img src="${path}" width="168"`), row);
+      assert.ok(row.includes(`](${anchor})`) && row.slice(row.lastIndexOf('` | ') + 4, -2).length >= 10, row);
+      const block = details.split(`\n## ${key}\n\n`)[1]?.split('\n## ')[0];
+      assert.ok(block?.includes(`](../../../images/gallery/${key}.png)`), id);
+      const expected = read(`docs/fork/samples/gallery/${key}.md`).trim();
+      assert.equal(block.match(/^`{4,}markdown\n([\s\S]+?)\n`{4,}$/m)?.[1], expected, id);
+      const png = readFileSync(`${ROOT}/${path}`);
+      assert.equal(png.toString('ascii', 12, 16), 'IHDR', path);
+      assert.ok(png.readUInt32BE(16) >= 1500 && png.readUInt32BE(20) > 90, path);
+      assert.ok(png.length >= 3_000 && png.length <= 300_000, path);
+      assert.ok(!screenshots.has(png.toString('base64')), `${path} repeats a previous screenshot`);
+      screenshots.add(png.toString('base64'));
+    }
     assert.doesNotMatch(readme, /^am\s+\w+/m, file);
   }
 });

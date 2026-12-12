@@ -1,24 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="384" viewBox="0 0 1120 384" role="img" aria-labelledby="title desc">
-  <title id="title">Three ways to make the same page</title>
-  <desc id="desc">Mean written output across five questions, on one shared zero-based scale: direct HTML 1553.2 tokens; original skill 449.2 tokens; Reply as Artifact 436.2 tokens.</desc>
-  <defs>
-    <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#faf2e7"/><stop offset="1" stop-color="#ecdbc9"/></linearGradient>
-  </defs>
-  <rect x=".5" y=".5" width="1119" height="383" rx="24" fill="url(#paper)" stroke="#cbb69f"/>
-  <text x="48" y="53" font-family="Georgia,serif" font-size="32" fill="#392b28">How much does the model write?</text>
-  <text x="49" y="82" font-family="ui-monospace,Consolas,monospace" font-size="15" letter-spacing=".5" fill="#694d40">OUTPUT TOKENS · FIVE MATCHED QUESTIONS</text>
-  <rect x="36" y="103" width="1048" height="248" rx="18" fill="#fffaf2" stroke="#dfcbb7"/>
-  <g fill="none" stroke="#e8d9ca"><path d="M290 120v207m175-207v207m175-207v207m175-207v207m175-207v207"/><path d="M290 327h700"/></g>
-  <g fill="#47352e" font-family="Arial,sans-serif" font-size="20" font-weight="600">
-    <text x="58" y="151">Direct HTML</text><text x="58" y="220">Original skill</text><text x="58" y="289">Reply as Artifact</text>
-  </g>
-  <rect x="290" y="128" width="679.53" height="32" rx="6" fill="#bba38f"/>
-  <rect x="290" y="197" width="196.53" height="32" rx="6" fill="#d69a78"/>
-  <rect x="290" y="266" width="190.84" height="32" rx="6" fill="#a44b33"/>
-  <g font-family="ui-monospace,Consolas,monospace" font-size="19" font-weight="700">
-    <text x="986" y="151" fill="#46342b">1,553.2</text><text x="503" y="220" fill="#674536">449.2</text><text x="497" y="289" fill="#863923">436.2</text>
-  </g>
-  <g font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#765e50" text-anchor="middle">
-    <text x="290" y="345">0</text><text x="465" y="345">400</text><text x="640" y="345">800</text><text x="815" y="345">1,200</text><text x="990" y="345">1,600</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="426" viewBox="0 0 1120 426" role="img" aria-labelledby="title desc">
+<title id="title">What the model reads and writes</title>
+<desc id="desc">Mean tokens across six matched tasks and three independent approaches. The two columns have separate zero-based scales. Exact values are also in the table below.</desc>
+<rect x=".5" y=".5" width="1119" height="425" rx="24" fill="#f4e7d8" stroke="#cfb69f"/>
+<text x="37" y="54" font-family="Georgia,serif" font-size="32" fill="#392b28">What the model reads and writes</text>
+<text x="39" y="80" font-family="ui-monospace,monospace" font-size="15" fill="#6d5144">MEAN TOKENS · SIX MATCHED TASKS · 18 ISOLATED SESSIONS</text>
+<rect x="32" y="103" width="524" height="290" rx="15" fill="#fffaf3" stroke="#dfcbb8"/>
+<text x="50" y="132" font-family="ui-monospace,monospace" font-size="15" font-weight="700" fill="#654737">READ · INPUT</text>
+<text x="50" y="165" font-family="Arial,sans-serif" font-size="17" fill="#49372e">Direct HTML</text>
+<text x="536" y="165" font-family="ui-monospace,monospace" font-size="16" font-weight="700" text-anchor="end" fill="#49372e">104.8</text>
+<rect x="50" y="175" width="330" height="14" rx="7" fill="#ece0d3"/>
+<rect x="50" y="175" width="3.84" height="14" rx="1.92" fill="#b59b84"/>
+<text x="50" y="234" font-family="Arial,sans-serif" font-size="17" fill="#49372e">Original skill</text>
+<text x="536" y="234" font-family="ui-monospace,monospace" font-size="16" font-weight="700" text-anchor="end" fill="#49372e">8,692.7</text>
+<rect x="50" y="244" width="330" height="14" rx="7" fill="#ece0d3"/>
+<rect x="50" y="244" width="318.73" height="14" rx="7.00" fill="#ca9070"/>
+<text x="50" y="303" font-family="Arial,sans-serif" font-size="17" fill="#49372e">Reply as Artifact</text>
+<text x="536" y="303" font-family="ui-monospace,monospace" font-size="16" font-weight="700" text-anchor="end" fill="#49372e">4,521.7</text>
+<rect x="50" y="313" width="330" height="14" rx="7" fill="#ece0d3"/>
+<rect x="50" y="313" width="165.79" height="14" rx="7.00" fill="#9f492e"/>
+<text x="50" y="374" font-family="ui-monospace,monospace" font-size="12" fill="#6d5144">0</text>
+<text x="380" y="374" text-anchor="end" font-family="ui-monospace,monospace" font-size="12" fill="#6d5144">9,000 TOKENS</text>
+<rect x="564" y="103" width="524" height="290" rx="15" fill="#fffaf3" stroke="#dfcbb8"/>
+<text x="582" y="132" font-family="ui-monospace,monospace" font-size="15" font-weight="700" fill="#654737">WRITE · OUTPUT</text>
+<text x="582" y="165" font-family="Arial,sans-serif" font-size="17" fill="#49372e">Direct HTML</text>
+<text x="1068" y="165" font-family="ui-monospace,monospace" font-size="16" font-weight="700" text-anchor="end" fill="#49372e">1,376.7</text>
+<rect x="582" y="175" width="330" height="14" rx="7" fill="#ece0d3"/>
+<rect x="582" y="175" width="302.87" height="14" rx="7.00" fill="#b59b84"/>
+<text x="582" y="234" font-family="Arial,sans-serif" font-size="17" fill="#49372e">Original skill</text>
+<text x="1068" y="234" font-family="ui-monospace,monospace" font-size="16" font-weight="700" text-anchor="end" fill="#49372e">383.7</text>
+<rect x="582" y="244" width="330" height="14" rx="7" fill="#ece0d3"/>
+<rect x="582" y="244" width="84.41" height="14" rx="7.00" fill="#ca9070"/>
+<text x="582" y="303" font-family="Arial,sans-serif" font-size="17" fill="#49372e">Reply as Artifact</text>
+<text x="1068" y="303" font-family="ui-monospace,monospace" font-size="16" font-weight="700" text-anchor="end" fill="#49372e">399.5</text>
+<rect x="582" y="313" width="330" height="14" rx="7" fill="#ece0d3"/>
+<rect x="582" y="313" width="87.89" height="14" rx="7.00" fill="#9f492e"/>
+<text x="582" y="374" font-family="ui-monospace,monospace" font-size="12" fill="#6d5144">0</text>
+<text x="912" y="374" text-anchor="end" font-family="ui-monospace,monospace" font-size="12" fill="#6d5144">1,500 TOKENS</text>
 </svg>

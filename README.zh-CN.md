@@ -24,19 +24,19 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ## 模型少写多少
 
-**同样五道题，三种做页面的方式。** 模型可以直接写完整 HTML，也可以使用原版 skill 或 Reply as Artifact，只写 Markdown 草稿，把排版、CSS 和 SVG 留给渲染器。
+**同样六道题，三组各自在隔离会话重跑。** 覆盖普通看板、长文档、架构浏览和字幕视频，另测报告与审查版式。
 
-![同一道题组的平均输出 Token：直接写 HTML 1553.2，原版 skill 449.2，Reply as Artifact 436.2](docs/images/readme-token-comparison.svg)
+![三组对照，平均读取和输出 Token。直接写 HTML 104.8 / 1,376.7，上游 8,692.7 / 383.7，本项目 4,521.7 / 399.5](docs/images/readme-token-comparison.svg)
 
-| 做法 | 平均输出 Token | 相比直接写 HTML |
-| --- | ---: | ---: |
-| 模型直接写 HTML | 1,553.2 | 基准 |
-| 原版 skill | 449.2 | −71.1% |
-| **Reply as Artifact** | **436.2** | **−71.9%** |
+| 做法 | 平均读取 Token | 平均写出 Token | 读写合计 |
+| --- | ---: | ---: | ---: |
+| 直接写 HTML | 104.8 | 1,376.7 | 1,481.5 |
+| 上游原版 skill | 8,692.7 | 383.7 | 9,076.3 |
+| **Reply as Artifact** | 4,521.7 | 399.5 | 4,921.2 |
 
-这次对照里，Reply as Artifact 比原版 skill **少写 2.9%**；两种 skill 相比直接写 HTML 都少写约 71%。但参测的 Reply as Artifact 版本要**多读 174 个说明 Token**。如果只把说明和草稿加总，它反而比原版**多 2.0%**。
+相比上游，本项目**少读 48.0%**，草稿**多写 4.1%**，两者相加**少 45.8%**。相比直接写 HTML，本项目**少写 71.0%**，但首次还要读 skill，所以读写合计仍是直接写的 **3.32 倍**。
 
-2026 年 12 月共跑了 15 个独立写稿会话。原版固定在 `735ae1a`，本项目固定在 `e5c5d79`。用 `o200k_base` 统计文本，不代表 Claude 账单，也不是最新版的端到端用量。[查看逐题数据与实测方法](bench/README.md#fork-vs-upstream-2026-12)。
+读取包括题目、实际读到的说明和命令帮助；写出只算模型写的 HTML 或 Markdown。按 `o200k_base` 统计，不是 Claude 账单，也不把工具渲染出来的 HTML 算成模型输出。[逐题读写数据、18 份样本和验证记录](bench/results/artifact-2026-12/README.md)。
 
 ### 另外两项工作流实测
 
@@ -52,325 +52,63 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ## 组件画廊
 
-点开任意一项，就能看到它的用途、写法和可用截图。
+<!-- gallery-table:start -->
+
+点击缩略图或组件名，查看高清渲染图、用法说明和完整 Markdown。
 
 ### 数据与决策
 
-<details>
-<summary>指标卡 · <code>stats</code></summary>
-
-把关键数字和变化并排放在一条里。
-
-草稿写法: `*14 | Checks passed | +3`
-
-![指标卡](docs/images/readme-stats.png)
-
-</details>
-
-<details>
-<summary>条形图、折线图和饼图 · <code>chart</code></summary>
-
-按项目对比、看时间趋势或展示占比。
-
-草稿写法: `chart bar unit=ms`
-
-![条形图、折线图和饼图](docs/images/readme-chart.png)
-
-</details>
-
-<details>
-<summary>限值条 · <code>limits</code></summary>
-
-把实测值和上限放在同一把尺上。
-
-草稿写法: `Latency | 13 / 20 | ms`
-
-</details>
-
-<details>
-<summary>键值信息格 · <code>kv</code></summary>
-
-把元数据和简短事实排成紧凑的信息格。
-
-草稿写法: `Owner: Devon`
-
-</details>
-
-<details>
-<summary>表格 · <code>table</code></summary>
-
-按列对照结构化信息。
-
-草稿写法: `| Item | Result |`
-
-![表格](docs/images/readme-table.png)
-
-</details>
-
-<details>
-<summary>可排序、可筛选的表格 · <code>tableOptions</code></summary>
-
-读者可以按列排序，也可以筛行，无需修改草稿。
-
-草稿写法: `{table sort filter}`
-
-</details>
-
-<details>
-<summary>对比卡 · <code>compare</code></summary>
-
-把推荐方案和其他选项的取舍摆在一起。
-
-草稿写法: `* Stage the rollout`
-
-![对比卡](docs/images/readme-compare.png)
-
-</details>
-
-<details>
-<summary>读者选择 · <code>ask</code></summary>
-
-让读者选一个方案，用 Reply 收回答案。
-
-草稿写法: `* Stage the rollout | Lower risk`
-
-</details>
+| 预览 | 组件 | 用来做什么 |
+| :--- | :--- | :--- |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#stats"><img src="docs/images/gallery/stats.png" width="168" alt="指标卡"></a> | [**指标卡**](docs/fork/samples/gallery/components.zh-CN.md#stats) · `stats` | 把关键数字和变化并排放在一条里。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#chart"><img src="docs/images/gallery/chart.png" width="168" alt="条形图、折线图和饼图"></a> | [**条形图、折线图和饼图**](docs/fork/samples/gallery/components.zh-CN.md#chart) · `chart` | 按项目对比、看时间趋势或展示占比。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#limits"><img src="docs/images/gallery/limits.png" width="168" alt="限值条"></a> | [**限值条**](docs/fork/samples/gallery/components.zh-CN.md#limits) · `limits` | 把实测值和上限放在同一把尺上。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#kv"><img src="docs/images/gallery/kv.png" width="168" alt="键值信息格"></a> | [**键值信息格**](docs/fork/samples/gallery/components.zh-CN.md#kv) · `kv` | 把元数据和简短事实排成紧凑的信息格。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#table"><img src="docs/images/gallery/table.png" width="168" alt="表格"></a> | [**表格**](docs/fork/samples/gallery/components.zh-CN.md#table) · `table` | 按列对照结构化信息。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#tableoptions"><img src="docs/images/gallery/tableOptions.png" width="168" alt="可排序、可筛选的表格"></a> | [**可排序、可筛选的表格**](docs/fork/samples/gallery/components.zh-CN.md#tableoptions) · `tableOptions` | 读者可以按列排序，也可以筛行，无需修改草稿。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#compare"><img src="docs/images/gallery/compare.png" width="168" alt="对比卡"></a> | [**对比卡**](docs/fork/samples/gallery/components.zh-CN.md#compare) · `compare` | 把推荐方案和其他选项的取舍摆在一起。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#ask"><img src="docs/images/gallery/ask.png" width="168" alt="读者选择"></a> | [**读者选择**](docs/fork/samples/gallery/components.zh-CN.md#ask) · `ask` | 让读者选一个方案，用 Reply 收回答案。 |
 
 ### 系统与流程
 
-<details>
-<summary>时序图 · <code>sequence</code></summary>
-
-按顺序跟踪参与者之间的消息。
-
-草稿写法: `Build -> Gate: Publish`
-
-![时序图](docs/images/readme-diagram.png)
-
-</details>
-
-<details>
-<summary>流程图与架构图 · <code>flow</code></summary>
-
-表示依赖、分支和方向，不用手摆坐标。
-
-草稿写法: `Client -> Server: Request`
-
-</details>
-
-<details>
-<summary>状态图 · <code>state</code></summary>
-
-标出哪些事件会让系统在状态之间切换。
-
-草稿写法: `Idle -> Open: connect()`
-
-</details>
-
-<details>
-<summary>树与层级图 · <code>tree</code></summary>
-
-展示目录、分类树或组织层级。
-
-草稿写法: `tree list`
-
-</details>
-
-<details>
-<summary>时间线 · <code>timeline</code></summary>
-
-按先后排出阶段和里程碑。
-
-草稿写法: `Week 1 | Pilot | Check the results`
-
-</details>
-
-<details>
-<summary>实体关系图 · <code>er</code></summary>
-
-同时展示实体、字段和关系基数。
-
-草稿写法: `User 1--* Order: places`
-
-</details>
-
-<details>
-<summary>UML 类图 · <code>class</code></summary>
-
-呈现接口、方法和类之间的关系。
-
-草稿写法: `User ..> Store: uses`
-
-</details>
-
-<details>
-<summary>API 与 RPC 契约 · <code>api</code></summary>
-
-列出端点、参数、请求与响应结构。
-
-草稿写法: `GET /users/{id}`
-
-</details>
-
-<details>
-<summary>分步讲解 · <code>steps</code></summary>
-
-按图里的节点逐步讲，有需要时关联代码行。
-
-草稿写法: `Retry: Requeue the job`
-
-</details>
-
-<details>
-<summary>图中的变更标记 · <code>changes</code></summary>
-
-在支持的图里标记新增、删除和改动。
-
-草稿写法: `+ Cache -> Worker`
-
-</details>
+| 预览 | 组件 | 用来做什么 |
+| :--- | :--- | :--- |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#sequence"><img src="docs/images/gallery/sequence.png" width="168" alt="时序图"></a> | [**时序图**](docs/fork/samples/gallery/components.zh-CN.md#sequence) · `sequence` | 按顺序跟踪参与者之间的消息。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#flow"><img src="docs/images/gallery/flow.png" width="168" alt="流程图与架构图"></a> | [**流程图与架构图**](docs/fork/samples/gallery/components.zh-CN.md#flow) · `flow` | 表示依赖、分支和方向，不用手摆坐标。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#state"><img src="docs/images/gallery/state.png" width="168" alt="状态图"></a> | [**状态图**](docs/fork/samples/gallery/components.zh-CN.md#state) · `state` | 标出哪些事件会让系统在状态之间切换。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#tree"><img src="docs/images/gallery/tree.png" width="168" alt="树与层级图"></a> | [**树与层级图**](docs/fork/samples/gallery/components.zh-CN.md#tree) · `tree` | 展示目录、分类树或组织层级。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#timeline"><img src="docs/images/gallery/timeline.png" width="168" alt="时间线"></a> | [**时间线**](docs/fork/samples/gallery/components.zh-CN.md#timeline) · `timeline` | 按先后排出阶段和里程碑。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#er"><img src="docs/images/gallery/er.png" width="168" alt="实体关系图"></a> | [**实体关系图**](docs/fork/samples/gallery/components.zh-CN.md#er) · `er` | 同时展示实体、字段和关系基数。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#class"><img src="docs/images/gallery/class.png" width="168" alt="UML 类图"></a> | [**UML 类图**](docs/fork/samples/gallery/components.zh-CN.md#class) · `class` | 呈现接口、方法和类之间的关系。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#api"><img src="docs/images/gallery/api.png" width="168" alt="API 与 RPC 契约"></a> | [**API 与 RPC 契约**](docs/fork/samples/gallery/components.zh-CN.md#api) · `api` | 列出端点、参数、请求与响应结构。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#steps"><img src="docs/images/gallery/steps.png" width="168" alt="分步讲解"></a> | [**分步讲解**](docs/fork/samples/gallery/components.zh-CN.md#steps) · `steps` | 按图里的节点逐步讲，有需要时关联代码行。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#changes"><img src="docs/images/gallery/changes.png" width="168" alt="图中的变更标记"></a> | [**图中的变更标记**](docs/fork/samples/gallery/components.zh-CN.md#changes) · `changes` | 在支持的图里标记新增、删除和改动。 |
 
 ### 代码与证据
 
-<details>
-<summary>代码与命令 · <code>code</code></summary>
-
-用语言高亮显示可运行的代码和终端命令。
-
-草稿写法: `js title="retry.js"`
-
-</details>
-
-<details>
-<summary>源文件摘录 · <code>quote</code></summary>
-
-直接摘出真实文件的行，不让模型重抄。
-
-草稿写法: `js src=worker.js lines=12-20`
-
-</details>
-
-<details>
-<summary>代码差异 · <code>diff</code></summary>
-
-连同上下文查看新增与删除。
-
-草稿写法: `diff js title="retry.js"`
-
-![代码差异](docs/images/readme-diff.png)
-
-</details>
-
-<details>
-<summary>逐行代码审查 · <code>review</code></summary>
-
-把发现贴到对应的行或变更块旁边。
-
-草稿写法: `13 blocking: Check retry safety`
-
-![逐行代码审查](docs/images/readme-review.png)
-
-</details>
-
-<details>
-<summary>逐词旁注 · <code>annot</code></summary>
-
-直接解释一个词句的意思，或指出为什么要改。
-
-草稿写法: `[retry]{A second attempt}`
-
-</details>
-
-<details>
-<summary>图片 · <code>image</code></summary>
-
-把已有截图或插图放进页面，并加上说明。
-
-草稿写法: `![Dashboard](docs/images/readme-chart.png)`
-
-</details>
-
-<details>
-<summary>公式 · <code>math</code></summary>
-
-在正文里写行内公式或独立公式。
-
-草稿写法: `$x^2$`
-
-</details>
-
-<details>
-<summary>自定义 HTML 或 SVG · <code>html/svg</code></summary>
-
-内置组件不合适时可嵌入自定义标记；内嵌 HTML 脚本不会运行。
-
-草稿写法: `svg`
-
-</details>
+| 预览 | 组件 | 用来做什么 |
+| :--- | :--- | :--- |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#code"><img src="docs/images/gallery/code.png" width="168" alt="代码与命令"></a> | [**代码与命令**](docs/fork/samples/gallery/components.zh-CN.md#code) · `code` | 用语言高亮显示可运行的代码和终端命令。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#quote"><img src="docs/images/gallery/quote.png" width="168" alt="源文件摘录"></a> | [**源文件摘录**](docs/fork/samples/gallery/components.zh-CN.md#quote) · `quote` | 直接摘出真实文件的行，不让模型重抄。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#diff"><img src="docs/images/gallery/diff.png" width="168" alt="代码差异"></a> | [**代码差异**](docs/fork/samples/gallery/components.zh-CN.md#diff) · `diff` | 连同上下文查看新增与删除。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#review"><img src="docs/images/gallery/review.png" width="168" alt="逐行代码审查"></a> | [**逐行代码审查**](docs/fork/samples/gallery/components.zh-CN.md#review) · `review` | 把发现贴到对应的行或变更块旁边。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#annot"><img src="docs/images/gallery/annot.png" width="168" alt="逐词旁注"></a> | [**逐词旁注**](docs/fork/samples/gallery/components.zh-CN.md#annot) · `annot` | 直接解释一个词句的意思，或指出为什么要改。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#image"><img src="docs/images/gallery/image.png" width="168" alt="图片"></a> | [**图片**](docs/fork/samples/gallery/components.zh-CN.md#image) · `image` | 把已有截图或插图放进页面，并加上说明。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#math"><img src="docs/images/gallery/math.png" width="168" alt="公式"></a> | [**公式**](docs/fork/samples/gallery/components.zh-CN.md#math) · `math` | 在正文里写行内公式或独立公式。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#html-svg"><img src="docs/images/gallery/html-svg.png" width="168" alt="自定义 HTML 或 SVG"></a> | [**自定义 HTML 或 SVG**](docs/fork/samples/gallery/components.zh-CN.md#html-svg) · `html/svg` | 内置组件不合适时可嵌入自定义标记；内嵌 HTML 脚本不会运行。 |
 
 ### 阅读与跟进
 
-<details>
-<summary>结论与提示框 · <code>callout</code></summary>
+| 预览 | 组件 | 用来做什么 |
+| :--- | :--- | :--- |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#callout"><img src="docs/images/gallery/callout.png" width="168" alt="结论与提示框"></a> | [**结论与提示框**](docs/fork/samples/gallery/components.zh-CN.md#callout) · `callout` | 把结论、说明或警告从正文里提出来。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#tabs"><img src="docs/images/gallery/tabs.png" width="168" alt="标签页"></a> | [**标签页**](docs/fork/samples/gallery/components.zh-CN.md#tabs) · `tabs` | 在相关小节或不同代码视图之间切换。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#fold"><img src="docs/images/gallery/fold.png" width="168" alt="折叠小节"></a> | [**折叠小节**](docs/fork/samples/gallery/components.zh-CN.md#fold) · `fold` | 收起背景和细节，保留需要时展开的入口。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#task"><img src="docs/images/gallery/task.png" width="168" alt="任务清单"></a> | [**任务清单**](docs/fork/samples/gallery/components.zh-CN.md#task) · `task` | 把待办、负责人和日期写在一起。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#tag"><img src="docs/images/gallery/tag.png" width="168" alt="行内标签"></a> | [**行内标签**](docs/fork/samples/gallery/components.zh-CN.md#tag) · `tag` | 直接在相关文字旁标明状态。 |
+| <a href="docs/fork/samples/gallery/components.zh-CN.md#risk"><img src="docs/images/gallery/risk.png" width="168" alt="风险标记"></a> | [**风险标记**](docs/fork/samples/gallery/components.zh-CN.md#risk) · `risk` | 在表格单元格里直接标出风险等级。 |
 
-把结论、说明或警告从正文里提出来。
-
-草稿写法: `callout warn Check before deploying`
-
-</details>
-
-<details>
-<summary>标签页 · <code>tabs</code></summary>
-
-在相关小节或不同代码视图之间切换。
-
-草稿写法: `### Setup {tab}`
-
-![标签页](docs/images/readme-tabs.png)
-
-</details>
-
-<details>
-<summary>折叠小节 · <code>fold</code></summary>
-
-收起背景和细节，保留需要时展开的入口。
-
-草稿写法: `### Recovery {fold open}`
-
-![折叠小节](docs/images/readme-fold.png)
-
-</details>
-
-<details>
-<summary>任务清单 · <code>task</code></summary>
-
-把待办、负责人和日期写在一起。
-
-草稿写法: `- [ ] Add retry test | Devon | Mar 21`
-
-![任务清单](docs/images/readme-tasks.png)
-
-</details>
-
-<details>
-<summary>行内标签 · <code>tag</code></summary>
-
-直接在相关文字旁标明状态。
-
-草稿写法: `[[Ready|ok]]`
-
-</details>
-
-<details>
-<summary>风险标记 · <code>risk</code></summary>
-
-在表格单元格里直接标出风险等级。
-
-草稿写法: `risk:med Staged deployment`
-
-</details>
-
-查看[完整画廊草稿](docs/fork/samples/all-components.md)与[语法手册](docs/reference.md)。
+<!-- gallery-table:end -->
 
 ## 只改一处，其余保留
 

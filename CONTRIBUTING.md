@@ -81,3 +81,7 @@ A release is a version bump merged to `main`. `npx skills update` takes the late
 2. Run `npm test` and `npm run smoke:install`, then open and merge a `chore: release <x.y.z>` PR.
 3. The release workflow (`.github/workflows/release.yml`) tags the merge commit and publishes the Release with `changelog/<x.y.z>.md`. It runs when `package.json` changes on `main` and the Release does not exist yet; when only the tag exists, it publishes from that tag. Check it with `gh release view v<x.y.z>`.
    If the workflow fails, do the same by hand: `git tag -a v<x.y.z> <sha> -m v<x.y.z> && git push origin v<x.y.z> && gh release create v<x.y.z> --verify-tag --notes-file changelog/<x.y.z>.md`.
+
+## README component gallery
+
+Each gallery row links to a distinct screenshot and the exact Markdown rendered to make it. Edit the corresponding fixture in `docs/fork/samples/gallery/`, then run `node scripts/readme-gallery.mjs` with Node.js 22+ and Chrome (`AM_CHROME` selects the executable). The command captures the renderer and synchronizes both README tables and their full-size component guides. Run `node scripts/readme-gallery.mjs --check` and `node --test test/readme-languages.test.js` before committing. The short English and Chinese descriptions live in the gallery catalog.

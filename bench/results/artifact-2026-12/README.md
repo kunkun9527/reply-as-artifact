@@ -1,0 +1,21 @@
+# Artifact benchmark: input and output, December 2026
+
+Six matched briefs, three approaches, 18 isolated Dot subagent sessions. The four built-in formats are sheet, document, architecture explorer, and a captioned HTML video. Report and review are two additional design briefs, not different base formats. The current skill uses its own presets; the original skill uses the closest formats it supports (document for report, a two-column sheet for review). Each cell below shows **read / written** `o200k_base` tokens, one sample per pairing.
+
+| Mode | Direct HTML | Original skill | Reply as Artifact |
+| --- | ---: | ---: | ---: |
+| sheet | 117 / 829 | 7,832 / 194 | 3,748 / 224 |
+| doc | 92 / 1,084 | 7,696 / 629 | 3,956 / 582 |
+| explorer | 101 / 1,430 | 8,284 / 538 | 4,544 / 657 |
+| video | 101 / 2,541 | 10,136 / 343 | 4,599 / 359 |
+| report | 124 / 1,215 | 7,728 / 212 | 5,233 / 199 |
+| review | 94 / 1,161 | 10,480 / 386 | 5,050 / 376 |
+| **Mean** | **104.8 / 1,376.7** | **8,692.7 / 383.7** | **4,521.7 / 399.5** |
+
+- **Read** counts the shared task prompt for each case, the actual skill and reference reads, and all CLI help read by the author, including unsuccessful lookups. The direct group reads only the task prompt. Renderer feedback is logged separately: the mean was 54.0 tokens for the original skill and 116.0 for the current skill; the direct authors did not get a renderer response. Shared experiment instructions, API wrappers, system messages, hidden reasoning, browser checks and cache effects are excluded.
+- **Written** counts the final hand-written HTML or final Markdown draft, not the HTML emitted by the renderer.
+- **Versions:** original skill `735ae1a`, current skill `25c4a43`; see [results.json](results.json) for the exact current commit, input document hashes, observed CLI outputs and per-sample counts. The same inherited default model selection was used for all sessions; exact provider billing counters were not available.
+- **Validation:** 12 of 12 skill drafts rendered on the first attempt through their pinned bundles; captions-only video used `--voice off`. All six directly written HTML pages opened in Chromium at 390 px with visible content and no page-level horizontal overflow. [Spot checks](checks.json) probe key facts, not a blind quality rating. The original review describes duplicate writes without using the literal phrase “side effect.”
+- **Result:** current reads **48.0% less** than the original skill and writes **4.1% more**; the sum of these two measured surfaces is **45.8% smaller**. It writes **71.0% less** than direct HTML, but the extra instructions make the measured sum **3.32×** the direct group on these short first-use tasks. These are text counts, not provider cost.
+
+The [briefs](briefs/), [frozen outputs](samples/), and [job instructions](job-instructions.txt) preserve the inputs and accepted artifacts. For a rerun, use the matching skill at each commit, one fresh agent context per sample, and no other sources. Tokenize each observed text item separately with `o200k_base` and sum its category; byte counts and SHA-256 digests are in the results for auditing. This single trial per pairing is a comparison, not an estimate of model variation.
