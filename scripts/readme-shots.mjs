@@ -50,8 +50,9 @@ async function pageShots(file, suffix) {
       // End after the complete first panel, before any part of the next heading.
       const clip = await page.evaluate(`(() => {
         const [first, next] = document.querySelectorAll('.am-panel');
-        const outline = document.querySelector('nav.am-toc');
-        if (outline) outline.style.visibility = 'hidden';
+        for (const chrome of document.querySelectorAll('nav.am-toc, .am-toolbar')) {
+          chrome.style.visibility = 'hidden';
+        }
         const diagram = first.querySelector('.am-diagram > svg[role="img"]');
         const box = diagram.getBoundingClientRect();
         if (box.height < 80) throw new Error("Hero diagram is not laid out");
