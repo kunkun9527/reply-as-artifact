@@ -64,11 +64,11 @@ For a different use case, the [cross-file code review](examples/workflows/queue-
 
 ## Video showcase
 
-**Video demo: deciding whether to expand the checkout pilot.** Six scenes use a flowchart, sequence diagram, bar chart, limit bars, state diagram, and timeline. Watch nodes move across a transition, charts build with the captions, and a missed gate come into focus. Narrated by Jenny. [Video format and voice settings](docs/video.md#choose-an-online-voice).
+**Should the checkout pilot expand?** Follow an order through checkout, trace a refund, then weigh higher conversion against refund delays. Six scenes turn the same Markdown format into animated diagrams, charts and a decision timeline.
 
-[![Generated explainer: diagram transition, chart reveal, and state focus](docs/readme-media/artifact-tour.gif)](docs/readme-media/artifact-tour.mp4)
+**[Play or download the narrated MP4](docs/readme-media/artifact-tour.mp4)** · Jenny · 1:01
 
-[Play or download MP4](docs/readme-media/artifact-tour.mp4) · [See the Markdown that made it](examples/video-artifact-tour.en.md)
+[Read the Markdown](examples/video-artifact-tour.en.md) · [Video format and voice settings](docs/video.md#choose-an-online-voice)
 
 ## Change one part, keep the rest
 

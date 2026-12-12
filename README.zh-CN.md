@@ -64,11 +64,11 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ## 视频案例
 
-**视频演示：一次结账灰度如何做决定。** 六幕依次展示流程图、时序图、柱形图、限值条、状态图和时间线。看节点如何跨幕移动、图表如何随字幕出现，以及超限值如何获得聚焦。普通话旁白使用晓晓。[视频写法和音色设置](docs/video.zh-CN.md#选择在线配音)。
+**结账新版该扩大灰度了吗？** 跟着一笔订单走完结账和退款流程，再看转化率提升了多少、退款入账超时了多久。六幕动画把 Markdown 草稿里的流程图、时序图、图表和时间线串成一次发布评审。
 
-[![实际生成的讲解视频：流程转场、图表逐步揭示、状态聚焦](docs/readme-media/artifact-tour-zh.gif)](docs/readme-media/artifact-tour-zh.mp4)
+**[播放或下载带配音的 MP4](docs/readme-media/artifact-tour-zh.mp4)** · 晓晓 · 1:10
 
-[播放或下载 MP4](docs/readme-media/artifact-tour-zh.mp4) · [查看生成视频的 Markdown](examples/video-artifact-tour.md)
+[查看 Markdown 草稿](examples/video-artifact-tour.md) · [视频写法和音色设置](docs/video.zh-CN.md#选择在线配音)
 
 ## 只改一处，其余保留
 

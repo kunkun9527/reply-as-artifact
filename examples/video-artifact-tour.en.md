@@ -23,9 +23,9 @@ Payments --> Checkout: Accepted
 Payments -> Ledger: Send refund event
 Ledger --> Payments: Confirm entry
 ```
-> [Checkout] requests a refund.
+> Checkout requests a refund.
 > [Payments] accepts it.
-> The [Ledger] receives the event.
+> The Ledger receives the event.
 > Only its confirmation closes the loop.
 
 ## Watch the conversion lift
