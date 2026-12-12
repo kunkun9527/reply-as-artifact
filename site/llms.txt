@@ -1,0 +1,17 @@
+# Reply as Artifact
+
+> A skill for coding agents. The agent writes a short Markdown draft, and a bundled CLI (`am`) builds one HTML page from it: diagrams, tables, callouts, light and dark. Install: `npx skills add kunkun9527/reply-as-artifact`.
+
+## Themes
+
+- [Make a theme](https://github.com/kunkun9527/reply-as-artifact/blob/main/site/make.md): steps for an agent to make a theme, check it, show it to the user and submit it to the catalog
+- [Theme catalog](https://github.com/kunkun9527/reply-as-artifact/tree/main/marketplace/themes): theme files and their metadata
+
+## Docs
+
+- [README](https://github.com/kunkun9527/reply-as-artifact#readme): what it does, install and use
+- [Reference](https://raw.githubusercontent.com/kunkun9527/reply-as-artifact/main/docs/reference.md): the draft format, every component, settings and themes
+
+## Changes
+
+- [Changelog](https://github.com/kunkun9527/reply-as-artifact/tree/main/changelog): the release notes of every version, newest first

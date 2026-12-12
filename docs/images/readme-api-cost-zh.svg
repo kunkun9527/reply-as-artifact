@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="408" viewBox="0 0 850 408" role="img" aria-labelledby="title desc">
+<title id="title">每次任务花多少钱</title><desc id="desc">首次，不缓存: 直接写 HTML $0.0280, 上游 skill $0.0424, Reply as Artifact $0.0261. 首次，写缓存: 直接写 HTML $0.0280, 上游 skill $0.0510, Reply as Artifact $0.0305. 续用，全命中: 直接写 HTML $0.0280, 上游 skill $0.0098, Reply as Artifact $0.0093</desc>
+<rect x="0.5" y="0.5" width="849" height="407" fill="#f4e7d8" rx="24" stroke="#cfb69f"/>
+<g fill="#392b28" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<text x="28" y="49" font-size="31" font-weight="700">每次任务花多少钱</text>
+<text x="29" y="78" font-size="15" letter-spacing="1" fill="#6d5144">CLAUDE OPUS 5.5 · 标准 API · 美元估算</text>
+<rect x="30" y="104" width="12" height="12" fill="#998675" rx="3"/>
+<text x="50" y="116" font-size="17" font-weight="600">直接写 HTML</text>
+<rect x="275" y="104" width="12" height="12" fill="#b6704e" rx="3"/>
+<text x="295" y="116" font-size="17" font-weight="600">上游 skill</text>
+<rect x="520" y="104" width="12" height="12" fill="#9a462f" rx="3"/>
+<text x="540" y="116" font-size="17" font-weight="600">Reply as Artifact</text>
+<rect x="24" y="137" width="262" height="249" fill="#fffaf3" rx="15" stroke="#dfcbb8"/>
+<text x="40" y="169" font-size="22" font-weight="700">首次，不缓存</text>
+<text x="40" y="206" font-size="24" font-weight="550">$0.0280</text>
+<rect x="40" y="216" width="230" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="40" y="216" width="116.89" height="9" fill="#998675" rx="4.5"/>
+<text x="40" y="269" font-size="24" font-weight="550">$0.0424</text>
+<rect x="40" y="279" width="230" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="40" y="279" width="177.49" height="9" fill="#b6704e" rx="4.5"/>
+<text x="40" y="332" font-size="24" font-weight="750">$0.0261</text>
+<rect x="40" y="342" width="230" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="40" y="342" width="109.05" height="9" fill="#9a462f" rx="4.5"/>
+<text x="40" y="369" font-size="13" fill="#6d5144">0</text>
+<text x="270" y="369" font-size="13" fill="#6d5144" text-anchor="end">$0.0550</text>
+<rect x="294" y="137" width="262" height="249" fill="#fffaf3" rx="15" stroke="#dfcbb8"/>
+<text x="310" y="169" font-size="22" font-weight="700">首次，写缓存</text>
+<text x="310" y="206" font-size="24" font-weight="550">$0.0280</text>
+<rect x="310" y="216" width="230" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="310" y="216" width="116.89" height="9" fill="#998675" rx="4.5"/>
+<text x="310" y="269" font-size="24" font-weight="550">$0.0510</text>
+<rect x="310" y="279" width="230" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="310" y="279" width="213.41" height="9" fill="#b6704e" rx="4.5"/>
+<text x="310" y="332" font-size="24" font-weight="750">$0.0305</text>
+<rect x="310" y="342" width="230" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="310" y="342" width="127.52" height="9" fill="#9a462f" rx="4.5"/>
+<text x="310" y="369" font-size="13" fill="#6d5144">0</text>
+<text x="540" y="369" font-size="13" fill="#6d5144" text-anchor="end">$0.0550</text>
+<rect x="564" y="137" width="262" height="249" fill="#fffaf3" rx="15" stroke="#dfcbb8"/>
+<text x="580" y="169" font-size="22" font-weight="700">续用，全命中</text>
+<text x="580" y="206" font-size="24" font-weight="550">$0.0280</text>
+<rect x="580" y="216" width="230" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="580" y="216" width="116.89" height="9" fill="#998675" rx="4.5"/>
+<text x="580" y="269" font-size="24" font-weight="550">$0.0098</text>
+<rect x="580" y="279" width="230" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="580" y="279" width="41.02" height="9" fill="#b6704e" rx="4.5"/>
+<text x="580" y="332" font-size="24" font-weight="750">$0.0093</text>
+<rect x="580" y="342" width="230" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="580" y="342" width="38.86" height="9" fill="#9a462f" rx="4.5"/>
+<text x="580" y="369" font-size="13" fill="#6d5144">0</text>
+<text x="810" y="369" font-size="13" fill="#6d5144" text-anchor="end">$0.0550</text>
+</g>
+</svg>

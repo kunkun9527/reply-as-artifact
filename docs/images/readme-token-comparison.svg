@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="408" viewBox="0 0 850 408" role="img" aria-labelledby="title desc">
+<title id="title">What the model reads and writes</title><desc id="desc">Input: Direct HTML 104.8, Original skill 8,692.7, Reply as Artifact 4,521.7. Output: Direct HTML 1,376.7, Original skill 383.7, Reply as Artifact 399.5</desc>
+<rect x="0.5" y="0.5" width="849" height="407" fill="#f4e7d8" rx="24" stroke="#cfb69f"/>
+<g fill="#392b28" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<text x="28" y="49" font-size="31" font-weight="700">What the model reads and writes</text>
+<text x="29" y="78" font-size="15" letter-spacing="1" fill="#6d5144">AVERAGE TOKENS · SIX TASKS · 18 ISOLATED SESSIONS</text>
+<rect x="30" y="104" width="12" height="12" fill="#998675" rx="3"/>
+<text x="50" y="116" font-size="17" font-weight="600">Direct HTML</text>
+<rect x="275" y="104" width="12" height="12" fill="#b6704e" rx="3"/>
+<text x="295" y="116" font-size="17" font-weight="600">Original skill</text>
+<rect x="520" y="104" width="12" height="12" fill="#9a462f" rx="3"/>
+<text x="540" y="116" font-size="17" font-weight="600">Reply as Artifact</text>
+<rect x="24" y="137" width="397" height="249" fill="#fffaf3" rx="15" stroke="#dfcbb8"/>
+<text x="40" y="169" font-size="22" font-weight="700">Input</text>
+<text x="40" y="206" font-size="24" font-weight="550">104.8</text>
+<rect x="40" y="216" width="365" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="40" y="216" width="4.25" height="9" fill="#998675" rx="2.125"/>
+<text x="40" y="269" font-size="24" font-weight="550">8,692.7</text>
+<rect x="40" y="279" width="365" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="40" y="279" width="352.54" height="9" fill="#b6704e" rx="4.5"/>
+<text x="40" y="332" font-size="24" font-weight="750">4,521.7</text>
+<rect x="40" y="342" width="365" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="40" y="342" width="183.38" height="9" fill="#9a462f" rx="4.5"/>
+<text x="40" y="369" font-size="13" fill="#6d5144">0</text>
+<text x="405" y="369" font-size="13" fill="#6d5144" text-anchor="end">9,000.0</text>
+<rect x="429" y="137" width="397" height="249" fill="#fffaf3" rx="15" stroke="#dfcbb8"/>
+<text x="445" y="169" font-size="22" font-weight="700">Output</text>
+<text x="445" y="206" font-size="24" font-weight="550">1,376.7</text>
+<rect x="445" y="216" width="365" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="445" y="216" width="334.99" height="9" fill="#998675" rx="4.5"/>
+<text x="445" y="269" font-size="24" font-weight="550">383.7</text>
+<rect x="445" y="279" width="365" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="445" y="279" width="93.36" height="9" fill="#b6704e" rx="4.5"/>
+<text x="445" y="332" font-size="24" font-weight="750">399.5</text>
+<rect x="445" y="342" width="365" height="9" fill="#ece0d3" rx="4.5"/>
+<rect x="445" y="342" width="97.21" height="9" fill="#9a462f" rx="4.5"/>
+<text x="445" y="369" font-size="13" fill="#6d5144">0</text>
+<text x="810" y="369" font-size="13" fill="#6d5144" text-anchor="end">1,500.0</text>
+</g>
+</svg>

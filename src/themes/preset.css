@@ -1,0 +1,52 @@
+/* Presets are optional. Layout changes are screen-only; paper keeps the ordinary reading order. */
+@media screen and (min-width: 1040px) {
+  html[data-theme] .am-doc[data-layout="report"] { max-width: 1060px; }
+  html[data-theme] .am-doc[data-layout="review"] { max-width: 1180px; }
+  .am-doc[data-layout="review"] .am-doc-body {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: 28px 20px; align-items: start;
+  }
+  html[data-theme] .am-doc[data-layout="review"] .am-doc-body > .am-panel {
+    grid-column: 1 / -1; margin-block-start: 0; min-width: 0;
+  }
+  html[data-theme] .am-doc[data-layout="review"] .am-doc-body > [data-review-side="code"] { grid-column: 1; }
+  html[data-theme] .am-doc[data-layout="review"] .am-doc-body > [data-review-side="notes"] { grid-column: 2; }
+  html[data-theme] .am-doc[data-layout="review"] [data-review-side="notes"] {
+    background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--radius);
+  }
+  html[data-theme] .am-doc[data-layout="review"] [data-review-side="notes"] > .am-panel-head { padding-inline: 14px; }
+  html[data-theme] .am-doc[data-layout="review"] [data-review-side="notes"] > .am-panel-body { padding: 14px; }
+  .am-doc[data-layout="review"] [data-review-side="notes"] > .am-panel-head > .am-panel-id { margin-inline-start: 0; }
+
+  /* Long explanations stay readable even though evidence and charts have more room. */
+  .am-doc[data-layout] .am-intro > p,
+  .am-doc[data-layout] .am-panel-body > .am-md > :is(p, ul, ol, blockquote) { max-width: 76ch; }
+}
+
+/* The full side outline needs room outside the wider body. Use the compact outline until that room exists. */
+@media screen and (min-width: 1250px) and (max-width: 1499px) {
+  html[data-theme] .am-doc[data-layout] .am-toc > .am-outline { display: block; }
+  html[data-theme] .am-doc[data-layout] .am-toc > .am-contents { display: none; }
+}
+
+@media screen and (min-width: 761px) {
+  .am-doc[data-layout="report"] [data-report-focus~="metrics"] .am-stats {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+}
+
+@media screen {
+  html[data-theme] .am-doc[data-layout="report"] [data-report-focus] {
+    background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--radius);
+  }
+  html[data-theme] .am-doc[data-layout="report"] [data-report-focus] > .am-panel-head {
+    padding-inline: 14px; border-block-start: 2px solid var(--accent);
+    border-start-start-radius: inherit; border-start-end-radius: inherit;
+  }
+  html[data-theme] .am-doc[data-layout="report"] [data-report-focus] > .am-panel-head > .am-panel-id {
+    margin-inline-start: 0;
+  }
+  html[data-theme] .am-doc[data-layout="report"] [data-report-focus] > .am-panel-body { padding: 14px; }
+  .am-doc[data-layout="report"] [data-report-focus~="metrics"] .am-stat-value {
+    font-size: clamp(var(--am-fs-section), calc(3vw * var(--am-scale, 1)), var(--am-fs-title-compact));
+  }
+}

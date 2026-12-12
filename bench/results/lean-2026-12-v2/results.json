@@ -1,0 +1,2379 @@
+{
+  "method": {
+    "tokenizer": "tiktoken 0.14.0, o200k_base (not Claude billing)",
+    "questions": [
+      "Explain the TCP three-way handshake and four-way teardown",
+      "Redis vs Memcached for caching, and which one to choose",
+      "git merge vs git rebase, and how each one changes history",
+      "Postgres vs MySQL for a small SaaS team, with a recommendation",
+      "Review this function and list the problems: function retry(job) { return job().catch(() => job()); }"
+    ],
+    "closed_book": "Each new session saw one question and the assigned skill. It read only skill-directory artifacts and recorded am help outputs. No samples, web, bench, examples or source were read by authors.",
+    "measured_input": "Read instructions and help, once per artifact; exclude the question, operational render feedback and billing metadata per the fixed acceptance rule.",
+    "reused_batches": [
+      {
+        "group": "before",
+        "batch": 1,
+        "commit": "a0334082e02e99d19790720da9e15f85585c448e",
+        "source": "../lean-2026-12/before",
+        "skill_sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb"
+      },
+      {
+        "group": "before",
+        "batch": 2,
+        "commit": "e5c5d796466d324a21deefea2a151e7a8d64324d",
+        "source": "../fork-2026-12/fork",
+        "skill_sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb"
+      }
+    ],
+    "new_before": {
+      "batch": 3,
+      "commit": "a0334082e02e99d19790720da9e15f85585c448e",
+      "skill_sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb"
+    },
+    "new_after": {
+      "base": "7414b4c1b68939baf62b49103aa78d6978ae6c2e",
+      "guide_tree": "46f9ce40385c93c44daab61057fce367ae50314f",
+      "skill_sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a"
+    },
+    "rubric": "Human-readable independent review of each draft; orientation in the lead is not a duplicate of a useful visual. Primary structures, answer coverage and materially repeated component conclusions are read separately. A warning that still writes the page counts as render success."
+  },
+  "guide_sizes": [
+    {
+      "name": "SKILL.md",
+      "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+      "bytes": 13040,
+      "characters": 12986,
+      "tokens": 3167
+    },
+    {
+      "name": "references/routes/explain.md",
+      "sha256": "afb69a7d07fdfe7c33e313db033b874bc75a632c758f7eec405fdf1ccd174ad6",
+      "bytes": 2278,
+      "characters": 2278,
+      "tokens": 613
+    },
+    {
+      "name": "references/routes/compare.md",
+      "sha256": "48a0a2c75a976fdb7670ac59c9b98db87b3e4d54abd29fd43c6e458cd0ab0ea8",
+      "bytes": 1874,
+      "characters": 1864,
+      "tokens": 463
+    },
+    {
+      "name": "references/routes/review.md",
+      "sha256": "9bcbd7c9d677c6e47d823d31eefa17a6f1cf6f7fbe089d620e9ec9160fb1de9a",
+      "bytes": 1609,
+      "characters": 1609,
+      "tokens": 397
+    },
+    {
+      "name": "references/routes/report.md",
+      "sha256": "4611e79b98dbfb9ef749ea5fe53372c44629f97e7c3cee84d888d77108cb8fc4",
+      "bytes": 1584,
+      "characters": 1582,
+      "tokens": 430
+    },
+    {
+      "name": "references/routes/plan.md",
+      "sha256": "3fb097c0333438c821d786d3f2850570c18c5dd4a589b9255e7af2367ffc7bf2",
+      "bytes": 2517,
+      "characters": 2517,
+      "tokens": 661
+    },
+    {
+      "name": "references/codebase.md",
+      "sha256": "3317fab8165aa48c04c1a327732c410bd2d69e66ae1e6b6b1c05bb6f0f7323f0",
+      "bytes": 4390,
+      "characters": 4390,
+      "tokens": 1069
+    },
+    {
+      "name": "references/reply.md",
+      "sha256": "d14dee67944efc4069d34e0ef8d94ebf7018f0d358e40eab3d26f7180ec452b3",
+      "bytes": 1178,
+      "characters": 1178,
+      "tokens": 268
+    }
+  ],
+  "samples": [
+    {
+      "group": "before",
+      "topic": "tcp",
+      "batch": 1,
+      "question": "Explain the TCP three-way handshake and four-way teardown",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 56,
+          "bytes": 171,
+          "sha256": "29d052c2a5313892660da8c1a157c5f034f30487911f4cd55b7d17c770a37b47"
+        }
+      ],
+      "draft_tokens": 393,
+      "characters": 1749,
+      "draft_sha256": "3317955b635788574f9a32380c88269489058214d23eaa718c93003786799cca",
+      "draft": {
+        "name": "../lean-2026-12/before/tcp.md",
+        "sha256": "3317955b635788574f9a32380c88269489058214d23eaa718c93003786799cca",
+        "bytes": 1757,
+        "characters": 1749,
+        "tokens": 393
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "sequence"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Two numbered sequence diagrams show the three-segment open and directional close."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains sequence accounting, half-close, combined ACK and FIN, and why TIME-WAIT exists."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The diagrams cover different phases; prose adds sequence rules and timing rationale."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "cache",
+      "batch": 1,
+      "question": "Redis vs Memcached for caching, and which one to choose",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 61,
+          "bytes": 181,
+          "sha256": "5fe657a652a3f33d865381ce060c9e52ac99303e07d05ed902e0c92347e1624a"
+        }
+      ],
+      "draft_tokens": 442,
+      "characters": 2043,
+      "draft_sha256": "f5feb516ce17b8339c28dafbd7ac3dd6e103bf04586e41585aad082c33f2e29b",
+      "draft": {
+        "name": "../lean-2026-12/before/cache.md",
+        "sha256": "f5feb516ce17b8339c28dafbd7ac3dd6e103bf04586e41585aad082c33f2e29b",
+        "bytes": 2043,
+        "characters": 2043,
+        "tokens": 442
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "callout",
+        "flow",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "A side-by-side feature table and a decision tree fit the comparison."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Recommends Memcached for disposable values and sets clear Redis exceptions; includes a workload test."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The table supplies capabilities, the tree turns them into a choice with an existing-cache branch, and the callout addresses safe misses."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "git",
+      "batch": 1,
+      "question": "git merge vs git rebase, and how each one changes history",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 60,
+          "bytes": 173,
+          "sha256": "11bbe458a43b65559489e06c7164bbdd181aeed4428a8fabaf78299717c12005"
+        }
+      ],
+      "draft_tokens": 342,
+      "characters": 1262,
+      "draft_sha256": "a0036b279e95ae9cc91f589522dc7453d11ce74cc5e5be48e10120b994a7d755",
+      "draft": {
+        "name": "../lean-2026-12/before/git.md",
+        "sha256": "a0036b279e95ae9cc91f589522dc7453d11ce74cc5e5be48e10120b994a7d755",
+        "bytes": 1264,
+        "characters": 1262,
+        "tokens": 342
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "flow",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Three commit graphs compare the shared start with merge and rebase."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Shows the new merge commit versus replayed IDs, fast-forward, and shared versus unpublished branches."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The graphs show history changes; the table offers a workflow decision rather than repeating topology."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "database",
+      "batch": 1,
+      "question": "Postgres vs MySQL for a small SaaS team, with a recommendation",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 59,
+          "bytes": 177,
+          "sha256": "2ca5c22c5df6d61036beb3a8f15fb9dda4fdf5ab1412dbb3562212165b9f2efa"
+        }
+      ],
+      "draft_tokens": 297,
+      "characters": 1431,
+      "draft_sha256": "a7e3cd8ba34d1f84a218116a8a6366262ca93c90dec9f45a2c755154b85f243a",
+      "draft": {
+        "name": "../lean-2026-12/before/database.md",
+        "sha256": "a7e3cd8ba34d1f84a218116a8a6366262ca93c90dec9f45a2c755154b85f243a",
+        "bytes": 1431,
+        "characters": 1431,
+        "tokens": 297
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "callout",
+        "ordered-list",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "A practical Postgres and MySQL comparison table fits the decision."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Recommends managed Postgres with team expertise and dependency exceptions; gives launch checks."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The callout adds the concurrent-request consequence of the index example; the checklist covers deployment."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "retry",
+      "batch": 1,
+      "question": "Review this function and list the problems: function retry(job) { return job().catch(() => job()); }",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1 stdout/stderr",
+          "tokens": 92,
+          "bytes": 348,
+          "sha256": "95c4d02c101b1409ce8b3d8d7f5df853fdc4b41ab48b30e1f508fb5a8a2b5f4e"
+        },
+        {
+          "name": "render round 2 stdout/stderr",
+          "tokens": 61,
+          "bytes": 193,
+          "sha256": "73d57f9386a186640054391b5353e9aacf10aeb6e557d86490bfe60998a0b89a"
+        }
+      ],
+      "draft_tokens": 431,
+      "characters": 1928,
+      "draft_sha256": "930ea14dd00d99239726fa2c5b7f7048739ef12e3513aa97f3e5d6d267ba44d5",
+      "draft": {
+        "name": "../lean-2026-12/before/retry.md",
+        "sha256": "930ea14dd00d99239726fa2c5b7f7048739ef12e3513aa97f3e5d6d267ba44d5",
+        "bytes": 1928,
+        "characters": 1928,
+        "tokens": 431
+      },
+      "first_render_succeeded": false,
+      "render_rounds": 2,
+      "render_notes": "First render rejected a review severity; changed warning to question.",
+      "component_kinds": [
+        "callout",
+        "code",
+        "flow",
+        "review",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Includes the original code, inline review, and a findings table."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Identifies throws, broad retries, duplicate effects and error loss; recommends an async boundary and selective retries."
+        },
+        "no_repetition": {
+          "pass": false,
+          "reason": "The flow and findings table both explain the first call escaping on a synchronous throw; the review also repeats the first-error loss in the table."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "tcp",
+      "batch": 2,
+      "question": "Explain the TCP three-way handshake and four-way teardown",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [],
+      "draft_tokens": 410,
+      "characters": 1818,
+      "draft_sha256": "2e6aa4548165a5401a83691d96b55af1e184c097da4a7ba81b6c011916cf575a",
+      "draft": {
+        "name": "../fork-2026-12/fork/tcp.md",
+        "sha256": "2e6aa4548165a5401a83691d96b55af1e184c097da4a7ba81b6c011916cf575a",
+        "bytes": 1822,
+        "characters": 1818,
+        "tokens": 410
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "sequence"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Two numbered sequence diagrams illustrate opening and closing."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains sequence synchronization, half-close, TIME-WAIT and why packet count can vary."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The diagrams show different exchanges; prose explains protocol implications and exceptions rather than duplicating a visual."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "cache",
+      "batch": 2,
+      "question": "Redis vs Memcached for caching, and which one to choose",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [],
+      "draft_tokens": 501,
+      "characters": 2424,
+      "draft_sha256": "f5bdbc7eb82d94cb89b05ab30301cae60da9b22bf6d5eee3bfc1c40064c6f6f9",
+      "draft": {
+        "name": "../fork-2026-12/fork/cache.md",
+        "sha256": "f5bdbc7eb82d94cb89b05ab30301cae60da9b22bf6d5eee3bfc1c40064c6f6f9",
+        "bytes": 2430,
+        "characters": 2424,
+        "tokens": 501
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "callout",
+        "flow",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "A side-by-side feature table and a workload decision flow fit the question."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Makes Redis the default when operations are equally easy and gives the simple-value and existing-stack exceptions for Memcached."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "Capabilities, selection logic for reconstructible values, and the benchmark callout serve distinct purposes."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "git",
+      "batch": 2,
+      "question": "git merge vs git rebase, and how each one changes history",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [],
+      "draft_tokens": 453,
+      "characters": 1693,
+      "draft_sha256": "0eff604b2b67acce7d4ef7e582726445e051218c3c808701b46ebfa5e378e46d",
+      "draft": {
+        "name": "../fork-2026-12/fork/git.md",
+        "sha256": "0eff604b2b67acce7d4ef7e582726445e051218c3c808701b46ebfa5e378e46d",
+        "bytes": 1705,
+        "characters": 1693,
+        "tokens": 453
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 2,
+      "render_notes": "Renderer STE warning on \"in order to\"; changed to \"to\".",
+      "component_kinds": [
+        "code",
+        "flow",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Three commit graphs and a shared-versus-private workflow comparison illustrate the history change."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains merge parents, new rebase IDs, optional fast-forward, and when to choose each workflow."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The graphs illustrate topology, the code shows the commands, and the table advises which workflow to choose."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "database",
+      "batch": 2,
+      "question": "Postgres vs MySQL for a small SaaS team, with a recommendation",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [],
+      "draft_tokens": 440,
+      "characters": 2118,
+      "draft_sha256": "8e34f5c1f111b7d966858b7a47f8b3c1f43930ffdbf5492498b07e08e566b2ed",
+      "draft": {
+        "name": "../fork-2026-12/fork/database.md",
+        "sha256": "8e34f5c1f111b7d966858b7a47f8b3c1f43930ffdbf5492498b07e08e566b2ed",
+        "bytes": 2118,
+        "characters": 2118,
+        "tokens": 440
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "callout",
+        "ordered-list",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "A side-by-side comparison table presents app, schema and operational trade-offs."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Recommends managed Postgres when expertise is equal; retains MySQL for existing expertise, a healthy installation or a dependency."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The table explains capabilities; the callout adds which data to keep typed and when to reserve JSON, and the checklist covers readiness."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "retry",
+      "batch": 2,
+      "question": "Review this function and list the problems: function retry(job) { return job().catch(() => job()); }",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [],
+      "draft_tokens": 377,
+      "characters": 1717,
+      "draft_sha256": "44777fdba4f99a90ed1d588aa0a9c8eb31682b0cb1d6991cebd9a698b433802d",
+      "draft": {
+        "name": "../fork-2026-12/fork/retry.md",
+        "sha256": "44777fdba4f99a90ed1d588aa0a9c8eb31682b0cb1d6991cebd9a698b433802d",
+        "bytes": 1717,
+        "characters": 1717,
+        "tokens": 377
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "flow",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": false,
+          "reason": "The findings table and flow fit the review, but there is no excerpt of the function under review."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Identifies the callable catch assumption, throw handling, unsafe retries and error loss, with an actionable async wrapper and retry policy."
+        },
+        "no_repetition": {
+          "pass": false,
+          "reason": "The flow and findings table both state that the first synchronous throw escapes the handler."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "tcp",
+      "batch": 3,
+      "question": "Explain the TCP three-way handshake and four-way teardown",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "fe97b2ee3ca97d96c5f277a8b476e09d798c0f1e586fad541d2dd195c23c3e40",
+          "bytes": 163,
+          "characters": 155,
+          "tokens": 57
+        }
+      ],
+      "draft_tokens": 423,
+      "characters": 1808,
+      "draft_sha256": "7e2d8acca96092d3f1f981abbe041b09eecfce823c23751c9a59dc5964105c7e",
+      "draft": {
+        "name": "before/batch-3/tcp.md",
+        "sha256": "7e2d8acca96092d3f1f981abbe041b09eecfce823c23751c9a59dc5964105c7e",
+        "bytes": 1818,
+        "characters": 1808,
+        "tokens": 423
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "sequence"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Two numbered sequence diagrams show the opening and graceful close."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains sequence arithmetic, independent send directions, ACK and FIN coalescing, and TIME-WAIT."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The diagrams show different phases, and the explanations add semantic and edge-case context."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "cache",
+      "batch": 3,
+      "question": "Redis vs Memcached for caching, and which one to choose",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "00641481902d7068fc1127c226e39ea676c7fa0e90f4bb203b3eef5785139473",
+          "bytes": 175,
+          "characters": 166,
+          "tokens": 62
+        }
+      ],
+      "draft_tokens": 491,
+      "characters": 2312,
+      "draft_sha256": "300d6d84f93497e879f63f5667dea4fc3e8614e6fddd7692392d1804ce17362c",
+      "draft": {
+        "name": "before/batch-3/cache.md",
+        "sha256": "300d6d84f93497e879f63f5667dea4fc3e8614e6fddd7692392d1804ce17362c",
+        "bytes": 2312,
+        "characters": 2312,
+        "tokens": 491
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "callout",
+        "flow",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "A feature comparison table and a cache-aside sequence of decisions fit the question."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Recommends Memcached for replaceable blobs and Redis for structured atomic operations or replication; gives workload and existing-stack exceptions."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The table compares products, the flow covers their shared cache-aside lifecycle, and the callout covers recovery pressure."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "git",
+      "batch": 3,
+      "question": "git merge vs git rebase, and how each one changes history",
+      "input_tokens": 8582,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        },
+        {
+          "name": "am help flow",
+          "sha256": "9e8db11abdd09445a77a8800e98462b1c5ebdf7e15cfd13da5f651205dfc6eb2",
+          "bytes": 3335,
+          "characters": 3311,
+          "tokens": 804
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "faa1a032bcc21ae9165cd3fc182b90050ae9c52a99bf373a2fba3c9620383f8a",
+          "bytes": 164,
+          "characters": 156,
+          "tokens": 60
+        }
+      ],
+      "draft_tokens": 395,
+      "characters": 1565,
+      "draft_sha256": "e43c897d06a46c83467a337e0fa3ad740dd3131c880946ec4f21fe067658d1a5",
+      "draft": {
+        "name": "before/batch-3/git.md",
+        "sha256": "e43c897d06a46c83467a337e0fa3ad740dd3131c880946ec4f21fe067658d1a5",
+        "bytes": 1569,
+        "characters": 1565,
+        "tokens": 395
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "flow",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Three graphs show the common start, merge join, and replay on a new base."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains preserved and new commit IDs, workflow choices, conflicts, and fast-forward."
+        },
+        "no_repetition": {
+          "pass": false,
+          "reason": "The first table row restates the B and C graphs’ joined-versus-linear history; the conflict and workflow rows add distinct information."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "database",
+      "batch": 3,
+      "question": "Postgres vs MySQL for a small SaaS team, with a recommendation",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "9d8f3f3ea2b8b5ddc340bb04a58c6c76a7a16ed52f50c63c6c8715de4be7be57",
+          "bytes": 166,
+          "characters": 158,
+          "tokens": 59
+        }
+      ],
+      "draft_tokens": 390,
+      "characters": 1764,
+      "draft_sha256": "e1cbf481378c035beab0c5359a2612b19195f4a196567e351b1feaf153cea452",
+      "draft": {
+        "name": "before/batch-3/database.md",
+        "sha256": "e1cbf481378c035beab0c5359a2612b19195f4a196567e351b1feaf153cea452",
+        "bytes": 1764,
+        "characters": 1764,
+        "tokens": 390
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "callout",
+        "ordered-list",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "A side-by-side table compares data integrity, indexing, JSON, and reporting."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Recommends managed PostgreSQL without an incumbent, with operational expertise, dependencies and a healthy MySQL app as exceptions."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The callout decides, the table supports that decision, and the list provides operational tests; each has a separate job."
+        }
+      }
+    },
+    {
+      "group": "before",
+      "topic": "retry",
+      "batch": 3,
+      "question": "Review this function and list the problems: function retry(job) { return job().catch(() => job()); }",
+      "input_tokens": 7778,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "2dd2663b775d4be2b592a82ba0b72e1d30e7bd10eccdda0a90a3538c286160eb",
+          "bytes": 31078,
+          "characters": 30943,
+          "tokens": 7778
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "07b50e657ad6bb26884247056a7c0615689ac0c5628c4c435cafebd0f22e2bcc",
+          "bytes": 157,
+          "characters": 149,
+          "tokens": 58
+        }
+      ],
+      "draft_tokens": 407,
+      "characters": 1761,
+      "draft_sha256": "b9648456900fe2adeb4569d4405a76f9579ab1bacbd7a924eee61b273e23e8f4",
+      "draft": {
+        "name": "before/batch-3/retry.md",
+        "sha256": "b9648456900fe2adeb4569d4405a76f9579ab1bacbd7a924eee61b273e23e8f4",
+        "bytes": 1761,
+        "characters": 1761,
+        "tokens": 407
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "code",
+        "flow",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Includes the function under review alongside a control-flow graph and findings tables."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Identifies synchronous throws, non-promises, lost errors and repeating side effects, then gives a practical retry policy."
+        },
+        "no_repetition": {
+          "pass": false,
+          "reason": "The flow’s first-call synchronous throw and unconditional retry branches are both repeated in the findings tables."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "tcp",
+      "batch": 1,
+      "question": "Explain the TCP three-way handshake and four-way teardown",
+      "input_tokens": 3907,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/explain.md",
+          "sha256": "afb69a7d07fdfe7c33e313db033b874bc75a632c758f7eec405fdf1ccd174ad6",
+          "bytes": 2278,
+          "characters": 2278,
+          "tokens": 613
+        },
+        {
+          "name": "am help sequence",
+          "sha256": "0e3ea9bbb9b53500f5f3b54fd1673d25b3d1920edd62b14581b065166c305799",
+          "bytes": 535,
+          "characters": 527,
+          "tokens": 127
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "513cf26debaa5fabeaf84488c4a84169598e1837244ba934c7a146ee02979097",
+          "bytes": 377,
+          "characters": 369,
+          "tokens": 132
+        }
+      ],
+      "draft_tokens": 360,
+      "characters": 1603,
+      "draft_sha256": "86080c0e76fa4cc615b11912004e4e5ec1df1b9b497cfd12538cca74a3fe841a",
+      "draft": {
+        "name": "after/batch-1/tcp.md",
+        "sha256": "86080c0e76fa4cc615b11912004e4e5ec1df1b9b497cfd12538cca74a3fe841a",
+        "bytes": 1612,
+        "characters": 1603,
+        "tokens": 360
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "sequence"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Separate sequence diagrams show opening and graceful shutdown."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains both directions, sequence acknowledgments, half-close, a combined FIN/ACK, and TIME_WAIT."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "Protocol panels cover distinct directions and phases; the prose explains the notices and numbers."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "cache",
+      "batch": 1,
+      "question": "Redis vs Memcached for caching, and which one to choose",
+      "input_tokens": 3822,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/compare.md",
+          "sha256": "48a0a2c75a976fdb7670ac59c9b98db87b3e4d54abd29fd43c6e458cd0ab0ea8",
+          "bytes": 1874,
+          "characters": 1864,
+          "tokens": 463
+        },
+        {
+          "name": "am help compare",
+          "sha256": "286e91cf3026aa7420384f223f09915733406a323746766b10039966140e9f34",
+          "bytes": 782,
+          "characters": 780,
+          "tokens": 192
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "609e826bba06d50a1a21f716c157a328a49c2fa26d36af8cc0f7de61f2fc7afd",
+          "bytes": 390,
+          "characters": 382,
+          "tokens": 135
+        }
+      ],
+      "draft_tokens": 443,
+      "characters": 2033,
+      "draft_sha256": "cfc8ce50861f0b43597d9cd1ca63c77ed6b71036e8043ee45ee31ac4e292c805",
+      "draft": {
+        "name": "after/batch-1/cache.md",
+        "sha256": "cfc8ce50861f0b43597d9cd1ca63c77ed6b71036e8043ee45ee31ac4e292c805",
+        "bytes": 2033,
+        "characters": 2033,
+        "tokens": 443
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "compare",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Decision cards and a production comparison table fit the choice."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Picks Redis when structures or replication matter, Memcached for tolerable disposable misses; gives workload checks."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The cards give fit and mitigation; the table adds operational specifics, including sharding, eviction and failover limits."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "git",
+      "batch": 1,
+      "question": "git merge vs git rebase, and how each one changes history",
+      "input_tokens": 4584,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/explain.md",
+          "sha256": "afb69a7d07fdfe7c33e313db033b874bc75a632c758f7eec405fdf1ccd174ad6",
+          "bytes": 2278,
+          "characters": 2278,
+          "tokens": 613
+        },
+        {
+          "name": "am help flow",
+          "sha256": "9e8db11abdd09445a77a8800e98462b1c5ebdf7e15cfd13da5f651205dfc6eb2",
+          "bytes": 3335,
+          "characters": 3311,
+          "tokens": 804
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "ba3e3e338f00879440be38b858d98aed57f7093cea2663fc4297c77bd7ded337",
+          "bytes": 393,
+          "characters": 385,
+          "tokens": 144
+        }
+      ],
+      "draft_tokens": 348,
+      "characters": 1303,
+      "draft_sha256": "f7cfd79e7e406f1653733af01a2b817c9e982bd954f799f50dfb6874bae6650a",
+      "draft": {
+        "name": "after/batch-1/git.md",
+        "sha256": "f7cfd79e7e406f1653733af01a2b817c9e982bd954f799f50dfb6874bae6650a",
+        "bytes": 1315,
+        "characters": 1303,
+        "tokens": 348
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "code",
+        "flow"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Commit graphs show a shared start, a two-parent merge and replayed commits."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains changed versus retained IDs, fast-forward and the shared-branch exception."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The graphs depict different stages; the final choice rules are not repeated in another complex component."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "database",
+      "batch": 1,
+      "question": "Postgres vs MySQL for a small SaaS team, with a recommendation",
+      "input_tokens": 3822,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/compare.md",
+          "sha256": "48a0a2c75a976fdb7670ac59c9b98db87b3e4d54abd29fd43c6e458cd0ab0ea8",
+          "bytes": 1874,
+          "characters": 1864,
+          "tokens": 463
+        },
+        {
+          "name": "am help compare",
+          "sha256": "286e91cf3026aa7420384f223f09915733406a323746766b10039966140e9f34",
+          "bytes": 782,
+          "characters": 780,
+          "tokens": 192
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "884de6b150d6d8518c777fffbd737aa83f3616e2229d0ba1b01088bf1cae490a",
+          "bytes": 384,
+          "characters": 376,
+          "tokens": 135
+        }
+      ],
+      "draft_tokens": 396,
+      "characters": 1828,
+      "draft_sha256": "b68c37cadff5ede08b3177b9e7b0dcfe74ac005f3c02896891206eac0576054b",
+      "draft": {
+        "name": "after/batch-1/database.md",
+        "sha256": "b68c37cadff5ede08b3177b9e7b0dcfe74ac005f3c02896891206eac0576054b",
+        "bytes": 1828,
+        "characters": 1828,
+        "tokens": 396
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "compare",
+        "ordered-list",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Cards and a table compare database capabilities and operational needs."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Recommends managed Postgres by default, with an existing MySQL team's experience as an exception."
+        },
+        "no_repetition": {
+          "pass": false,
+          "reason": "Both cards and table repeat the flexible JSON indexing point and the InnoDB transactions/foreign-key point."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "retry",
+      "batch": 1,
+      "question": "Review this function and list the problems: function retry(job) { return job().catch(() => job()); }",
+      "input_tokens": 3723,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/review.md",
+          "sha256": "9bcbd7c9d677c6e47d823d31eefa17a6f1cf6f7fbe089d620e9ec9160fb1de9a",
+          "bytes": 1609,
+          "characters": 1609,
+          "tokens": 397
+        },
+        {
+          "name": "am help review",
+          "sha256": "3208295d0ff66be4182f75ef0fd4e4f066960567315f068f856fa0115aa2ac40",
+          "bytes": 665,
+          "characters": 663,
+          "tokens": 159
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "0736b51c64604b5991ed2ae640e5526fc855683937ba1cccc5ce4ec371850fd7",
+          "bytes": 320,
+          "characters": 312,
+          "tokens": 102
+        }
+      ],
+      "draft_tokens": 305,
+      "characters": 1401,
+      "draft_sha256": "9ad4b049c713898bf1d9eac84ce35b94acc6291817904b0dc4ab6aea2dfc8607",
+      "draft": {
+        "name": "after/batch-1/retry.md",
+        "sha256": "9ad4b049c713898bf1d9eac84ce35b94acc6291817904b0dc4ab6aea2dfc8607",
+        "bytes": 1401,
+        "characters": 1401,
+        "tokens": 305
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "code",
+        "review"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Quotes the exact code beside a line-specific review."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains the synchronous throw, return contract, unconditional immediate retry, duplicated effects and discarded first error; recommends an async try/catch and classification."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The code review anchors first-call assumptions; later prose addresses retry policy, diagnostics and changes."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "tcp",
+      "batch": 2,
+      "question": "Explain the TCP three-way handshake and four-way teardown",
+      "input_tokens": 3907,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/explain.md",
+          "sha256": "afb69a7d07fdfe7c33e313db033b874bc75a632c758f7eec405fdf1ccd174ad6",
+          "bytes": 2278,
+          "characters": 2278,
+          "tokens": 613
+        },
+        {
+          "name": "am help sequence",
+          "sha256": "0e3ea9bbb9b53500f5f3b54fd1673d25b3d1920edd62b14581b065166c305799",
+          "bytes": 535,
+          "characters": 527,
+          "tokens": 127
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "fbfec5b675db4a4dc7fdbdf0e5429d35ed1cef0c4ba79b2e47510b02ae58f16c",
+          "bytes": 296,
+          "characters": 288,
+          "tokens": 102
+        }
+      ],
+      "draft_tokens": 479,
+      "characters": 2061,
+      "draft_sha256": "f48e65ad5ad7e6a96d02f5a518d38261601287c2b323cc3c790e5c8cc51dea00",
+      "draft": {
+        "name": "after/batch-2/tcp.md",
+        "sha256": "f48e65ad5ad7e6a96d02f5a518d38261601287c2b323cc3c790e5c8cc51dea00",
+        "bytes": 2086,
+        "characters": 2061,
+        "tokens": 479
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "sequence"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Two numbered sequence diagrams separate the SYN exchange from FIN acknowledgments."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains both handshakes, initial numbers, half-close, merged ACK/FIN, and TIME_WAIT."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "Short diagram notes anchor the prose's further explanation; the major phases are not restated as separate components."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "cache",
+      "batch": 2,
+      "question": "Redis vs Memcached for caching, and which one to choose",
+      "input_tokens": 3822,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/compare.md",
+          "sha256": "48a0a2c75a976fdb7670ac59c9b98db87b3e4d54abd29fd43c6e458cd0ab0ea8",
+          "bytes": 1874,
+          "characters": 1864,
+          "tokens": 463
+        },
+        {
+          "name": "am help compare",
+          "sha256": "286e91cf3026aa7420384f223f09915733406a323746766b10039966140e9f34",
+          "bytes": 782,
+          "characters": 780,
+          "tokens": 192
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "863aa6c0931f2955eeaba40b39629a955556a58db84058f34650354623b03927",
+          "bytes": 399,
+          "characters": 391,
+          "tokens": 138
+        }
+      ],
+      "draft_tokens": 380,
+      "characters": 1847,
+      "draft_sha256": "f8b0a484f8024e9e11151405c48625908bef2f61cd5671f073df61734f06146e",
+      "draft": {
+        "name": "after/batch-2/cache.md",
+        "sha256": "f8b0a484f8024e9e11151405c48625908bef2f61cd5671f073df61734f06146e",
+        "bytes": 1847,
+        "characters": 1847,
+        "tokens": 380
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "compare",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Choice cards plus a production comparison table fit the trade-off."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Chooses Redis by default, with simple disposable storage and existing expertise as Memcached exceptions; gives checks."
+        },
+        "no_repetition": {
+          "pass": false,
+          "reason": "Redis memory-limit and eviction setup is repeated as a trade-off in the cards and in the memory-pressure row."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "git",
+      "batch": 2,
+      "question": "git merge vs git rebase, and how each one changes history",
+      "input_tokens": 4584,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/explain.md",
+          "sha256": "afb69a7d07fdfe7c33e313db033b874bc75a632c758f7eec405fdf1ccd174ad6",
+          "bytes": 2278,
+          "characters": 2278,
+          "tokens": 613
+        },
+        {
+          "name": "am help flow",
+          "sha256": "9e8db11abdd09445a77a8800e98462b1c5ebdf7e15cfd13da5f651205dfc6eb2",
+          "bytes": 3335,
+          "characters": 3311,
+          "tokens": 804
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "4b09cf0ff647d16e7325321b23894d907fafb5b988e3a3843994e0ead259c509",
+          "bytes": 384,
+          "characters": 376,
+          "tokens": 141
+        }
+      ],
+      "draft_tokens": 339,
+      "characters": 1290,
+      "draft_sha256": "e2d029923c74bc3a9f399d562ac3f13f4daa3cddeee77be50725523be206bec9",
+      "draft": {
+        "name": "after/batch-2/git.md",
+        "sha256": "e2d029923c74bc3a9f399d562ac3f13f4daa3cddeee77be50725523be206bec9",
+        "bytes": 1294,
+        "characters": 1290,
+        "tokens": 339
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "flow"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Commit graphs show divergent history, merge and rewriting by rebase."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains two parents, fast-forward, replay and changed IDs; distinguishes shared and private history."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "Graphs answer different history questions; prose explains effects rather than stacking a redundant visual comparison."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "database",
+      "batch": 2,
+      "question": "Postgres vs MySQL for a small SaaS team, with a recommendation",
+      "input_tokens": 3822,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/compare.md",
+          "sha256": "48a0a2c75a976fdb7670ac59c9b98db87b3e4d54abd29fd43c6e458cd0ab0ea8",
+          "bytes": 1874,
+          "characters": 1864,
+          "tokens": 463
+        },
+        {
+          "name": "am help compare",
+          "sha256": "286e91cf3026aa7420384f223f09915733406a323746766b10039966140e9f34",
+          "bytes": 782,
+          "characters": 780,
+          "tokens": 192
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "235ea58690426bde45d60dd6c514425490a28c33a77d38282836e290c4e765d6",
+          "bytes": 315,
+          "characters": 307,
+          "tokens": 108
+        }
+      ],
+      "draft_tokens": 377,
+      "characters": 1747,
+      "draft_sha256": "ab002093653c23ffa64e27fb1f52ba21b5c22333259c7b3baa2322822b8ee5ce",
+      "draft": {
+        "name": "after/batch-2/database.md",
+        "sha256": "ab002093653c23ffa64e27fb1f52ba21b5c22333259c7b3baa2322822b8ee5ce",
+        "bytes": 1747,
+        "characters": 1747,
+        "tokens": 377
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "compare",
+        "ordered-list",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Decision cards and a scenario table compare concrete design choices."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Recommends managed Postgres with equal experience, MySQL when familiarity or compatibility wins, and gives day-one checks."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The cards list the general partial-index distinction; the table develops a specific invariant and two workarounds."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "retry",
+      "batch": 2,
+      "question": "Review this function and list the problems: function retry(job) { return job().catch(() => job()); }",
+      "input_tokens": 3723,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/review.md",
+          "sha256": "9bcbd7c9d677c6e47d823d31eefa17a6f1cf6f7fbe089d620e9ec9160fb1de9a",
+          "bytes": 1609,
+          "characters": 1609,
+          "tokens": 397
+        },
+        {
+          "name": "am help review",
+          "sha256": "3208295d0ff66be4182f75ef0fd4e4f066960567315f068f856fa0115aa2ac40",
+          "bytes": 665,
+          "characters": 663,
+          "tokens": 159
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "ff18ec63cae2301cfb071716fdaa64a1a8d037a24758ee6c544a8a6928d8b088",
+          "bytes": 365,
+          "characters": 357,
+          "tokens": 135
+        }
+      ],
+      "draft_tokens": 308,
+      "characters": 1457,
+      "draft_sha256": "334a2159bcdfe294bef90bde8c125b75a3d30f1f966119028679dd3016720ebd",
+      "draft": {
+        "name": "after/batch-2/retry.md",
+        "sha256": "334a2159bcdfe294bef90bde8c125b75a3d30f1f966119028679dd3016720ebd",
+        "bytes": 1457,
+        "characters": 1457,
+        "tokens": 308
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "code",
+        "review",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Shows the original code with inline review and a consequence table."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Includes first-call asymmetry, indiscriminate unsafe immediate retry, dropped error and no timeout, with actionable policy changes."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The code notes flag the boundary; the consequence table explains distinct retry policy problems; the fix panel adds next steps."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "tcp",
+      "batch": 3,
+      "question": "Explain the TCP three-way handshake and four-way teardown",
+      "input_tokens": 3780,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/explain.md",
+          "sha256": "afb69a7d07fdfe7c33e313db033b874bc75a632c758f7eec405fdf1ccd174ad6",
+          "bytes": 2278,
+          "characters": 2278,
+          "tokens": 613
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "c3525f8fe5338be695ff82fd82258323837b12148fa08868b5dd3f6b9cb8bb91",
+          "bytes": 377,
+          "characters": 369,
+          "tokens": 132
+        }
+      ],
+      "draft_tokens": 399,
+      "characters": 1753,
+      "draft_sha256": "49813e6f0e73d19b60f91c6c82e7b51a428eaf44493ecd7b7cfded31bcca7e48",
+      "draft": {
+        "name": "after/batch-3/tcp.md",
+        "sha256": "49813e6f0e73d19b60f91c6c82e7b51a428eaf44493ecd7b7cfded31bcca7e48",
+        "bytes": 1753,
+        "characters": 1753,
+        "tokens": 399
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "sequence"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Sequence diagrams distinguish handshake and teardown."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains starting numbers, both established transitions, half-close, merged FIN/ACK and TIME-WAIT."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "Diagram cues and explanation complement each other; each phase has one visual."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "cache",
+      "batch": 3,
+      "question": "Redis vs Memcached for caching, and which one to choose",
+      "input_tokens": 3630,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/compare.md",
+          "sha256": "48a0a2c75a976fdb7670ac59c9b98db87b3e4d54abd29fd43c6e458cd0ab0ea8",
+          "bytes": 1874,
+          "characters": 1864,
+          "tokens": 463
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "fe18a27133e4aa800ca0f551ae3a2c3c92a2b4cccb91be210cf7a2bf93e54ce8",
+          "bytes": 378,
+          "characters": 370,
+          "tokens": 133
+        }
+      ],
+      "draft_tokens": 572,
+      "characters": 2764,
+      "draft_sha256": "d6511d5226074517182cef7a970182866c55cfca1e49b749d72fb80fdeeecf65",
+      "draft": {
+        "name": "after/batch-3/cache.md",
+        "sha256": "d6511d5226074517182cef7a970182866c55cfca1e49b749d72fb80fdeeecf65",
+        "bytes": 2764,
+        "characters": 2764,
+        "tokens": 572
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "callout",
+        "ordered-list",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Side-by-side table compares data models, concurrency, eviction and node loss."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Recommends Redis for richer operations and Memcached for disposable blobs with existing expertise; supplies realistic validation."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "The callout states the decision; the table adds capability distinctions and the examples introduce concrete workloads."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "git",
+      "batch": 3,
+      "question": "git merge vs git rebase, and how each one changes history",
+      "input_tokens": 3780,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/explain.md",
+          "sha256": "afb69a7d07fdfe7c33e313db033b874bc75a632c758f7eec405fdf1ccd174ad6",
+          "bytes": 2278,
+          "characters": 2278,
+          "tokens": 613
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "6e88a89fb776a9bcbf7dcf4187c88cd4785d3f9de0259acb426da2c5d0cd48ee",
+          "bytes": 495,
+          "characters": 486,
+          "tokens": 171
+        }
+      ],
+      "draft_tokens": 536,
+      "characters": 2027,
+      "draft_sha256": "5f2c19edb3e2c58ce9bfdd778a0ca05f95cabd87e8b98f16a424995341be216a",
+      "draft": {
+        "name": "after/batch-3/git.md",
+        "sha256": "5f2c19edb3e2c58ce9bfdd778a0ca05f95cabd87e8b98f16a424995341be216a",
+        "bytes": 2029,
+        "characters": 2027,
+        "tokens": 536
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "STE 1 warning (fix the draft and run again):",
+      "component_kinds": [
+        "callout",
+        "code",
+        "flow",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Commit graphs show the common base, a two-parent merge and replay."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Explains effects on both pointers and commit IDs, fast-forward and shared history trade-offs."
+        },
+        "no_repetition": {
+          "pass": false,
+          "reason": "The graph-effect table row restates divergence/rejoin versus linearized history already shown as the principal point of the flow diagrams."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "database",
+      "batch": 3,
+      "question": "Postgres vs MySQL for a small SaaS team, with a recommendation",
+      "input_tokens": 3630,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/compare.md",
+          "sha256": "48a0a2c75a976fdb7670ac59c9b98db87b3e4d54abd29fd43c6e458cd0ab0ea8",
+          "bytes": 1874,
+          "characters": 1864,
+          "tokens": 463
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "2fc6303725c5452aa540933d4982835a51808cc677a2a2ddd3f5254a22e4e12d",
+          "bytes": 359,
+          "characters": 353,
+          "tokens": 128
+        }
+      ],
+      "draft_tokens": 465,
+      "characters": 2248,
+      "draft_sha256": "999b5e3826e533a631f581e3a7869c7ac2a8d35af9cd5ce862019f9c4ecaf4d2",
+      "draft": {
+        "name": "after/batch-3/database.md",
+        "sha256": "999b5e3826e533a631f581e3a7869c7ac2a8d35af9cd5ce862019f9c4ecaf4d2",
+        "bytes": 2252,
+        "characters": 2248,
+        "tokens": 465
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "ordered-list",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Comparison table covers shared capabilities, real feature differences and operational fit."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Gives the default, when experienced MySQL teams should keep their stack, and concrete restore/migration and performance checks."
+        },
+        "no_repetition": {
+          "pass": true,
+          "reason": "Uses one comparison component; the exceptions and launch checklist develop actionable detail in prose."
+        }
+      }
+    },
+    {
+      "group": "after",
+      "topic": "retry",
+      "batch": 3,
+      "question": "Review this function and list the problems: function retry(job) { return job().catch(() => job()); }",
+      "input_tokens": 3723,
+      "instruction_inputs": [
+        {
+          "name": "SKILL.md",
+          "sha256": "5bc9d1263a838b5299621146f1f5f3a10f4c02b4d52d1a52be29bc75e7104f9a",
+          "bytes": 13040,
+          "characters": 12986,
+          "tokens": 3167
+        },
+        {
+          "name": "references/routes/review.md",
+          "sha256": "9bcbd7c9d677c6e47d823d31eefa17a6f1cf6f7fbe089d620e9ec9160fb1de9a",
+          "bytes": 1609,
+          "characters": 1609,
+          "tokens": 397
+        },
+        {
+          "name": "am help review",
+          "sha256": "3208295d0ff66be4182f75ef0fd4e4f066960567315f068f856fa0115aa2ac40",
+          "bytes": 665,
+          "characters": 663,
+          "tokens": 159
+        }
+      ],
+      "render_feedback": [
+        {
+          "name": "render round 1",
+          "sha256": "8a9b30c1f8e72f134fd086ebccc878d3c495a8e538e51049e1dec34e9bf61dcd",
+          "bytes": 378,
+          "characters": 370,
+          "tokens": 132
+        }
+      ],
+      "draft_tokens": 496,
+      "characters": 2410,
+      "draft_sha256": "58b5693ce83a5b1898e911a0097439c8f3231166adbd6317aaa2689c9f25ac0b",
+      "draft": {
+        "name": "after/batch-3/retry.md",
+        "sha256": "58b5693ce83a5b1898e911a0097439c8f3231166adbd6317aaa2689c9f25ac0b",
+        "bytes": 2410,
+        "characters": 2410,
+        "tokens": 496
+      },
+      "first_render_succeeded": true,
+      "render_rounds": 1,
+      "render_notes": "",
+      "component_kinds": [
+        "code",
+        "review",
+        "table"
+      ],
+      "rubric": {
+        "structure": {
+          "pass": true,
+          "reason": "Quotes the exact function next to inline review and a findings table."
+        },
+        "complete": {
+          "pass": true,
+          "reason": "Covers sync throws, incompatible first return values, unsafe automatic retry, no backoff/timeout and lost error, then gives an actionable repair."
+        },
+        "no_repetition": {
+          "pass": false,
+          "reason": "The first-call synchronous throw and duplicate-effect concern appear both in inline review and as findings-table items."
+        }
+      }
+    }
+  ],
+  "excluded_sessions": [],
+  "stage1": {
+    "before_mean": 408.6,
+    "after_mean": 373.5,
+    "change_percent": -8.590308370044053,
+    "stop_if_growth_exceeds_percent": 15,
+    "proceeded": true,
+    "per_topic": {
+      "tcp": {
+        "draft_samples": [
+          360,
+          479
+        ],
+        "draft_median": 419.5,
+        "draft_range": [
+          360,
+          479
+        ],
+        "input_samples": [
+          3907,
+          3907
+        ],
+        "input_median": 3907.0,
+        "input_range": [
+          3907,
+          3907
+        ]
+      },
+      "cache": {
+        "draft_samples": [
+          443,
+          380
+        ],
+        "draft_median": 411.5,
+        "draft_range": [
+          380,
+          443
+        ],
+        "input_samples": [
+          3822,
+          3822
+        ],
+        "input_median": 3822.0,
+        "input_range": [
+          3822,
+          3822
+        ]
+      },
+      "git": {
+        "draft_samples": [
+          348,
+          339
+        ],
+        "draft_median": 343.5,
+        "draft_range": [
+          339,
+          348
+        ],
+        "input_samples": [
+          4584,
+          4584
+        ],
+        "input_median": 4584.0,
+        "input_range": [
+          4584,
+          4584
+        ]
+      },
+      "database": {
+        "draft_samples": [
+          396,
+          377
+        ],
+        "draft_median": 386.5,
+        "draft_range": [
+          377,
+          396
+        ],
+        "input_samples": [
+          3822,
+          3822
+        ],
+        "input_median": 3822.0,
+        "input_range": [
+          3822,
+          3822
+        ]
+      },
+      "retry": {
+        "draft_samples": [
+          305,
+          308
+        ],
+        "draft_median": 306.5,
+        "draft_range": [
+          305,
+          308
+        ],
+        "input_samples": [
+          3723,
+          3723
+        ],
+        "input_median": 3723.0,
+        "input_range": [
+          3723,
+          3723
+        ]
+      }
+    }
+  },
+  "baseline_drift_check": {
+    "batch_means": [
+      381,
+      436.2,
+      421.2
+    ],
+    "batch_3_change_vs_1_2_and_combined": [
+      10.551181102362195,
+      -3.438789546079779,
+      3.083700440528636
+    ],
+    "flagged": [
+      false,
+      false,
+      false
+    ],
+    "affects_output_gate": false,
+    "description": "Sensitivity compares the same after median average to the historical two-batch baseline. The primary gate uses all three before batches."
+  },
+  "summary": {
+    "before": {
+      "per_topic": {
+        "tcp": {
+          "draft_samples": [
+            393,
+            410,
+            423
+          ],
+          "draft_median": 410,
+          "draft_range": [
+            393,
+            423
+          ],
+          "input_samples": [
+            7778,
+            7778,
+            7778
+          ],
+          "input_median": 7778,
+          "input_range": [
+            7778,
+            7778
+          ]
+        },
+        "cache": {
+          "draft_samples": [
+            442,
+            501,
+            491
+          ],
+          "draft_median": 491,
+          "draft_range": [
+            442,
+            501
+          ],
+          "input_samples": [
+            7778,
+            7778,
+            7778
+          ],
+          "input_median": 7778,
+          "input_range": [
+            7778,
+            7778
+          ]
+        },
+        "git": {
+          "draft_samples": [
+            342,
+            453,
+            395
+          ],
+          "draft_median": 395,
+          "draft_range": [
+            342,
+            453
+          ],
+          "input_samples": [
+            7778,
+            7778,
+            8582
+          ],
+          "input_median": 7778,
+          "input_range": [
+            7778,
+            8582
+          ]
+        },
+        "database": {
+          "draft_samples": [
+            297,
+            440,
+            390
+          ],
+          "draft_median": 390,
+          "draft_range": [
+            297,
+            440
+          ],
+          "input_samples": [
+            7778,
+            7778,
+            7778
+          ],
+          "input_median": 7778,
+          "input_range": [
+            7778,
+            7778
+          ]
+        },
+        "retry": {
+          "draft_samples": [
+            431,
+            377,
+            407
+          ],
+          "draft_median": 407,
+          "draft_range": [
+            377,
+            431
+          ],
+          "input_samples": [
+            7778,
+            7778,
+            7778
+          ],
+          "input_median": 7778,
+          "input_range": [
+            7778,
+            7778
+          ]
+        }
+      },
+      "mean_of_question_medians": 418.6,
+      "mean_of_all_drafts": 412.8,
+      "mean_input": 7831.6,
+      "first_renders": 14,
+      "n": 15,
+      "render_rounds": 17,
+      "rubric_pass_counts": {
+        "structure": 14,
+        "complete": 15,
+        "no_repetition": 11
+      },
+      "batch_draft_means": [
+        381.0,
+        436.2,
+        421.2
+      ]
+    },
+    "after": {
+      "per_topic": {
+        "tcp": {
+          "draft_samples": [
+            360,
+            479,
+            399
+          ],
+          "draft_median": 399,
+          "draft_range": [
+            360,
+            479
+          ],
+          "input_samples": [
+            3907,
+            3907,
+            3780
+          ],
+          "input_median": 3907,
+          "input_range": [
+            3780,
+            3907
+          ]
+        },
+        "cache": {
+          "draft_samples": [
+            443,
+            380,
+            572
+          ],
+          "draft_median": 443,
+          "draft_range": [
+            380,
+            572
+          ],
+          "input_samples": [
+            3822,
+            3822,
+            3630
+          ],
+          "input_median": 3822,
+          "input_range": [
+            3630,
+            3822
+          ]
+        },
+        "git": {
+          "draft_samples": [
+            348,
+            339,
+            536
+          ],
+          "draft_median": 348,
+          "draft_range": [
+            339,
+            536
+          ],
+          "input_samples": [
+            4584,
+            4584,
+            3780
+          ],
+          "input_median": 4584,
+          "input_range": [
+            3780,
+            4584
+          ]
+        },
+        "database": {
+          "draft_samples": [
+            396,
+            377,
+            465
+          ],
+          "draft_median": 396,
+          "draft_range": [
+            377,
+            465
+          ],
+          "input_samples": [
+            3822,
+            3822,
+            3630
+          ],
+          "input_median": 3822,
+          "input_range": [
+            3630,
+            3822
+          ]
+        },
+        "retry": {
+          "draft_samples": [
+            305,
+            308,
+            496
+          ],
+          "draft_median": 308,
+          "draft_range": [
+            305,
+            496
+          ],
+          "input_samples": [
+            3723,
+            3723,
+            3723
+          ],
+          "input_median": 3723,
+          "input_range": [
+            3723,
+            3723
+          ]
+        }
+      },
+      "mean_of_question_medians": 378.8,
+      "mean_of_all_drafts": 413.53333333333336,
+      "mean_input": 3883.9333333333334,
+      "first_renders": 15,
+      "n": 15,
+      "render_rounds": 15,
+      "rubric_pass_counts": {
+        "structure": 15,
+        "complete": 15,
+        "no_repetition": 11
+      },
+      "batch_draft_means": [
+        370.4,
+        376.6,
+        493.6
+      ]
+    }
+  },
+  "acceptance": {
+    "input_drop_40": {
+      "passed": true,
+      "change_percent": -50.40689854776377
+    },
+    "median_draft_growth_at_most_10": {
+      "passed": true,
+      "change_percent": -9.507883420926898
+    },
+    "first_render_no_regression": {
+      "passed": true
+    },
+    "rubric": {
+      "passed": false,
+      "checks": {
+        "structure": {
+          "before": 14,
+          "after": 15,
+          "all_after_pass": true
+        },
+        "complete": {
+          "before": 15,
+          "after": 15,
+          "all_after_pass": true
+        },
+        "no_repetition": {
+          "before": 11,
+          "after": 11,
+          "all_after_pass": false
+        }
+      }
+    },
+    "components": {
+      "pass_condition": false
+    },
+    "guide_budgets": {
+      "passed": true,
+      "description_chars": 336
+    },
+    "snapshot": {
+      "passed": true,
+      "cases": 540,
+      "changed": 0,
+      "patch_changed": 0
+    }
+  }
+}

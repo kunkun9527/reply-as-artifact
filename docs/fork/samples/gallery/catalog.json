@@ -1,0 +1,386 @@
+[
+  {
+    "id": "stats",
+    "en": {
+      "title": "Metric cards",
+      "description": "Key figures and changes in one strip."
+    },
+    "zh": {
+      "title": "指标卡",
+      "description": "把关键数字和变化并排放在一条里。"
+    },
+    "group": 0
+  },
+  {
+    "id": "chart",
+    "en": {
+      "title": "Bar, line and pie charts",
+      "description": "Turn rows into a comparison, a trend, or shares of a whole."
+    },
+    "zh": {
+      "title": "条形图、折线图和饼图",
+      "description": "按项目对比、看时间趋势或展示占比。"
+    },
+    "group": 0
+  },
+  {
+    "id": "limits",
+    "en": {
+      "title": "Values against limits",
+      "description": "Put a measured value and its limit on the same scale."
+    },
+    "zh": {
+      "title": "限值条",
+      "description": "把实测值和上限放在同一把尺上。"
+    },
+    "group": 0
+  },
+  {
+    "id": "kv",
+    "en": {
+      "title": "Key–value grid",
+      "description": "Give metadata and short facts a compact home."
+    },
+    "zh": {
+      "title": "键值信息格",
+      "description": "把元数据和简短事实排成紧凑的信息格。"
+    },
+    "group": 0
+  },
+  {
+    "id": "table",
+    "en": {
+      "title": "Tables",
+      "description": "Compare structured facts in columns."
+    },
+    "zh": {
+      "title": "表格",
+      "description": "按列对照结构化信息。"
+    },
+    "group": 0
+  },
+  {
+    "id": "tableOptions",
+    "en": {
+      "title": "Sortable and filterable tables",
+      "description": "Let readers pick a column or search rows without changing the draft."
+    },
+    "zh": {
+      "title": "可排序、可筛选的表格",
+      "description": "读者可以按列排序，也可以筛行，无需修改草稿。"
+    },
+    "group": 0
+  },
+  {
+    "id": "compare",
+    "en": {
+      "title": "Option cards",
+      "description": "Give a recommendation and put each alternative’s trade-offs next to it."
+    },
+    "zh": {
+      "title": "对比卡",
+      "description": "把推荐方案和其他选项的取舍摆在一起。"
+    },
+    "group": 0
+  },
+  {
+    "id": "ask",
+    "en": {
+      "title": "Reader decisions",
+      "description": "Ask the reader to pick an option; Reply collects the answer."
+    },
+    "zh": {
+      "title": "读者选择",
+      "description": "让读者选一个方案，用 Reply 收回答案。"
+    },
+    "group": 0
+  },
+  {
+    "id": "sequence",
+    "en": {
+      "title": "Sequence diagrams",
+      "description": "Follow messages between participants in order."
+    },
+    "zh": {
+      "title": "时序图",
+      "description": "按顺序跟踪参与者之间的消息。"
+    },
+    "group": 1
+  },
+  {
+    "id": "flow",
+    "en": {
+      "title": "Flowcharts and architecture",
+      "description": "Show dependencies, choices, and direction without drawing coordinates."
+    },
+    "zh": {
+      "title": "流程图与架构图",
+      "description": "表示依赖、分支和方向，不用手摆坐标。"
+    },
+    "group": 1
+  },
+  {
+    "id": "state",
+    "en": {
+      "title": "State diagrams",
+      "description": "Show the events that move a system between states."
+    },
+    "zh": {
+      "title": "状态图",
+      "description": "标出哪些事件会让系统在状态之间切换。"
+    },
+    "group": 1
+  },
+  {
+    "id": "tree",
+    "en": {
+      "title": "Trees and hierarchies",
+      "description": "Lay out a directory, taxonomy, or organization."
+    },
+    "zh": {
+      "title": "树与层级图",
+      "description": "展示目录、分类树或组织层级。"
+    },
+    "group": 1
+  },
+  {
+    "id": "timeline",
+    "en": {
+      "title": "Timelines",
+      "description": "Put phases or milestones in order."
+    },
+    "zh": {
+      "title": "时间线",
+      "description": "按先后排出阶段和里程碑。"
+    },
+    "group": 1
+  },
+  {
+    "id": "er",
+    "en": {
+      "title": "Entity relationships",
+      "description": "Show entities, fields, and cardinalities."
+    },
+    "zh": {
+      "title": "实体关系图",
+      "description": "同时展示实体、字段和关系基数。"
+    },
+    "group": 1
+  },
+  {
+    "id": "class",
+    "en": {
+      "title": "UML class diagrams",
+      "description": "Show interfaces, methods, and links between classes."
+    },
+    "zh": {
+      "title": "UML 类图",
+      "description": "呈现接口、方法和类之间的关系。"
+    },
+    "group": 1
+  },
+  {
+    "id": "api",
+    "en": {
+      "title": "API and RPC contracts",
+      "description": "List endpoints, parameters, requests, and response shapes."
+    },
+    "zh": {
+      "title": "API 与 RPC 契约",
+      "description": "列出端点、参数、请求与响应结构。"
+    },
+    "group": 1
+  },
+  {
+    "id": "steps",
+    "en": {
+      "title": "Guided walkthroughs",
+      "description": "Walk through diagram nodes in order, with code lines when needed."
+    },
+    "zh": {
+      "title": "分步讲解",
+      "description": "按图里的节点逐步讲，有需要时关联代码行。"
+    },
+    "group": 1
+  },
+  {
+    "id": "changes",
+    "en": {
+      "title": "Diagram change markers",
+      "description": "Mark additions, removals, and changes inside supported diagrams."
+    },
+    "zh": {
+      "title": "图中的变更标记",
+      "description": "在支持的图里标记新增、删除和改动。"
+    },
+    "group": 1
+  },
+  {
+    "id": "code",
+    "en": {
+      "title": "Code and commands",
+      "description": "Display runnable snippets and terminal commands with language highlighting."
+    },
+    "zh": {
+      "title": "代码与命令",
+      "description": "用语言高亮显示可运行的代码和终端命令。"
+    },
+    "group": 2
+  },
+  {
+    "id": "quote",
+    "en": {
+      "title": "Source excerpts",
+      "description": "Quote the lines from an actual file instead of retyping them."
+    },
+    "zh": {
+      "title": "源文件摘录",
+      "description": "直接摘出真实文件的行，不让模型重抄。"
+    },
+    "group": 2
+  },
+  {
+    "id": "diff",
+    "en": {
+      "title": "Code diffs",
+      "description": "Read additions and removals in context."
+    },
+    "zh": {
+      "title": "代码差异",
+      "description": "连同上下文查看新增与删除。"
+    },
+    "group": 2
+  },
+  {
+    "id": "review",
+    "en": {
+      "title": "Inline code review",
+      "description": "Attach a finding to the line or hunk it describes."
+    },
+    "zh": {
+      "title": "逐行代码审查",
+      "description": "把发现贴到对应的行或变更块旁边。"
+    },
+    "group": 2
+  },
+  {
+    "id": "annot",
+    "en": {
+      "title": "Phrase annotations",
+      "description": "Explain what a specific phrase means or why it should change."
+    },
+    "zh": {
+      "title": "逐词旁注",
+      "description": "直接解释一个词句的意思，或指出为什么要改。"
+    },
+    "group": 2
+  },
+  {
+    "id": "image",
+    "en": {
+      "title": "Images",
+      "description": "Include an existing screenshot or illustration with a caption."
+    },
+    "zh": {
+      "title": "图片",
+      "description": "把已有截图或插图放进页面，并加上说明。"
+    },
+    "group": 2
+  },
+  {
+    "id": "math",
+    "en": {
+      "title": "Equations",
+      "description": "Write inline or display math in the prose."
+    },
+    "zh": {
+      "title": "公式",
+      "description": "在正文里写行内公式或独立公式。"
+    },
+    "group": 2
+  },
+  {
+    "id": "html/svg",
+    "en": {
+      "title": "Custom HTML or SVG",
+      "description": "Embed the markup when a built-in component does not fit. Embedded HTML scripts do not run."
+    },
+    "zh": {
+      "title": "自定义 HTML 或 SVG",
+      "description": "内置组件不合适时可嵌入自定义标记；内嵌 HTML 脚本不会运行。"
+    },
+    "group": 2
+  },
+  {
+    "id": "callout",
+    "en": {
+      "title": "Callouts",
+      "description": "Pull a conclusion, note, or warning out of the text."
+    },
+    "zh": {
+      "title": "结论与提示框",
+      "description": "把结论、说明或警告从正文里提出来。"
+    },
+    "group": 3
+  },
+  {
+    "id": "tabs",
+    "en": {
+      "title": "Tabs",
+      "description": "Let readers switch between related sections or code views."
+    },
+    "zh": {
+      "title": "标签页",
+      "description": "在相关小节或不同代码视图之间切换。"
+    },
+    "group": 3
+  },
+  {
+    "id": "fold",
+    "en": {
+      "title": "Collapsible sections",
+      "description": "Keep the page short without dropping background or details."
+    },
+    "zh": {
+      "title": "折叠小节",
+      "description": "收起背景和细节，保留需要时展开的入口。"
+    },
+    "group": 3
+  },
+  {
+    "id": "task",
+    "en": {
+      "title": "Task checklists",
+      "description": "Keep track of tasks, owners, and dates."
+    },
+    "zh": {
+      "title": "任务清单",
+      "description": "把待办、负责人和日期写在一起。"
+    },
+    "group": 3
+  },
+  {
+    "id": "tag",
+    "en": {
+      "title": "Inline labels",
+      "description": "Mark status right where it matters."
+    },
+    "zh": {
+      "title": "行内标签",
+      "description": "直接在相关文字旁标明状态。"
+    },
+    "group": 3
+  },
+  {
+    "id": "risk",
+    "en": {
+      "title": "Risk markers",
+      "description": "Show the level of a risk in a table cell."
+    },
+    "zh": {
+      "title": "风险标记",
+      "description": "在表格单元格里直接标出风险等级。"
+    },
+    "group": 3
+  }
+]

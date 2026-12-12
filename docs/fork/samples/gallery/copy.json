@@ -1,0 +1,30 @@
+{
+  "en": {
+    "intro": "Select an image or component name to see the full-size render, usage notes, and exact Markdown.",
+    "title": "# Component guide and examples",
+    "back": "[Back to the README gallery](../../../../README.md#component-gallery)",
+    "detailIntro": "Every screenshot on this page was rendered from its matching Markdown. The source link opens the exact fixture.",
+    "groups": [
+      "Evidence and decisions",
+      "Systems and time",
+      "Code and evidence",
+      "Reading and follow-through"
+    ],
+    "alt": "Rendered example: {title}",
+    "source": "**Markdown draft** · [Source file]({key}.md)"
+  },
+  "zh": {
+    "intro": "点击缩略图或组件名，查看高清渲染图、用法说明和完整 Markdown。",
+    "title": "# 组件用法与示例",
+    "back": "[返回 README 组件画廊](../../../../README.zh-CN.md#组件画廊)",
+    "detailIntro": "这里的截图全部由对应的 Markdown 实际渲染。点“原始 Markdown”可以打开完整夹具。",
+    "groups": [
+      "数据与决策",
+      "系统与流程",
+      "代码与证据",
+      "阅读与跟进"
+    ],
+    "alt": "{title}的实际渲染效果",
+    "source": "**Markdown 草稿** · [原始文件]({key}.md)"
+  }
+}

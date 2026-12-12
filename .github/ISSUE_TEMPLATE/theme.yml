@@ -1,0 +1,37 @@
+name: Submit a theme
+description: Add a theme to the Reply as Artifact catalog
+title: "Theme: "
+labels: ["theme-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Follow the [theme guide](https://github.com/kunkun9527/reply-as-artifact/blob/main/site/make.md) to make and validate the theme.
+
+        Paste the theme file below. A bot checks it and comments with what to fix. A maintainer reviews every theme before it goes into the catalog. The rules are in [CONTRIBUTING.md, Theme catalog](https://github.com/kunkun9527/reply-as-artifact/blob/main/CONTRIBUTING.md#theme-catalog).
+
+  - type: input
+    id: name
+    attributes:
+      label: Theme name
+      description: "Lowercase letters, digits and -. This is the file name and the name people type in `am theme add`."
+      placeholder: my-theme
+    validations:
+      required: true
+
+  - type: textarea
+    id: theme
+    attributes:
+      label: Theme JSON
+      description: The whole theme file, with the catalog fields (version, author, license, description, label).
+      render: json
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: license
+    attributes:
+      label: License
+      options:
+        - label: I made this theme, and I license it under the license in the file.
+          required: true

@@ -1,0 +1,817 @@
+{
+  "method": {
+    "encoding": "o200k_base",
+    "cohort": "18 independent closed-book Dot subagent sessions; one sample per mode/arm; same inherited default model selection; provider identity and billing unavailable",
+    "read": "Prompt, assigned guide and reference text, actual CLI help including failed help. Common experiment scaffolding, hidden/system text, and tool envelopes excluded.",
+    "validation": "Renderer stdout and stderr counted separately from generation input.",
+    "written": "Final hand-written HTML or Markdown source only; generated HTML excluded.",
+    "skillFiles": {
+      "upstream": {
+        "ref": "735ae1a",
+        "sha256": "f087b70871dc802e7466acf5f6278fd1e66fe9673e89a0dffdd7e68cb5e98e5b",
+        "tokens": 7604
+      },
+      "current": {
+        "ref": "25c4a43c94ef20adc71566eef1c247dfc3d553fd",
+        "sha256": "63c28b50d9f9835362512a142890403d2db9a2366351a8d0d3d42ba69d5cb33e",
+        "tokens": 3201
+      }
+    },
+    "exclusions": []
+  },
+  "samples": [
+    {
+      "group": "plain",
+      "mode": "sheet",
+      "path": "samples/plain/sheet/page.html",
+      "readTokens": 117,
+      "validationFeedbackTokens": 0,
+      "writtenTokens": 829,
+      "sourceBytes": 2733,
+      "sourceSha256": "5c38e7941ec54f29b8d1b3a7997cf53d571c34c2466da2d6a73c47e702ff5fee",
+      "declared": [],
+      "renderAttempts": null,
+      "firstRenderOk": null,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "sheet",
+          "code": 0,
+          "tokens": 117,
+          "sha256": "ae5e9ce89ceb561c240365a9e50422baeac3d55da92d90c8fbefbcab4f8667db"
+        }
+      ]
+    },
+    {
+      "group": "upstream",
+      "mode": "sheet",
+      "path": "samples/upstream/sheet/draft.md",
+      "readTokens": 7832,
+      "validationFeedbackTokens": 55,
+      "writtenTokens": 194,
+      "sourceBytes": 743,
+      "sourceSha256": "c689077ad63dbe9bb2d1c49c6e3bc9b5b52c5e2c221bf5e4e7f11185ef19c8f3",
+      "declared": [
+        "template: sheet"
+      ],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "sheet",
+          "code": 0,
+          "tokens": 117,
+          "sha256": "ae5e9ce89ceb561c240365a9e50422baeac3d55da92d90c8fbefbcab4f8667db"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 7604,
+          "sha256": "f087b70871dc802e7466acf5f6278fd1e66fe9673e89a0dffdd7e68cb5e98e5b"
+        },
+        {
+          "kind": "help",
+          "name": "limits",
+          "code": 0,
+          "tokens": 111,
+          "sha256": "2be765b292d038bfaaa875bc8db0d3185fea2cdcc6c97013b122e4446b1f7bda",
+          "observedText": "limits — Value vs limit bars\n\n```limits\nlabel | value / limit | unit (optional) | note (optional)\nlabel | limit | unit         ← limit only: the bar fills to the limit\n```\n- A row turns red when the value is over the limit. The limit may be written as \"max 20\".\n\nExample:\n```limits\nProcedural sentence | 13 / 20 | words\nDescriptive sentence | max 25 | words\nNoun cluster | 4 / 3 | words | over\n```\n"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 55,
+          "sha256": "d60c29c2783f29d6ee228d9c16f0012a2f76db356fbdbd202d297805f6bc69fe",
+          "observedText": "✓ <benchmark-root>/samples/upstream/sheet/page.html\n  sheet · blueprint · 3 panels · callout×1 limits×1\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "current",
+      "mode": "sheet",
+      "path": "samples/current/sheet/draft.md",
+      "readTokens": 3748,
+      "validationFeedbackTokens": 115,
+      "writtenTokens": 224,
+      "sourceBytes": 841,
+      "sourceSha256": "fcc9511de4e8251a8df11ce41d4a7251ddc0966359a51628b7c0e59131ea3c94",
+      "declared": [
+        "template: sheet"
+      ],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "sheet",
+          "code": 0,
+          "tokens": 117,
+          "sha256": "ae5e9ce89ceb561c240365a9e50422baeac3d55da92d90c8fbefbcab4f8667db"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 3201,
+          "sha256": "63c28b50d9f9835362512a142890403d2db9a2366351a8d0d3d42ba69d5cb33e"
+        },
+        {
+          "kind": "guide",
+          "name": "references/routes/report.md",
+          "code": 0,
+          "tokens": 430,
+          "sha256": "4611e79b98dbfb9ef749ea5fe53372c44629f97e7c3cee84d888d77108cb8fc4"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 115,
+          "sha256": "6b316f6976107eb3a52a9717631158d49d3e013d2afc04416d50196e1653bcce",
+          "observedText": "✓ <benchmark-root>/samples/current/sheet/page.html\nreply: [file://<benchmark-root>/samples/current/sheet/page.html](file://<benchmark-root>/samples/current/sheet/page.html)\n  sheet · claude · 3 panels · callout×1\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "plain",
+      "mode": "doc",
+      "path": "samples/plain/doc/page.html",
+      "readTokens": 92,
+      "validationFeedbackTokens": 0,
+      "writtenTokens": 1084,
+      "sourceBytes": 4308,
+      "sourceSha256": "88b2f603e3bca06f4fd6507670d774049e912a422c6c7cf3278f00e39967bba2",
+      "declared": [],
+      "renderAttempts": null,
+      "firstRenderOk": null,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "doc",
+          "code": 0,
+          "tokens": 92,
+          "sha256": "1a5b2a1b8cae242184d879f80f46523abc9f1d1fd2a0761956cad80ecae48189"
+        }
+      ]
+    },
+    {
+      "group": "upstream",
+      "mode": "doc",
+      "path": "samples/upstream/doc/draft.md",
+      "readTokens": 7696,
+      "validationFeedbackTokens": 50,
+      "writtenTokens": 629,
+      "sourceBytes": 2992,
+      "sourceSha256": "ee808d95bc457a61e01db58d304e6098cf8a1f181943408f24522c73d6645913",
+      "declared": [
+        "template: doc"
+      ],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "doc",
+          "code": 0,
+          "tokens": 92,
+          "sha256": "1a5b2a1b8cae242184d879f80f46523abc9f1d1fd2a0761956cad80ecae48189"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 7604,
+          "sha256": "f087b70871dc802e7466acf5f6278fd1e66fe9673e89a0dffdd7e68cb5e98e5b"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 50,
+          "sha256": "2e1d0f01407ce822ced52f274fb7443cb4b35d7c34c569a4a6e1d5e4492aa674",
+          "observedText": "✓ <benchmark-root>/samples/upstream/doc/page.html\n  doc · paper · 4 panels · sequence×1\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "current",
+      "mode": "doc",
+      "path": "samples/current/doc/draft.md",
+      "readTokens": 3956,
+      "validationFeedbackTokens": 111,
+      "writtenTokens": 582,
+      "sourceBytes": 2796,
+      "sourceSha256": "c8e303576afddb426755a75d5bffb16a129cb5d91c9c2fc5c61ec65bb7359e06",
+      "declared": [
+        "template: doc"
+      ],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "doc",
+          "code": 0,
+          "tokens": 92,
+          "sha256": "1a5b2a1b8cae242184d879f80f46523abc9f1d1fd2a0761956cad80ecae48189"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 3201,
+          "sha256": "63c28b50d9f9835362512a142890403d2db9a2366351a8d0d3d42ba69d5cb33e"
+        },
+        {
+          "kind": "guide",
+          "name": "references/routes/explain.md",
+          "code": 0,
+          "tokens": 663,
+          "sha256": "677f254f24cee2e928a2d4a29919a89490db56b28ddfedc0798ba0ba737aeaec"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 111,
+          "sha256": "07b111e6ce05f1f0abe16f343ca84c519264dd99d61668cfef7512e2f99eff74",
+          "observedText": "✓ <benchmark-root>/samples/current/doc/page.html\nreply: [file://<benchmark-root>/samples/current/doc/page.html](file://<benchmark-root>/samples/current/doc/page.html)\n  doc · claude · 4 panels · sequence×1\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "plain",
+      "mode": "explorer",
+      "path": "samples/plain/explorer/page.html",
+      "readTokens": 101,
+      "validationFeedbackTokens": 0,
+      "writtenTokens": 1430,
+      "sourceBytes": 5119,
+      "sourceSha256": "a961cebfb8ec6e87883d361aaeec782d41c9a6a3a3586d5ab507249ff102e4b5",
+      "declared": [],
+      "renderAttempts": null,
+      "firstRenderOk": null,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "explorer",
+          "code": 0,
+          "tokens": 101,
+          "sha256": "f22536ae47f7cc9e93d177c54119a6233885b9be353e15ba3b3ccba6a197a957"
+        }
+      ]
+    },
+    {
+      "group": "upstream",
+      "mode": "explorer",
+      "path": "samples/upstream/explorer/draft.md",
+      "readTokens": 8284,
+      "validationFeedbackTokens": 54,
+      "writtenTokens": 538,
+      "sourceBytes": 2787,
+      "sourceSha256": "d69459d16e86eb7a6baf1b5d8acd79d36f7049491743b1ae8c15bb0dc03884e8",
+      "declared": [
+        "template: explorer"
+      ],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "explorer",
+          "code": 0,
+          "tokens": 101,
+          "sha256": "f22536ae47f7cc9e93d177c54119a6233885b9be353e15ba3b3ccba6a197a957"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 7604,
+          "sha256": "f087b70871dc802e7466acf5f6278fd1e66fe9673e89a0dffdd7e68cb5e98e5b"
+        },
+        {
+          "kind": "help",
+          "name": "explorer",
+          "code": 0,
+          "tokens": 579,
+          "sha256": "cbe00bbd676cc7decd4a813be6a705a30c51845c1634c2e67af92f406b1bf9ba",
+          "observedText": "explorer — render a draft as an interactive architecture viewer (template: explorer)\n\nRules:\n- Every ## panel is a level; the first level is the overview. A level holds one flow and one steps block, before its first ### line.\n- The steps block (<item>: <explanation>, one line per item) sets the order of the list and gives each item a one-line summary. Each item is a node of the flow, written as the node is.\n- A ### <item> line starts the details of that item, up to the next ### line or the end of the level. Details can hold any component: kv, a smaller flow, a table, a list, a code block.\n- A node whose name equals the title of another level opens that level: in the example, the node Fulfilment of level A opens level B.\n\nWith JavaScript the page opens in the explorer view: a canvas with the diagram of one level, a sidebar, and the levels as tabs. A node that opens a level has a second outline behind it. A double-click on it, or Open in the sidebar, opens the level; the breadcrumb shows where you are, and a click on a level above opens it; Esc clears the selection, then opens the parent level. The address follows the page: page.html#B opens level B and page.html#B/Pack selects Pack in it.\nPrint, export and a page without JavaScript show the Document view instead: one column with every level, diagram and detail. cols, span, rows and bare have no effect. An explorer draft is not a video: am video refuses it.\n\nam render reports, with the draft line: a level without a flow or a steps block, or with a second one; a ### section that names no step, or a second one for the same step; two levels with the same title; a step written with line numbers; a draft with no ## level.\n\nExample:\n````md\n---\ntemplate: explorer\ntitle: Checkout service\n---\nEvery order goes through the checkout service.\n\n## A Order path\n\n```flow LR\nShopper -> Storefront -> Checkout API\nCheckout API -> Payments\nCheckout API -> Fulfilment\n```\n\n```steps\nStorefront: The shopper fills the cart and presses Pay.\nCheckout API: Prices the order and asks for the payment.\nPayments: Authorizes the card.\nFulfilment: Picks, packs and ships the parcel.\n```\n\n### Checkout API\n\n```kv\nInput: cart, shipping address\nTimeout: 10 s for each call to Payments\n```\n\n## B Fulfilment\n\n```flow TB\nPick -> Pack -> Ship\n```\n\n```steps\nPick: A picker collects the items.\nPack: The packer boxes them.\nShip: The carrier collects the box.\n```\n````\n"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 54,
+          "sha256": "cbcd4cca2e6a851747773e2c4ce3f88d6c969fec024d7d026c3f1f09cc543acd",
+          "observedText": "✓ <benchmark-root>/samples/upstream/explorer/page.html\n  explorer · blueprint · 2 panels · steps×2 flow×2\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "current",
+      "mode": "explorer",
+      "path": "samples/current/explorer/draft.md",
+      "readTokens": 4544,
+      "validationFeedbackTokens": 117,
+      "writtenTokens": 657,
+      "sourceBytes": 3098,
+      "sourceSha256": "e724ab68302791f6e906e062df6e61f5366eb2d91f87bf7885e400c025202f6a",
+      "declared": [
+        "template: explorer"
+      ],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "explorer",
+          "code": 0,
+          "tokens": 101,
+          "sha256": "f22536ae47f7cc9e93d177c54119a6233885b9be353e15ba3b3ccba6a197a957"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 3201,
+          "sha256": "63c28b50d9f9835362512a142890403d2db9a2366351a8d0d3d42ba69d5cb33e"
+        },
+        {
+          "kind": "guide",
+          "name": "references/routes/explain.md",
+          "code": 0,
+          "tokens": 663,
+          "sha256": "677f254f24cee2e928a2d4a29919a89490db56b28ddfedc0798ba0ba737aeaec"
+        },
+        {
+          "kind": "help",
+          "name": "explorer",
+          "code": 0,
+          "tokens": 579,
+          "sha256": "cbe00bbd676cc7decd4a813be6a705a30c51845c1634c2e67af92f406b1bf9ba",
+          "observedText": "explorer — render a draft as an interactive architecture viewer (template: explorer)\n\nRules:\n- Every ## panel is a level; the first level is the overview. A level holds one flow and one steps block, before its first ### line.\n- The steps block (<item>: <explanation>, one line per item) sets the order of the list and gives each item a one-line summary. Each item is a node of the flow, written as the node is.\n- A ### <item> line starts the details of that item, up to the next ### line or the end of the level. Details can hold any component: kv, a smaller flow, a table, a list, a code block.\n- A node whose name equals the title of another level opens that level: in the example, the node Fulfilment of level A opens level B.\n\nWith JavaScript the page opens in the explorer view: a canvas with the diagram of one level, a sidebar, and the levels as tabs. A node that opens a level has a second outline behind it. A double-click on it, or Open in the sidebar, opens the level; the breadcrumb shows where you are, and a click on a level above opens it; Esc clears the selection, then opens the parent level. The address follows the page: page.html#B opens level B and page.html#B/Pack selects Pack in it.\nPrint, export and a page without JavaScript show the Document view instead: one column with every level, diagram and detail. cols, span, rows and bare have no effect. An explorer draft is not a video: am video refuses it.\n\nam render reports, with the draft line: a level without a flow or a steps block, or with a second one; a ### section that names no step, or a second one for the same step; two levels with the same title; a step written with line numbers; a draft with no ## level.\n\nExample:\n````md\n---\ntemplate: explorer\ntitle: Checkout service\n---\nEvery order goes through the checkout service.\n\n## A Order path\n\n```flow LR\nShopper -> Storefront -> Checkout API\nCheckout API -> Payments\nCheckout API -> Fulfilment\n```\n\n```steps\nStorefront: The shopper fills the cart and presses Pay.\nCheckout API: Prices the order and asks for the payment.\nPayments: Authorizes the card.\nFulfilment: Picks, packs and ships the parcel.\n```\n\n### Checkout API\n\n```kv\nInput: cart, shipping address\nTimeout: 10 s for each call to Payments\n```\n\n## B Fulfilment\n\n```flow TB\nPick -> Pack -> Ship\n```\n\n```steps\nPick: A picker collects the items.\nPack: The packer boxes them.\nShip: The carrier collects the box.\n```\n````\n"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 117,
+          "sha256": "e659b601e7834ea9ea7eef9d79ef219780f1b867dc2660c307a499a77e85995b",
+          "observedText": "✓ <benchmark-root>/samples/current/explorer/page.html\nreply: [file://<benchmark-root>/samples/current/explorer/page.html](file://<benchmark-root>/samples/current/explorer/page.html)\n  explorer · claude · 2 panels · steps×2 flow×2\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "plain",
+      "mode": "video",
+      "path": "samples/plain/video/page.html",
+      "readTokens": 101,
+      "validationFeedbackTokens": 0,
+      "writtenTokens": 2541,
+      "sourceBytes": 8274,
+      "sourceSha256": "62dc0877bc46c3f6109afbea82e8af42a6ca56a9cec054f1be6a5bb32b6316c6",
+      "declared": [],
+      "renderAttempts": null,
+      "firstRenderOk": null,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "video",
+          "code": 0,
+          "tokens": 101,
+          "sha256": "20138484ff7e172fbadde618d56eee51e4a4fdb499bb6e0b5a137bc5201d5711"
+        }
+      ]
+    },
+    {
+      "group": "upstream",
+      "mode": "video",
+      "path": "samples/upstream/video/draft.md",
+      "readTokens": 10136,
+      "validationFeedbackTokens": 68,
+      "writtenTokens": 343,
+      "sourceBytes": 1331,
+      "sourceSha256": "80f7292f3974551a17280fe5473718c646bd475272741b7ab510edaa5ebe251b",
+      "declared": [],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "video",
+          "code": 0,
+          "tokens": 101,
+          "sha256": "20138484ff7e172fbadde618d56eee51e4a4fdb499bb6e0b5a137bc5201d5711"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 7604,
+          "sha256": "f087b70871dc802e7466acf5f6278fd1e66fe9673e89a0dffdd7e68cb5e98e5b"
+        },
+        {
+          "kind": "guide",
+          "name": "references/video.md",
+          "code": 0,
+          "tokens": 1235,
+          "sha256": "07bc890d308519a55a385790955acf192132889711d7075368a112e5905b2e4d"
+        },
+        {
+          "kind": "help",
+          "name": "video",
+          "code": 0,
+          "tokens": 1196,
+          "sha256": "ea4e6480dcf1ac4f6a52a5dc042349e109c3d7257ff8ef91ba0540f4ea0011ef",
+          "observedText": "Video draft format (am video)\n\n---\ntitle: TCP three-way handshake\nsubtitle: Why three steps      # optional, subtitle on the title card\nfile: tcp-handshake            # optional: the file name, as in a page draft\ntheme: blueprint               # blueprint: drawing style (auto picks it; follows the theme in am config) | shadcn: cards | 3b1b: dark\nmode: light                    # light | dark (blueprint + dark is a dark-blue drawing)\n---\n> Title-card narration (optional; without it the title card stays for 2.4 seconds)\n\n## Both ends are waiting\n```sequence\nClient -> Server: SYN\nServer -> Client: SYN-ACK\nClient -> Server: ACK\n```\n> The client sends SYN first to ask for a connection.\n> [Server] replies with SYN-ACK.\n> The client sends ACK, and the connection is open.\n\n- \"## \" starts a scene; a scene holds components or Markdown (the picture), and lines that start with > are narration (one beat per line).\n- When narration line N plays, step N of the picture appears: in flow / state / er / sequence / tree each source line is one step;\n  timeline, limits, chart rows, table rows, list items and paragraphs step item by item. With more steps than narration lines, the steps are spread across the lines;\n  with more narration lines than steps, the extra first lines act as an opening and show nothing new.\n- Write [name] in narration: the camera zooms in on the element with that name and highlights it, and the word turns yellow in the caption.\n- Nodes / participants with the same name in adjacent scenes move smoothly from the old position to the new one (cross-scene morph).\n- Voice-over: --voice auto (default: ElevenLabs if ELEVENLABS_API_KEY is set, otherwise system TTS) | elevenlabs | local | cmd | system | off.\n  The system voice is picked for each line from the languages installed on the machine: macOS say takes the installed voice of\n  the line's language (a Taiwan voice for Traditional Chinese), Linux takes the espeak-ng voice for it.\n  A line whose language has no installed voice keeps its caption without narration, and the run says which language that was.\n  Set the ElevenLabs voice with ELEVENLABS_VOICE_ID and the model with ELEVENLABS_MODEL_ID (default eleven_v4_turbo).\n  local calls a local OpenAI-compatible speech service (POST /v1/audio/speech, returns 16-bit PCM WAV):\n  AM_TTS_URL (required, service base URL), AM_TTS_MODEL, AM_TTS_VOICE (required when the service has no default),\n  AM_TTS_API_KEY is sent as a Bearer token when set; AM_TTS_EXTRA holds model-specific parameters (a JSON object); AM_TTS_MODEL / AM_TTS_VOICE override the same fields in it,\n  and am always sets input, response_format and stream. A line whose duration is clearly wrong is synthesized again,\n  up to AM_TTS_ATTEMPTS times per line (default 3; set 1 to turn this off).\n  Example: AM_TTS_URL=http://127.0.0.1:8000 AM_TTS_MODEL=mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit       AM_TTS_VOICE=vivian am video draft.md --voice local\n  cmd runs a command-line TTS once per line, with no server: AM_TTS_CMD is the command, split into words by am and run\n  without a shell. In each word {text} is the line, {text_file} a file holding it, {out} the file the command writes its audio to\n  (required) and {lang} the line's language tag; the line is also written to its stdin. Audio that is not 16-bit PCM WAV needs ffmpeg.\n  Example (edge-tts reads with Microsoft's online voices, so it needs the network; pip install edge-tts):\n      AM_TTS_CMD='edge-tts --voice zh-CN-XiaoxiaoNeural --file {text_file} --write-media {out}' am video draft.md --voice cmd\n  --audio-map lines.json reads ready-made audio from a JSON object of narration line to audio file, for example\n  {\"First the client sends SYN.\":\"audio/01.mp3\"}. Relative audio paths start at the map file's folder. Keys ignore > and [ ]\n  markers and extra whitespace. Non-WAV audio needs ffmpeg; every line needs an entry and every audio file must exist.\n  --audio-map cannot be combined with an explicit --voice; when a map is given, the configured voice is ignored.\n  Example: am video draft.md --audio-map lines.json\n- Output goes to ~/.answer-me-with-html/videos/. The player carries a chapter strip (a chip jumps into that scene), a\n  speed button (0.5x to 2x) and an export button that saves the same video through the browser, without a terminal.\n- --mp4 also saves a 1080p .mp4 next to the page (H.264 + AAC; needs ffmpeg; about 1.3 times the video length).\n  --webm saves a 1080p .webm that the page encodes itself (VP9 + Opus; no ffmpeg; the time follows how much of the page moves).\n  Both need Chrome and Node 22+; give both to save both. The export button needs a secure context (a local file or\n  localhost): WebCodecs is not available to a page served over plain HTTP.\n"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 68,
+          "sha256": "92b101b2885f971f946c22d198f1c655b1f944fa978ce15fb8590c8ca36be618",
+          "observedText": "✓ <benchmark-root>/samples/upstream/video/page.html\n  video · 3b1b · 3 scenes · 15 beats · 62.2s · voice: none (captions only)\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "current",
+      "mode": "video",
+      "path": "samples/current/video/draft.md",
+      "readTokens": 4599,
+      "validationFeedbackTokens": 125,
+      "writtenTokens": 359,
+      "sourceBytes": 1387,
+      "sourceSha256": "d48fae4a97fa1095002a960f80a1b1c27646038d6cf9cb9384aa62ccf1ca835f",
+      "declared": [],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "video",
+          "code": 0,
+          "tokens": 101,
+          "sha256": "20138484ff7e172fbadde618d56eee51e4a4fdb499bb6e0b5a137bc5201d5711"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 3201,
+          "sha256": "63c28b50d9f9835362512a142890403d2db9a2366351a8d0d3d42ba69d5cb33e"
+        },
+        {
+          "kind": "guide",
+          "name": "references/video.md",
+          "code": 0,
+          "tokens": 1237,
+          "sha256": "1694e7fac571bc7d3b37de214531cb7fbc8312d87fcc5896e8a8448785f06105"
+        },
+        {
+          "kind": "help",
+          "name": "brief sequence",
+          "code": 0,
+          "tokens": 60,
+          "sha256": "0923f15684e2815b1b9be5ad6894f250c5787858882259e5455d0d81ed13036c",
+          "observedText": "| Shape of the information | Component | Minimal syntax |\n|---|---|---|\n| Messages between actors over time | `sequence [num]` | `A -> B: request`, `B --> A: response`, `note A, B: note`, `== phase ==` |\n"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 125,
+          "sha256": "032e3e7793ee986e162aa8d7782eddd1cfebb3be933f94431dab4e640039adeb",
+          "observedText": "✓ <benchmark-root>/samples/current/video/page.html\nreply: [file://<benchmark-root>/samples/current/video/page.html](file://<benchmark-root>/samples/current/video/page.html)\n  video · claude · 3 scenes · 14 beats · 65.9s · voice: none (captions only)\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "plain",
+      "mode": "report",
+      "path": "samples/plain/report/page.html",
+      "readTokens": 124,
+      "validationFeedbackTokens": 0,
+      "writtenTokens": 1215,
+      "sourceBytes": 3703,
+      "sourceSha256": "ad4461235dc74706a7c2f360f46878f67da8cd36a05c53dadaa294a778bcee0b",
+      "declared": [],
+      "renderAttempts": null,
+      "firstRenderOk": null,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "report",
+          "code": 0,
+          "tokens": 124,
+          "sha256": "8a3958a5ef843826fed4d0d43ce4f3e34ba6f4b725102635d2b3cad089e79d8d"
+        }
+      ]
+    },
+    {
+      "group": "upstream",
+      "mode": "report",
+      "path": "samples/upstream/report/draft.md",
+      "readTokens": 7728,
+      "validationFeedbackTokens": 50,
+      "writtenTokens": 212,
+      "sourceBytes": 800,
+      "sourceSha256": "f1b5f5e855b01abc28aedd3ea36edb9de723c88eb2c6cd3e1c1520b2bbb00935",
+      "declared": [
+        "template: doc"
+      ],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "report",
+          "code": 0,
+          "tokens": 124,
+          "sha256": "8a3958a5ef843826fed4d0d43ce4f3e34ba6f4b725102635d2b3cad089e79d8d"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 7604,
+          "sha256": "f087b70871dc802e7466acf5f6278fd1e66fe9673e89a0dffdd7e68cb5e98e5b"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 50,
+          "sha256": "a87cdf2612a0070bf1621931ac03fd260b7615545e9f089ef4caf17846860a93",
+          "observedText": "✓ <benchmark-root>/samples/upstream/report/page.html\n  doc · paper · 3 panels · chart×1\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "current",
+      "mode": "report",
+      "path": "samples/current/report/draft.md",
+      "readTokens": 5233,
+      "validationFeedbackTokens": 114,
+      "writtenTokens": 199,
+      "sourceBytes": 773,
+      "sourceSha256": "74fbe3865afc5bbd54667589bbe1de80b38d994f513a5a98884c7ff7550b6273",
+      "declared": [
+        "layout: report"
+      ],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "report",
+          "code": 0,
+          "tokens": 124,
+          "sha256": "8a3958a5ef843826fed4d0d43ce4f3e34ba6f4b725102635d2b3cad089e79d8d"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 3201,
+          "sha256": "63c28b50d9f9835362512a142890403d2db9a2366351a8d0d3d42ba69d5cb33e"
+        },
+        {
+          "kind": "guide",
+          "name": "references/routes/report.md",
+          "code": 0,
+          "tokens": 430,
+          "sha256": "4611e79b98dbfb9ef749ea5fe53372c44629f97e7c3cee84d888d77108cb8fc4"
+        },
+        {
+          "kind": "help",
+          "name": "render",
+          "code": 2,
+          "tokens": 79,
+          "sha256": "5927365022cf78d1f8992877cdb9e928cfe82281b2129286d80cd5e1bf5c7716",
+          "observedText": "✗ No component named \"render\". Available: callout, kv, timeline, annot, tree, limits, chart, sequence, flow, state, er, class, api, ask, steps, stats, compare, review, html, svg, format, code, image, video, export, patch, inspect, theme, explorer, task, tag, risk, fold, tabs\n"
+        },
+        {
+          "kind": "help",
+          "name": "brief stats chart",
+          "code": 0,
+          "tokens": 133,
+          "sha256": "a2a0c775bd0bc1b31b0e45017ddc366792f0efbf68040dc5bbf48805b2083404",
+          "observedText": "| Shape of the information | Component | Minimal syntax |\n|---|---|---|\n| Key numbers | `stats` | `*14 \\| PRs merged \\| +3`; 1–6 rows |\n| Numbers to compare across items (bars), over time (a line) or as shares of a whole (a pie) | `chart bar [horizontal] \\| line \\| pie [unit=ms]` | optional `\\| p50 \\| p95` line that names the series, then `label \\| 12 \\| 40`, `*` highlights a row; pie takes one number per row |\n"
+        },
+        {
+          "kind": "help",
+          "name": "format",
+          "code": 0,
+          "tokens": 1159,
+          "sha256": "57cbb790d7c4295bd0da98efc1fbaf5f2d53c043744eedb4756af52d62d7b7c2",
+          "observedText": "Draft format (extended Markdown)\n\n---\ntemplate: sheet        # sheet: blueprint board (default, multi-panel grid) | doc: linear explainer (one column + contents)\n# layout: report       # optional report | review; implies doc, omit to keep the default layout\ntheme: auto            # auto (default): claude for pages | claude | blueprint | shadcn | paper; switchable in the page\ntitle: Page title      # or use \"# Title\" as the first line of the body\nsubtitle: Subtitle     # optional\neyebrow: Research      # optional small label above the title\nfile: tcp-handshake    # optional: the file name, ASCII letters and digits; use it when the title has few or none\ncols: 3                # number of sheet grid columns, default 3\nstyle: 80              # STE check strictness: off | 80 (default, warn only) | strict (no page if it fails)\nmode: auto             # auto follows the system | light | dark\nsource: asd-ste100.org # any other key shows in the page header meta line, unless its value is a hex color with a letter (#1d4ed8)\n---\nIntro (optional, shown below the title)\n\n## A Panel title {span=2 meta=\"top-right note\"}\nPlain Markdown: paragraphs, lists, tables, quotes, inline code...\nWrite ok / no / warn in a table cell (text may follow, e.g. \"ok approved\") to get a ✓ / ✗ / ! badge.\nAfter a table, {table sort} enables header sorting, {table filter} adds a text filter; combine them as {table sort filter}.\n\n```flow LR          ← fence language = component name, followed by component arguments\nA -> B\n```\n\n```html             ← html / svg fences are embedded as-is; a script in an html fence does not run (render warns)\n<div>any content</div>\n```\n\n- \"## \" starts a panel; the ID is optional (A to Z are assigned automatically, then P27, P28 ...). A capital letter and a space before a capitalized word is read as the ID: write \"## B A Miss Goes Unseen\" to keep the word \"A\". An ID you write yourself must be unique: a panel that declares P27 takes the ID an automatic P27 would get, so write one or the other. span is a hint: the page sizes panels to fit their content, so wide tables and diagrams need no span. Write span only for a panel that must stand out.\n- An image on its own line, ![what it shows](path), becomes a captioned figure and is embedded in the page; see am help image.\n- Math in text: $x^2$ is inline; a block is a line with only $$, the TeX, and a line with only $$ (or one line: $$ E = mc^2 $$). Put a long formula in a block: a block scrolls\n  inside its panel, and an inline formula may wrap after = or +. \\$ writes a dollar sign. The TeX is typeset when the page is made (Temml): no script, no network.\n  $5 and $10 stay text (a closing $ has no space before it and no digit after it), and so does $PATH:$HOME (a closing $ with a letter or _ after it does not close; write $n$-th, not $n$th).\n  Code, diagrams and video take no math. In a table cell write \\vert x \\vert, not |x|. \\ref, \\eqref and \\label are not supported (they give a warning; \\tag{1} works in a block).\n  TeX that cannot be read stays as raw TeX in red, with a warning and its line: fix it and render again with --replace.\n- A placeholder such as <host> is shown as text. Inside a sentence only text-level tags stay (b, i, kbd, sup, a, span, br, img ...), and tags that break the page (script, style, iframe ...) are shown as text too. Put raw markup in an html or svg fence and code in backticks.\n- Any other fence language is a code block; ```ts src=path lines=18-30 quotes real code from a file; see am help code.\n- Reports: - [ ] Task | Person | Due, [[label|ok]], and table cells like risk:high. See am help task, tag and risk.\n- Reading: ### Title {fold where=path:line}, consecutive ### Title {tab}, or {tabs} after code fences. See am help fold and tabs.\n- For the component list see am list; for one component's syntax see am help <component>.\n\nAutomatic corrections in am render and page am patch:\n- Drop thousands commas from chart data cells, limits values and limits, and bare numeric stats values. Only groups of exactly three digits after a comma qualify (1,234.5 → 1234.5). Labels, series names, notes and ambiguous comma spellings stay as written.\n- In plain prose with STE enabled: utilize / utilise → use (English; letter case kept) and 进行优化 → 优化 (Chinese). No edits inside code, math, quotations or Markdown markup.\n- Each edit prints fixed: L<line> <old text> → <new text>. The page embeds the corrected draft without rewriting the input file. Other errors and warnings still need the author.\n"
+        },
+        {
+          "kind": "help",
+          "name": "stats",
+          "code": 0,
+          "tokens": 107,
+          "sha256": "cd59d1b6780bec4499ea1e4fb44c6a6c0a1fa681de18829e29b43083014d508f",
+          "observedText": "stats — Compact metric cards with optional changes and emphasis\n\n```stats\n[*]value | label [| note [{ok}|{warn}|{err}]]\n```\nWrite 1–6 cards, one per line. Start a value with * to highlight its card. Notes beginning with + or ↑ are positive; -, − or ↓ are negative. A trailing tone overrides that color.\n\nExample:\n```stats\n14 | PRs merged | +3 this week\n*255ms | Latency | Stable {warn}\n```\n"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 114,
+          "sha256": "9b89c834b2f35c5711a3d4dfc68a83a80464ddd47e4dfda4c170daa7287aa791",
+          "observedText": "✓ <benchmark-root>/samples/current/report/page.html\nreply: [file://<benchmark-root>/samples/current/report/page.html](file://<benchmark-root>/samples/current/report/page.html)\n  doc · claude · 3 panels · stats×1 chart×1\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "plain",
+      "mode": "review",
+      "path": "samples/plain/review/page.html",
+      "readTokens": 94,
+      "validationFeedbackTokens": 0,
+      "writtenTokens": 1161,
+      "sourceBytes": 4074,
+      "sourceSha256": "d8e9a36878160fd8379ca3dab1b7be3180e84a9483d2c10574855d90041ce958",
+      "declared": [],
+      "renderAttempts": null,
+      "firstRenderOk": null,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "review",
+          "code": 0,
+          "tokens": 94,
+          "sha256": "9205539a5426c183831366303c53af15bd96818cce622de4e5775a3a47b85052"
+        }
+      ]
+    },
+    {
+      "group": "upstream",
+      "mode": "review",
+      "path": "samples/upstream/review/draft.md",
+      "readTokens": 10480,
+      "validationFeedbackTokens": 47,
+      "writtenTokens": 386,
+      "sourceBytes": 1716,
+      "sourceSha256": "26bf09625215413484d484ef262b03dc1a15fc9c421112c2588f2421e5f8d719",
+      "declared": [
+        "template: sheet"
+      ],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "review",
+          "code": 0,
+          "tokens": 94,
+          "sha256": "9205539a5426c183831366303c53af15bd96818cce622de4e5775a3a47b85052"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 7604,
+          "sha256": "f087b70871dc802e7466acf5f6278fd1e66fe9673e89a0dffdd7e68cb5e98e5b"
+        },
+        {
+          "kind": "help",
+          "name": "code",
+          "code": 0,
+          "tokens": 912,
+          "sha256": "eed30a4ae1e4d547425f5d2fa5ae9ed8af3393929f934fddbf66db79d5036fac",
+          "observedText": "Code blocks: real code from a file, or code you type\n\n```ts src=server/routes.ts lines=18-30 hl=22\n```\n\n```ts title=\"limits.ts · sketch\"\nexport const LIMIT = 50\n```\n\n- A fence whose language is not a component is a code block. Each block gets a header and a Copy button.\n- src= quotes a file: the CLI reads the lines, so you do not type them, and the code is the real code. Leave the block empty.\n  The path is read from the current folder, and only files inside it are quoted. lines=18-30 (or lines=18) picks the lines; without it the whole file is quoted.\n- The header shows path:lines, or title= when you set it. Write \"sketch\" in the title of code that does not exist yet.\n- hl=22 or hl=20-22,25 highlights lines by their shown number. start=38 numbers a typed block from 38.\n- A diff: a fence with the language diff holds a unified diff you paste, and the CLI draws it (see below).\n- 10 to 40 lines make the point best: a longer block gets a warning, and more than 200 lines is an error.\n- Files that hold keys by convention (.env, *.pem, id_rsa, .ssh/, .git/ …) and files with anything that looks like a key or a token are refused.\n- The render lists every embedded file. The page keeps the path; am patch reads the file again, or keeps the page's copy when the file has moved.\n- In the text, a code span that is only a path and a line (`src/cli.js:42` or `src/cli.js:18-30`) cites the file (also in tree, timeline, kv and ask text;\n  diagram text is not checked). The render checks it against the same\n  folder and prints a refs warning when the file is missing, the lines go past its end, or the range runs backwards; the page then does not open.\n  A missing path is a warning only when its first folder exists here, so a path of another project is not checked.\n\nDiff blocks: show a change\n\n```diff file=src/code.js\n@@ -60,3 +60,3 @@\n export function parseCodeArgs(args) {\n-  const attrs = parseAttrs(args);\n+  const attrs = parseAttrs(args, { diff: true });\n   const opts = {};\n```\n\n- Paste the unified diff. Each line starts with + (added, green), - (removed, red) or a space (context); a line with nothing on it counts as context.\n- @@ -60,3 +60,3 @@ starts a hunk: the CLI shows it as a thin row and numbers the lines from it, with two gutters, old and new. Without @@, start=N numbers from N; with neither, the block has no numbers.\n- file= names the file in the header, and the language label comes from its extension. A +++ b/path line names it when file= is missing; title= wins over both.\n- The header shows a stat after the title: +1 −1. Copy copies the diff as written.\n- When a - line and a + line differ in a few words, the changed words are marked: removed words struck through, added words highlighted. Each - line pairs with the first unpaired + line of the run after it that shares at least half of its text. A pair of very long lines, or a pair in a block with many long lines, is not compared and stays whole. Long lines wrap.\n- hl= uses new-side numbers and needs numbers (@@ or start=).\n- diff --git, index, ---, +++ and \"\\ No newline at end of file\" lines are accepted and not drawn.\n- Cut lines (a line with only ... or …) are an error: the gutter cannot know how many lines were skipped. Split the diff into two hunks, each with its own @@ header.\n- A hunk whose line counts do not match its @@ header is a warning. src= is not supported for a diff yet: paste the diff.\n- The limits are the same as for other code blocks: a warning above 40 lines, an error above 200, and the key and token check.\n"
+        },
+        {
+          "kind": "help",
+          "name": "steps",
+          "code": 0,
+          "tokens": 960,
+          "sha256": "f9d1b076be68f4b4effff52868437de80a997449eec604504deda4a133a07670",
+          "observedText": "steps — Link a diagram to a code block, or walk through it step by step with an explanation per step\n\n```steps\n<item> <line or range>: <note>\n```\n- Two modes. With a code block in the panel, a step links an item to lines of the code (below). With a diagram and no code block, a step is an item and its explanation (explain mode, at the end). The block draws nothing itself: it ties the pieces together, and they take the place of whichever of them you wrote first.\n- Code mode: put it in a panel with one code block and, optionally, one flow, state or tree diagram. <item> is the text of an item in the diagram, exactly as the diagram writes it (a flow node, a state, a tree entry). The lines are the last number or the range before the colon, N or N-M. The note is one short sentence. The first colon ends the item, so an item cannot hold a colon: to link a tree entry such as \"Part 1: Writing rules\", rename that entry in the diagram so it has no colon. Spaces around the dash of a range are fine (1 - 2).\n- Line numbers are the ones the code block shows: the file's own numbers with src= and lines=, the numbers from start=, else from 1. A linked code block always shows its line numbers.\n- The steps run in the order you write them. A diagram item with no step stays a plain item. Write no diagram, and the block is a step-by-step walkthrough of the code: the items are then just names for the steps.\n- On the page a click on an item boxes its lines, shows its note above them and marks its edges; a click on a line number picks the step that covers the line; the bar above the pair has Previous, Next and the step count; the arrow keys move and Esc clears. Side by side from about 720px of width, stacked below it.\n- In print, in a PNG or PDF and with no script, the page shows no bar and no boxes. Every step is numbered on its item and beside its first line, and a numbered list of the steps follows the pair.\n- Explain mode: put it in a panel with one flow, state or tree diagram and no code block, and write each step as <item>: <explanation>. The item is everything before the first colon, with no line numbers, so it may end in a number (\"Step 2: ...\"). The explanation is one short sentence of inline Markdown, and may be empty. The pair is the diagram and a numbered list of the steps, in the order you wrote the diagram and the steps block. Explain mode example:\n\n```flow LR\nOrder -> Pay -> Ship\n```\n\n```steps\nOrder: The customer places the order.\nPay: The payment is taken.\nShip: The warehouse sends the parcel.\n```\n\n- Explain mode on the page: the list stays beside the diagram; a click on an item or on a list entry, Enter or Space on either, the arrow keys, Previous and Next pick a step, which lights the item and its edges and marks its entry in the list. Esc clears. There is no note bar, because the list carries the explanation. Print, PNG, PDF and no script show the numbered badges on the diagram and the numbered list.\n- `am render` reports, with the draft line: an item that is not in the diagram or that matches more than one, the same item in two steps, a range outside the code block, two steps whose lines overlap, a panel with neither a code block nor a diagram, a panel with more than one code block or diagram, a second steps block, an image in a step, an item that ends with \"-\" (code mode), an item whose diagram entry holds a colon, a steps block inside an ask option, a diagram type that is not linked yet (er, class, sequence, timeline and chart), and a diff block. In explain mode a step written with lines (\"Item 3-4: ...\") is an item that is not in the diagram, and the message says that a step has no line numbers there.\n\nExample:\n```js start=1\nconst request = receive(input);\nconst user = authenticate(request);\nconst result = await service.run(user);\nrespond(result);\n```\n\n```flow LR\nGateway -> Auth -> Service\n```\n\n```steps\nGateway 1: The request comes in.\nAuth 2: The user is checked.\nService 3-4: The service runs, then the answer goes back.\n```\n"
+        },
+        {
+          "kind": "help",
+          "name": "format",
+          "code": 0,
+          "tokens": 910,
+          "sha256": "bbaec1bff701c71917ceff245ce8f3ed2668c23a2ece204a2b2d4bdd9e83f671",
+          "observedText": "Draft format (extended Markdown)\n\n---\ntemplate: sheet        # sheet: blueprint board (default, multi-panel grid) | doc: linear explainer (one column + contents)\ntheme: auto            # auto (default): paper for the doc template or text only, blueprint with diagrams | blueprint | shadcn | paper; switchable in the page\ntitle: Page title      # or use \"# Title\" as the first line of the body\nsubtitle: Subtitle     # optional\nfile: tcp-handshake    # optional: the file name, ASCII letters and digits; use it when the title has few or none\ncols: 3                # number of sheet grid columns, default 3\nstyle: 80              # STE check strictness: off | 80 (default, warn only) | strict (no page if it fails)\nmode: auto             # auto follows the system | light | dark\nsource: asd-ste100.org # any other key shows in the page header meta line, unless its value is a hex color with a letter (#1d4ed8)\n---\nIntro (optional, shown below the title)\n\n## A Panel title {span=2 meta=\"top-right note\"}\nPlain Markdown: paragraphs, lists, tables, quotes, inline code...\nWrite ok / no / warn in a table cell (text may follow, e.g. \"ok approved\") to get a ✓ / ✗ / ! badge.\nAfter a table, {table sort} enables header sorting, {table filter} adds a text filter; combine them as {table sort filter}.\n\n```flow LR          ← fence language = component name, followed by component arguments\nA -> B\n```\n\n```html             ← html / svg fences are embedded as-is; a script in an html fence does not run (render warns)\n<div>any content</div>\n```\n\n- \"## \" starts a panel; the ID is optional (A to Z are assigned automatically, then P27, P28 ...). A capital letter and a space before a capitalized word is read as the ID: write \"## B A Miss Goes Unseen\" to keep the word \"A\". An ID you write yourself must be unique: a panel that declares P27 takes the ID an automatic P27 would get, so write one or the other. span is a hint: the page sizes panels to fit their content, so wide tables and diagrams need no span. Write span only for a panel that must stand out.\n- An image on its own line, ![what it shows](path), becomes a captioned figure and is embedded in the page; see am help image.\n- Math in text: $x^2$ is inline; a block is a line with only $$, the TeX, and a line with only $$ (or one line: $$ E = mc^2 $$). Put a long formula in a block: a block scrolls\n  inside its panel, and an inline formula may wrap after = or +. \\$ writes a dollar sign. The TeX is typeset when the page is made (Temml): no script, no network.\n  $5 and $10 stay text (a closing $ has no space before it and no digit after it), and so does $PATH:$HOME (a closing $ with a letter or _ after it does not close; write $n$-th, not $n$th).\n  Code, diagrams and video take no math. In a table cell write \\vert x \\vert, not |x|. \\ref, \\eqref and \\label are not supported (they give a warning; \\tag{1} works in a block).\n  TeX that cannot be read stays as raw TeX in red, with a warning and its line: fix it and render again with --replace.\n- A placeholder such as <host> is shown as text. Inside a sentence only text-level tags stay (b, i, kbd, sup, a, span, br, img ...), and tags that break the page (script, style, iframe ...) are shown as text too. Put raw markup in an html or svg fence and code in backticks.\n- Any other fence language is a code block; ```ts src=path lines=18-30 quotes real code from a file; see am help code.\n- For the component list see am list; for one component's syntax see am help <component>.\n"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 47,
+          "sha256": "b9b13059ad6ae750a31b3440ff2dc06297fe2f9d211916551b706b3aee1e3f88",
+          "observedText": "✓ <benchmark-root>/samples/upstream/review/page.html\n  sheet · paper · 4 panels\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "current",
+      "mode": "review",
+      "path": "samples/current/review/draft.md",
+      "readTokens": 5050,
+      "validationFeedbackTokens": 114,
+      "writtenTokens": 376,
+      "sourceBytes": 1726,
+      "sourceSha256": "92b2cbf8b20325ec7677509e37eb7fe0cf505ca3c257d393f32fa83f80106727",
+      "declared": [
+        "layout: review"
+      ],
+      "renderAttempts": 1,
+      "firstRenderOk": true,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "review",
+          "code": 0,
+          "tokens": 94,
+          "sha256": "9205539a5426c183831366303c53af15bd96818cce622de4e5775a3a47b85052"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 3201,
+          "sha256": "63c28b50d9f9835362512a142890403d2db9a2366351a8d0d3d42ba69d5cb33e"
+        },
+        {
+          "kind": "guide",
+          "name": "references/routes/review.md",
+          "code": 0,
+          "tokens": 437,
+          "sha256": "2b03539bb24ce4b16e83e414cab20cd3a0a517ebe94ce6dfe1bb6d534a5daf7c"
+        },
+        {
+          "kind": "help",
+          "name": "review",
+          "code": 0,
+          "tokens": 159,
+          "sha256": "3208295d0ff66be4182f75ef0fd4e4f066960567315f068f856fa0115aa2ac40",
+          "observedText": "review — Attach code-review notes to displayed lines\n\n- Put review immediately after a code or diff block in the same panel.\n- One note per line: line or first-last, then blocking:, nit:, nice:, or question: and the note.\n- Use file lines for src=, start= for pasted snippets (default 1), and new-file lines for a diff with @@ headers or start=.\n- A range must include only lines shown in the snippet; notes appear beside their first line, or underneath it in a narrow layout.\n\nExample:\n```js start=12\nrefresh(session);\nconst ttl = 60;\nreturn cache(session, ttl);\n```\n```review\n12 blocking: Re-check the session after refreshing\n13-14 nit: Name the time unit\n```\n"
+        },
+        {
+          "kind": "help",
+          "name": "format",
+          "code": 0,
+          "tokens": 1159,
+          "sha256": "57cbb790d7c4295bd0da98efc1fbaf5f2d53c043744eedb4756af52d62d7b7c2",
+          "observedText": "Draft format (extended Markdown)\n\n---\ntemplate: sheet        # sheet: blueprint board (default, multi-panel grid) | doc: linear explainer (one column + contents)\n# layout: report       # optional report | review; implies doc, omit to keep the default layout\ntheme: auto            # auto (default): claude for pages | claude | blueprint | shadcn | paper; switchable in the page\ntitle: Page title      # or use \"# Title\" as the first line of the body\nsubtitle: Subtitle     # optional\neyebrow: Research      # optional small label above the title\nfile: tcp-handshake    # optional: the file name, ASCII letters and digits; use it when the title has few or none\ncols: 3                # number of sheet grid columns, default 3\nstyle: 80              # STE check strictness: off | 80 (default, warn only) | strict (no page if it fails)\nmode: auto             # auto follows the system | light | dark\nsource: asd-ste100.org # any other key shows in the page header meta line, unless its value is a hex color with a letter (#1d4ed8)\n---\nIntro (optional, shown below the title)\n\n## A Panel title {span=2 meta=\"top-right note\"}\nPlain Markdown: paragraphs, lists, tables, quotes, inline code...\nWrite ok / no / warn in a table cell (text may follow, e.g. \"ok approved\") to get a ✓ / ✗ / ! badge.\nAfter a table, {table sort} enables header sorting, {table filter} adds a text filter; combine them as {table sort filter}.\n\n```flow LR          ← fence language = component name, followed by component arguments\nA -> B\n```\n\n```html             ← html / svg fences are embedded as-is; a script in an html fence does not run (render warns)\n<div>any content</div>\n```\n\n- \"## \" starts a panel; the ID is optional (A to Z are assigned automatically, then P27, P28 ...). A capital letter and a space before a capitalized word is read as the ID: write \"## B A Miss Goes Unseen\" to keep the word \"A\". An ID you write yourself must be unique: a panel that declares P27 takes the ID an automatic P27 would get, so write one or the other. span is a hint: the page sizes panels to fit their content, so wide tables and diagrams need no span. Write span only for a panel that must stand out.\n- An image on its own line, ![what it shows](path), becomes a captioned figure and is embedded in the page; see am help image.\n- Math in text: $x^2$ is inline; a block is a line with only $$, the TeX, and a line with only $$ (or one line: $$ E = mc^2 $$). Put a long formula in a block: a block scrolls\n  inside its panel, and an inline formula may wrap after = or +. \\$ writes a dollar sign. The TeX is typeset when the page is made (Temml): no script, no network.\n  $5 and $10 stay text (a closing $ has no space before it and no digit after it), and so does $PATH:$HOME (a closing $ with a letter or _ after it does not close; write $n$-th, not $n$th).\n  Code, diagrams and video take no math. In a table cell write \\vert x \\vert, not |x|. \\ref, \\eqref and \\label are not supported (they give a warning; \\tag{1} works in a block).\n  TeX that cannot be read stays as raw TeX in red, with a warning and its line: fix it and render again with --replace.\n- A placeholder such as <host> is shown as text. Inside a sentence only text-level tags stay (b, i, kbd, sup, a, span, br, img ...), and tags that break the page (script, style, iframe ...) are shown as text too. Put raw markup in an html or svg fence and code in backticks.\n- Any other fence language is a code block; ```ts src=path lines=18-30 quotes real code from a file; see am help code.\n- Reports: - [ ] Task | Person | Due, [[label|ok]], and table cells like risk:high. See am help task, tag and risk.\n- Reading: ### Title {fold where=path:line}, consecutive ### Title {tab}, or {tabs} after code fences. See am help fold and tabs.\n- For the component list see am list; for one component's syntax see am help <component>.\n\nAutomatic corrections in am render and page am patch:\n- Drop thousands commas from chart data cells, limits values and limits, and bare numeric stats values. Only groups of exactly three digits after a comma qualify (1,234.5 → 1234.5). Labels, series names, notes and ambiguous comma spellings stay as written.\n- In plain prose with STE enabled: utilize / utilise → use (English; letter case kept) and 进行优化 → 优化 (Chinese). No edits inside code, math, quotations or Markdown markup.\n- Each edit prints fixed: L<line> <old text> → <new text>. The page embeds the corrected draft without rewriting the input file. Other errors and warnings still need the author.\n"
+        },
+        {
+          "kind": "render",
+          "name": "renderer",
+          "code": 0,
+          "tokens": 114,
+          "sha256": "f7af3fc5e717a22110522950fd8103425a444acd67b8c62283649a6c876f9961",
+          "observedText": "✓ <benchmark-root>/samples/current/review/page.html\nreply: [file://<benchmark-root>/samples/current/review/page.html](file://<benchmark-root>/samples/current/review/page.html)\n  doc · claude · 3 panels · review×1\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "allSix": {
+      "plain": {
+        "readTokens": 104.83333333333333,
+        "writtenTokens": 1376.6666666666667,
+        "validationFeedbackTokens": 0
+      },
+      "upstream": {
+        "readTokens": 8692.666666666666,
+        "writtenTokens": 383.6666666666667,
+        "validationFeedbackTokens": 54
+      },
+      "current": {
+        "readTokens": 4521.666666666667,
+        "writtenTokens": 399.5,
+        "validationFeedbackTokens": 116
+      }
+    },
+    "builtInTemplates": {
+      "plain": {
+        "readTokens": 102.75,
+        "writtenTokens": 1471,
+        "validationFeedbackTokens": 0
+      },
+      "upstream": {
+        "readTokens": 8487,
+        "writtenTokens": 426,
+        "validationFeedbackTokens": 56.75
+      },
+      "current": {
+        "readTokens": 4211.75,
+        "writtenTokens": 455.5,
+        "validationFeedbackTokens": 117
+      }
+    }
+  }
+}
