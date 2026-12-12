@@ -4,7 +4,7 @@
 
 Other tools also turn agent output into something visual. Two come up most: [Archify](https://github.com/tt-a1i/archify) and the GenUI plugins for DeepSeek Harness, such as [dsh-genui](https://github.com/omdsh-dev/dsh-genui). Each one does a different job.
 
-| | Answer me with HTML | Archify | dsh-genui |
+| | Reply as Artifact | Archify | dsh-genui |
 | :--- | :--- | :--- | :--- |
 | The model writes | A Markdown draft | A typed JSON spec | JSON in a `dsh-ui` fence |
 | You get | One page that answers the question | One interactive diagram | Components inside the chat reply |
@@ -19,7 +19,7 @@ Other tools also turn agent output into something visual. Two come up most: [Arc
 
 - **Archify** when you want one diagram of a system, to explore, present or export as an image or video. Its diagram tools go further than ours.
 - **dsh-genui** when you work in the DeepSeek Harness web UI and want a live tool in the chat: forms, quizzes, clicks that go back to the model.
-- **Answer me with HTML** when you work in a terminal agent and want the whole answer as one page: the explanation, the comparison, the code and the diagrams. You can read it, keep it and send it to someone.
+- **Reply as Artifact** when you work in a terminal agent and want the whole answer as one page: the explanation, the comparison, the code and the diagrams. You can read it, keep it and send it to someone.
 
 ## What is different here
 
@@ -28,4 +28,4 @@ Other tools also turn agent output into something visual. Two come up most: [Arc
 - **No host needed.** The agent runs one shell command. Nothing has to render inside the chat app.
 - **Text you can trust.** Code blocks quote your real files, and the writing check keeps sentences short and plain.
 
-The facts about Archify and dsh-genui come from their READMEs, checked on 2026-10-07. If something here is out of date, please [open an issue](https://github.com/QingYunA/answer-me-with-html/issues).
+The facts about Archify and dsh-genui come from their READMEs, checked on 2026-10-07. If something here is out of date, please [open an issue](https://github.com/kunkun9527/reply-as-artifact/issues).

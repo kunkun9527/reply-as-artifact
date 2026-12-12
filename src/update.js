@@ -76,7 +76,7 @@ export const updateEnabled = (env, config) => !(config.update_check === false ||
 export function updateHint(state, current, scriptPath, now = Date.now()) {
   if (!newer(state.latestVersion, current)) return null;
   if (state.lastUpdateHint && now - state.lastUpdateHint < UPDATE.hintEveryDays * DAY) return null;
-  return `! Update hint: Answer me with HTML ${state.latestVersion} is available (current ${current}). Ask the user whether to update: ${updateCommand(scriptPath)}.`;
+  return `! Update hint: Reply as Artifact ${state.latestVersion} is available (current ${current}). Ask the user whether to update: ${updateCommand(scriptPath)}.`;
 }
 
 // The new-version button on the page: { latest, current, command } when a newer version is known, else null. Unlike updateHint it

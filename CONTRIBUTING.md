@@ -35,13 +35,15 @@ Setup and test commands are in the README's [Development](README.md#development)
 
 ## Theme catalog
 
-The catalog is the set of theme files in `marketplace/themes/`. The website publishes them at `answer-me-with-html.com/themes/` (a wall of themes, a page for each theme, `index.json` and one JSON file per theme), and each one is a theme file that `am theme add <name>` checks and saves into `~/.answer-me-with-html/themes/` (`src/themes/catalog.js`; the same checks as the catalog CI, and only catalog names). Once installed, every new page carries the theme in its toolbar picker.
+Set `AM_SITE_URL` to the HTTPS base of an actual deployment to emit canonical links and a sitemap. Local builds leave both out. The site does not load third-party analytics.
+
+The catalog is the set of theme files in `marketplace/themes/`. The optional local website build previews them at `/themes/` (a wall of themes, a page for each theme, `index.json` and one JSON file per theme), and each one is a theme file that `am theme add <name>` checks and saves into `~/.answer-me-with-html/themes/` (`src/themes/catalog.js`; the same checks as the catalog CI, and only catalog names). Once installed, every new page carries the theme in its toolbar picker.
 
 There are four ways to submit a theme. **A catalog theme needs no accepted issue first.** A maintainer reviews every theme before it goes in.
 
-- **An agent** is the main way. The wall's "Copy for your agent" prompt points the agent at [/themes/make.md](https://answer-me-with-html.com/themes/make.md) (`site/make.md`): start from the closest catalog theme, change it, check it with `am theme check`, show the user both specimen pages, and give the user the prefilled issue URL. It needs no new command, so it works from 0.4.10. `/llms.txt` (`site/llms.txt`) points at the same guide. When a catalog rule changes, change `site/make.md` too; `test/site.test.js` checks that it names every token and selector.
-- **The website editor** at [answer-me-with-html.com/themes/new/](https://answer-me-with-html.com/themes/new/) is for editing by hand. You start from a built-in or catalog theme (or upload a file), change it in a form or as JSON, see it live in light and dark, and check it with the catalog rules as you edit. Submit opens the issue form below with your theme filled in; Download gives you the file for a PR.
-- **The issue form** is what the guide and the editor fill in. Open [Submit a theme](https://github.com/QingYunA/answer-me-with-html/issues/new?template=theme.yml), type the name and paste the theme file. A bot checks the theme and comments with what to fix. Edit the issue and it checks again.
+- **An agent** is the main way. The wall's "Copy for your agent" prompt points the agent at [theme guide](site/make.md): start from the closest catalog theme, change it, check it with `am theme check`, show the user both specimen pages, and give the user the prefilled issue URL. It needs no new command, so it works from 0.4.10. `/llms.txt` (`site/llms.txt`) points at the same guide. When a catalog rule changes, change `site/make.md` too; `test/site.test.js` checks that it names every token and selector.
+- **The website editor** at `/themes/new/` in a locally served build (`npm run site`) is for editing by hand. You start from a built-in or catalog theme (or upload a file), change it in a form or as JSON, see it live in light and dark, and check it with the catalog rules as you edit. Submit opens the issue form below with your theme filled in; Download gives you the file for a PR.
+- **The issue form** is what the guide and the editor fill in. Open [Submit a theme](https://github.com/kunkun9527/reply-as-artifact/issues/new?template=theme.yml), type the name and paste the theme file. A bot checks the theme and comments with what to fix. Edit the issue and it checks again.
 - **A PR** adds `marketplace/themes/<name>.json`. One theme per PR is easiest to review.
 
 Whichever way you submit, the theme must follow these rules:
@@ -57,7 +59,7 @@ Whichever way you submit, the theme must follow these rules:
 
 ### Approving a submission
 
-1. Read the issue. The bot comment must say that the theme passes the checks, and ends with a "See it rendered" link: `answer-me-with-html.com/themes/new/?issue=<number>` loads the theme of the issue into the editor (it reads the issue through the public GitHub API, 60 requests an hour without signing in), so you see it in light and dark on the sample pages. Read the theme itself, `css` most of all: it goes into other people's pages.
+1. Read the issue. The bot comment must say that the theme passes the checks. Use `am theme check <file.json>` to inspect both specimens. With an explicit `AM_SITE_URL` deployment base, the bot also gives a preview link; the browser issue loader requires access to the issue. Read the theme itself, `css` most of all: it goes into other people's pages.
 2. Add the label `theme-approved`. `.github/workflows/theme-submission.yml` checks the theme again, creates the branch `theme/issue-<number>` with the file and the author as `Co-authored-by`, and opens the PR with `Closes #<issue>`.
 3. On the PR, approve the workflow run ("Approve workflows to run"). CI on a PR that the Action opened waits for this approval. A run started any other way, such as `workflow_dispatch`, does not count for the PR's required checks.
 4. Review the PR and merge it as usual. The PR holds the file as the Action wrote it; the Action uses the issue text from the moment the label was added, so read the file in the PR, not the issue.

@@ -71,19 +71,21 @@ export function linkRefs(html, repo) {
 export const notesHtml = (markdown, repo) => linkRefs(marked.parse(markdown), repo);
 
 // The "on this page" list and the sections for one language. t has the page's words: cl_release, cl_anchor, cl_en_only.
-export function changelogHtml(entries, lang, t, repo) {
+export function changelogHtml(entries, lang, t, repo, { archive = false } = {}) {
   const toc = entries.map((e) => `<li><a href="#${versionId(e.version)}">${e.version}</a></li>`).join('\n');
   const sections = entries
     .map((e) => {
       const id = versionId(e.version);
       const fallback = lang === 'zh' && !e.zh;
-      const notes = notesHtml(lang === 'zh' && e.zh ? e.zh : e.en, repo);
+      const body = lang === 'zh' && e.zh ? e.zh : e.en;
+      const notes = archive ? marked.parse(body) : notesHtml(body, repo);
+      const ref = archive ? `blob/main/changelog/${e.version}.md` : `releases/tag/v${e.version}`;
       const lead = fallback ? `<p class="fine cl-note">${t.cl_en_only}</p>\n  ` : '';
       return `<section class="cl-version" id="${id}" aria-labelledby="${id}-h">
   <div class="cl-head">
     <h2 id="${id}-h">${e.version} (${e.date})</h2>
     <a class="cl-link mono" href="#${id}" aria-label="${esc(t.cl_anchor)} ${e.version}">#</a>
-    <a class="cl-release mono" href="https://github.com/${repo}/releases/tag/v${e.version}">${t.cl_release} →</a>
+    <a class="cl-release mono" href="https://github.com/${repo}/${ref}">${t.cl_release} →</a>
   </div>
   ${lead}<div class="cl-notes"${fallback ? ' lang="en"' : ''}>
 ${notes}</div>

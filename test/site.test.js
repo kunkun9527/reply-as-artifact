@@ -6,7 +6,8 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { bundleEngine, fillTemplate, STATS_SCRIPT, STATS_WEBSITE_ID } from '../site/build.mjs';
+import { siteUrl } from '../scripts/site-url.mjs';
+import { bundleEngine, fillTemplate } from '../site/build.mjs';
 import { renderDoc } from '../src/render.js';
 import { CONFIG_KEYS } from '../src/config.js';
 
@@ -110,32 +111,33 @@ test('site build: fills built-in keys first and reports unknown ones', () => {
 });
 
 const BUILT = { skip: !existsSync(join(ROOT, 'site/dist/themes/index.json')) };
-const SITE_URL = 'https://answer-me-with-html.com/';
+const SITE_URL = siteUrl();
 const NAMES = readdirSync(join(ROOT, 'marketplace/themes')).map((f) => f.replace(/\.json$/, '')).sort();
 const DETAIL = NAMES.flatMap((name) => [`themes/${name}/index.html`, `zh/themes/${name}/index.html`]);
 const EDITOR = ['themes/new/index.html', 'zh/themes/new/index.html'];
-const PAGES = ['index.html', 'zh/index.html', 'themes/index.html', 'zh/themes/index.html', ...EDITOR, ...DETAIL];
+const PAGES = ['index.html', 'zh/index.html', 'themes/index.html', 'zh/themes/index.html', ...EDITOR, ...DETAIL, 'changelog/index.html', 'zh/changelog/index.html'];
 
-test('site build: the built pages load no script or style from another site, except the visit counter', BUILT, () => {
-  for (const page of PAGES) {
-    const html = read(join(ROOT, 'site/dist', page));
-    // canonical and hreflang links name the site's own address and load nothing, so only links that fetch count.
-    const loaders = [...html.matchAll(/<script\b[^>]*>|<link\b[^>]*\brel=["']?(?:stylesheet|modulepreload|preload|icon)\b[^>]*>/gi)].map((m) => m[0]);
-    const external = loaders.filter((tag) => /\s(?:src|href)=["']?(?:https?:)?\/\//i.test(tag));
-    assert.equal(external.length, 1, `${page}: ${external.join(' ')}`);
-    assert.ok(external[0].startsWith('<script') && external[0].includes(`src="${STATS_SCRIPT}"`), `${page}: ${external[0]}`);
+test('site base is opt-in and preserves the configured HTTPS deployment path', () => {
+  assert.equal(siteUrl(''), '');
+  assert.equal(siteUrl('https://preview.example.test/project'), 'https://preview.example.test/project/');
+  for (const origin of ['http://example.test/', 'https://a:b@example.test/', 'https://example.test/?q', 'https://example.test/#q']) {
+    assert.throws(() => siteUrl(origin), /AM_SITE_URL/);
   }
 });
 
-test('site build: both pages carry the visit counter for the site domain only', BUILT, () => {
+test('site build: all pages load no external scripts or styles', BUILT, () => {
   for (const page of PAGES) {
     const html = read(join(ROOT, 'site/dist', page));
-    const tags = html.match(/<script\b[^>]*\bsrc="https:\/\/stats\.[^>]*>/g) ?? [];
-    assert.equal(tags.length, 1, page);
-    assert.match(tags[0], /\sdefer\b/);
-    assert.ok(tags[0].includes(`src="${STATS_SCRIPT}"`), page);
-    assert.ok(tags[0].includes(`data-website-id="${STATS_WEBSITE_ID}"`), page);
-    assert.ok(tags[0].includes('data-domains="answer-me-with-html.com"'), page);
+    const loaders = [...html.matchAll(/<script\b[^>]*>|<link\b[^>]*\brel=["']?(?:stylesheet|modulepreload|preload|icon)\b[^>]*>/gi)].map((m) => m[0]);
+    const external = loaders.filter((tag) => /\s(?:src|href)=["']?(?:https?:)?\/\//i.test(tag));
+    assert.deepEqual(external, [], page);
+    if (!SITE_URL) {
+      assert.doesNotMatch(html.split('</head>', 1)[0], /rel="canonical"|hreflang=|property="og:url"/, page);
+    }
+  }
+  if (!SITE_URL) {
+    assert.ok(!existsSync(join(ROOT, 'site/dist/sitemap.xml')));
+    assert.doesNotMatch(read(join(ROOT, 'site/dist/robots.txt')), /^Sitemap:/m);
   }
 });
 
@@ -155,7 +157,7 @@ test('site build: sitemap.xml lists every page with the head alternates and robo
       ]);
     }
   }
-  assert.match(read(join(ROOT, 'site/dist/robots.txt')), /^Sitemap: https:\/\/answer-me-with-html\.com\/sitemap\.xml$/m);
+  assert.ok(read(join(ROOT, 'site/dist/robots.txt')).includes(`\nSitemap: ${SITE_URL}sitemap.xml\n`));
 });
 
 test('site engine: render accepts an extra theme from a theme file, and the page carries it with its font', () => {
@@ -183,7 +185,7 @@ test('site build: themes/<name>.json are byte-identical copies, and themes/index
     assert.ok(source.equals(published), `${t.name}: the published file is the source file`);
     assert.equal(t.sha256, createHash('sha256').update(published).digest('hex'), t.name);
     assert.equal(t.size, published.length, t.name);
-    assert.equal(t.url, `https://answer-me-with-html.com/themes/${t.name}.json`);
+    assert.equal(t.url, SITE_URL ? `${SITE_URL}themes/${t.name}.json` : `${t.name}.json`);
     const data = JSON.parse(source.toString('utf8'));
     assert.deepEqual([t.version, t.author, t.license, t.font, t.requires], [data.version, data.author, data.license, data.font, data.requires]);
     assert.deepEqual(t.label, data.label);
@@ -214,15 +216,15 @@ test('site build: the wall has one link card per catalog theme, with a pre-rende
 
 test('site build: every theme has a page in both languages with its install actions', BUILT, () => {
   for (const name of NAMES) {
-    const url = `${SITE_URL}themes/${name}.json`;
+    const url = SITE_URL ? `${SITE_URL}themes/${name}.json` : `https://raw.githubusercontent.com/kunkun9527/reply-as-artifact/main/marketplace/themes/${name}.json`;
     for (const [lang, page, canonical] of [['en', `themes/${name}/index.html`, `themes/${name}/`], ['zh', `zh/themes/${name}/index.html`, `zh/themes/${name}/`]]) {
       const html = read(join(ROOT, 'site/dist', page));
-      assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}${canonical}">`), `${page}: canonical`);
-      assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="${SITE_URL}themes/${name}/">`), `${page}: hreflang en`);
-      assert.ok(html.includes(`<link rel="alternate" hreflang="zh-CN" href="${SITE_URL}zh/themes/${name}/">`), `${page}: hreflang zh-CN`);
-      assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${SITE_URL}themes/${name}/">`), `${page}: hreflang x-default`);
-      assert.ok(html.includes(`<meta property="og:url" content="${SITE_URL}${canonical}">`), `${page}: og:url`);
-      assert.match(html, new RegExp(`<title>[^<]*${lang === 'en' ? 'theme' : '主题'} — Answer me with HTML</title>`), `${page}: title`);
+    if (SITE_URL) assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}${canonical}">`), `${page}: canonical`);
+    if (SITE_URL) assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="${SITE_URL}themes/${name}/">`), `${page}: hreflang en`);
+    if (SITE_URL) assert.ok(html.includes(`<link rel="alternate" hreflang="zh-CN" href="${SITE_URL}zh/themes/${name}/">`), `${page}: hreflang zh-CN`);
+    if (SITE_URL) assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${SITE_URL}themes/${name}/">`), `${page}: hreflang x-default`);
+    if (SITE_URL) assert.ok(html.includes(`<meta property="og:url" content="${SITE_URL}${canonical}">`), `${page}: og:url`);
+      assert.match(html, new RegExp(`<title>[^<]*${lang === 'en' ? 'theme' : '主题'} — Reply as Artifact</title>`), `${page}: title`);
       assert.match(html, /<a class="tback mono" href="\.\.\/">/, `${page}: back link`);
       assert.match(html, /data-page="theme"/);
       assert.ok(html.includes('<iframe src="preview.html"'), `${page}: the pre-rendered preview is in the page`);
@@ -273,7 +275,7 @@ test('site build: the wall hands making a theme to an agent, and links to the ed
   for (const page of ['themes/index.html', 'zh/themes/index.html']) {
     const html = read(join(ROOT, 'site/dist', page));
     assert.match(html, /<a class="btn btn-primary btn-sm" href="#make">/, `${page}: the top button jumps to the make box`);
-    assert.match(html, /<pre id="c-make">[^<]*https:\/\/answer-me-with-html\.com\/themes\/make\.md[^<]*<\/pre>/, `${page}: the prompt names the guide`);
+    assert.match(html, /<pre id="c-make">[^<]*https:\/\/github\.com\/kunkun9527\/reply-as-artifact\/blob\/main\/site\/make\.md[^<]*<\/pre>/, `${page}: the prompt names the guide`);
     assert.match(html, /data-copy="c-make"/, `${page}: the prompt has a copy button`);
     assert.ok(html.includes('<a href="new/" id="submit-theme">'), `${page}: the editor stays as a link`);
   }
@@ -283,7 +285,7 @@ test('site build: the agent guide and llms.txt are published as they are', BUILT
   const dist = join(ROOT, 'site/dist');
   assert.equal(read(join(dist, 'themes/make.md')), read(join(ROOT, 'site/make.md')));
   assert.equal(read(join(dist, 'llms.txt')), read(join(ROOT, 'site/llms.txt')));
-  assert.ok(read(join(dist, 'llms.txt')).includes('https://answer-me-with-html.com/themes/make.md'));
+  assert.ok(read(join(dist, 'llms.txt')).includes('https://github.com/kunkun9527/reply-as-artifact/blob/main/site/make.md'));
 });
 
 test('site make.md: names every color and diagram token, every theme selector and the issue form fields', async () => {
@@ -312,8 +314,8 @@ test('site build: the editor page is built in both languages, loads its script a
   for (const [page, lang, canonical] of [[EDITOR[0], 'en', 'themes/new/'], [EDITOR[1], 'zh', 'zh/themes/new/']]) {
     const html = read(join(ROOT, 'site/dist', page));
     assert.match(html, /data-page="editor"/, page);
-    assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}${canonical}">`), `${page}: canonical`);
-    assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="${SITE_URL}themes/new/">`) && html.includes(`<link rel="alternate" hreflang="zh-CN" href="${SITE_URL}zh/themes/new/">`), `${page}: hreflang`);
+    if (SITE_URL) assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}${canonical}">`), `${page}: canonical`);
+    if (SITE_URL) assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="${SITE_URL}themes/new/">`) && html.includes(`<link rel="alternate" hreflang="zh-CN" href="${SITE_URL}zh/themes/new/">`), `${page}: hreflang`);
     for (const id of ['ed-from', 'ed-file', 'ed-form', 'ed-view', 'ed-problems', 'ed-submit', 'ed-download']) assert.ok(html.includes(`id="${id}"`), `${page}: #${id}`);
     assert.match(html, /<select id="ed-from"/);
     assert.match(html, /<div id="ed-problems"[^>]*aria-live="polite"|<div id="ed-problems" class="ed-problems" aria-live="polite"/, `${page}: problems are announced`);
@@ -355,8 +357,8 @@ test('site build: the changelog pages have a section for every changelog file, n
   for (const [page, canonical] of [['changelog/index.html', 'changelog/'], ['zh/changelog/index.html', 'zh/changelog/']]) {
     const html = read(join(ROOT, 'site/dist', page));
     assert.deepEqual([...html.matchAll(/<section class="cl-version" id="v([\d-]+)"/g)].map((m) => m[1].replaceAll('-', '.')), versions, page);
-    assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}${canonical}">`), `${page}: canonical`);
-    assert.ok(html.includes(`hreflang="zh-CN" href="${SITE_URL}zh/changelog/"`), `${page}: hreflang`);
+    if (SITE_URL) assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}${canonical}">`), `${page}: canonical`);
+    if (SITE_URL) assert.ok(html.includes(`hreflang="zh-CN" href="${SITE_URL}zh/changelog/"`), `${page}: hreflang`);
     assert.ok(!/\{\{/.test(html), `${page}: unfilled placeholder`);
   }
 });

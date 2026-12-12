@@ -27,7 +27,7 @@ Server -> Client: SYN-ACK
 > 先是客户端开口，发一个 SYN，意思是"我想跟你建个连接"。
 > [Server] 听到了，回一个 SYN-ACK："收到，我这边也没问题。"`;
 
-const ALWAYS_RULE = '帮我打开 Answer me with HTML 的高频模式：在你的全局规则文件里加一条规则——"[answer-me-with-html always-on] 只要回复里给出了结论、总结、方案、对比、评审或讲解，就同时用 answer-me-with-html skill 生成一页 HTML（日常结论用 2～4 个面板），先渲染页面，再写文字回复，回复最后按 SKILL.md 对当前宿主的要求附上页面链接，不要先写文字再渲染。哪怕回答很短也要出，不要因为答案不长就跳过。渲染时加 --no-open，不要弹出浏览器。闲聊、没有结论的一两句话、纯命令输出、我要求纯文本时除外。另外，子 Agent 向父 Agent 汇报属于内部材料，不是给用户的回复：按父 Agent 的要求返回完整结论与证据，除了任务明确要求出页面，否则不要生成页面。"';
+const ALWAYS_RULE = '帮我打开 Reply as Artifact 的高频模式：在你的全局规则文件里加一条规则——"[answer-me-with-html always-on] 只要回复里给出了结论、总结、方案、对比、评审或讲解，就同时用 answer-me-with-html skill 生成一页 HTML（日常结论用 2～4 个面板），先渲染页面，再写文字回复，回复最后按 SKILL.md 对当前宿主的要求附上页面链接，不要先写文字再渲染。哪怕回答很短也要出，不要因为答案不长就跳过。渲染时加 --no-open，不要弹出浏览器。闲聊、没有结论的一两句话、纯命令输出、我要求纯文本时除外。另外，子 Agent 向父 Agent 汇报属于内部材料，不是给用户的回复：按父 Agent 的要求返回完整结论与证据，除了任务明确要求出页面，否则不要生成页面。"';
 
 // 脚本运行时读取的文字（{n}、{ms} 等由脚本填入）。
 const ui = {
@@ -81,7 +81,7 @@ const ui = {
   catFailed: '预览加载失败。',
   themePre: '站点构建时预渲染',
   breakHint: '改坏它',
-  fallbackNote: '稿件来自 <a href="https://github.com/QingYunA/answer-me-with-html/blob/main/examples/tcp.md">examples/tcp.md</a>。实时渲染器没有加载成功，这里显示的是同一个 CLI 在构建网站时预先生成的页面。',
+  fallbackNote: '稿件来自 <a href="https://github.com/kunkun9527/reply-as-artifact/blob/main/examples/tcp.md">examples/tcp.md</a>。实时渲染器没有加载成功，这里显示的是同一个 CLI 在构建网站时预先生成的页面。',
   ed: {
     light: '亮色',
     dark: '暗色',
@@ -161,7 +161,7 @@ const ui = {
 };
 
 export default {
-  meta_title: 'Answer me with HTML：提一个难题，拿到一页图解',
+  meta_title: 'Reply as Artifact：提一个难题，拿到一页图解',
   meta_desc: '一个 Agent Skill，支持 Claude Code、Codex、Cursor 等。模型只写一份简短的 Markdown 稿件，自带的 CLI 把它排成一页离线可看的 HTML，模型要写的 token 约为手写 HTML 的 1/8。',
   og_locale: 'zh_CN',
   og_image: 'text-vs-page-zh.png',
@@ -176,12 +176,12 @@ export default {
   nav_install: '安装',
   nav_catalog: '主题库',
   nav_changelog: '更新日志',
-  cl_meta_title: '更新日志 — Answer me with HTML',
-  cl_meta_desc: 'Answer me with HTML 每个版本的更新内容，新版本在前。内容和 GitHub Release 的说明相同，有中英两种语言。',
+  cl_meta_title: '更新日志 — Reply as Artifact',
+  cl_meta_desc: 'Reply as Artifact 每个版本的更新内容，新版本在前。内容和 GitHub Release 的说明相同，有中英两种语言。',
   cl_title: '更新日志',
-  cl_lede: '每个版本改了什么，新版本在前。这些是 <a href="https://github.com/QingYunA/answer-me-with-html/releases">GitHub Release</a> 的说明。',
+  cl_lede: '每个版本改了什么，新版本在前。查看<a href="https://github.com/kunkun9527/reply-as-artifact/tree/main/changelog">历史记录</a>。',
   cl_toc: '本页版本',
-  cl_release: 'GitHub Release',
+  cl_release: '原始记录',
   cl_anchor: '链接到版本',
   cl_en_only: '这个版本的说明没有中文版，这里显示英文原文。',
   alt_hreflang: 'en',
@@ -189,7 +189,7 @@ export default {
   alt_label: 'EN',
   alt_label_long: 'Switch to English',
   mode_toggle: '切换亮色 / 暗色',
-  gh_label: 'GitHub 上的 Answer me with HTML',
+  gh_label: 'GitHub 上的 Reply as Artifact',
 
   hero_eyebrow: '一个 Agent Skill · 支持 Claude Code、Codex、Cursor、OpenCode、Pi',
   hero_title: '提一个难题，<br>收到一页图解，<br>而不是一堵文字墙。',
@@ -210,7 +210,7 @@ export default {
   demo_file: 'draft.md',
   demo_waiting: '等待稿件',
   demo_frame_title: '渲染出来的 TCP 握手页面',
-  demo_note: '稿件来自 <a href="https://github.com/QingYunA/answer-me-with-html/blob/main/examples/tcp.md">examples/tcp.md</a>，页面由真实的渲染器在你的浏览器里生成。',
+  demo_note: '稿件来自 <a href="https://github.com/kunkun9527/reply-as-artifact/blob/main/examples/tcp.md">examples/tcp.md</a>，页面由真实的渲染器在你的浏览器里生成。',
   demo_replay: '重播',
   demo_edit: '编辑这份稿件',
   hero_prerender: 'tcp-zh.html',
@@ -268,7 +268,7 @@ export default {
   s3_fact_coords: '个 SVG 坐标，由布局代码算出，不靠模型猜',
   s3_fact_rules: '条 CSS 规则，覆盖主题的亮色和暗色',
   s3_fact_requests: '个网络请求。打开页面不连 CDN，也不加载外部字体',
-  s3_measure_note: '数据来自完整的 <a href="https://github.com/QingYunA/answer-me-with-html/blob/main/examples/tcp.md">examples/tcp.md</a>（63 行）。',
+  s3_measure_note: '数据来自完整的 <a href="https://github.com/kunkun9527/reply-as-artifact/blob/main/examples/tcp.md">examples/tcp.md</a>（63 行）。',
   m_draft: '1.8', m_page: '84.4', m_css: '33.3', m_js: '34.4', m_svg: '8.5', m_html: '8.1',
   m_ratio: '46×', m_coords: '361', m_rules: '282',
   w_draft: '2.2%', w_css: '39.5%', w_js: '40.8%', w_svg: '10.1%', w_html: '9.6%',
@@ -420,18 +420,18 @@ export default {
   i_req_cfg: '配置',
   i_req_cfg_v: '无需配置',
 
-  th_meta_title: '主题库 — Answer me with HTML',
-  th_meta_desc: 'Answer me with HTML 的页面主题库。点开一个主题，可看浅色和深色的效果；复制一条命令，或让 agent 代为安装。',
+  th_meta_title: '主题库 — Reply as Artifact',
+  th_meta_desc: 'Reply as Artifact 的页面主题库。点开一个主题，可看浅色和深色的效果；复制一条命令，或让 agent 代为安装。',
   th_title: '主题库',
   th_lede: '每个主题就是一个 JSON 文件。点开一张卡片，可以在示例页面上看这个主题的浅色和深色效果，并安装它。鼠标悬停或键盘聚焦在卡片上，可以先看一眼深色。装好之后，每个新页面的主题选择器里都会出现它。',
   th_submit_k: '参与',
   th_submit_t: '提交你自己的主题',
-  th_submit_d: '也可以在<a href="new/" id="submit-theme">主题编辑器</a>里手动制作，或者提交 PR，新增 <code>marketplace/themes/&lt;name&gt;.json</code>，规则见 <a href="https://github.com/QingYunA/answer-me-with-html/blob/main/CONTRIBUTING.md#theme-catalog">CONTRIBUTING.md</a>。每个主题上墙前都由维护者审核。主题库里的名字永久保留。',
+  th_submit_d: '也可以在<a href="new/" id="submit-theme">主题编辑器</a>里手动制作，或者提交 PR，新增 <code>marketplace/themes/&lt;name&gt;.json</code>，规则见 <a href="https://github.com/kunkun9527/reply-as-artifact/blob/main/CONTRIBUTING.md#theme-catalog">CONTRIBUTING.md</a>。每个主题上墙前都由维护者审核。主题库里的名字永久保留。',
   th_make_lead: '交给你的 agent。说出你想要的样子，agent 会从这里最接近的主题改起，检查之后给你看浅色和深色效果，再帮你提交。',
-  th_make_prompt: '帮我给 Answer me with HTML 做一个主题，风格是：&lt;描述你想要的样子&gt;。按 https://answer-me-with-html.com/themes/make.md 的步骤做。',
+  th_make_prompt: '帮我给 Reply as Artifact 做一个主题，风格是：&lt;描述你想要的样子&gt;。按 https://github.com/kunkun9527/reply-as-artifact/blob/main/site/make.md 的步骤做。',
   th_back: '全部主题',
-  th_page_title: '{label}主题 — Answer me with HTML',
-  th_page_desc: '{desc}Answer me with HTML 的页面主题：可看浅色和深色效果，一条命令安装，或让 agent 代装。',
+  th_page_title: '{label}主题 — Reply as Artifact',
+  th_page_desc: '{desc}Reply as Artifact 的页面主题：可看浅色和深色效果，一条命令安装，或让 agent 代装。',
   th_version: '版本',
   th_author: '作者',
   th_license: '许可证',
@@ -449,16 +449,16 @@ export default {
   th_older_d: '0.5.3 之前没有 <code>am theme add</code>。把主题文件存进 <code>~/.answer-me-with-html/themes/</code>，再写上 <code>theme: {name}</code> 就能用。',
   th_unix: 'macOS 和 Linux',
   th_windows: 'Windows PowerShell',
-  th_agent_prompt: '为 Answer me with HTML 安装 "{name}" 主题：运行 am theme add {name} --use。如果版本低于 0.5.3，改为把 {url} 保存为 ~/.answer-me-with-html/themes/{name}.json。',
-  th_note: 'am theme add 需要 Answer me with HTML 0.5.3 或更新版本。手动安装在 0.4.10 及以上都能用。',
-  th_note_font: 'am theme add 需要 Answer me with HTML 0.5.3 或更新版本。手动安装在 0.4.10 及以上都能用，但 0.5.3 之前的版本显示系统字体，不显示 {font}。',
+  th_agent_prompt: '为 Reply as Artifact 安装 "{name}" 主题：运行 am theme add {name} --use。如果版本低于 0.5.3，改为把 {url} 保存为 ~/.answer-me-with-html/themes/{name}.json。',
+  th_note: 'am theme add 需要 Reply as Artifact 0.5.3 或更新版本。手动安装在 0.4.10 及以上都能用。',
+  th_note_font: 'am theme add 需要 Reply as Artifact 0.5.3 或更新版本。手动安装在 0.4.10 及以上都能用，但 0.5.3 之前的版本显示系统字体，不显示 {font}。',
   th_copy_aria: '复制：{what}（{name}）',
 
   th_submit_cta: '做一个自己的主题',
   th_start: '以此主题为起点',
 
-  ed_meta_title: '制作主题 — Answer me with HTML',
-  ed_meta_desc: '在浏览器里为 Answer me with HTML 制作页面主题：选一个主题作起点，改颜色，实时看亮色和暗色效果，再提交审核。',
+  ed_meta_title: '制作主题 — Reply as Artifact',
+  ed_meta_desc: '在浏览器里为 Reply as Artifact 制作页面主题：选一个主题作起点，改颜色，实时看亮色和暗色效果，再提交审核。',
   ed_title: '制作主题',
   ed_lede: '从一个主题出发，修改它，示例页面会实时跟着变。编辑器用主题库同一套规则检查主题；通过后就可以提交审核。',
   ed_nojs: '编辑器需要 JavaScript。',

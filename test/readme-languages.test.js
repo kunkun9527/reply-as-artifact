@@ -161,3 +161,16 @@ test('README screenshots retain readable source sizes and stay within their PNG 
     assert.doesNotMatch(contents, /<img[^>]+readme-(?:page|video)-[^>]+width="49%"/);
   }
 });
+
+test('README opens with the product and reserves the upstream credit for its license', () => {
+  for (const file of READMES) {
+    const { prose } = splitFences(read(file));
+    const firstImage = prose.match(/!\[[^\n]+\]\(([^)]+)\)/)?.[1];
+    assert.equal(firstImage, 'docs/images/readme-hero.svg', file);
+    assert.ok(prose.indexOf('docs/images/readme-token-comparison.svg') < prose.indexOf('docs/demo/'), file);
+    const license = prose.lastIndexOf('\n## ');
+    const credit = 'https://github.com/QingYunA/answer-me-with-html';
+    assert.equal(prose.split(credit).length - 1, 1, file);
+    assert.ok(prose.indexOf(credit) > license, file);
+  }
+});

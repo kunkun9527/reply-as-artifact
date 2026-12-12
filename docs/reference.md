@@ -516,7 +516,7 @@ Put one JSON file per theme in `~/.answer-me-with-html/themes/`. The file name i
 - In `css`, start every selector with `&`. It stands for the theme's root, so the rules apply only under this theme.
 - Page font sizes follow the reader's `scale` setting. Use `var(--am-fs-*)` (the page text sizes) or `calc(Npx * var(--am-scale, 1))`; the toolbar keeps its size.
 - `font` (optional) names a font this tool ships. Every page that carries the theme embeds it, so a reader can switch to the theme and sees its font with no network; a page that carries no theme naming a font does not grow. The only value for now is `bangers` ([Bangers](https://github.com/googlefonts/bangers), SIL OFL 1.1); use the family in `css`, for example `& .am-head h1 { font-family: "Bangers", Impact, sans-serif; }`. A version that does not know the field ignores it and shows the fallback font. Video pages do not embed the font.
-- `requires` (optional) is the oldest version of this tool the theme supports, as `x.y.z`. On an older version the theme is skipped with `needs Answer me with HTML x.y.z or newer`; a version that does not know the field ignores it.
+- `requires` (optional) is the oldest version of this tool the theme supports, as `x.y.z`. On an older version the theme is skipped with `needs Reply as Artifact x.y.z or newer`; a version that does not know the field ignores it.
 - Keep the file self-contained: no `url()` or `image-set()` to `http:`, `https:` or `//`, no `@import`, no `@font-face` and no backslash escapes (they can hide a link from the check). A link would send a request every time someone opens a page, and pages work offline. `am theme check` warns about them; your existing theme keeps working. The theme catalog and `am theme add` reject them.
 - Each page carries the built-in themes plus every installed user theme in its toolbar picker, so it still opens on any machine and the reader can switch to any theme you installed.
 - `am theme check notes` reports missing variables, invalid colors and low contrast in light and dark, warns about external resources, and renders two specimen pages with every component.
@@ -556,7 +556,7 @@ A theme restyles what is inside a diagram (flow, state, sequence, er, the boxes 
 
 ### Theme catalog
 
-[answer-me-with-html.com/themes/](https://answer-me-with-html.com/themes/) shows ready-made themes, each drawn live in light and dark, with the commands that install it: `comic`, `manga` and `pop`, which use the Bangers font. A catalog theme is one file in your themes folder; once installed, every new page carries it in its toolbar theme picker. The catalog list is at [/themes/index.json](https://answer-me-with-html.com/themes/index.json) (name, version, size and sha256 of every file), and the files are in [`marketplace/themes/`](../marketplace/themes). To make a theme and submit it to the catalog, ask your agent to follow [/themes/make.md](https://answer-me-with-html.com/themes/make.md); for the other ways (the website editor, an issue form or a PR), see [CONTRIBUTING.md](../CONTRIBUTING.md#theme-catalog).
+The [bundled catalog](../marketplace/themes) contains ready-made themes. Run `am theme list --remote` to list them; the flag also works with a configured mirror. Once installed, a theme appears in the page toolbar's theme picker. To make or submit a theme, read the [theme guide](../site/make.md) and [contribution rules](../CONTRIBUTING.md#theme-catalog).
 
 #### Install a theme: `am theme add`
 
@@ -567,7 +567,7 @@ am theme update [name]         # update themes that came from the catalog
 am theme remove <name>         # delete a theme file
 ```
 
-- `am theme add <name>` reads the catalog index (`https://answer-me-with-html.com/themes/index.json`, or the URL in the `AM_CATALOG_URL` environment variable: https only, or http for `localhost`, `127.0.0.1` and `[::1]`, because over plain http the index and the file could both be swapped and the sha256 would prove nothing; a redirect to an address that breaks this rule is refused), downloads `themes/<name>.json` from the same address, and checks its size and sha256 against the index. It then runs the checks of the catalog CI: a valid theme file, no contrast error, no external resource. It saves the file to `~/.answer-me-with-html/themes/<name>.json` through a temporary file, so an interrupted run leaves no half file. Only catalog names work, not URLs or paths. A theme that `requires` a newer version is refused with the version it needs. Network calls time out after 8 seconds.
+- `am theme add <name>` checks and installs the selected bundled theme without network access. To use a mirror, set `AM_CATALOG_URL` to its HTTPS index (HTTP is allowed only on localhost, and redirects must follow the same rule). The CLI fetches the selected file from that index's directory, checks its size and SHA-256, and runs the same theme, contrast and external-resource checks. It saves the file atomically in `~/.answer-me-with-html/themes/`. Pass a name, not a URL or path. A theme requiring a newer CLI version is refused; remote requests time out after 8 seconds.
 - `--use` also sets the default theme, the same as `am config set theme <name>`. It asks nothing else. Without it, the installed theme is still in every new page's picker; use `am config set theme <name>` to make it the default later.
 - A file with that name that is not the catalog's is never overwritten, because it may be your own theme: the command stops and suggests `--force`. The identical file is reported as already installed. A file that is still exactly what the catalog gave you is replaced by a newer version without `--force`.
 - Where each theme came from is recorded in `state.json` in the data folder (`catalogThemes`: name, version and sha256 of the installed file). The themes folder holds theme files only. Without a record, a file counts as your own (`local`).
@@ -642,7 +642,7 @@ am serve --tailscale  # listen on your Tailscale address only; open the links fr
 | `update_check` | `on` | Check GitHub for a new version once a day and mention it. Never updates by itself |
 | `close_after_reply` | `off` | Close the page tab 3 seconds after you copy the reply, with a countdown and a Keep open button. See the note below |
 | `comments_open` | `off` | Open the comment box of every panel on a new page, even when it is empty. The reader can still close a box; an empty box is not counted as a comment. `am render` and `am patch` follow the setting at the time they run |
-| `colophon` | `on` | Show the "Generated by Answer me with HTML · time · ★ Star on GitHub" line above the title. `off` leaves it out of pages made or patched afterwards; the `generator` meta tag stays |
+| `colophon` | `on` | Show the "Generated by Reply as Artifact · time · ★ Star on GitHub" line above the title. `off` leaves it out of pages made or patched afterwards; the `generator` meta tag stays |
 | `voice` | `auto` | Video narration: `auto` (ElevenLabs if `ELEVENLABS_API_KEY` is set, else system voice), `elevenlabs`, `local`, `cmd` (the command-line TTS in `AM_TTS_CMD`, see [Command voice](video.md)), `system` or `off` |
 
 Settings live in `~/.answer-me-with-html/config.json`. A theme written in a draft beats the default. `--open` and `--no-open` affect one run only.
@@ -663,7 +663,7 @@ The rule survives updates. The agent still sees the skill, so it follows the rul
 
 ## Writing check
 
-Answer me with HTML turns the parts a machine can check into an English and Chinese rule set, and runs it on every render:
+Reply as Artifact turns the parts a machine can check into an English and Chinese rule set, and runs it on every render:
 
 - **Length:** Steps stay under 20 English words or 35 Chinese characters. Descriptions stay under 25 words or 45 characters. Paragraphs have at most 6 sentences.
 - **Words:** Prefer common words: "use", not "utilize"; "before", not "prior to". In Chinese, drop empty verbs: write 优化, not 进行优化.

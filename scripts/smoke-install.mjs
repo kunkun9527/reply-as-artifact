@@ -30,7 +30,7 @@ function find(dir, name) {
 
 // The commands in INSTALL.md are run as written, so the guide cannot drift from what works.
 // Only the repository source and the agent name are substituted.
-const GUIDE_SOURCE = 'kunkun9527/answer-me-with-html';
+const GUIDE_SOURCE = 'kunkun9527/reply-as-artifact';
 
 function guideBlocks() {
   const blocks = [];

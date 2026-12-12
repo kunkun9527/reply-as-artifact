@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { main } from '../src/cli.js';
 import { externalResourceWarnings } from '../src/themes/check.js';
 import { renderDoc } from '../src/render.js';
-import { catalogUrl } from '../src/themes/catalog.js';
+import { catalogUrl, fetchIndex, fetchTheme } from '../src/themes/catalog.js';
 import { withThemes } from '../src/themes/registry.js';
 import { normalizeTheme } from '../src/themes/check.js';
 
@@ -103,6 +103,36 @@ const state = (h) => JSON.parse(readFileSync(join(h, 'state.json'), 'utf8'));
 
 before(reset);
 
+test('the default catalog lists and verifies the bundled file without fetching anything', async () => {
+  const fetchImpl = () => { throw new Error('unexpected network request'); };
+  const index = await fetchIndex({}, { fetchImpl });
+  assert.equal(index.url, null);
+  const entry = index.themes.find(({ name }) => name === 'comic');
+  assert.deepEqual(await fetchTheme(index, entry, { fetchImpl }), readFileSync(new URL('../marketplace/themes/comic.json', import.meta.url)));
+  await assert.rejects(fetchTheme(index, { ...entry, sha256: '0'.repeat(64) }, { fetchImpl }), /sha256/);
+});
+
+test('default catalog commands install without fetching and keep a newer mirror install', async () => {
+  reset();
+  const home = newHome();
+  const offline = { env: { AM_CATALOG_URL: '' } };
+  const list = await run(home, ['theme', 'list', '--remote'], offline);
+  assert.equal(list.code, 0, list.all);
+  assert.match(list.out, /Catalog \(bundled\):/);
+  assert.equal((await run(home, ['theme', 'add', 'comic'], offline)).code, 0);
+  assert.deepEqual(served, []);
+  files.comic = bytesOf({ ...COMIC, version: '9.9.9' });
+  assert.equal((await run(home, ['theme', 'update', 'comic'])).code, 0);
+  assert.deepEqual(readFileSync(join(themeDir(home), 'comic.json')), files.comic);
+  const priorRequests = [...served];
+  const add = await run(home, ['theme', 'add', 'comic'], offline);
+  assert.equal(add.code, 1, add.all);
+  assert.match(add.err, /newer than the bundled/);
+  assert.equal((await run(home, ['theme', 'update', 'comic'], offline)).code, 0);
+  assert.deepEqual(readFileSync(join(themeDir(home), 'comic.json')), files.comic);
+  assert.deepEqual(served, priorRequests);
+});
+
 test('theme add: downloads, verifies and writes the file, and records the install', async () => {
   reset();
   const home = newHome();
@@ -165,7 +195,7 @@ test('theme add: rejects a wrong sha256, a wrong size, an external resource and 
     ['badsize', /bytes but the catalog says/],
     ['linked', /loads external resources/],
     ['tokenlinked', /loads external resources/],
-    ['future', /needs Answer me with HTML 99\.0\.0 or newer \(this is \d+\.\d+\.\d+\)/],
+    ['future', /needs Reply as Artifact 99\.0\.0 or newer \(this is \d+\.\d+\.\d+\)/],
   ];
   for (const [name, re] of cases) {
     const r = await run(home, ['theme', 'add', name]);
@@ -225,7 +255,7 @@ test('AM_CATALOG_URL: https is accepted, http only for loopback hosts, everythin
   bad('ftp://localhost/themes/index.json');
   bad('file:///tmp/index.json');
   assert.throws(() => catalogUrl({ AM_CATALOG_URL: 'not a url' }), /is not a URL/);
-  assert.equal(catalogUrl({}), 'https://answer-me-with-html.com/themes/index.json');
+  assert.equal(catalogUrl({}), null);
 });
 
 test('theme add: a redirect to an address that is not https is refused before any request goes there; one on this machine is followed', async () => {
@@ -338,7 +368,7 @@ test('theme list --remote: marks updates and themes that are not installed; the 
   assert.match(r.out, /^  comic\s+1\.1\.0\s+update available \(installed 1\.0\.0\): am theme update comic$/m);
   assert.match(r.out, /^  manga\s+1\.0\.1\s+installed$/m);
   assert.match(r.out, /^  linked\s+1\.0\.0\s+not installed: am theme add linked$/m);
-  assert.match(r.out, /^  future\s+1\.0\.0\s+needs Answer me with HTML 99\.0\.0 or newer$/m);
+  assert.match(r.out, /^  future\s+1\.0\.0\s+needs Reply as Artifact 99\.0\.0 or newer$/m);
   assert.doesNotMatch(r.all, /EVIL/);
   const down = await run(home, ['theme', 'list', '--remote'], { env: { AM_CATALOG_URL: 'http://127.0.0.1:1/themes/index.json' } });
   assert.equal(down.code, 1);

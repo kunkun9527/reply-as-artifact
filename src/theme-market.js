@@ -45,7 +45,12 @@ async function add(name, opts, { print, fail, env }, net) {
     return 2;
   }
   if (needsNewer(entry)) {
-    fail(`✗ ${name} ${entry.version} needs Answer me with HTML ${entry.requires} or newer (this is ${VERSION})`);
+    fail(`✗ ${name} ${entry.version} needs Reply as Artifact ${entry.requires} or newer (this is ${VERSION})`);
+    return 1;
+  }
+  const previousEntry = index.url === null && !opts.force ? readInstalled(home)[name] : null;
+  if (previousEntry && newer(previousEntry.version, entry.version) && readInstalledFile(home, name)) {
+    fail(`✗ ${name} ${previousEntry.version} is newer than the bundled ${entry.version}. Nothing was changed. Use --force to replace it.`);
     return 1;
   }
   let bytes;
@@ -118,12 +123,12 @@ async function list(opts, { print, fail, env }, net) {
   } catch (e) {
     return netFail(e, fail);
   }
-  print(`\nCatalog (${index.url}):`);
+  print(`\nCatalog (${index.url ?? 'bundled'}):`);
   for (const t of index.themes) {
     const mine = installed[t.name];
     const here = readInstalledFile(home, t.name) !== null;
     let state;
-    if (needsNewer(t)) state = `needs Answer me with HTML ${t.requires} or newer`;
+    if (needsNewer(t)) state = `needs Reply as Artifact ${t.requires} or newer`;
     else if (!here) state = `not installed: am theme add ${t.name}`;
     else if (!mine) state = `a file of this name is installed that is not from the catalog; to replace it: am theme add ${t.name} --force`;
     else if (mine.sha256 !== t.sha256 && !newer(mine.version, t.version)) state = `update available (installed ${mine.version}): am theme update ${t.name}`;
@@ -164,7 +169,7 @@ async function update(target, { print, fail, env }, net) {
       const entry = index.themes.find((t) => t.name === name);
       if (!entry) print(`! ${name}: no longer in the catalog; kept ${mine.version}`);
       else if (entry.sha256 === mine.sha256 || newer(mine.version, entry.version)) print(`✓ ${name} is up to date (${mine.version})`);
-      else if (needsNewer(entry)) print(`! ${name} ${entry.version} needs Answer me with HTML ${entry.requires} or newer (this is ${VERSION}); kept ${mine.version}`);
+      else if (needsNewer(entry)) print(`! ${name} ${entry.version} needs Reply as Artifact ${entry.requires} or newer (this is ${VERSION}); kept ${mine.version}`);
       else {
         try {
           const bytes = await fetchTheme(index, entry, net);

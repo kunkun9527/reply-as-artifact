@@ -143,7 +143,7 @@ function fontField(font, errors) {
 function requiresField(requires, errors) {
   if (requires === undefined) return;
   if (typeof requires !== 'string' || !/^\d+\.\d+\.\d+$/.test(requires)) errors.push('requires must be a version in x.y.z format');
-  else if (newer(requires, VERSION)) errors.push(`needs Answer me with HTML ${requires} or newer`);
+  else if (newer(requires, VERSION)) errors.push(`needs Reply as Artifact ${requires} or newer`);
 }
 
 function labelField(label, name, errors) {

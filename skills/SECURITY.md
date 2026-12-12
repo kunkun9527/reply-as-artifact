@@ -1,5 +1,5 @@
 # Security Policy
 
-This folder is the plugin bundle of answer-me-with-html. Its security policy is the repository's: <https://github.com/QingYunA/answer-me-with-html/blob/main/SECURITY.md>.
+This folder is the skill bundle of Reply as Artifact. Its security policy is the repository's: <https://github.com/kunkun9527/reply-as-artifact/blob/main/SECURITY.md>.
 
-Only the latest release gets security fixes. Report a vulnerability privately through GitHub, not in a public issue: <https://github.com/QingYunA/answer-me-with-html/security/advisories/new>.
+Security fixes go to the current version. Report a vulnerability privately through GitHub, not in a public issue: <https://github.com/kunkun9527/reply-as-artifact/security/advisories/new>.

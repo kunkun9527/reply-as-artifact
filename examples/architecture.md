@@ -1,7 +1,7 @@
 ---
 template: doc
 theme: shadcn
-title: Answer me with HTML 是怎么工作的
+title: Reply as Artifact 是怎么工作的
 subtitle: 模型只写内容稿，CLI 负责排版、画图和检查
 ---
 

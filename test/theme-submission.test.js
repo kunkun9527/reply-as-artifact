@@ -110,19 +110,21 @@ test('commentBody: a failing theme lists the problems inside a code fence', () =
 });
 
 test('commentBody: both comments end with a link that shows the theme rendered', () => {
-  const link = '[See it rendered](https://answer-me-with-html.com/themes/new/?issue=249)\n';
-  const pass = commentBody({ ...checkSubmission(issue(), []), number: 249 });
+  const base = 'https://preview.example.test/project/';
+  const link = `[See it rendered](${base}themes/new/?issue=249)\n`;
+  assert.doesNotMatch(commentBody({ ...checkSubmission(issue(), []), number: 249 }), /See it rendered/);
+  const pass = commentBody({ ...checkSubmission(issue(), []), number: 249, base });
   assert.ok(pass.endsWith(`catalog.\n\n${link}`), pass);
-  const fail = commentBody({ ...checkSubmission(issue({ name: 'Blueprint' }), []), number: 249 });
+  const fail = commentBody({ ...checkSubmission(issue({ name: 'Blueprint' }), []), number: 249, base });
   assert.ok(fail.endsWith(`\n\n${link}`), fail);
   assert.ok(fail.indexOf('```text') < fail.indexOf('See it rendered'), 'the link is outside the code fence');
 });
 
 test('commentBody: only a plain issue number goes into the link', () => {
   for (const number of ['1) [x](https://evil.example', '0', -3, 1.5, null, undefined, '', '12 34']) {
-    assert.doesNotMatch(commentBody({ name: 'x', problems: [], number }), /See it rendered/, String(number));
+    assert.doesNotMatch(commentBody({ name: 'x', problems: [], number, base: 'https://preview.example.test/' }), /See it rendered/, String(number));
   }
-  assert.match(commentBody({ name: 'x', problems: [], number: '77' }), /themes\/new\/\?issue=77\)/);
+  assert.match(commentBody({ name: 'x', problems: [], number: '77', base: 'https://preview.example.test/' }), /themes\/new\/\?issue=77\)/);
 });
 
 test('commentBody: user text cannot close the fence or mention anyone', () => {
@@ -176,12 +178,12 @@ test('writeSubmission: refuses a bad name before it builds a path', () => {
 });
 
 // The command line, with an event file like the one GitHub sets in $GITHUB_EVENT_PATH.
-function run(command, body, cwd) {
+function run(command, body, cwd, site = '') {
   const event = join(cwd, 'event.json');
   const output = join(cwd, 'output.txt');
   writeFileSync(event, JSON.stringify({ action: 'opened', issue: { number: 7, body, user: { login: 'someone' } } }));
   writeFileSync(output, '');
-  const result = spawnSync(process.execPath, [SCRIPT, command], { cwd, encoding: 'utf8', env: { ...process.env, GITHUB_EVENT_PATH: event, GITHUB_OUTPUT: output } });
+  const result = spawnSync(process.execPath, [SCRIPT, command], { cwd, encoding: 'utf8', env: { ...process.env, AM_SITE_URL: site, GITHUB_EVENT_PATH: event, GITHUB_OUTPUT: output } });
   return { ...result, output: readFileSync(output, 'utf8') };
 }
 
@@ -193,7 +195,10 @@ test('check: writes comment.md and the step outputs for a passing submission', (
     assert.equal(r.output, 'name=comic-two\nok=true\n');
     const comment = readFileSync(join(cwd, 'comment.md'), 'utf8');
     assert.match(comment, /^<!-- theme-submission -->\nThe theme `comic-two` passes/);
-    assert.ok(comment.endsWith('[See it rendered](https://answer-me-with-html.com/themes/new/?issue=7)\n'), 'the issue number of the event is in the link');
+    assert.doesNotMatch(comment, /See it rendered/, 'no link unless the public base was set');
+    const configured = run('check', issue(), cwd, 'https://preview.example.test/project');
+    assert.equal(configured.status, 0, configured.stderr);
+    assert.ok(readFileSync(join(cwd, 'comment.md'), 'utf8').endsWith('[See it rendered](https://preview.example.test/project/themes/new/?issue=7)\n'));
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

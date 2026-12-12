@@ -89,7 +89,7 @@ test('requires: a version newer than the running one is an error, older or equal
   const [major, minor, patch] = VERSION.split('.').map(Number);
   const newer = `${major}.${minor}.${patch + 1}`;
   const { errors } = normalizeTheme('x', themeFile({ requires: newer }));
-  assert.deepEqual(errors, [`needs Answer me with HTML ${newer} or newer`]);
+  assert.deepEqual(errors, [`needs Reply as Artifact ${newer} or newer`]);
   assert.deepEqual(normalizeTheme('x', themeFile({ requires: VERSION })).errors, []);
   assert.deepEqual(normalizeTheme('x', themeFile({ requires: '0.0.1' })).errors, []);
 });
@@ -98,7 +98,7 @@ test('requires: a theme that needs a newer version is skipped with the reason', 
   install('future', themeFile({ requires: '99.0.0' }));
   const themes = loadThemes(home);
   assert.equal(themes.get('future'), undefined);
-  assert.ok(themes.warnings.some((w) => w.includes('themes/future.json skipped: needs Answer me with HTML 99.0.0 or newer')));
+  assert.ok(themes.warnings.some((w) => w.includes('themes/future.json skipped: needs Reply as Artifact 99.0.0 or newer')));
 });
 
 test('theme files: fields this version does not know are ignored', () => {

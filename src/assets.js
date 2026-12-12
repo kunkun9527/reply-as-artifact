@@ -1,6 +1,6 @@
 // Static assets needed at run time, in one place. In development they are read from disk; when bundling (scripts/build.mjs) the whole module is replaced by inline strings,
 // so the bundle skills/answer-me-with-html/scripts/am.mjs depends on no external files.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { composeRuntime, composeExplorer, unexport } from './runtime/compose.js';
 import { composeMathCss } from './themes/math-css.js';
 import { composeFontCss, FONT_NAMES } from './themes/font-css.js';
@@ -8,6 +8,8 @@ import { composeFontCss, FONT_NAMES } from './themes/font-css.js';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 export const VERSION = JSON.parse(read('../package.json')).version;
+export const CATALOG_THEME_FILES = Object.fromEntries(readdirSync(new URL('../marketplace/themes/', import.meta.url))
+  .filter((file) => file.endsWith('.json')).sort().map((file) => [file.slice(0, -5), read(`../marketplace/themes/${file}`)]));
 export const COMPONENT_SYNTAX = JSON.parse(read('../scripts/component-syntax.json'));
 export const BASE_CSS = read('./themes/base.css');
 export const RUNTIME_JS = composeRuntime((file) => read(`./runtime/${file}`));

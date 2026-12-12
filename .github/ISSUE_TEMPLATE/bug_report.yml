@@ -14,7 +14,7 @@ body:
     attributes:
       label: Before you report
       options:
-        - label: I searched [existing issues](https://github.com/QingYunA/answer-me-with-html/issues?q=is%3Aissue) and this one is new.
+        - label: I searched [existing issues](https://github.com/kunkun9527/reply-as-artifact/issues?q=is%3Aissue) and this one is new.
           required: true
         - label: I can reproduce it on the latest version (`npx skills update answer-me-with-html`).
           required: true

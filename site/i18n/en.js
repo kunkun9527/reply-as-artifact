@@ -27,7 +27,7 @@ Server -> Client: SYN-ACK
 > The client sends a SYN to ask for a connection.
 > The [Server] answers with a SYN-ACK.`;
 
-const ALWAYS_RULE = 'Turn on always-on mode for Answer me with HTML: add a global rule — "[answer-me-with-html always-on] Whenever a reply gives a conclusion, summary, plan, comparison, review or explanation, even a short one, also make a page with the answer-me-with-html skill (2 to 4 panels for routine answers), render it with --no-open before you write the reply, and end the reply with the page link in the format SKILL.md specifies for your host. Skip casual chat, one- or two-sentence replies with no conclusion, pure command output, and requests for plain text. An internal report to another agent is not a user reply: return the findings and evidence the parent asked for, and make no page unless the task explicitly asks for one."';
+const ALWAYS_RULE = 'Turn on always-on mode for Reply as Artifact: add a global rule — "[answer-me-with-html always-on] Whenever a reply gives a conclusion, summary, plan, comparison, review or explanation, even a short one, also make a page with the answer-me-with-html skill (2 to 4 panels for routine answers), render it with --no-open before you write the reply, and end the reply with the page link in the format SKILL.md specifies for your host. Skip casual chat, one- or two-sentence replies with no conclusion, pure command output, and requests for plain text. An internal report to another agent is not a user reply: return the findings and evidence the parent asked for, and make no page unless the task explicitly asks for one."';
 
 // Strings the scripts read at run time ({n}, {ms} … are filled in by the script).
 const ui = {
@@ -81,7 +81,7 @@ const ui = {
   catFailed: 'The preview could not load.',
   themePre: 'Pre-rendered when the site was built',
   breakHint: 'Break it',
-  fallbackNote: 'The draft is <a href="https://github.com/QingYunA/answer-me-with-html/blob/main/examples/tcp.en.md">examples/tcp.en.md</a>. The live renderer did not load, so this is the page the same CLI rendered when the site was built.',
+  fallbackNote: 'The draft is <a href="https://github.com/kunkun9527/reply-as-artifact/blob/main/examples/tcp.en.md">examples/tcp.en.md</a>. The live renderer did not load, so this is the page the same CLI rendered when the site was built.',
   ed: {
     light: 'light',
     dark: 'dark',
@@ -139,7 +139,7 @@ const ui = {
 };
 
 export default {
-  meta_title: 'Answer me with HTML — ask a hard question, get a page',
+  meta_title: 'Reply as Artifact — ask a hard question, get a page',
   meta_desc: 'An agent skill for Claude Code, Codex, Cursor and more. The model writes a short Markdown draft; a bundled CLI turns it into one offline HTML page with diagrams. About 1/8 of the tokens.',
   og_locale: 'en_US',
   og_image: 'text-vs-page.png',
@@ -154,12 +154,12 @@ export default {
   nav_install: 'Install',
   nav_catalog: 'Themes',
   nav_changelog: 'Changelog',
-  cl_meta_title: 'Changelog — Answer me with HTML',
-  cl_meta_desc: 'What changed in each version of Answer me with HTML, newest first. The same notes as the GitHub Releases, in English and Chinese.',
+  cl_meta_title: 'Changelog — Reply as Artifact',
+  cl_meta_desc: 'What changed in each version of Reply as Artifact, newest first. The same notes as the GitHub Releases, in English and Chinese.',
   cl_title: 'Changelog',
-  cl_lede: 'What changed in each version, newest first. These are the notes of the <a href="https://github.com/QingYunA/answer-me-with-html/releases">GitHub Releases</a>.',
+  cl_lede: 'What changed in each version, newest first. Browse the <a href="https://github.com/kunkun9527/reply-as-artifact/tree/main/changelog">source archive</a>.',
   cl_toc: 'On this page',
-  cl_release: 'GitHub Release',
+  cl_release: 'Source notes',
   cl_anchor: 'Link to version',
   cl_en_only: 'These notes have no Chinese version; the English text is shown.',
   alt_hreflang: 'zh-CN',
@@ -167,7 +167,7 @@ export default {
   alt_label: '中文',
   alt_label_long: '切换到中文版',
   mode_toggle: 'Switch light and dark',
-  gh_label: 'Answer me with HTML on GitHub',
+  gh_label: 'Reply as Artifact on GitHub',
 
   hero_eyebrow: 'An agent skill for Claude Code, Codex, Cursor, OpenCode and Pi',
   hero_title: 'Ask a hard question. Get a page, not a wall&nbsp;of&nbsp;text.',
@@ -188,7 +188,7 @@ export default {
   demo_file: 'draft.md',
   demo_waiting: 'Waiting for the draft',
   demo_frame_title: 'The rendered TCP handshake page',
-  demo_note: 'The draft is <a href="https://github.com/QingYunA/answer-me-with-html/blob/main/examples/tcp.en.md">examples/tcp.en.md</a>. The page is made by the real renderer, running in your browser.',
+  demo_note: 'The draft is <a href="https://github.com/kunkun9527/reply-as-artifact/blob/main/examples/tcp.en.md">examples/tcp.en.md</a>. The page is made by the real renderer, running in your browser.',
   demo_replay: 'Replay',
   demo_edit: 'Edit this draft',
   hero_prerender: 'tcp-en.html',
@@ -246,7 +246,7 @@ export default {
   s3_fact_coords: 'SVG coordinates, computed by layout code instead of guessed',
   s3_fact_rules: 'CSS rules for the theme, in light and dark',
   s3_fact_requests: 'network requests when you open the page. No CDN, no web fonts',
-  s3_measure_note: 'Measured on the full <a href="https://github.com/QingYunA/answer-me-with-html/blob/main/examples/tcp.en.md">examples/tcp.en.md</a> (44 lines).',
+  s3_measure_note: 'Measured on the full <a href="https://github.com/kunkun9527/reply-as-artifact/blob/main/examples/tcp.en.md">examples/tcp.en.md</a> (44 lines).',
   m_draft: '1.3', m_page: '80.6', m_css: '33.3', m_js: '34.4', m_svg: '6.2', m_html: '6.7',
   m_ratio: '63×', m_coords: '278', m_rules: '282',
   w_draft: '1.6%', w_css: '41.4%', w_js: '42.7%', w_svg: '7.6%', w_html: '8.3%',
@@ -398,18 +398,18 @@ export default {
   i_req_cfg: 'Setup',
   i_req_cfg_v: 'none',
 
-  th_meta_title: 'Theme catalog — Answer me with HTML',
-  th_meta_desc: 'Page themes for Answer me with HTML. Open a theme to see it in light and dark, then copy one command or ask your agent to install it.',
+  th_meta_title: 'Theme catalog — Reply as Artifact',
+  th_meta_desc: 'Page themes for Reply as Artifact. Open a theme to see it in light and dark, then copy one command or ask your agent to install it.',
   th_title: 'Theme catalog',
   th_lede: 'Each theme is one JSON file. Pick a card to see the theme on a sample page, in light and dark, and to install it. Hover or focus a card to peek at its dark mode. Once installed, every new page carries it in its theme picker.',
   th_submit_k: 'Contribute',
   th_submit_t: 'Add your own theme',
-  th_submit_d: 'You can also make one by hand in the <a href="new/" id="submit-theme">theme editor</a>, or open a pull request that adds <code>marketplace/themes/&lt;name&gt;.json</code>; the rules are in <a href="https://github.com/QingYunA/answer-me-with-html/blob/main/CONTRIBUTING.md#theme-catalog">CONTRIBUTING.md</a>. A maintainer reads every theme before it goes on the wall. A catalog name is reserved forever.',
+  th_submit_d: 'You can also make one by hand in the <a href="new/" id="submit-theme">theme editor</a>, or open a pull request that adds <code>marketplace/themes/&lt;name&gt;.json</code>; the rules are in <a href="https://github.com/kunkun9527/reply-as-artifact/blob/main/CONTRIBUTING.md#theme-catalog">CONTRIBUTING.md</a>. A maintainer reads every theme before it goes on the wall. A catalog name is reserved forever.',
   th_make_lead: 'Ask your agent. Describe the look you want: the agent starts from the closest theme here, checks it, shows you the result in light and dark, and helps you submit it.',
-  th_make_prompt: 'Make me a theme for Answer me with HTML that looks like: &lt;describe the look&gt;. Follow https://answer-me-with-html.com/themes/make.md',
+  th_make_prompt: 'Make me a theme for Reply as Artifact that looks like: &lt;describe the look&gt;. Follow https://github.com/kunkun9527/reply-as-artifact/blob/main/site/make.md',
   th_back: 'All themes',
-  th_page_title: '{label} theme — Answer me with HTML',
-  th_page_desc: '{desc} A page theme for Answer me with HTML: see it in light and dark, then install it with one command or ask your agent to do it.',
+  th_page_title: '{label} theme — Reply as Artifact',
+  th_page_desc: '{desc} A page theme for Reply as Artifact: see it in light and dark, then install it with one command or ask your agent to do it.',
   th_version: 'Version',
   th_author: 'Author',
   th_license: 'License',
@@ -427,16 +427,16 @@ export default {
   th_older_d: 'Before 0.5.3 there is no <code>am theme add</code>. Save the theme file into <code>~/.answer-me-with-html/themes/</code>, then use it with <code>theme: {name}</code>.',
   th_unix: 'macOS and Linux',
   th_windows: 'Windows PowerShell',
-  th_agent_prompt: 'Install the "{name}" theme for Answer me with HTML: run am theme add {name} --use. On a version before 0.5.3, save {url} as ~/.answer-me-with-html/themes/{name}.json instead.',
-  th_note: 'am theme add needs Answer me with HTML 0.5.3 or newer. The manual steps work on 0.4.10 and newer.',
-  th_note_font: 'am theme add needs Answer me with HTML 0.5.3 or newer. The manual steps work on 0.4.10 and newer, but versions before 0.5.3 show system fonts instead of {font}.',
+  th_agent_prompt: 'Install the "{name}" theme for Reply as Artifact: run am theme add {name} --use. On a version before 0.5.3, save {url} as ~/.answer-me-with-html/themes/{name}.json instead.',
+  th_note: 'am theme add needs Reply as Artifact 0.5.3 or newer. The manual steps work on 0.4.10 and newer.',
+  th_note_font: 'am theme add needs Reply as Artifact 0.5.3 or newer. The manual steps work on 0.4.10 and newer, but versions before 0.5.3 show system fonts instead of {font}.',
   th_copy_aria: 'Copy: {what} ({name})',
 
   th_submit_cta: 'Make your own theme',
   th_start: 'Start from this theme',
 
-  ed_meta_title: 'Make a theme — Answer me with HTML',
-  ed_meta_desc: 'Make a page theme for Answer me with HTML in your browser: start from a theme, change the colors, see it live in light and dark, and send it for review.',
+  ed_meta_title: 'Make a theme — Reply as Artifact',
+  ed_meta_desc: 'Make a page theme for Reply as Artifact in your browser: start from a theme, change the colors, see it live in light and dark, and send it for review.',
   ed_title: 'Make a theme',
   ed_lede: 'Start from a theme, change it, and watch the sample page follow. The editor checks the theme with the same rules the catalog uses. When it passes, send it for review.',
   ed_nojs: 'The editor needs JavaScript.',

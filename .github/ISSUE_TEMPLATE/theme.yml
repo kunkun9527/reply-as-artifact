@@ -1,14 +1,14 @@
 name: Submit a theme
-description: Add a theme to the catalog on answer-me-with-html.com/themes/
+description: Add a theme to the Reply as Artifact catalog
 title: "Theme: "
 labels: ["theme-submission"]
 body:
   - type: markdown
     attributes:
       value: |
-        The easy way is the [theme editor](https://answer-me-with-html.com/themes/new/) on the website: it checks the theme as you edit and fills in this form for you.
+        Follow the [theme guide](https://github.com/kunkun9527/reply-as-artifact/blob/main/site/make.md) to make and validate the theme.
 
-        You can also paste a theme file here. A bot checks it and comments with what to fix. A maintainer reviews every theme before it goes into the catalog. The rules are in [CONTRIBUTING.md, Theme catalog](https://github.com/QingYunA/answer-me-with-html/blob/main/CONTRIBUTING.md#theme-catalog).
+        Paste the theme file below. A bot checks it and comments with what to fix. A maintainer reviews every theme before it goes into the catalog. The rules are in [CONTRIBUTING.md, Theme catalog](https://github.com/kunkun9527/reply-as-artifact/blob/main/CONTRIBUTING.md#theme-catalog).
 
   - type: input
     id: name

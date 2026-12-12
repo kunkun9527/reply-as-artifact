@@ -14,6 +14,7 @@
     "bin",
     "src",
     "scripts/component-syntax.json",
+    "marketplace/themes",
     "skills",
     "examples",
     "cordis.patch.yml",

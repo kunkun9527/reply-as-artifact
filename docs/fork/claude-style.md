@@ -1,6 +1,6 @@
 # Fork 设计：Claude artifact 风格 + 省 token
 
-本仓库是 QingYunA/answer-me-with-html 的私有 fork（上游 remote 名 `upstream`）。目标：页面的视觉、排版、动效和组件向 Anthropic 的 HTML artifact 示例看齐，同时保持本工具的核心原则——**模型只写简短的 Markdown 草稿，所有样式、布局、交互由 CLI 生成**。
+目标：页面的视觉、排版、动效和组件向 Anthropic 的 HTML artifact 示例看齐，同时保持本工具的核心原则——**模型只写简短的 Markdown 草稿，所有样式、布局、交互由 CLI 生成**。
 
 视觉参考（公开仓库，开发时请克隆对照）：https://github.com/anthropics/html-effectiveness ，下文用编号指文件，如「#11」= `11-status-report.html`。在线版：https://thariqs.github.io/html-effectiveness/
 

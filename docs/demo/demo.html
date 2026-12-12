@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Answer me with HTML — demo</title>
+<title>Reply as Artifact — demo</title>
 <!--
   演示视频的逐帧动画页，1920×1080。window.render(t) 按时间 t（秒）确定性地摆放所有元素，
   make-demo.mjs 的截图脚本以 30 fps 调用它并截图。需要与渲染好的 tcp.html（examples/tcp.en.md）
@@ -175,12 +175,12 @@
     <div class="metric a" id="c-m1">
       <div class="label"><span class="what">Output tokens</span><span class="ratio" id="c-r1"></span></div>
       <div class="row plain"><span class="name">Ask for HTML directly</span><div class="track"><div class="bar" id="c-b1p"></div></div><span class="val" id="c-v1p"></span></div>
-      <div class="row skill"><span class="name">Answer me with HTML</span><div class="track"><div class="bar" id="c-b1s"></div></div><span class="val" id="c-v1s"></span></div>
+      <div class="row skill"><span class="name">Reply as Artifact</span><div class="track"><div class="bar" id="c-b1s"></div></div><span class="val" id="c-v1s"></span></div>
     </div>
     <div class="metric a" id="c-m2">
       <div class="label"><span class="what">Time</span><span class="ratio" id="c-r2"></span></div>
       <div class="row plain"><span class="name">Ask for HTML directly</span><div class="track"><div class="bar" id="c-b2p"></div></div><span class="val" id="c-v2p"></span></div>
-      <div class="row skill"><span class="name">Answer me with HTML</span><div class="track"><div class="bar" id="c-b2s"></div></div><span class="val" id="c-v2s"></span></div>
+      <div class="row skill"><span class="name">Reply as Artifact</span><div class="track"><div class="bar" id="c-b2s"></div></div><span class="val" id="c-v2s"></span></div>
     </div>
     <div class="foot a" id="c-foot">Measured with claude -p · total cost per answer was about the same · bench/run.mjs</div>
   </div>
@@ -217,7 +217,7 @@
 <section class="scene" id="s-sbs">
   <h2 class="a" id="s-h">Both pages work. One cost <span class="accent ten" id="s-ten">10×</span> the tokens.</h2>
   <div class="col plain a" id="s-l"><div class="who">Ask for HTML directly</div><div class="num" id="s-nl"></div><div class="crop" id="s-cl"></div></div>
-  <div class="col skill a" id="s-r"><div class="who">Answer me with HTML</div><div class="num" id="s-nr"></div><div class="crop" id="s-cr"></div></div>
+  <div class="col skill a" id="s-r"><div class="who">Reply as Artifact</div><div class="num" id="s-nr"></div><div class="crop" id="s-cr"></div></div>
 </section>
 
 <section class="scene" id="s-video">
@@ -272,7 +272,7 @@
     <svg class="logo a" id="e-logo"><use href="#logo"/></svg>
     <h1 class="a" id="e-h">Answer me with <span class="accent">HTML</span></h1>
     <div class="cmd a" id="e-cmd"><span>$</span> <span id="e-typed" style="color:#e8ebf0"></span><span class="cursor" id="e-cursor" style="height:42px"></span></div>
-    <div class="url a" id="e-url">github.com/QingYunA/answer-me-with-html</div>
+    <div class="url a" id="e-url">github.com/kunkun9527/reply-as-artifact</div>
     <div class="langs a" id="e-langs"><span>中文</span><span>English</span><span>日本語</span></div>
   </div>
 </section>
@@ -539,7 +539,7 @@
       rise($('e-logo'), t, 32.05);
       rise($('e-h'), t, 32.2);
       rise($('e-cmd'), t, 32.4);
-      const cmd = 'npx skills add QingYunA/answer-me-with-html';
+      const cmd = 'npx skills add kunkun9527/reply-as-artifact';
       $('e-typed').textContent = cmd.slice(0, Math.round(cmd.length * prog(t, 32.55, 33.2)));
       $('e-cursor').style.opacity = Math.floor(t * 2.5) % 2 ? 0.15 : 1;
       rise($('e-url'), t, 33.25);

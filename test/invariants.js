@@ -48,7 +48,7 @@ async function run(args, home, stdin = '') {
 
 // The render time has minute precision and changes across minutes; before comparing, blank only the footer (the version follows the linked name, so it comes after `</a>`) / player bar time and the video title DATE cell.
 const stable = (html) => html
-  .replace(/((?:Answer me with HTML|<\/a>) [\d.]+ · )\d{4}-\d{2}-\d{2} \d{2}:\d{2}/g, '$1<time>')
+  .replace(/((?:Answer me with HTML|Reply as Artifact|<\/a>) [\d.]+ · )\d{4}-\d{2}-\d{2} \d{2}:\d{2}/g, '$1<time>')
   .replace(/(<b>DATE<\/b><span>)\d{4}-\d{2}-\d{2}/, '$1<time>');
 
 // Title and source of the first ## panel.

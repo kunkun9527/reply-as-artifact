@@ -6,6 +6,7 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { siteUrl } from './site-url.mjs';
 import { catalogProblems } from '../src/themes/catalog-rules.js';
 import { NAME } from '../src/themes/check.js';
 // The website editor reads an issue with the same parser (/themes/new/?issue=<n>), so the two never disagree.
@@ -13,8 +14,7 @@ import { parseIssue } from '../src/themes/submission-issue.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const THEMES_DIR = join(ROOT, 'marketplace/themes');
-const EDITOR_URL = 'https://answer-me-with-html.com/themes/new/';
-const RULES_URL = 'https://github.com/QingYunA/answer-me-with-html/blob/main/CONTRIBUTING.md#theme-catalog';
+const RULES_URL = 'https://github.com/kunkun9527/reply-as-artifact/blob/main/CONTRIBUTING.md#theme-catalog';
 
 // The hidden first line of the bot comment: the workflow finds its own comment by it.
 export const MARKER = '<!-- theme-submission -->';
@@ -43,12 +43,12 @@ const plain = (s) => String(s).replace(/`/g, "'").replace(/@/g, '@\u200b').repla
 
 // The last line of the bot comment: the editor page loads the theme of the issue and draws it. The number comes from the event, so it is
 // checked to be digits before it goes into a link.
-const renderedLink = (number) => (/^[1-9]\d{0,9}$/.test(String(number)) ? `[See it rendered](${EDITOR_URL}?issue=${number})\n` : '');
+const renderedLink = (number, base) => (base && /^[1-9]\d{0,9}$/.test(String(number)) ? `[See it rendered](${base}themes/new/?issue=${number})\n` : '');
 
 // The Markdown of the bot comment. Everything that comes from the issue stays inside the code fence.
-export function commentBody({ name, problems, number }) {
+export function commentBody({ name, problems, number, base = '' }) {
   if (!problems.length) {
-    return `${MARKER}\nThe theme \`${name}\` passes the catalog checks. A maintainer will review it before it goes into the catalog.\n\n${renderedLink(number)}`.trimEnd().concat('\n');
+    return `${MARKER}\nThe theme \`${name}\` passes the catalog checks. A maintainer will review it before it goes into the catalog.\n\n${renderedLink(number, base)}`.trimEnd().concat('\n');
   }
   const shown = problems.slice(0, MAX_SHOWN).map((p) => `${plain(p.field)}: ${plain(p.message)}`);
   if (problems.length > MAX_SHOWN) shown.push(`... and ${problems.length - MAX_SHOWN} more.`);
@@ -62,7 +62,7 @@ export function commentBody({ name, problems, number }) {
     '',
     `The rules are in [CONTRIBUTING.md](${RULES_URL}).`,
     '',
-    renderedLink(number),
+    renderedLink(number, base),
   ].join('\n').trimEnd().concat('\n');
 }
 
@@ -87,7 +87,7 @@ const issueBody = (env) => readIssue(env).body ?? '';
 function check(env, cwd) {
   const issue = readIssue(env);
   const result = checkSubmission(issue.body ?? '', existingNames());
-  writeFileSync(join(cwd, 'comment.md'), commentBody({ ...result, number: issue.number }));
+  writeFileSync(join(cwd, 'comment.md'), commentBody({ ...result, number: issue.number, base: siteUrl(env.AM_SITE_URL ?? '') }));
   const ok = result.problems.length === 0;
   const out = `name=${NAME.test(result.name) ? result.name : ''}\nok=${ok}\n`;
   if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, out);

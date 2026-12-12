@@ -1,5 +1,5 @@
-// The theme catalog client behind `am theme add / list / update / remove`: read the index on the website, download one theme file,
-// check it, and keep it in <AM_HOME>/themes/. Only names from the catalog index are accepted, never a URL or a path.
+// Install a bundled catalog theme or fetch one from the mirror explicitly configured in AM_CATALOG_URL.
+// The same name, size, hash, theme, and contrast checks apply; the installed file lives in <AM_HOME>/themes/.
 //
 // Remote text stays out of the CLI output. An error here (CatalogError) carries a fixed sentence or a status code, never text the
 // server sent; the index is read into entries that hold a name, version numbers, a size and a hash, and nothing else (labels and
@@ -11,7 +11,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VERSION } from '../assets.js';
+import { CATALOG_THEME_FILES, VERSION } from '../assets.js';
 import { ensureHome } from '../home.js';
 import { readState, writeState } from '../state.js';
 import { newer } from '../version.js';
@@ -19,7 +19,6 @@ import { NAME, normalizeTheme, checkColors, themeLinks } from './check.js';
 import { BUILTIN_NAMES } from './registry.js';
 
 export const CATALOG = Object.freeze({
-  url: 'https://answer-me-with-html.com/themes/index.json',
   timeoutMs: 8000,
   maxIndexBytes: 256 * 1024,
   maxThemeBytes: 16 * 1024, // the catalog limit (CONTRIBUTING.md)
@@ -43,9 +42,10 @@ export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex'
 export const themesDir = (home) => join(home, 'themes');
 export const themeFile = (home, name) => join(themesDir(home), `${name}.json`);
 
-// The index URL: AM_CATALOG_URL (a mirror, or a test server) or the website.
+// The explicit mirror URL, or null for the bundled catalog.
 export function catalogUrl(env = process.env) {
-  const url = env.AM_CATALOG_URL || CATALOG.url;
+  const url = env.AM_CATALOG_URL;
+  if (!url) return null;
   let parsed;
   try {
     parsed = new URL(url);
@@ -121,9 +121,22 @@ function entryFrom(raw) {
   return { name, version, size, sha256: hash, ...(requires && { requires }) };
 }
 
+function bundledIndex() {
+  const themes = [];
+  for (const name of Object.keys(CATALOG_THEME_FILES).sort().slice(0, CATALOG.maxThemes)) {
+    const bytes = Buffer.from(CATALOG_THEME_FILES[name]);
+    const { version, requires } = JSON.parse(CATALOG_THEME_FILES[name]);
+    const entry = entryFrom({ name, version, requires, size: bytes.length, sha256: sha256(bytes) });
+    if (!entry) throw new CatalogError(`The bundled catalog entry for "${name}" is invalid`);
+    themes.push(entry);
+  }
+  return { url: null, themes };
+}
+
 // Read the catalog index: { url, themes: [{ name, version, requires?, size, sha256 }] }, sorted by name.
 export async function fetchIndex(env = process.env, net = {}) {
   const url = catalogUrl(env);
+  if (!url) return bundledIndex();
   let text;
   try {
     text = (await download(url, CATALOG.maxIndexBytes, net)).toString('utf8');
@@ -139,7 +152,7 @@ export async function fetchIndex(env = process.env, net = {}) {
   if (!data || typeof data !== 'object' || Array.isArray(data) || data.schema !== 1 || !Array.isArray(data.themes)) {
     const newerFormat = Number.isInteger(data?.schema) && data.schema > 1;
     throw new CatalogError(newerFormat
-      ? `The theme catalog uses format ${data.schema}, which this version cannot read; update Answer me with HTML`
+      ? `The theme catalog uses format ${data.schema}, which this version cannot read; update Reply as Artifact`
       : `The theme catalog at ${url} is not in a format this version reads`);
   }
   const seen = new Set();
@@ -174,10 +187,15 @@ function vet(name, bytes) {
 // Download one theme file and check its size, hash and content against the index. Returns the bytes.
 export async function fetchTheme(index, entry, net = {}) {
   let bytes;
-  try {
-    bytes = await download(fileUrl(index, entry.name), entry.size, net);
-  } catch (e) {
-    throw new CatalogError(`cannot download it: ${e.message}`);
+  if (index.url === null) {
+    if (!Object.hasOwn(CATALOG_THEME_FILES, entry.name)) throw new CatalogError('not in the bundled catalog');
+    bytes = Buffer.from(CATALOG_THEME_FILES[entry.name]);
+  } else {
+    try {
+      bytes = await download(fileUrl(index, entry.name), entry.size, net);
+    } catch (e) {
+      throw new CatalogError(`cannot download it: ${e.message}`);
+    }
   }
   if (bytes.length !== entry.size) throw new CatalogError(`the file is ${bytes.length} bytes but the catalog says ${entry.size}`);
   if (sha256(bytes) !== entry.sha256) throw new CatalogError('the file does not match the sha256 in the catalog');

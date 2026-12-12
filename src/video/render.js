@@ -106,12 +106,12 @@ export function formatClock(seconds) {
 
 function titleScene(meta, introHtml, { scenes, duration }, ui) {
   const mmss = formatClock(duration);
-  const cells = [[ui.drawn, 'Answer me with HTML'], [ui.date, timestamp().slice(0, 10)], [ui.scenes, String(scenes)], [ui.duration, mmss]];
+  const cells = [[ui.drawn, 'Reply as Artifact'], [ui.date, timestamp().slice(0, 10)], [ui.scenes, String(scenes)], [ui.duration, mmss]];
   const block = meta.theme === 'claude'
     ? `<p class="amv-title-meta">${esc(scenes)} ${esc(ui.scenes)} · ${esc(mmss)}</p>`
     : `<div class="amv-titleblock">${cells.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>`;
   return `<section class="amv-scene amv-scene--title" data-i="0">
-<div class="amv-title-wrap"><h1 class="amv-title">${esc(meta.title || 'Answer me with HTML')}</h1>${meta.subtitle ? `<p class="amv-subtitle">${esc(meta.subtitle)}</p>` : ''}${introHtml ? `<div class="amv-intro">${introHtml}</div>` : ''}${block}</div>
+<div class="amv-title-wrap"><h1 class="amv-title">${esc(meta.title || 'Reply as Artifact')}</h1>${meta.subtitle ? `<p class="amv-subtitle">${esc(meta.subtitle)}</p>` : ''}${introHtml ? `<div class="amv-intro">${introHtml}</div>` : ''}${block}</div>
 </section>`;
 }
 
@@ -145,8 +145,8 @@ ${rootTag({ lang: language.htmlLang, dir: language.dir, theme: meta.theme, mode:
 <meta charset="utf-8">
 ${cspMeta([MUX_SCRIPT, EXPORT_SCRIPT, PLAYER_SCRIPT])}
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="Answer me with HTML ${VERSION}">
-<title>${esc(meta.title || 'Answer me with HTML')}</title>
+<meta name="generator" content="Reply as Artifact ${VERSION}">
+<title>${esc(meta.title || 'Reply as Artifact')}</title>
 <style>
 ${videoCss(embedded, { diff: scenesHtml.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(scenesHtml), rtl: language.dir === 'rtl', chart: hasChart(scenesHtml), subtitle: hasSubtitle(scenesHtml) })}
 </style>
@@ -169,7 +169,7 @@ ${scenesHtml}
 <div class="amv-track"><input class="amv-seek" type="range" min="0" step="0.01" value="0" aria-label="seek"><div class="amv-marks"></div></div>
 <button class="amv-btn amv-rate" type="button" data-amv="rate" data-speed="${esc(ui.speed)}" aria-label="${esc(ui.speed)}">1×</button>
 <button class="amv-btn amv-export" type="button" data-amv="export" data-label="${esc(ui.export)}" data-icon="&#8681;" aria-label="${esc(ui.export)}">&#8681;</button>
-<span class="amv-brand">Answer me with HTML ${VERSION} · ${esc(timestamp())}</span>
+<span class="amv-brand">Reply as Artifact ${VERSION} · ${esc(timestamp())}</span>
 </div>
 <nav class="amv-chapters" aria-label="${esc(ui.chapters)}"></nav>
 <script type="application/json" id="amv-data">${json}</script>

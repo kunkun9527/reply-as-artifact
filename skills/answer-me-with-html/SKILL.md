@@ -8,7 +8,7 @@ description: >-
   trivial answers and requests for plain text.
 ---
 
-# Answer me with HTML
+# Reply as Artifact
 
 Write extended Markdown; let the bundled CLI handle layout, themes, dark mode and SVG coordinates. Do not hand-write HTML, CSS or SVG for the page. Reply and draft in the user's language.
 

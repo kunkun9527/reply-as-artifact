@@ -4,7 +4,7 @@
 
 把 Agent 的输出变成可视内容的工具不止这一个。最常被拿来比较的有两个：[Archify](https://github.com/tt-a1i/archify)，以及 DeepSeek Harness 上的 GenUI 插件，比如 [dsh-genui](https://github.com/omdsh-dev/dsh-genui)。三者做的是不同的事。
 
-| | Answer me with HTML | Archify | dsh-genui |
+| | Reply as Artifact | Archify | dsh-genui |
 | :--- | :--- | :--- | :--- |
 | 模型写什么 | 一份 Markdown 稿件 | 一份带类型的 JSON 规格 | `dsh-ui` 围栏里的 JSON |
 | 得到什么 | 一页回答整个问题的页面 | 一张可交互的图 | 聊天回复里的组件 |
@@ -19,7 +19,7 @@
 
 - **Archify**：你要一张系统图，用来探索、演示，或导出成图片和视频。它在图上的功能比我们多。
 - **dsh-genui**：你在 DeepSeek Harness 的 Web 界面里工作，想在聊天里得到一个能操作的工具，比如表单、测验，点击后会回到模型。
-- **Answer me with HTML**：你在终端 Agent 里工作，想把整个回答变成一页，里面有解释、对比、代码和图。这一页可以读、可以留着，也可以发给别人。
+- **Reply as Artifact**：你在终端 Agent 里工作，想把整个回答变成一页，里面有解释、对比、代码和图。这一页可以读、可以留着，也可以发给别人。
 
 ## 这个 skill 的不同之处
 
@@ -28,4 +28,4 @@
 - **不依赖宿主。** Agent 运行一条 shell 命令就行，不需要聊天应用来渲染。
 - **内容可信。** 代码块引用你的真实文件，写作检查让句子保持简短、直白。
 
-关于 Archify 和 dsh-genui 的信息来自它们的 README，核对于 2026-10-07。如果这里有过时的内容，欢迎[提 issue](https://github.com/QingYunA/answer-me-with-html/issues)。
+关于 Archify 和 dsh-genui 的信息来自它们的 README，核对于 2026-10-07。如果这里有过时的内容，欢迎[提 issue](https://github.com/kunkun9527/reply-as-artifact/issues)。

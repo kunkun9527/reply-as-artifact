@@ -1,12 +1,14 @@
-# Benchmark: ask for HTML directly vs Answer me with HTML
+# Benchmark: HTML written directly vs a Markdown draft
 
-Same question, same model, one page each. Each cell is the median of 3 runs (Claude Sonnet 5.5). We ran it in two setups, because the cost depends on how much context the setup loads.
+The October 2026 sections archive an earlier benchmark; they are not a measurement of the current project or its API pricing. The December experiments and their checked-in artifacts are below.
+
+Same question, same model, one page each. Each cell in the October setup tables is the median of three recorded runs. The two setups differ in how much context they load.
 
 Numbers come straight from `claude -p --output-format json`: `modelUsage.outputTokens`, `duration_ms` and `total_cost_usd`.
 
 ## What the model writes (fixed)
 
-The corpus is the 9 hand-written HTML pages and the 9 Markdown drafts from the plain-setup run below. It is a [release download](https://github.com/QingYunA/answer-me-with-html/releases/download/v0.4.14/bench-corpus-2026-10-07.zip), kept out of git because plugin installs copy the whole repository. [count-tokens.mjs](count-tokens.mjs) counted their tokens with the model's own tokenizer (Claude Sonnet 5.5, no API key needed) and saved them in [corpus/tokens.json](corpus/tokens.json). To count again, unzip the download into `bench/corpus/` and run `node bench/count-tokens.mjs`. `node bench/corpus.mjs` reports them:
+The October corpus has nine hand-written HTML pages and nine Markdown drafts from the plain-setup runs below. The original pages and drafts are not bundled here. The recorded model-token counts are archived in [corpus/tokens.json](corpus/tokens.json); `node bench/corpus.mjs` recalculates the summary from that file. [count-tokens.mjs](count-tokens.mjs) documents the original counting method.
 
 | | Hand-written HTML | Markdown draft |
 | :--- | ---: | ---: |
@@ -20,7 +22,7 @@ The corpus and its counts do not change, so these numbers do not change. Countin
 
 ## Plain setup (2026-10-07)
 
-Claude Code with project settings only, no MCP servers, and the skill from this repo installed in the work folder (`BENCH_LEAN=1`). Each turn reads about 25,000 tokens of context here.
+Claude Code with project settings only, no MCP servers, and the skill version under test installed in the work folder (`BENCH_LEAN=1`). Each turn reads about 25,000 tokens of context here.
 
 | Topic | Output tokens | Time | Cost per answer |
 | :--- | :--- | :--- | :--- |
@@ -35,7 +37,7 @@ An earlier run on 2026-10-05, with a longer `SKILL.md`, measured 5,341 → 870 o
 
 ## Loaded setup (2026-10-07)
 
-Our own Claude Code setup, with many plugins, rules and skills, and the skill installed as a plugin (0.4.13). Each turn reads about 86,000 tokens of context here.
+The historical loaded setup used Claude Code with many plugins, rules and skills, and the skill installed as a plugin (0.4.13). Each turn reads about 86,000 tokens of context here.
 
 | Topic | Output tokens | Time | Cost per answer |
 | :--- | :--- | :--- | :--- |
@@ -75,7 +77,7 @@ These are averages of all 9 runs, so they differ a little from the medians above
 
 ## Explainer videos
 
-Our own loaded setup, one topic (the TCP handshake), no voice. The plain prompt asks for a self-contained, self-playing 3Blue1Brown-style page with title and diagram scenes, step-by-step captions, play/pause and a progress bar. The skill prompt asks for `am video` with the 3b1b theme and `--voice off`. Claude Sonnet 5.5, 2026-10-05.
+The same historical loaded setup, one topic (the TCP handshake), no voice. The plain prompt asks for a self-contained, self-playing 3Blue1Brown-style page with title and diagram scenes, step-by-step captions, play/pause and a progress bar. The skill prompt asks for `am video` with the 3b1b theme and `--voice off`. Claude Sonnet 5.5, 2026-10-05.
 
 | Run | Plain: tokens / time | `am video`: tokens / time |
 | :--- | :--- | :--- |
@@ -108,14 +110,14 @@ Each run happens in a fresh temp folder. The "direct" runs may only use the Writ
 
 ---
 
-# 基准测试：直接要 HTML vs Answer me with HTML
+# 基准测试：手写 HTML 与 Markdown 草稿
 
 同一个问题、同一个模型，各出一页。每格是 3 次运行的中位数（Claude Sonnet 5.5，2026-10-07）。上表即结果。
 
-- **模型要写的 token（固定）：** 语料是下面普通环境那次运行的 9 页手写 HTML 和 9 份 Markdown 稿件，可以[下载](https://github.com/QingYunA/answer-me-with-html/releases/download/v0.4.14/bench-corpus-2026-10-07.zip)，不入库。用模型自己的分词器数过 token，结果存在 [corpus/tokens.json](corpus/tokens.json)。`node bench/corpus.mjs` 输出：手写 HTML 平均 4,893 个 token，其中 SVG 占 47%、CSS 15%、标签 17%、正文 21%；稿件平均 612 个 token，少 8.0 倍。语料和计数都不变，这些数字就不变。
+- **历史语料：** 2026 年 10 月实验用了 9 页手写 HTML 和 9 份 Markdown 草稿。本仓库保留原始计数，不包含这些旧页面和草稿。用 `node bench/corpus.mjs` 从 [corpus/tokens.json](corpus/tokens.json) 重算汇总；手写 HTML 平均 4,893 个 token，稿件平均 612 个。这不是对当前版本或当前计费的测试。
 - **输出 token 和耗时大幅下降：** 模型只写简短的 Markdown 稿件，CSS、版面和所有 SVG 坐标都由 CLI 生成。
 - **普通环境**（`BENCH_LEAN=1`，每轮读约 2.5 万个 token 的上下文）：输出 token 4,932 → 1,007（少 4.9 倍），耗时 31 秒 → 12 秒（快 2.6 倍），花费 $0.091 → $0.077（便宜 15%），9 次配对里 skill 每次都更便宜。
-- **加载很重的环境**（我们自己的 Claude Code 配置，每轮读约 8.6 万个 token）：输出 token 7,656 → 1,070（少 7.2 倍），耗时 50 秒 → 14 秒（快 3.5 倍），花费 $0.220 → $0.138（便宜 37%），9 次里 8 次更便宜。这里花费主要看缓存：18 次里有 7 次缓存没命中，整段上下文被重新写入，单次花费 $0.28–0.54。2026-10-02 那次测到 skill 贵约 20%，但那次没有记录缓存数据，无法判断有几次没命中。
+- **加载很重的环境**（历史 Claude Code 配置，每轮读约 8.6 万个 token）：输出 token 7,656 → 1,070（少 7.2 倍），耗时 50 秒 → 14 秒（快 3.5 倍），花费 $0.220 → $0.138（便宜 37%），9 次里 8 次更便宜。这里花费主要看缓存：18 次里有 7 次缓存没命中，整段上下文被重新写入，单次花费 $0.28–0.54。2026-10-02 那次测到 skill 贵约 20%，但那次没有记录缓存数据，无法判断有几次没命中。
 - **花费降得比 token 少：** 按 $10/百万（输出）、$4 或 $2.5/百万（缓存写）、$0.2/百万（缓存读）拆开，直接写 HTML 时输出只占花费的 55%，所以即使 skill 一个输出 token 都不写，最多也只能省 55%。skill 多出的花费主要是缓存写：它要载入约 4,000 token 的 `SKILL.md`。把设置和视频的说明拆到按需读取的文件后，普通环境下 skill 的花费从 $0.083 降到 $0.077，页面质量不变。
 - **页面风格不同：** 直接要 HTML 得到的是更长、文字更多的长文；用 skill 得到的是一到两屏的紧凑页面。
 

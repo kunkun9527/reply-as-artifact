@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { siteUrl } from '../scripts/site-url.mjs';
 import { inlineAssets } from '../scripts/inline-assets.mjs';
 import { PREVIEW_CSS } from './src/chrome.js';
 import { changelogHtml, readChangelog } from './changelog.mjs';
@@ -28,14 +29,8 @@ import { catalogIndex, detailValues, readCatalog, wallHtml } from './catalog.mjs
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SITE = join(ROOT, 'site');
 const SRC = join(SITE, 'src');
-const REPO = 'QingYunA/answer-me-with-html';
-// Where the site is published (GitHub Pages with a custom domain). Absolute URLs in the pages (canonical, hreflang, share images) start here.
-const SITE_URL = 'https://answer-me-with-html.com/';
-// The visit counter is served from a subdomain of the site, so the analytics server behind it stays private.
-// Cloudflare proxies the subdomain and only lets the tracker and its event endpoint through.
-// data-domains in the tag (see site/template.html) keeps local previews from counting.
-export const STATS_SCRIPT = 'https://stats.answer-me-with-html.com/script.js';
-export const STATS_WEBSITE_ID = '6cfdb29e-3e32-432f-8371-a2aee22393ad';
+const REPO = 'kunkun9527/reply-as-artifact';
+const SITE_URL = siteUrl();
 
 // The page's own browser files, copied to assets/ without changes.
 const FRONT_FILES = ['main.js', 'live.js', 'chrome.js', 'playground.js', 'catalog.js', 'theme.js', 'editor.js', 'style.css'];
@@ -198,6 +193,10 @@ function copyImages(dist) {
 // sitemap.xml lists every page in both languages, each with the same alternates as the hreflang links in <head>: both languages and x-default (the English page).
 // robots.txt points at it and keeps the prerendered examples and theme previews, which only appear inside the page's frames, out of search.
 function writeSearchFiles(dist, groups) {
+  if (!SITE_URL) {
+    writeFileSync(join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /prerender/\nDisallow: /themes/*/preview.html\nDisallow: /zh/themes/*/preview.html\n');
+    return;
+  }
   const urls = groups.flatMap((group) => {
     const variants = [...group.map((p) => [p.htmlLang, p.path]), ['x-default', group[0].path]];
     const alternates = variants.map(([hreflang, path]) => `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${SITE_URL}${path}"/>`).join('\n');
@@ -272,7 +271,7 @@ function dictionaryGaps(dicts) {
 function fillGroup(template, partials, group, shared, extra, problems) {
   return group.map((p) => {
     const base = '../'.repeat(p.out.split('/').length - 1);
-    const builtins = { LANG: p.htmlLang, VERSION: shared.version, BASE: base, ALT_HREF: p.alt, STARS: shared.stars, SITE_URL, CANONICAL: SITE_URL + p.path, STATS_SCRIPT, STATS_WEBSITE_ID, ...extra(p, base) };
+    const builtins = { LANG: p.htmlLang, VERSION: shared.version, BASE: base, ALT_HREF: p.alt, STARS: shared.stars, SITE_URL, CANONICAL: SITE_URL + p.path, ...extra(p, base) };
     const dict = shared.dicts[p.lang];
     const own = {};
     for (const [name, text] of Object.entries(partials)) {
@@ -280,7 +279,8 @@ function fillGroup(template, partials, group, shared, extra, problems) {
       if (missing.length) problems.push(`site/partials/${name}.html uses keys site/i18n/${p.lang}.js does not define: ${missing.join(', ')}`);
       own[`PARTIAL_${name.toUpperCase()}`] = html;
     }
-    const { html, missing } = fillTemplate(template.text, dict, { ...builtins, ...own });
+    const text = SITE_URL ? template.text : template.text.replace(/^.*\{\{(?:SITE_URL|CANONICAL)\}\}.*\n/gm, '');
+    const { html, missing } = fillTemplate(text, dict, { ...builtins, ...own });
     if (missing.length) problems.push(`site/${template.name} uses keys site/i18n/${p.lang}.js does not define: ${missing.join(', ')}`);
     return { ...p, html };
   });
@@ -310,7 +310,7 @@ async function writePages(dist, version, catalog, groups) {
     ...fillGroup(themes, partials, THEME_PAGES, shared, (p, base) => ({ BRAND_HREF: base, THEME_WALL: wallHtml(catalog, dicts[p.lang], p.lang) }), problems),
     ...fillGroup(editor, partials, EDITOR_PAGES, shared, (p, base) => ({ BRAND_HREF: base, BACK_HREF: '../' }), problems),
     ...fillGroup(changelog, partials, CHANGELOG_PAGES, shared, (p, base) => {
-      const { toc, sections } = changelogHtml(notes, p.lang, dicts[p.lang], REPO);
+      const { toc, sections } = changelogHtml(notes, p.lang, dicts[p.lang], REPO, { archive: true });
       return { BRAND_HREF: base, CHANGELOG_TOC: toc, CHANGELOG_SECTIONS: sections };
     }, problems),
     ...catalog.flatMap((entry) => {
@@ -346,7 +346,7 @@ async function main() {
   await writePages(dist, version, catalog, groups);
   console.log(`✓ ${groups.flat().length} pages (${groups.flat().slice(0, 4).map((p) => p.out).join(', ')}, …) → ${relative(ROOT, dist)}/`);
   writeSearchFiles(dist, groups);
-  console.log('✓ sitemap.xml, robots.txt');
+  console.log(SITE_URL ? '✓ sitemap.xml, robots.txt' : '✓ robots.txt (no canonical deployment URL configured)');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

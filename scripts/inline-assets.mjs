@@ -1,6 +1,6 @@
 // esbuild plugin shared by the CLI bundle (scripts/build.mjs) and the website's browser engine (site/build.mjs).
 // It replaces src/assets.js with inline strings, removing the runtime dependency on files on disk.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { composeRuntime, composeExplorer, unexport } from '../src/runtime/compose.js';
 import { composeMathCss } from '../src/themes/math-css.js';
 import { composeFontCss, FONT_NAMES } from '../src/themes/font-css.js';
@@ -15,6 +15,8 @@ export const inlineAssets = {
       loader: 'js',
       contents: [
         `export const VERSION = ${JSON.stringify(JSON.parse(read('../package.json')).version)};`,
+        `export const CATALOG_THEME_FILES = ${JSON.stringify(Object.fromEntries(readdirSync(new URL('../marketplace/themes/', import.meta.url))
+          .filter((file) => file.endsWith('.json')).sort().map((file) => [file.slice(0, -5), readFileSync(new URL(`../marketplace/themes/${file}`, import.meta.url), 'utf8')]))) };`,
         `export const COMPONENT_SYNTAX = ${JSON.stringify(JSON.parse(read('../scripts/component-syntax.json')))};`,
         `export const BASE_CSS = ${JSON.stringify(read('../src/themes/base.css'))};`,
         `export const RUNTIME_JS = ${JSON.stringify(composeRuntime((file) => read(`../src/runtime/${file}`)))};`,

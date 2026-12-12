@@ -38,14 +38,15 @@ export function catalogIndex(entries, siteUrl) {
     ...(data.requires && { requires: data.requires }),
     size,
     sha256,
-    url: `${siteUrl}themes/${name}.json`,
+    url: siteUrl ? `${siteUrl}themes/${name}.json` : `${name}.json`,
   }));
   return `${JSON.stringify({ schema: 1, themes }, null, 2)}\n`;
 }
 
 // The install commands of one theme: `am theme add` (0.5.3 and newer), an agent prompt that names it and the manual save for older versions.
 function installTexts(name, siteUrl, dict) {
-  const url = `${siteUrl}themes/${name}.json`;
+  const url = siteUrl ? `${siteUrl}themes/${name}.json`
+    : `https://raw.githubusercontent.com/kunkun9527/reply-as-artifact/main/marketplace/themes/${name}.json`;
   return {
     command: `am theme add ${name} --use`,
     agent: fill(dict.th_agent_prompt, { name, url }),

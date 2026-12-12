@@ -40,7 +40,7 @@ import { replyLines } from './reply.js';
 
 const MAX_LISTED_WARNINGS = 20;
 
-const USAGE = `Answer me with HTML ${VERSION} — renders a Markdown draft into a single-file HTML explainer page
+const USAGE = `Reply as Artifact ${VERSION} — renders a Markdown draft into a single-file HTML explainer page
 
 Usage:
   am render <file|->  [-o <file>] [--replace <page>] [--no-open] [--theme ${['auto', ...themeNames('page')].join('|')}]
@@ -58,7 +58,7 @@ Usage:
   am serve  [--port 8765] [--lan | --tailscale | --public-url <origin>] [--secret-file <path>]  serve pages over http on 127.0.0.1 (--lan: on the local network; --tailscale: on your tailnet only); am render then prints the served link
   am clean  [--days 30] [--all] [--dry-run]       delete old pages, videos and saved drafts, and the voice-over cache
   am theme check <name|file.json> [--no-open]     check a theme's colors and contrast, and render specimen pages
-  am theme add <name> [--use] [--force]           install a theme from the catalog (answer-me-with-html.com/themes/); --use makes it the default
+  am theme add <name> [--use] [--force]           install a theme from the catalog (bundled by default); --use makes it the default
   am theme list [--remote] | update [name] | remove <name>  show, update or delete the themes in your themes folder
   am list                                         list templates, themes and components
   am help [component|format|code|image|video|patch|inspect|theme|export]  show component syntax / page draft format / code block / image syntax / video draft format / patch / inspect / theme / export usage
@@ -358,7 +358,7 @@ async function readStream(stream) {
 // The line bin/am.js adds to an internal error on a Node.js older than 20, so the user knows to update Node rather than report a bug.
 export function oldNodeHint(version = process.version) {
   if (Number(version.slice(1).split('.')[0]) >= 20) return '';
-  return `Answer me with HTML needs Node.js 20 or newer (found ${version}). Update Node.js: https://nodejs.org/`;
+  return `Reply as Artifact needs Node.js 20 or newer (found ${version}). Update Node.js: https://nodejs.org/`;
 }
 
 // Whether to open automatically: --open forces it > --no-open > AM_NO_OPEN (not 0) > CI environment > config open.
@@ -549,7 +549,7 @@ const INSPECT_HELP = `Read a rendered page without changing it
 - Use the same ID or unambiguous title with am patch. Explicit IDs survive panel renames; automatic IDs can move when panels change.
 - Does not render, launch a browser, or write a file.`;
 
-const THEME_HELP = `Install a ready-made theme from the catalog at answer-me-with-html.com/themes/
+const THEME_HELP = `Install a ready-made theme from the bundled catalog or an explicit AM_CATALOG_URL mirror
 
 am theme add <name> [--use] [--force]
 - Reads the catalog, downloads themes/<name>.json, checks its size, sha256, colors and links, and saves it to ~/.answer-me-with-html/themes/<name>.json.
@@ -559,7 +559,7 @@ am theme add <name> [--use] [--force]
 am theme list [--remote]     built-in themes, then your themes with version and source (catalog, catalog edited, local) and files that cannot be used; --remote also reads the catalog and marks updates and themes you do not have
 am theme update [name]       update themes installed from the catalog; a file you changed is skipped (am theme add <name> --force replaces it)
 am theme remove <name>       delete a theme file (not a built-in theme); if it was the default theme, the default is auto again
-- Where each theme came from is recorded in state.json (catalogThemes). Needs Answer me with HTML 0.5.3 or newer; before that, save the file by hand (see the catalog page).
+- Where each theme came from is recorded in state.json (catalogThemes). Needs Reply as Artifact 0.5.3 or newer; before that, save the file by hand (see the catalog page).
 
 Your own theme: one JSON file per theme in ~/.answer-me-with-html/themes/ (AM_HOME moves it)
 
