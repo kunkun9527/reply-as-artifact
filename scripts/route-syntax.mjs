@@ -14,7 +14,7 @@ export const routeComponents = Object.freeze({
 });
 const routes = { ...routeComponents, core };
 export const skillDocs = [
-  new URL('../skills/reply-as-artifact/SKILL.md', import.meta.url),
+  new URL('../skills/reply-as-artifact/references/format.md', import.meta.url),
   ...Object.keys(routeComponents).map((name) => new URL(`../skills/reply-as-artifact/references/routes/${name}.md`, import.meta.url)),
 ];
 
