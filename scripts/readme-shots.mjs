@@ -17,11 +17,11 @@ const source = (file) => readFileSync(draftPath(file), 'utf8');
 const rect = (width, height) => ({ x: 0, y: 0, width, height, scale: 1 });
 const settled = 'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))';
 
-async function withPage(file, html, width, height, visit) {
+async function withPage(file, html, width, height, visit, deviceScaleFactor = 2) {
   const path = join(work, file);
   writeFileSync(path, html);
   const player = await openPage(pathToFileURL(path).href, {
-    width, height, deviceScaleFactor: 1, scriptError: 'README screenshot error',
+    width, height, deviceScaleFactor, scriptError: 'README screenshot error',
   });
   try {
     await player.evaluate('document.fonts.ready');
@@ -44,21 +44,29 @@ async function capture(player, name, clip) {
 async function pageShots(file, suffix) {
   for (const mode of ['light', 'dark']) {
     const { html } = renderDoc(source(file), { theme: 'claude', template: 'doc', mode }, {},
-      { baseDir: dirname(draftPath(file)) });
+      { baseDir: dirname(draftPath(file)), colophon: false });
     const name = `page-${mode}${suffix}`;
     await withPage(`${name}.html`, html, 1120, 920, async (page) => {
       // End after the complete first panel, before any part of the next heading.
-      const height = await page.evaluate(`(() => {
+      const clip = await page.evaluate(`(() => {
         const [first, next] = document.querySelectorAll('.am-panel');
+        const outline = document.querySelector('nav.am-toc');
+        if (outline) outline.style.visibility = 'hidden';
         const diagram = first.querySelector('.am-diagram > svg[role="img"]');
         const box = diagram.getBoundingClientRect();
         if (box.height < 80) throw new Error("Hero diagram is not laid out");
         const firstBottom = Math.ceil(box.bottom);
         const nextTop = Math.floor(next.getBoundingClientRect().top);
         if (firstBottom >= nextTop) throw new Error("Hero diagram crosses the next panel");
-        return Math.min(firstBottom + 30, nextTop - 1);
+        // Omit viewport gutters and the fixed toolbar; retain the page title and the complete panel.
+        const panel = first.getBoundingClientRect();
+        const x = Math.max(0, Math.floor(panel.left) - 28);
+        const right = Math.min(innerWidth, Math.ceil(panel.right) + 28);
+        const y = Math.max(0, Math.floor(document.querySelector(".am-head h1").getBoundingClientRect().top) - 12);
+        const bottom = Math.min(firstBottom + 30, nextTop - 1);
+        return { x, y, width: right - x, height: bottom - y, scale: 1 };
       })()`);
-      await capture(page, name, rect(1120, height));
+      await capture(page, name, clip);
     });
   }
 }
@@ -113,10 +121,10 @@ async function videoShots(file, suffix) {
     })()`);
     for (const [name, time] of [['title', 1], ['sequence', sceneTime]]) {
       await player.evaluate(`render(${time})`);
-      // The stage stays 1920×1080 exactly as in video/export.js. Scale only the PNG.
-      await capture(player, `video-${name}${suffix}`, { ...rect(1920, 1080), scale: 0.625 });
+      // Capture the unscaled stage at the same resolution as video/export.js.
+      await capture(player, `video-${name}${suffix}`, rect(1920, 1080));
     }
-  });
+  }, 1);
 }
 
 try {
