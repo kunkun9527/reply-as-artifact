@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Private fork: no weekly run, no macOS/Windows/video jobs, to save Actions minutes.
+  # No scheduled runs; the matrix below verifies the supported Node versions on Linux.
   workflow_dispatch:
 
 permissions:
@@ -84,7 +84,7 @@ jobs:
 
   # Which optional jobs a pull request needs. On a PR, the video job runs only when the PR changes a file of the video
   # pipeline (export, Chrome control, the player script, the CLI that wires the video command, video tests and examples,
-  # dependencies, this workflow). Pushes to main, the weekly run and a manual run always run everything, so every commit
+  # dependencies, this workflow). Pushes to main and manual runs always run everything, so every commit
   # on main gets the full check.
   changes:
     runs-on: ubuntu-latest
@@ -112,7 +112,7 @@ jobs:
   # The last step exports a short video through the bundled CLI with the real system voice, the path users take.
   video:
     needs: changes
-    if: false && needs.changes.outputs.video == 'true'
+    if: needs.changes.outputs.video == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

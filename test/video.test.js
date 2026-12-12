@@ -601,7 +601,10 @@ async function run(args, opts = {}) {
   const err = sink();
   const code = await main(args, {
     stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]),
-    env: { AM_NO_OPEN: '1', AM_HOME: dir, ...env }, cwd: dir, ttsProvider, now,
+    // Keep the CLI test isolated from user settings and provider keys, but let
+    // real export tests select the same browser as the player tests.
+    env: { AM_NO_OPEN: '1', AM_HOME: dir, AM_CHROME: process.env.AM_CHROME, CHROME_PATH: process.env.CHROME_PATH, ...env },
+    cwd: dir, ttsProvider, now,
   });
   return { code, out: out.text, err: err.text };
 }
