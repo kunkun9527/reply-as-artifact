@@ -1,4 +1,4 @@
-// CLI only: normalize exact spellings and numeric separators before rendering. The library renderer and am lint keep their diagnostics.
+// CLI only: normalize exact spellings and numeric separators before rendering. The library renderer and raa lint keep their diagnostics.
 import { Lexer } from 'marked';
 import { parseDocLoose, ParseError } from './parse.js';
 import { contentLines, ComponentError } from './components/error.js';
@@ -13,7 +13,7 @@ const { from: chinese, to: chineseFix } = ZH_PLAIN_FIX;
 const grouped = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
 const num = (cell) => cell.replace(/^(\s*)([+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?)(\s*)$/, (_, a, digits, b) => a + digits.replaceAll(',', '') + b);
 
-export const AUTOFIX_HELP = `Automatic corrections in am render and page am patch:
+export const AUTOFIX_HELP = `Automatic corrections in raa render and page raa patch:
 - Drop thousands commas from chart data cells, limits values and limits, and bare numeric stats values. Only groups of exactly three digits after a comma qualify (1,234.5 → 1234.5). Labels, series names, notes and ambiguous comma spellings stay as written.
 - In plain prose with STE enabled: ${english.join(' / ')} → use (English; letter case kept) and ${chinese} → ${chineseFix} (Chinese). No edits inside code, math, quotations or Markdown markup.
 - Each edit prints fixed: L<line> <old text> → <new text>. The page embeds the corrected draft without rewriting the input file. Other errors and warnings still need the author.`;

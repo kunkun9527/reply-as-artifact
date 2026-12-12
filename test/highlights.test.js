@@ -42,7 +42,7 @@ test('parseHighlights: only the lists for the version read, plain one-line text 
 });
 
 test('runUpdateCheck: stores the highlights of the version it read; a missing or stale file leaves only the version', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'am-highlights-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-highlights-'));
   const serve = (files) => async (url) => (url in files ? { ok: true, json: async () => files[url] } : { ok: false, status: 404 });
   try {
     await runUpdateCheck(home, serve({ [UPDATE.url]: { version: '0.6.0' }, [UPDATE.highlightsUrl]: { version: '0.6.0', en: ['New'] } }));
@@ -62,7 +62,7 @@ const STATE = { latestVersion: '0.9.0', latestHighlights: { en: ['New `er` diagr
 test('render: the popover lists the highlights in the page language, else in English, escaped, with `code`', () => {
   const update = pageUpdate(STATE, '0.5.0', '', {}, {});
   const zh = renderDoc('---\nlang: zh\n---\n## A\n中文', {}, {}, { update }).html;
-  assert.match(zh, /<p class="am-update-label">这次更新：<\/p>\n<ul class="am-update-notes"><li>新增 <code>er<\/code> 组件<\/li><\/ul>/);
+  assert.match(zh, /<p class="raa-update-label">这次更新：<\/p>\n<ul class="raa-update-notes"><li>新增 <code>er<\/code> 组件<\/li><\/ul>/);
   for (const lang of ['ja', 'fr']) {
     const html = renderDoc(`---\nlang: ${lang}\n---\n## A\nx`, {}, {}, { update }).html;
     assert.match(html, /<li>New <code>er<\/code> diagrams<\/li><li>&lt;b&gt;bold&lt;\/b&gt;<\/li>/, lang);
@@ -72,6 +72,6 @@ test('render: the popover lists the highlights in the page language, else in Eng
 test('render: no highlights, no list; the CLI hint never carries them', () => {
   const update = pageUpdate({ latestVersion: '0.9.0' }, '0.5.0', '', {}, {});
   assert.equal(update.highlights, null);
-  assert.doesNotMatch(renderDoc('## A\nx', {}, {}, { update }).html, /<ul class="am-update-notes">/);
+  assert.doesNotMatch(renderDoc('## A\nx', {}, {}, { update }).html, /<ul class="raa-update-notes">/);
   assert.doesNotMatch(updateHint(STATE, '0.5.0', ''), /diagrams|bold|组件/);
 });

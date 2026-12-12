@@ -23,7 +23,7 @@ test('class: draws inheritance, realization, ownership, association and dependen
   for (const [kind, marker, end] of [['--|>', 'triangle', 'end'], ['..|>', 'triangle', 'end'], ['*--', 'filled', 'start'], ['o--', 'diamond', 'start'], ['-->', 'open', 'end'], ['..>', 'open', 'end']]) {
     const svg = render('class', `A\nB\nA ${kind} B: relation`);
     assert.ok(svg.includes(`marker-${end}="url(#contract-test-${marker})"`), kind);
-    assert.equal(svg.includes('class="am-edge am-edge--dashed"'), kind.startsWith('..'), kind);
+    assert.equal(svg.includes('class="raa-edge raa-edge--dashed"'), kind.startsWith('..'), kind);
     assert.match(svg, />relation<\/text>/);
   }
   assert.doesNotMatch(render('class', 'A\nB\nA -- B'), /marker-(start|end)=/);
@@ -48,7 +48,7 @@ test('class: measures highlighted members at the weight used by the theme', () =
 // Video groups sort their data-step values, so a written relation must precede a later declaration.
 test('class: reveals interleaved declarations and relationships in source order', () => {
   const svg = render('class', 'A\n  +id: string\nB\nA --> B\nC');
-  const relationStep = Number(svg.match(/<g data-step="(\d+)"><path class="am-edge"/)[1]);
+  const relationStep = Number(svg.match(/<g data-step="(\d+)"><path class="raa-edge"/)[1]);
   const laterClassStep = Number(svg.match(/data-key="C" data-step="(\d+)"/)[1]);
   assert.ok(relationStep < laterClassStep);
 });
@@ -185,8 +185,8 @@ test('contracts: integrate with localized pages, colon blocks, themes and source
       assert.match(html, /类图/); // lang-ok: expected Chinese viewer label
       assert.match(html, /响应/); // lang-ok: expected Chinese viewer label
     }
-    assert.match(html, /id="am1-triangle"/);
-    assert.match(html, /id="am2-triangle"/);
+    assert.match(html, /id="raa1-triangle"/);
+    assert.match(html, /id="raa2-triangle"/);
     if (lang === 'he') assert.match(html, /role="img"[^>]+direction="rtl"/);
     assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+href=/);
   }

@@ -31,22 +31,22 @@ group render.js: parse, STE lint, 组件渲染, dagre 布局, 模板与插槽
 
 ## C 目录结构
 ```tree list
-answer-me-with-html
-  `bin/am.js` | CLI 入口
+reply-as-artifact
+  `bin/raa.js` | CLI 入口
   `src/`
     `parse.js` | 稿件 → 面板与块
     `render.js` | 主流程
     `components/` | 8 个组件
     `lint/` | STE 受控写作检查
     `themes/` | blueprint 与 shadcn 两套主题
-  `skills/answer-me-with-html/` | Agent Skill
+  `skills/reply-as-artifact/` | Agent Skill
 ```
 
 ## D 出错时怎么办
 ```sequence
-模型 -> am: render 稿件
-am --> 模型: ✗ L14 [flow] 错误 + 正确示例
+模型 -> raa: render 稿件
+raa --> 模型: ✗ L14 [flow] 错误 + 正确示例
 模型 -> 模型: 按示例修正
-模型 -> am: 再次 render
-am --> 模型: ✓ 页面路径
+模型 -> raa: 再次 render
+raa --> 模型: ✓ 页面路径
 ```

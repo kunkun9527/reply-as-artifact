@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { replyLines } from '../src/reply.js';
 
-const skill = readFileSync(new URL('../skills/answer-me-with-html/SKILL.md', import.meta.url), 'utf8');
+const skill = readFileSync(new URL('../skills/reply-as-artifact/SKILL.md', import.meta.url), 'utf8');
 const reply = skill.split('\n5. Before replying')[1]?.split('\n\n')[0] ?? '';
 
 test('page links: a served URL takes priority over host-specific local links', () => {
@@ -24,7 +24,7 @@ test('page links: Harness links directly to Windows and POSIX absolute paths', (
 });
 
 test('page links: other hosts retain file URLs and Harness retains its present card', () => {
-  const local = resolve('/am-fixture/path.html');
+  const local = resolve('/raa-fixture/path.html');
   const fallback = pathToFileURL(local).href;
   for (const env of [{}, { CODEX_THREAD_ID: 'test' }]) {
     assert.deepEqual(replyLines(local, null, { env }), [`reply: [${fallback}](${fallback})`]);

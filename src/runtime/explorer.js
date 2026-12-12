@@ -2,7 +2,7 @@
 // option, a table), not to the steps block around them (src/runtime/steps.js). The key stops here, after the target has handled it, so its
 // default action still runs.
 (() => {
-  for (const details of document.querySelectorAll('.am-steps-details')) {
+  for (const details of document.querySelectorAll('.raa-steps-details')) {
     details.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Escape') e.stopPropagation();
     });

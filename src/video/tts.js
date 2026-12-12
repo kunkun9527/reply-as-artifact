@@ -1,9 +1,9 @@
 // Narration voice-over. Fallback order: ElevenLabs (with ELEVENLABS_API_KEY) → system TTS (macOS say / Linux espeak-ng) → captions only.
-// --voice local uses a local OpenAI-compatible /v1/audio/speech service (AM_TTS_URL) instead, only when given explicitly;
+// --voice local uses a local OpenAI-compatible /v1/audio/speech service (RAA_TTS_URL) instead, only when given explicitly;
 // --voice edge opts in to Microsoft Edge online voices through the separately installed edge-tts command.
-// --voice cmd runs a command-line TTS (AM_TTS_CMD) once per line, for hosts where no server may listen on a port.
+// --voice cmd runs a command-line TTS (RAA_TTS_CMD) once per line, for hosts where no server may listen on a port.
 // --audio-map reads one existing file per line. Every source produces 22050 Hz mono 16-bit PCM, cached by text + source in
-// AM_HOME/cache/tts/ (including mapped audio content), so re-renders do not synthesize or decode unchanged audio again.
+// RAA_HOME/cache/tts/ (including mapped audio content), so re-renders do not synthesize or decode unchanged audio again.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, mkdtempSync, renameSync, statSync } from 'node:fs';
@@ -81,31 +81,31 @@ function elevenLabs(env) {
   };
 }
 
-// OpenAI-compatible speech API: POST {AM_TTS_URL}/v1/audio/speech, must return 16-bit PCM WAV (whole clip at once, no chunked streaming).
-// AM_TTS_MODEL / AM_TTS_VOICE map to model / voice in the request; AM_TTS_EXTRA is a JSON object merged into the request body (model-specific parameters),
-// but am always decides input / response_format / stream. AM_TTS_ATTEMPTS is the maximum syntheses per line, default 3; 1 turns off the duration check.
-// AM_TTS_API_KEY, when set, is sent as a Bearer token; it is not part of the cache key.
+// OpenAI-compatible speech API: POST {RAA_TTS_URL}/v1/audio/speech, must return 16-bit PCM WAV (whole clip at once, no chunked streaming).
+// RAA_TTS_MODEL / RAA_TTS_VOICE map to model / voice in the request; RAA_TTS_EXTRA is a JSON object merged into the request body (model-specific parameters),
+// but raa always decides input / response_format / stream. RAA_TTS_ATTEMPTS is the maximum syntheses per line, default 3; 1 turns off the duration check.
+// RAA_TTS_API_KEY, when set, is sent as a Bearer token; it is not part of the cache key.
 function localSpeech(env) {
-  if (!env.AM_TTS_URL) throw new TtsError('voice=local needs the AM_TTS_URL environment variable (such as http://127.0.0.1:8000)');
-  const url = `${env.AM_TTS_URL.replace(/\/+$/, '').replace(/\/v1$/, '')}/v1/audio/speech`;
+  if (!env.RAA_TTS_URL) throw new TtsError('voice=local needs the RAA_TTS_URL environment variable (such as http://127.0.0.1:8000)');
+  const url = `${env.RAA_TTS_URL.replace(/\/+$/, '').replace(/\/v1$/, '')}/v1/audio/speech`;
   let extra = {};
-  if (env.AM_TTS_EXTRA) {
+  if (env.RAA_TTS_EXTRA) {
     try {
-      extra = JSON.parse(env.AM_TTS_EXTRA);
+      extra = JSON.parse(env.RAA_TTS_EXTRA);
     } catch {
       extra = null;
     }
-    if (!extra || typeof extra !== 'object' || Array.isArray(extra)) throw new TtsError('AM_TTS_EXTRA must be a JSON object');
+    if (!extra || typeof extra !== 'object' || Array.isArray(extra)) throw new TtsError('RAA_TTS_EXTRA must be a JSON object');
   }
-  const attempts = env.AM_TTS_ATTEMPTS ? Number(env.AM_TTS_ATTEMPTS) : LOCAL_ATTEMPTS;
-  if (!Number.isInteger(attempts) || attempts < 1) throw new TtsError('AM_TTS_ATTEMPTS must be a positive integer');
+  const attempts = env.RAA_TTS_ATTEMPTS ? Number(env.RAA_TTS_ATTEMPTS) : LOCAL_ATTEMPTS;
+  if (!Number.isInteger(attempts) || attempts < 1) throw new TtsError('RAA_TTS_ATTEMPTS must be a positive integer');
   const body = { ...extra, response_format: 'wav', stream: false };
   delete body.input;
-  if (env.AM_TTS_MODEL) body.model = env.AM_TTS_MODEL;
-  if (env.AM_TTS_VOICE) body.voice = env.AM_TTS_VOICE;
+  if (env.RAA_TTS_MODEL) body.model = env.RAA_TTS_MODEL;
+  if (env.RAA_TTS_VOICE) body.voice = env.RAA_TTS_VOICE;
   // When a speed change is requested, estimate duration at the changed rate, so normal slow reading is not taken as runaway.
   const speed = typeof body.speed === 'number' && body.speed > 0 ? body.speed : 1;
-  const headers = { 'content-type': 'application/json', ...(env.AM_TTS_API_KEY ? { authorization: `Bearer ${env.AM_TTS_API_KEY}` } : {}) };
+  const headers = { 'content-type': 'application/json', ...(env.RAA_TTS_API_KEY ? { authorization: `Bearer ${env.RAA_TTS_API_KEY}` } : {}) };
   const request = async (text) => {
     const signal = AbortSignal.timeout(LOCAL_TIMEOUT_MS);
     const why = (e) => (signal.aborted ? `not finished within ${LOCAL_TIMEOUT_MS / 1000} seconds` : e.message);
@@ -155,16 +155,16 @@ function localSpeech(env) {
   };
 }
 
-// A command-line TTS (edge-tts, piper, a kokoro CLI, say), run once per line. AM_TTS_CMD is a command template that am splits
+// A command-line TTS (edge-tts, piper, a kokoro CLI, say), run once per line. RAA_TTS_CMD is a command template that raa splits
 // into words itself, like a shell would but without running one: narration comes from untrusted drafts, so it never passes
 // through a shell. In each word, {text} is the line, {text_file} a file holding it, {out} where the command writes its audio and
 // {lang} the line's language tag; the line is also written to the command's stdin. The audio may be any format ffmpeg reads;
 // without ffmpeg it must be 16-bit PCM WAV.
 const CMD_EXAMPLE = 'edge-tts --voice zh-CN-XiaoxiaoNeural --file {text_file} --write-media {out}';
 function commandVoice(env, { which, timeoutMs }) {
-  const template = env.AM_TTS_CMD?.trim();
-  if (!template) throw new TtsError(`voice=cmd needs the AM_TTS_CMD environment variable: a command that writes the audio of one line to {out}, such as ${CMD_EXAMPLE} (pip install edge-tts)`);
-  if (!template.includes('{out}')) throw new TtsError(`AM_TTS_CMD must name {out}, the file the command writes its audio to, such as ${CMD_EXAMPLE}`);
+  const template = env.RAA_TTS_CMD?.trim();
+  if (!template) throw new TtsError(`voice=cmd needs the RAA_TTS_CMD environment variable: a command that writes the audio of one line to {out}, such as ${CMD_EXAMPLE} (pip install edge-tts)`);
+  if (!template.includes('{out}')) throw new TtsError(`RAA_TTS_CMD must name {out}, the file the command writes its audio to, such as ${CMD_EXAMPLE}`);
   commandArgs(template, {}); // report a quoting mistake before any line is read
   const usesLanguage = template.includes('{lang}');
   return {
@@ -173,7 +173,7 @@ function commandVoice(env, { which, timeoutMs }) {
     id: `cmd:${template}`,
     concurrency: 2,
     usesLanguage,
-    synth: (text, { language } = {}) => commandSamples(text, { which, timeoutMs, label: 'AM_TTS_CMD' },
+    synth: (text, { language } = {}) => commandSamples(text, { which, timeoutMs, label: 'RAA_TTS_CMD' },
       (textFile, out) => commandArgs(template, { text, text_file: textFile, out, lang: language ?? '' })),
   };
 }
@@ -182,13 +182,13 @@ const EDGE_VOICES = Object.freeze({ zh: 'zh-CN-XiaoxiaoNeural', en: 'en-US-Jenny
 function edgeSpeech(env, { which, timeoutMs }) {
   if (!which('edge-tts')) throw new TtsError('voice=edge needs edge-tts on PATH. Install it with python -m pip install edge-tts');
   if (!which('ffmpeg')) throw new TtsError('voice=edge needs ffmpeg to decode the speech audio');
-  const override = env.AM_EDGE_VOICE?.trim();
+  const override = env.RAA_EDGE_VOICE?.trim();
   if (override && !/^[A-Za-z0-9][A-Za-z0-9:-]*$/.test(override)) {
-    throw new TtsError('AM_EDGE_VOICE must be a voice name from edge-tts --list-voices');
+    throw new TtsError('RAA_EDGE_VOICE must be a voice name from edge-tts --list-voices');
   }
   const voiceFor = (language) => {
     const voice = override || EDGE_VOICES[baseLanguage(language)];
-    if (!voice) throw new TtsError(`No Edge preset for "${language}". Set AM_EDGE_VOICE to a name from edge-tts --list-voices`);
+    if (!voice) throw new TtsError(`No Edge preset for "${language}". Set RAA_EDGE_VOICE to a name from edge-tts --list-voices`);
     return voice;
   };
   return {
@@ -218,7 +218,7 @@ function commandSamples(text, { which, timeoutMs, label }, argsFor) {
     if (!buf.length) throw new TtsError(`${label} finished but wrote no audio to {out} for the line "${text}"`);
     const samples = trimSilence(await mappedSamples(buf, out, `the audio ${label} wrote`, { which, runCommand: run }));
     if (!samples.some((x) => Math.abs(x) >= SILENCE)) {
-      const hint = label === 'AM_TTS_CMD' ? ' (macOS say does this inside a sandbox)' : '';
+      const hint = label === 'RAA_TTS_CMD' ? ' (macOS say does this inside a sandbox)' : '';
       throw new TtsError(`${label} wrote only silence for the line "${text}"${hint}`);
     }
     return samples;
@@ -234,7 +234,7 @@ export function commandArgs(template, values) {
     const ch = template[i];
     if (ch === '"' || ch === "'") {
       const end = template.indexOf(ch, i + 1);
-      if (end < 0) throw new TtsError(`AM_TTS_CMD has an unclosed ${ch}`);
+      if (end < 0) throw new TtsError(`RAA_TTS_CMD has an unclosed ${ch}`);
       word = (word ?? '') + template.slice(i + 1, end);
       i = end;
     } else if (/\s/.test(ch)) {
@@ -552,7 +552,7 @@ function textFile(wavFile, text) {
 }
 
 async function withTemp(fn) {
-  const dir = mkdtempSync(join(tmpdir(), 'am-tts-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-tts-'));
   try {
     return await fn(join(dir, 'out.wav'));
   } finally {

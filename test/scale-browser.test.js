@@ -1,6 +1,6 @@
 // Browser seam for the reader's text-size buttons (#302, phase 3): render pages, open them in headless Chrome and check that
-// A− / A+ change --am-scale, the page text, and the drawing boxes; that the choice survives a reload; and that a blocked
-// localStorage (as under `am serve`) leaves the buttons working for the tab. Slow and needs Chrome, so it runs only with AM_E2E=1.
+// A− / A+ change --raa-scale, the page text, and the drawing boxes; that the choice survives a reload; and that a blocked
+// localStorage (as under `raa serve`) leaves the buttons working for the tab. Slow and needs Chrome, so it runs only with RAA_E2E=1.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -12,9 +12,9 @@ import { connect, devtoolsUrl, findChrome } from '../src/video/export.js';
 import { renderDoc } from '../src/render.js';
 
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser scale tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser scale tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 const DESKTOP = 1440;
 const PHONE = 390;
@@ -69,13 +69,13 @@ spec -> tickets: split it
 // The state one test needs, read in the page in one call.
 const STATE = `(() => {
   const root = document.documentElement;
-  const down = document.querySelector('[data-am="scale-down"]');
-  const up = document.querySelector('[data-am="scale-up"]');
-  const svg = document.querySelector('.am-diagram > svg[role="img"]');
+  const down = document.querySelector('[data-raa="scale-down"]');
+  const up = document.querySelector('[data-raa="scale-up"]');
+  const svg = document.querySelector('.raa-diagram > svg[role="img"]');
   const vb = svg?.viewBox?.baseVal;
   return {
-    scale: parseFloat(getComputedStyle(root).getPropertyValue('--am-scale')) || 1,
-    inline: root.style.getPropertyValue('--am-scale'),
+    scale: parseFloat(getComputedStyle(root).getPropertyValue('--raa-scale')) || 1,
+    inline: root.style.getPropertyValue('--raa-scale'),
     body: parseFloat(getComputedStyle(document.body).fontSize),
     downHidden: down.hidden, upHidden: up.hidden,
     downDisabled: down.getAttribute('aria-disabled') === 'true',
@@ -90,7 +90,7 @@ const STATE = `(() => {
 
 // Every panel fits its box, and the page does not scroll sideways.
 const OVERFLOW = `(() => {
-  const panels = [...document.querySelectorAll('.am-grid .am-panel')];
+  const panels = [...document.querySelectorAll('.raa-grid .raa-panel')];
   return {
     panels: panels.filter((p) => p.scrollWidth > p.clientWidth + 1 || p.scrollHeight > p.clientHeight + 1).map((p) => p.id),
     page: document.documentElement.scrollWidth - window.innerWidth,
@@ -99,13 +99,13 @@ const OVERFLOW = `(() => {
 
 // The toolbar at a phone width: it opens at its end (Reply, Remark, Copy source), and scrolling to the start reaches Theme.
 const TOOLBAR = `(() => {
-  const bar = document.querySelector('.am-toolbar');
+  const bar = document.querySelector('.raa-toolbar');
   const rtl = getComputedStyle(bar).direction === 'rtl';
-  const controls = [...bar.querySelectorAll('.am-btn, .am-pick')].filter((c) => c.getClientRects().length);
-  const theme = bar.querySelector('select[data-am="theme"]').closest('.am-pick');
-  const reply = bar.querySelector('[data-am="reply"]');
-  const remark = bar.querySelector('[data-am="remark"]');
-  const copy = bar.querySelector('[data-am="copy"]');
+  const controls = [...bar.querySelectorAll('.raa-btn, .raa-pick')].filter((c) => c.getClientRects().length);
+  const theme = bar.querySelector('select[data-raa="theme"]').closest('.raa-pick');
+  const reply = bar.querySelector('[data-raa="reply"]');
+  const remark = bar.querySelector('[data-raa="remark"]');
+  const copy = bar.querySelector('[data-raa="copy"]');
   const inside = (el) => {
     const r = el.getBoundingClientRect();
     return r.left >= -1 && r.right <= innerWidth + 1;
@@ -158,7 +158,7 @@ const waitFor = async (condition, what, timeout = 4000) => {
 };
 const state = () => evaluate(STATE);
 const overflow = () => evaluate(OVERFLOW);
-const click = (name) => evaluate(`document.querySelector('[data-am="${name}"]').click()`);
+const click = (name) => evaluate(`document.querySelector('[data-raa="${name}"]').click()`);
 const KEYS = {
   Enter: { key: 'Enter', code: 'Enter', text: '\r', unmodifiedText: '\r', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 },
   Tab: { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 },
@@ -193,7 +193,7 @@ const storedScale = async (expected, what, timeout = 5000) => {
       if (Date.now() - t0 > timeout) throw new Error(`timed out waiting for ${what}`);
       await wait(10);
     }
-    if ((await probeEvaluate("localStorage.getItem('am-scale')")) === expected) return;
+    if ((await probeEvaluate("localStorage.getItem('raa-scale')")) === expected) return;
     if (Date.now() - t0 > timeout) throw new Error(`timed out waiting for ${what}`);
     await wait(25);
   }
@@ -201,14 +201,14 @@ const storedScale = async (expected, what, timeout = 5000) => {
 // A page with no stored choice, whatever an earlier test left in this profile.
 const fresh = async (width) => {
   await open(width);
-  await evaluate("localStorage.removeItem('am-scale')");
+  await evaluate("localStorage.removeItem('raa-scale')");
   await storedScale(null, 'the stored choice to clear');
   await open(width);
 };
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-scale-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-scale-'));
   file = join(tmp, 'scale.html');
   writeFileSync(file, renderDoc(DRAFT).html);
   rtlFile = join(tmp, 'scale-he.html');
@@ -253,7 +253,7 @@ test('e2e scale: the buttons are visible, step the text and drawing, and stop at
   assert.equal(start.upHidden, false, 'A+ is revealed after load');
   assert.ok(start.downWidth > 0 && start.upWidth > 0, 'both buttons take room in the toolbar');
   assert.equal(start.scale, 1);
-  assert.equal(start.inline, '', 'a page with no stored choice gets no inline --am-scale');
+  assert.equal(start.inline, '', 'a page with no stored choice gets no inline --raa-scale');
   assert.ok(Math.abs(start.body - 15) < 0.01, `body text starts at 15px, got ${start.body}`);
   assert.equal(start.svgWidth, Math.ceil(start.vbWidth), 'the drawing box starts at its viewBox size');
 
@@ -276,21 +276,21 @@ test('e2e scale: the buttons are visible, step the text and drawing, and stop at
   assert.equal(max.downDisabled, false, 'A− still works at the top of the range');
 
   // The viewer fits the drawing by its viewBox, so a scale change must not break opening it.
-  await evaluate("document.querySelector('.am-diagram-expand').click()");
+  await evaluate("document.querySelector('.raa-diagram-expand').click()");
   const viewer = await evaluate(`(() => {
-    const lb = document.querySelector('.am-lightbox');
-    const svg = lb.querySelector('.am-lightbox-canvas svg');
+    const lb = document.querySelector('.raa-lightbox');
+    const svg = lb.querySelector('.raa-lightbox-canvas svg');
     const box = svg.getBoundingClientRect();
-    const stage = lb.querySelector('.am-lightbox-stage').getBoundingClientRect();
+    const stage = lb.querySelector('.raa-lightbox-stage').getBoundingClientRect();
     return { open: !lb.hasAttribute('hidden'), width: box.width, height: box.height, fits: box.width <= stage.width + 1 && box.height <= stage.height + 1 };
   })()`);
   assert.equal(viewer.open, true, 'the lightbox opens after a scale change');
   assert.ok(viewer.width > 0 && viewer.height > 0 && viewer.fits, 'the drawing fits the lightbox stage');
-  await evaluate("document.querySelector('.am-lightbox-close').click()");
+  await evaluate("document.querySelector('.raa-lightbox-close').click()");
 
   // Load at the phone width: the toolbar's end is set during the page script, before the first paint.
   await open(PHONE);
-  await waitFor("getComputedStyle(document.querySelector('.am-grid')).display === 'grid' && document.querySelectorAll('.am-panel[style*=width], .am-panel[style*=flex]').length === 0", 'the phone grid');
+  await waitFor("getComputedStyle(document.querySelector('.raa-grid')).display === 'grid' && document.querySelectorAll('.raa-panel[style*=width], .raa-panel[style*=flex]').length === 0", 'the phone grid');
   const phone = await overflow();
   assert.deepEqual(phone.panels, [], `no panel overflows at ${PHONE}px`);
   assert.ok(phone.page <= 0, `the page does not scroll sideways at ${PHONE}px`);
@@ -307,16 +307,16 @@ test('e2e scale: the buttons are visible, step the text and drawing, and stop at
 
   // They live in the toolbar, which print hides.
   await page('Emulation.setEmulatedMedia', { media: 'print' });
-  assert.equal(await evaluate("document.querySelector('[data-am=\"scale-down\"]').checkVisibility()"), false, 'the size buttons are hidden in print');
+  assert.equal(await evaluate("document.querySelector('[data-raa=\"scale-down\"]').checkVisibility()"), false, 'the size buttons are hidden in print');
   await page('Emulation.setEmulatedMedia', { media: '' });
 });
 
 test('e2e scale: the end buttons keep keyboard focus and announce aria-disabled', { skip: SKIP, timeout: 120000 }, async () => {
-  const focused = (action) => evaluate(`document.activeElement === document.querySelector('[data-am="${action}"]')`);
-  const aria = (action) => evaluate(`document.querySelector('[data-am="${action}"]').getAttribute('aria-disabled')`);
+  const focused = (action) => evaluate(`document.activeElement === document.querySelector('[data-raa="${action}"]')`);
+  const aria = (action) => evaluate(`document.querySelector('[data-raa="${action}"]').getAttribute('aria-disabled')`);
 
   await fresh(DESKTOP);
-  await evaluate("document.querySelector('[data-am=\"scale-up\"]').focus()");
+  await evaluate("document.querySelector('[data-raa=\"scale-up\"]').focus()");
   for (let i = 0; i < 10; i++) await pressKey('Enter');
   let s = await state();
   assert.equal(s.scale, 1.5, 'Enter on A+ reaches the top of the range');
@@ -334,7 +334,7 @@ test('e2e scale: the end buttons keep keyboard focus and announce aria-disabled'
   assert.equal((await state()).upDisabled, false, 'A+ is available again after A− lowers the scale');
 
   await fresh(DESKTOP);
-  await evaluate("document.querySelector('[data-am=\"scale-down\"]').focus()");
+  await evaluate("document.querySelector('[data-raa=\"scale-down\"]').focus()");
   for (let i = 0; i < 4; i++) await pressKey('Enter');
   s = await state();
   assert.equal(s.scale, 0.8, 'Enter on A− reaches the bottom of the range');

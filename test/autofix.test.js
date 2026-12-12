@@ -9,14 +9,14 @@ import { readPage } from '../src/page.js';
 import { renderDoc } from '../src/render.js';
 import { autofixPageDraft } from '../src/autofix.js';
 
-const am = fileURLToPath(new URL('../skills/answer-me-with-html/scripts/am.mjs', import.meta.url));
+const raa = fileURLToPath(new URL('../skills/reply-as-artifact/scripts/raa.mjs', import.meta.url));
 const lines = (...body) => body.join('\n');
-const invoke = (dir, args, input) => spawnSync(process.execPath, [am, ...args], {
-  cwd: dir, input, encoding: 'utf8', env: { ...process.env, AM_HOME: dir, AM_NO_UPDATE_CHECK: '1', AM_NO_OPEN: '1' },
+const invoke = (dir, args, input) => spawnSync(process.execPath, [raa, ...args], {
+  cwd: dir, input, encoding: 'utf8', env: { ...process.env, RAA_HOME: dir, RAA_NO_UPDATE_CHECK: '1', RAA_NO_OPEN: '1' },
 });
 
-test('am render corrects numbers and plain STE prose, logs each source line, and embeds the corrected draft', (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-autofix-'));
+test('raa render corrects numbers and plain STE prose, logs each source line, and embeds the corrected draft', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'raa-autofix-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const draft = lines('---', 'title: Measurements', 'style: strict', '---', '## A Figures', 'Utilize the cache, then utilise the queue.',
     '```chart bar unit=ms', '| typical | peak', 'Label 1,000 | 1,234.5 | -2,000', '```',
@@ -40,8 +40,8 @@ test('am render corrects numbers and plain STE prose, logs each source line, and
   assert.doesNotMatch(rerender.stdout, /^fixed:/m);
 });
 
-test('am patch corrects Chinese prose and grouped values in the replacement only', (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-autofix-patch-'));
+test('raa patch corrects Chinese prose and grouped values in the replacement only', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'raa-autofix-patch-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const legacy = lines('---', 'title: 计划', 'lang: zh-CN', '---', '## A 缓存', '改造请求。', '## B 连接', '我们对连接进行优化。');
   writeFileSync(join(dir, 'page.html'), renderDoc(legacy).html);
@@ -70,7 +70,7 @@ test('valid chart series names, notes, STE opt-out, code, quotes, paths, math, a
 });
 
 test('ambiguous numeric values and contextual STE warnings still give the original diagnostic', (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-autofix-reject-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-autofix-reject-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const bad = invoke(dir, ['render', '-'], lines('# Chart', '## A Bars', '```chart bar', '| Count', 'Users | 12,34', '```'));
   assert.notEqual(bad.status, 0);

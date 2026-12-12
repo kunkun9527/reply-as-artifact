@@ -1,5 +1,5 @@
 // Browser seam for diff blocks: the line-number gutter must stay one line high when the numbers reach four digits.
-// Slow and needs Chrome, so it runs only with AM_E2E=1.
+// Slow and needs Chrome, so it runs only with RAA_E2E=1.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -11,9 +11,9 @@ import { connect, devtoolsUrl, findChrome } from '../src/video/export.js';
 import { renderDoc } from '../src/render.js';
 
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser diff tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser diff tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 const DESKTOP = 1440;
 const ONE_LINE_MAX = 24; // a row of one line is 19px at the default size; a wrapped gutter doubles it
@@ -52,12 +52,12 @@ const evaluate = async (expression) => {
   return r.result.value;
 };
 
-const ROWS = `(() => [...document.querySelectorAll('.am-code--diff .am-ln:not(.am-ln--meta):not(.am-ln--hunk)')]
+const ROWS = `(() => [...document.querySelectorAll('.raa-code--diff .raa-ln:not(.raa-ln--meta):not(.raa-ln--hunk)')]
   .map((l) => ({ o: l.dataset.o ?? '', n: l.dataset.n ?? '', height: l.getBoundingClientRect().height })))()`;
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-diff-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-diff-'));
   file = join(tmp, 'gutter.html');
   writeFileSync(file, renderDoc(DRAFT).html);
   chrome = spawn(CHROME, [

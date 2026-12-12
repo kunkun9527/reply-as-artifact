@@ -54,11 +54,11 @@ html[data-chapters] .amv-viewport { bottom: 96px; }
 
 .amv-body { position: absolute; left: 96px; right: 96px; top: 160px; height: 760px; display: grid; place-items: center; }
 .amv-fit { width: max-content; max-width: 1100px; transform-origin: 50% 50%; display: flex; flex-direction: column; gap: 28px; }
-.amv-fit .am-diagram { overflow: visible; }
-.amv-fit .am-diagram svg { max-width: none; overflow: visible; }
+.amv-fit .raa-diagram { overflow: visible; }
+.amv-fit .raa-diagram svg { max-width: none; overflow: visible; }
 /* The stage sizes .amv-fit to its content, which a size container would collapse to nothing; the stage is 1920 px wide, so a timeline stays horizontal. */
-.amv-fit .am-tl-wrap { container-type: normal; }
-.amv-fit .am-md { font-size: 26px; line-height: 1.6; }
+.amv-fit .raa-tl-wrap { container-type: normal; }
+.amv-fit .raa-md { font-size: 26px; line-height: 1.6; }
 .amv-fit table { font-size: 24px; }
 .amv-fit th { font-size: 17px; }
 
@@ -90,13 +90,13 @@ html[data-chapters] .amv-viewport { bottom: 96px; }
 .amv-caption b { color: var(--accent); font-weight: 700; }
 
 /* ── Highlight when narration names an element; edge labels stay grey until named ── */
-html[data-video] .am-diagram .am-edge-label text { fill: var(--ink-2); }
-.amv-hl .am-node-shape, .amv-hl .am-actor {
+html[data-video] .raa-diagram .raa-edge-label text { fill: var(--ink-2); }
+.amv-hl .raa-node-shape, .amv-hl .raa-actor {
   stroke: var(--accent); stroke-width: 3; fill: var(--accent-bg); filter: var(--v-glow);
 }
-html[data-video] .am-diagram .amv-hl text, html[data-video] .am-diagram text.amv-hl { fill: var(--accent); font-weight: 600; }
-.amv-hl .am-edge { stroke: var(--accent); stroke-width: 2.4; }
-.amv-hl.am-tree-box, .amv-hl.am-tl-item, .amv-hl.am-lim, .amv-hl.am-kv-cell, li.amv-hl > .am-tree-label, tr.amv-hl td, .amv-hl.am-seg {
+html[data-video] .raa-diagram .amv-hl text, html[data-video] .raa-diagram text.amv-hl { fill: var(--accent); font-weight: 600; }
+.amv-hl .raa-edge { stroke: var(--accent); stroke-width: 2.4; }
+.amv-hl.raa-tree-box, .amv-hl.raa-tl-item, .amv-hl.raa-lim, .amv-hl.raa-kv-cell, li.amv-hl > .raa-tree-label, tr.amv-hl td, .amv-hl.raa-seg {
   color: var(--accent); outline: 2.5px solid var(--accent); outline-offset: 4px; border-radius: 4px;
 }
 

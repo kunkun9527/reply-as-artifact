@@ -50,7 +50,7 @@ test('public URL accepts only HTTP(S) origins', () => {
 });
 
 test('LAN mode serves only authorized Host and preserves capability-link origin', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'am-lan-test-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-lan-test-'));
   mkdirSync(join(home, 'pages'));
   writeFileSync(join(home, 'pages', 'test.html'), '<h1>lan</h1>');
   let srv;
@@ -74,7 +74,7 @@ test('LAN mode serves only authorized Host and preserves capability-link origin'
 });
 
 test('LAN mode rejects missing usable addresses before opening a listener', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'am-lan-invalid-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-lan-invalid-'));
   try {
     await assert.rejects(startServer({ home, port: 0, lan: true, lanAddresses: [] }), ServeError);
   } finally {
@@ -83,7 +83,7 @@ test('LAN mode rejects missing usable addresses before opening a listener', asyn
 });
 
 test('without --lan or --public-url a LAN IP or public Host is 404; each flag admits only its own name', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'am-lan-default-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-lan-default-'));
   mkdirSync(join(home, 'pages'));
   writeFileSync(join(home, 'pages', 'test.html'), '<h1>x</h1>');
   const status = async (opts, hosts) => {
@@ -106,7 +106,7 @@ test('without --lan or --public-url a LAN IP or public Host is 404; each flag ad
 });
 
 test('a second start names the running server by its link origin', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'am-lan-running-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-lan-running-'));
   let srv;
   try {
     srv = await startServer({ home, port: 0, lan: true, lanAddresses: ['192.168.8.20'] });
@@ -119,7 +119,7 @@ test('a second start names the running server by its link origin', async () => {
 });
 
 test('serve.json: a link origin that is not a plain origin is ignored', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'am-lan-info-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-lan-info-'));
   let srv;
   try {
     srv = await startServer({ home, port: 0, publicUrl: 'https://pages.example' });
@@ -149,7 +149,7 @@ test('server releases the listening port and temporary metadata if startup persi
     import { join } from 'node:path';
     import { startServer, ServeError } from './src/serve.js';
 
-    const home = mkdtempSync(join(tmpdir(), 'am-serve-startup-'));
+    const home = mkdtempSync(join(tmpdir(), 'raa-serve-startup-'));
     mkdirSync(join(home, 'serve.json')); // renameSync cannot replace a directory with the metadata file.
     const reserve = createServer();
     await new Promise((resolve) => reserve.listen(0, '127.0.0.1', resolve));
@@ -208,9 +208,9 @@ function body(port, path, host) {
 }
 
 test('a page goes to a LAN or public address without its new-version button, and to this computer with it', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'am-lan-update-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-lan-update-'));
   mkdirSync(join(home, 'pages'));
-  const update = { latest: '0.9.0', current: '0.5.0', command: 'npx skills update answer-me-with-html -y' };
+  const update = { latest: '0.9.0', current: '0.5.0', command: 'npx skills update reply-as-artifact -y' };
   const page = renderDoc('## A\nx', {}, {}, { update }).html;
   writeFileSync(join(home, 'pages', 'test.html'), page);
   let srv;
@@ -225,7 +225,7 @@ test('a page goes to a LAN or public address without its new-version button, and
     for (const host of ['192.168.8.20:' + srv.port, 'render.example']) {
       const shared = await body(srv.port, path, host);
       assert.equal(shared, served(withoutUpdateNotice(page)), host);
-      assert.doesNotMatch(shared, /<button[^>]*data-am="(update|copy-text)"|id="am-update"/, host);
+      assert.doesNotMatch(shared, /<button[^>]*data-raa="(update|copy-text)"|id="raa-update"/, host);
     }
   } finally {
     if (srv) await srv.close();

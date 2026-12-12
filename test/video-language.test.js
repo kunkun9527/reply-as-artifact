@@ -30,7 +30,7 @@ const languages = async (beats, lang, voice = fakeVoice({ usesLanguage: true }))
 };
 
 let cacheDir;
-before(() => { cacheDir = mkdtempSync(join(tmpdir(), 'am-voice-lang-')); });
+before(() => { cacheDir = mkdtempSync(join(tmpdir(), 'raa-voice-lang-')); });
 after(() => rmSync(cacheDir, { recursive: true, force: true }));
 
 test('video narration: each line of an undeclared draft gets the language of its own text', async () => {

@@ -1,5 +1,5 @@
 // Regenerate each README gallery image from its full, runnable Markdown fixture.
-// Use Node.js 22+ and Chrome; AM_CHROME selects the executable.
+// Use Node.js 22+ and Chrome; RAA_CHROME selects the executable.
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -48,23 +48,23 @@ if (!syncOnly && !checkOnly) {
         try {
           const count = await page.evaluate(`(async () => {
             await document.fonts.ready;
-            await Promise.all([...document.querySelectorAll('.am-panel-body img[src]:not([src=""])')].map(async i => {
+            await Promise.all([...document.querySelectorAll('.raa-panel-body img[src]:not([src=""])')].map(async i => {
               i.loading = 'eager';
               try { await i.decode(); } catch {
-                throw new Error('Cannot decode ' + i.getAttribute('data-am-src') + ' (' + (i.getAttribute('src') || '').slice(0, 35) + ')');
+                throw new Error('Cannot decode ' + i.getAttribute('data-raa-src') + ' (' + (i.getAttribute('src') || '').slice(0, 35) + ')');
               }
             }));
-            for (const el of document.querySelectorAll('nav.am-toc, .am-toolbar')) el.style.visibility = 'hidden';
-            return document.querySelectorAll('.am-panel').length;
+            for (const el of document.querySelectorAll('nav.raa-toc, .raa-toolbar')) el.style.visibility = 'hidden';
+            return document.querySelectorAll('.raa-panel').length;
           })()`);
           if (count !== items.length) throw new Error(`Expected ${items.length} panels; got ${count}`);
           for (const [i, { id }] of items.entries()) {
             const clip = await page.evaluate(`(async () => {
-              const panel = document.querySelectorAll('.am-panel')[${i}];
+              const panel = document.querySelectorAll('.raa-panel')[${i}];
               panel.scrollIntoView({ block: 'center', behavior: 'instant' });
               await ${settled};
               const r = panel.getBoundingClientRect();
-              if (!panel.querySelector('.am-panel-body')?.textContent.trim() && !panel.querySelector('.am-panel-body img, .am-panel-body svg')) {
+              if (!panel.querySelector('.raa-panel-body')?.textContent.trim() && !panel.querySelector('.raa-panel-body img, .raa-panel-body svg')) {
                 throw new Error('Empty panel');
               }
               const x = Math.max(0, Math.floor(r.left + scrollX) - 12);

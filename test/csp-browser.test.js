@@ -1,5 +1,5 @@
 // Browser seam for the page's Content-Security-Policy: a raw html fence holding a script and an inline handler must not run, and the
-// page's own runtime must still work with no violation from its own scripts. Needs Chrome, so it runs only with AM_E2E=1 (CI job
+// page's own runtime must still work with no violation from its own scripts. Needs Chrome, so it runs only with RAA_E2E=1 (CI job
 // `video`) like test/reply-browser.test.js.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,9 +12,9 @@ import { connect, devtoolsUrl, findChrome } from '../src/video/export.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser CSP tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser CSP tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 const DRAFT = `---
 title: Injected page
@@ -52,11 +52,11 @@ const evaluate = async (expression) => {
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-csp-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-csp-'));
   writeFileSync(join(tmp, 'd.md'), DRAFT);
   file = join(tmp, 'page.html');
-  execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', join(tmp, 'd.md'), '-o', file, '--no-open'], {
-    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: join(tmp, 'home') }, stdio: 'pipe',
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', join(tmp, 'd.md'), '-o', file, '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: join(tmp, 'home') }, stdio: 'pipe',
   });
   chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profile')}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   cdp = await connect(await devtoolsUrl(chrome));
@@ -108,8 +108,8 @@ test('csp: an injected script and handler stay silent, remote loads are blocked,
 
   const opened = await evaluate(`(() => {
     document.querySelector('input[value="Memcached"]').click();
-    document.querySelector('[data-am="reply"]').click();
-    return document.querySelector('dialog.am-reply').open;
+    document.querySelector('[data-raa="reply"]').click();
+    return document.querySelector('dialog.raa-reply').open;
   })()`);
   assert.equal(opened, true, 'the Reply button opens the sheet');
   assert.equal(await evaluate('window.__csp.length'), violations.length, 'using the page adds no violation');

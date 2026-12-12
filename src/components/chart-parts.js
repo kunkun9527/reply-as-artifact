@@ -35,7 +35,7 @@ export function fitLines(label, maxWidth, maxLines, size) {
 }
 
 // Ticks, values, shares and the total are numbers: they read left to right in every language. Everything else is text and goes through svgLine.
-const NUMBERS = new Set(['am-ch-tick', 'am-ch-val', 'am-ch-num', 'am-ch-total']);
+const NUMBERS = new Set(['raa-ch-tick', 'raa-ch-val', 'raa-ch-num', 'raa-ch-total']);
 export const text = (cls, x, y, str, dir, attrs = '') => `<text class="${cls}" x="${f(x)}" y="${f(y)}"${attrs}>${esc(NUMBERS.has(cls.split(' ')[0]) ? svgNumber(str, dir) : svgLine(str, dir))}</text>`;
 
 // The legend: a swatch and a name for each series, wrapped to maxWidth. Positions are relative to the legend's left edge.
@@ -55,7 +55,7 @@ export function legendLayout(names, maxWidth) {
 export function legendSvg({ items }, left, top, { rtl, dir }, W) {
   return items.map(({ k, name, x, y, w }) => {
     const sw = rtl ? W - (left + x) - 10 : left + x;
-    return `<rect class="am-ch-sw am-ch-s${k + 1}" x="${f(sw)}" y="${f(top + y + 2)}" width="10" height="10" rx="2"/>${text('am-ch-leg', rtl ? W - (left + x + 16) : left + x + 16, top + y + 7, name, dir, ' dominant-baseline="central"')}`;
+    return `<rect class="raa-ch-sw raa-ch-s${k + 1}" x="${f(sw)}" y="${f(top + y + 2)}" width="10" height="10" rx="2"/>${text('raa-ch-leg', rtl ? W - (left + x + 16) : left + x + 16, top + y + 7, name, dir, ' dominant-baseline="central"')}`;
   }).join('');
 }
 
@@ -69,8 +69,8 @@ export const tooltip = (label, shown) => (squash(label) === squash(shown) ? '' :
 export function valueAxis(m, { axisX, width, y, W, X }) {
   const left = m.rtl ? W - axisX - width : axisX;
   return m.range.ticks.flatMap((t) => [
-    `<line class="${t === 0 ? 'am-ch-zero' : 'am-ch-grid'}" x1="${f(left)}" y1="${f(y(t))}" x2="${f(left + width)}" y2="${f(y(t))}"/>`,
-    text('am-ch-tick', X(axisX - 6), y(t), m.tick(t), m.dir, ' text-anchor="end" dominant-baseline="central"'),
+    `<line class="${t === 0 ? 'raa-ch-zero' : 'raa-ch-grid'}" x1="${f(left)}" y1="${f(y(t))}" x2="${f(left + width)}" y2="${f(y(t))}"/>`,
+    text('raa-ch-tick', X(axisX - 6), y(t), m.tick(t), m.dir, ' text-anchor="end" dominant-baseline="central"'),
   ]);
 }
 
@@ -78,10 +78,10 @@ export function valueAxis(m, { axisX, width, y, W, X }) {
 // when the whole label is shown.
 export function categoryLabel(plan, i, label, cx, catTop, { X, rtl, dir }) {
   if (plan.lines) {
-    return { svg: plan.lines[i].map((l, j) => text('am-ch-cat', X(cx), catTop + 11 + j * LH, l, dir, ' text-anchor="middle"')).join(''), tip: '' };
+    return { svg: plan.lines[i].map((l, j) => text('raa-ch-cat', X(cx), catTop + 11 + j * LH, l, dir, ' text-anchor="middle"')).join(''), tip: '' };
   }
   const shown = plan.shown[i];
   const [ax, ay] = [X(cx + 3), catTop + 4];
-  const svg = text('am-ch-cat', ax, ay, shown, dir, ` text-anchor="end" transform="rotate(${rtl ? SLANT : -SLANT} ${f(ax)} ${f(ay)})"`);
+  const svg = text('raa-ch-cat', ax, ay, shown, dir, ` text-anchor="end" transform="rotate(${rtl ? SLANT : -SLANT} ${f(ax)} ${f(ay)})"`);
   return { svg, tip: tooltip(label, shown) };
 }

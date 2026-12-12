@@ -4,36 +4,36 @@
   // set back what the root lacks, before anything below reads the root. A root's own value, even an empty one, is kept, except a
   // theme or mode that no toolbar option names: that is the host's own setting (the Claude desktop app sets data-theme="dark"), and
   // keeping it would leave the page unstyled.
-  const carrier = document.querySelector('.am-toolbar');
+  const carrier = document.querySelector('.raa-toolbar');
   const listFor = { 'data-theme': 'theme', 'data-mode': 'mode' };
   const foreign = (attr, value) => {
-    const options = listFor[attr] && document.querySelector(`select[data-am="${listFor[attr]}"]`)?.options;
+    const options = listFor[attr] && document.querySelector(`select[data-raa="${listFor[attr]}"]`)?.options;
     return Boolean(value) && options != null && ![...options].some((o) => o.value === value);
   };
-  for (const [attr, key] of [['lang', 'data-am-root-lang'], ['dir', 'data-am-root-dir'], ['data-theme', 'data-am-root-theme'], ['data-mode', 'data-am-root-mode'], ['data-style', 'data-am-root-style']]) {
+  for (const [attr, key] of [['lang', 'data-raa-root-lang'], ['dir', 'data-raa-root-dir'], ['data-theme', 'data-raa-root-theme'], ['data-mode', 'data-raa-root-mode'], ['data-style', 'data-raa-root-style']]) {
     const own = root.getAttribute(attr);
     if ((own === null || foreign(attr, own)) && carrier?.getAttribute(key) != null) root.setAttribute(attr, carrier.getAttribute(key));
   }
   // Each toolbar list sets one root attribute; its options name the values, so the runtime names no theme or mode.
   for (const [name, attr] of [['theme', 'data-theme'], ['mode', 'data-mode']]) {
-    const select = document.querySelector(`select[data-am="${name}"]`);
+    const select = document.querySelector(`select[data-raa="${name}"]`);
     if (!select) continue;
     select.value = root.getAttribute(attr);
     select.addEventListener('change', () => root.setAttribute(attr, select.value));
   }
 
   // ── Text size ─────────────────────────────
-  // A− / A+ set --am-scale on the root; every page size and line (src/themes/type-scale.js) follows it, and the drawing boxes grow
+  // A− / A+ set --raa-scale on the root; every page size and line (src/themes/type-scale.js) follows it, and the drawing boxes grow
   // with it while their viewBox keeps the units Node measured. The buttons carry the range from SCALE, so this script keeps no
   // second copy of the numbers. A reader's choice is remembered in this browser and wins over the page's own scale; where storage
-  // is off (am serve, file://) it lasts for this tab, and the click still works.
-  const scaleDown = document.querySelector('[data-am="scale-down"]');
-  const scaleUp = document.querySelector('[data-am="scale-up"]');
+  // is off (raa serve, file://) it lasts for this tab, and the click still works.
+  const scaleDown = document.querySelector('[data-raa="scale-down"]');
+  const scaleUp = document.querySelector('[data-raa="scale-up"]');
   if (scaleDown && scaleUp) {
     const min = Number(scaleDown.dataset.min);
     const max = Number(scaleDown.dataset.max);
     const step = Number(scaleDown.dataset.step);
-    const storeKey = 'am-scale';
+    const storeKey = 'raa-scale';
     let value;
 
     const inRange = (n) => Number.isFinite(n) && n >= min && n <= max;
@@ -48,7 +48,7 @@
       try {
         localStorage.setItem(storeKey, String(n));
       } catch {
-        // Storage may be off (am serve, file://); the size then lasts until the tab closes.
+        // Storage may be off (raa serve, file://); the size then lasts until the tab closes.
       }
     };
 
@@ -64,8 +64,8 @@
     // One step is a multiple of `step`: Math.round first, then two decimals, so 1.1500000000000001 becomes 1.15.
     const setScale = (next, remember = false) => {
       value = Math.min(max, Math.max(min, Number((Math.round(next / step) * step).toFixed(2))));
-      root.style.setProperty('--am-scale', String(value));
-      for (const svg of document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas) > svg:is([role="img"], [role="group"])')) {
+      root.style.setProperty('--raa-scale', String(value));
+      for (const svg of document.querySelectorAll('.raa-diagram:not(.raa-lightbox-canvas) > svg:is([role="img"], [role="group"])')) {
         const box = svg.viewBox?.baseVal;
         if (!box || !(box.width > 0) || !(box.height > 0)) continue;
         svg.setAttribute('width', String(Math.ceil(box.width * value)));
@@ -73,11 +73,11 @@
       }
       updateButtons();
       if (remember) saveScale(value);
-      window.dispatchEvent(new Event('am-scale'));
+      window.dispatchEvent(new Event('raa-scale'));
     };
 
     // A page with no stored choice is left exactly as it was rendered: no inline variable, no svg rewrite, no extra layout pass.
-    value = parseFloat(getComputedStyle(root).getPropertyValue('--am-scale')) || 1;
+    value = parseFloat(getComputedStyle(root).getPropertyValue('--raa-scale')) || 1;
     updateButtons();
     const saved = savedScale();
     if (inRange(saved) && saved !== value) setScale(saved);
@@ -116,10 +116,10 @@
   }
 
   // The toolbar floats over the top corner, and its width changes (the new-version button, a longer language, a phone). The header keeps
-  // its first lines clear of it with a float of the toolbar's own size (base.css, .am-bar-fit .am-head::before): only the lines next to
-  // the toolbar get shorter, and a title below it keeps the whole header. The size is measured here and set as --am-bar-w / --am-bar-h;
+  // its first lines clear of it with a float of the toolbar's own size (base.css, .raa-bar-fit .raa-head::before): only the lines next to
+  // the toolbar get shorter, and a title below it keeps the whole header. The size is measured here and set as --raa-bar-w / --raa-bar-h;
   // without this script the CSS keeps a fixed 300px reservation instead.
-  const head = document.querySelector('.am-head');
+  const head = document.querySelector('.raa-head');
   if (carrier && head) {
     const GAP = 12;
     const fit = () => {
@@ -128,10 +128,10 @@
       const toward = getComputedStyle(head).direction === 'rtl' ? bar.right - box.left : box.right - bar.left;
       // The header's top in the page, not in the window, since the toolbar stays in the window while the page scrolls.
       const reach = bar.bottom + GAP / 2 - (box.top + scrollY);
-      root.style.setProperty('--am-bar-w', `${toward > 0 && reach > 0 ? Math.ceil(toward + GAP) : 0}px`);
-      root.style.setProperty('--am-bar-h', `${Math.max(0, Math.ceil(reach))}px`);
+      root.style.setProperty('--raa-bar-w', `${toward > 0 && reach > 0 ? Math.ceil(toward + GAP) : 0}px`);
+      root.style.setProperty('--raa-bar-h', `${Math.max(0, Math.ceil(reach))}px`);
     };
-    root.classList.add('am-bar-fit');
+    root.classList.add('raa-bar-fit');
     fit();
     new ResizeObserver(fit).observe(carrier);
     addEventListener('resize', fit);
@@ -174,30 +174,30 @@
     };
   };
 
-  const copyBtn = document.querySelector('[data-am="copy"]');
+  const copyBtn = document.querySelector('[data-raa="copy"]');
   if (copyBtn) {
     const flash = flasher(copyBtn);
     copyBtn.addEventListener('click', async () => {
-      const nodes = document.querySelectorAll('#am-source');
+      const nodes = document.querySelectorAll('#raa-source');
       flash(await copyText(nodes[nodes.length - 1]?.value ?? ''));
     });
   }
 
   // Each code block copies its own lines, without the line numbers.
-  for (const btn of document.querySelectorAll('[data-am="copy-code"]')) {
+  for (const btn of document.querySelectorAll('[data-raa="copy-code"]')) {
     const flash = flasher(btn);
     btn.addEventListener('click', async () => {
-      const lines = btn.closest('.am-codeblock')?.querySelectorAll('.am-ln') ?? [];
+      const lines = btn.closest('.raa-codeblock')?.querySelectorAll('.raa-ln') ?? [];
       flash(await copyText([...lines].map((l) => l.textContent).join('\n')));
     });
   }
 
   // ── Sideways scroll cue ─────────────
   // Overlay scrollbars (macOS) show nothing until the reader scrolls, so a wide code block or diagram looked cut off. While a box
-  // hides content past its left or right edge it carries am-more-left / am-more-right, and base.css fades that edge. The sides are
+  // hides content past its left or right edge it carries raa-more-left / raa-more-right, and base.css fades that edge. The sides are
   // physical because a box can read in the other direction than the page (code stays left to right on a right-to-left page); there
   // scrollLeft counts down from 0, so the hidden amounts use its size.
-  const scrollers = document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas), .am-code, .am-annot-scroll');
+  const scrollers = document.querySelectorAll('.raa-diagram:not(.raa-lightbox-canvas), .raa-code, .raa-annot-scroll');
   const markMore = (el) => {
     const hidden = el.scrollWidth - el.clientWidth;
     let left = false;
@@ -207,8 +207,8 @@
       const rtl = getComputedStyle(el).direction === 'rtl';
       [left, right] = rtl ? [atStart < hidden - 1, atStart > 1] : [atStart > 1, atStart < hidden - 1];
     }
-    el.classList.toggle('am-more-left', left);
-    el.classList.toggle('am-more-right', right);
+    el.classList.toggle('raa-more-left', left);
+    el.classList.toggle('raa-more-right', right);
   };
   if (scrollers.length) {
     const resized = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => entries.forEach((e) => markMore(e.target))) : null;
@@ -220,14 +220,14 @@
   }
 
   // ── Diagram Lightbox & Pan-Zoom Viewer ─────────────
-  const diagrams = document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas)');
-  const lb = document.querySelector('.am-lightbox');
+  const diagrams = document.querySelectorAll('.raa-diagram:not(.raa-lightbox-canvas)');
+  const lb = document.querySelector('.raa-lightbox');
   if (diagrams.length && lb) {
-    const backdrop = lb.querySelector('.am-lightbox-backdrop');
-    const titleText = lb.querySelector('.am-lightbox-title-text');
-    const stage = lb.querySelector('.am-lightbox-stage');
-    const canvas = lb.querySelector('.am-lightbox-canvas');
-    const closeBtn = lb.querySelector('.am-lightbox-close');
+    const backdrop = lb.querySelector('.raa-lightbox-backdrop');
+    const titleText = lb.querySelector('.raa-lightbox-title-text');
+    const stage = lb.querySelector('.raa-lightbox-stage');
+    const canvas = lb.querySelector('.raa-lightbox-canvas');
+    const closeBtn = lb.querySelector('.raa-lightbox-close');
     const expandLabel = lb.getAttribute('data-expand') || 'Expand diagram';
 
     let scale = 1, x = 0, y = 0, fitScale = 1, curVw = 800, curVh = 600;
@@ -253,8 +253,8 @@
       if (!svg) return;
       lastTrigger = trigger;
 
-      const panel = diag.closest('.am-panel');
-      const panelTitle = panel?.querySelector('.am-panel-head h2')?.textContent?.trim() || panel?.querySelector('h2')?.textContent?.trim() || lb.getAttribute('aria-label') || 'Diagram viewer';
+      const panel = diag.closest('.raa-panel');
+      const panelTitle = panel?.querySelector('.raa-panel-head h2')?.textContent?.trim() || panel?.querySelector('h2')?.textContent?.trim() || lb.getAttribute('aria-label') || 'Diagram viewer';
       if (titleText) titleText.textContent = panelTitle;
 
       const clone = svg.cloneNode(true);
@@ -341,7 +341,7 @@
       origX = x;
       origY = y;
       stage.setPointerCapture(e.pointerId);
-      stage.classList.add('am-panning');
+      stage.classList.add('raa-panning');
     });
 
     stage.addEventListener('pointermove', (e) => {
@@ -355,7 +355,7 @@
       if (!isDragging || e.pointerId !== activePointerId) return;
       isDragging = false;
       activePointerId = null;
-      stage.classList.remove('am-panning');
+      stage.classList.remove('raa-panning');
       try { stage.releasePointerCapture(e.pointerId); } catch {}
     };
     stage.addEventListener('pointerup', endDrag);
@@ -394,7 +394,7 @@
     diagrams.forEach((diag) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'am-diagram-expand';
+      btn.className = 'raa-diagram-expand';
       btn.title = expandLabel;
       btn.setAttribute('aria-label', expandLabel);
       btn.innerHTML = expandSvg;

@@ -22,7 +22,7 @@ const nameOf = (file) => file.replace(/\.json$/, '');
 
 let home;
 before(() => {
-  home = mkdtempSync(join(tmpdir(), 'am-marketplace-'));
+  home = mkdtempSync(join(tmpdir(), 'raa-marketplace-'));
   mkdirSync(join(home, 'themes'));
   for (const f of FILES) copyFileSync(join(DIR, f), join(home, 'themes', f));
 });

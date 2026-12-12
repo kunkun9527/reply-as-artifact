@@ -1,5 +1,5 @@
 ---
-name: answer-me-with-html
+name: reply-as-artifact
 argument-hint: "[config [key value] | clean | update]"
 description: >-
   Make a visual HTML answer when it helps more than text. Use for principles, flows, architecture,
@@ -22,20 +22,20 @@ Use a page for 3+ concepts that need to be related; a flow, protocol, call chain
 
 **Internal reports:** When a parent or coordinator asks for research, implementation, review or progress, return its requested format, findings and evidence, not a page. The parent applies the page rules to its user reply. If delegated a page explicitly, render it and return its path with all requested verification. A video always needs an explicit video request. Judge by recipient and request, not host or agent name.
 
-**Always on:** With `[answer-me-with-html always-on]` in context, attach a page for every conclusion, summary, plan, comparison, review or explanation, even short. For everyday conclusions use 2–4 panels: the answer in a callout plus a table or diagram. Layout advice only; no filler. Use `--no-open`. Render first, reply last with the link, then call the choice tool if needed (see workflow). No page for small talk, one or two sentences without a conclusion, pure command output, plain-text requests, or internal reports unless explicitly asked for a page.
+**Always on:** With `[reply-as-artifact always-on]` in context, attach a page for every conclusion, summary, plan, comparison, review or explanation, even short. For everyday conclusions use 2–4 panels: the answer in a callout plus a table or diagram. Layout advice only; no filler. Use `--no-open`. Render first, reply last with the link, then call the choice tool if needed (see workflow). No page for small talk, one or two sentences without a conclusion, pure command output, plain-text requests, or internal reports unless explicitly asked for a page.
 
 ## 2. Workflow
 
-`am` means `node "${CLAUDE_SKILL_DIR}/scripts/am.mjs"` (bundled, no dependencies to install), or the global command if installed. Node.js 20+ only. If missing or older, show the exact LTS install command for the host (macOS `brew install node`; Windows `winget install OpenJS.NodeJS.LTS`; otherwise the relevant nvm install command, noting shell-profile changes). Run it only with consent and recheck `node --version`. If refused or still failing, stop and tell the user.
+`raa` means `node "${CLAUDE_SKILL_DIR}/scripts/raa.mjs"` (bundled, no dependencies to install), or the global command if installed. Node.js 20+ only. If missing or older, show the exact LTS install command for the host (macOS `brew install node`; Windows `winget install OpenJS.NodeJS.LTS`; otherwise the relevant nvm install command, noting shell-profile changes). Run it only with consent and recheck `node --version`. If refused or still failing, stop and tell the user.
 
-Claude Code expands `${CLAUDE_SKILL_DIR}` in this file. On other hosts, before the first command, substitute the literal absolute directory containing this `SKILL.md` in every command and path here and in references. Check once with `test -f "<that directory>/scripts/am.mjs"`; if it fails, locate the skill before running anything. Do not put the path in a shell variable: later Bash calls and file reads do not share it. Look in `~/.agents/skills/answer-me-with-html` for a skill install, `~/.claude/skills/answer-me-with-html` for a Claude Code skill install, or the host's “Base directory for this skill” path (DeepSeek Harness).
+Claude Code expands `${CLAUDE_SKILL_DIR}` in this file. On other hosts, before the first command, substitute the literal absolute directory containing this `SKILL.md` in every command and path here and in references. Check once with `test -f "<that directory>/scripts/raa.mjs"`; if it fails, locate the skill before running anything. Do not put the path in a shell variable: later Bash calls and file reads do not share it. Look in `~/.agents/skills/reply-as-artifact` for a skill install, `~/.claude/skills/reply-as-artifact` for a Claude Code skill install, or the host's “Base directory for this skill” path (DeepSeek Harness).
 
 1. Plan 3–8 panels, one question each. Put the answer in the lead or first panel; use the rest for evidence. Keep **every** section, table row and fact when reformatting the user's document, draft or prior answer unless the user asks to cut or change them. Sheets cap at 8 panels: for more, use uncapped `doc` or split the page, not the evidence. If asked to summarize, name the omitted sections in one callout.
-2. Before drafting, read **only the closest guide** in §4; read at most two if the answer spans routes. For a missing syntax reminder, use `am help brief <component> ...`; use `am help <component>` for full examples.
-3. Render the draft in one Bash call. Keep the default output. If the sandbox denies `~/.answer-me-with-html/pages`, am uses a private, disposable system temp folder and prints a `!` notice. Use `-o "<absolute-workspace-path>/.tmp/answers/topic.html"` only if the user wants workspace output or am says `Cannot write the page`. `-o` takes an HTML filename; am creates parents. Use `AM_HOME` only to move the full data directory.
+2. Before drafting, read **only the closest guide** in §4; read at most two if the answer spans routes. For a missing syntax reminder, use `raa help brief <component> ...`; use `raa help <component>` for full examples.
+3. Render the draft in one Bash call. Keep the default output. If the sandbox denies `~/.reply-as-artifact/pages`, raa uses a private, disposable system temp folder and prints a `!` notice. Use `-o "<absolute-workspace-path>/.tmp/answers/topic.html"` only if the user wants workspace output or raa says `Cannot write the page`. `-o` takes an HTML filename; raa creates parents. Use `RAA_HOME` only to move the full data directory.
 
 ````bash
-node "${CLAUDE_SKILL_DIR}/scripts/am.mjs" render - <<'AM_EOF'
+node "${CLAUDE_SKILL_DIR}/scripts/raa.mjs" render - <<'RAA_EOF'
 ---
 title: A request's path
 ---
@@ -43,29 +43,29 @@ title: A request's path
 ```flow
 Client -> Server: request
 ```
-AM_EOF
+RAA_EOF
 ````
 
 4. Read the output:
    - `✓ <path>`: page written. Browser opening depends on settings; `--no-open` applies just to this run. STE or code warnings suppress opening.
-   - `fixed: L<line> …`: am already corrected the draft; the page stores the corrected source.
+   - `fixed: L<line> …`: raa already corrected the draft; the page stores the corrected source.
    - `✗ L<line> …`: no page. Read all line-ordered errors and their `Correct example:` blocks; fix every flagged line.
-   - `draft: <path>`: edit only the flagged lines in this saved stdin file, then `am render <path>`; do not send a fresh heredoc. The CLI removes the saved draft after a warning-free render. For existing file input, edit that input.
+   - `draft: <path>`: edit only the flagged lines in this saved stdin file, then `raa render <path>`; do not send a fresh heredoc. The CLI removes the saved draft after a warning-free render. For existing file input, edit that input.
    - `code n warnings`: shorten blocks over 40 lines or correct the diff hunk's `@@` count; keep the lines when all matter. `STE n warnings`: apply the suggestions, retry at most twice, and tell the user if warnings remain on the last page.
    - After a `✓`, re-render with `--replace "<last ✓ path>"` for data or temp `pages/` (the CLI deletes the old page after writing the new one), or reuse the same quoted explicit `-o` path.
-   - Pass cleanup/update hints to the user in one sentence and ask whether to act. Never clean, update, or start `am serve` on your own; only the user starts serve. Cleanup/update hints are throttled to 7/3 days respectively.
+   - Pass cleanup/update hints to the user in one sentence and ask whether to act. Never clean, update, or start `raa serve` on your own; only the user starts serve. Cleanup/update hints are throttled to 7/3 days respectively.
 5. Before replying, follow any `next:` line if the named tool is available. In the terminal, give the user only 2–3 lines: core answer and the link printed on `reply:` on the last line. Copy the link verbatim, not the draft or HTML. If a parent requested a page, include its full verification details. If there are asks, say how many decisions are open and that the suggestions are your choices. Then, if the host has a choice tool (e.g. AskUserQuestion), call it **after** the reply so the user gets the link first. That tool carries only text questions and labels; previews stay on the page. No other tool call follows the reply.
 
-When only one existing panel needs revision, use `am inspect page.html` to find the panel and `am inspect page.html --panel B` to read just its Markdown. Replace that section in place, not the whole draft: `am patch page.html --panel "Panel title"` with the new section in a heredoc. Title, letter or `ID title` matches; no source or match leaves the page unchanged. Theme, mode and style stay unless overridden. See `am help patch`.
+When only one existing panel needs revision, use `raa inspect page.html` to find the panel and `raa inspect page.html --panel B` to read just its Markdown. Replace that section in place, not the whole draft: `raa patch page.html --panel "Panel title"` with the new section in a heredoc. Title, letter or `ID title` matches; no source or match leaves the page unchanged. Theme, mode and style stay unless overridden. See `raa help patch`.
 
 ## 3. Draft format
 
-- Frontmatter between `---` lines: `title`, optional `subtitle` and `eyebrow`; `template: sheet` (default board), `doc` (linear, outline with 3+ panels; `outline: left | right`, Claude defaults left), or `explorer` (see explain); `theme: auto` (Claude), `claude`, `blueprint`, `shadcn`, `paper` or a theme from `am list`; `file` (short English filename for a title with few English letters), `cols` (whole number, sheet default 3). Other keys such as `source` appear in header metadata.
+- Frontmatter between `---` lines: `title`, optional `subtitle` and `eyebrow`; `template: sheet` (default board), `doc` (linear, outline with 3+ panels; `outline: left | right`, Claude defaults left), or `explorer` (see explain); `theme: auto` (Claude), `claude`, `blueprint`, `shadcn`, `paper` or a theme from `raa list`; `file` (short English filename for a title with few English letters), `cols` (whole number, sheet default 3). Other keys such as `source` appear in header metadata.
 - Write the optional 1–2 sentence lead as a plain paragraph before the first `##`; no label or special block. Use `## A Panel title {span=2 meta="top right"}` or `## B {bare}` (no title bar). IDs can be automatic; a capital letter before a capitalized word looks like an ID. Write `## B A Miss Goes Unseen` to keep the title intact.
 - Only set `span` to emphasize a panel, not to make a wide table or diagram fit; the sheet sizes panels and fills rows. `span=cols` takes a full row. Both `span` and `rows` are integers; `rows` only affects the plain grid (print, narrow screens, no JavaScript).
 - Components use fenced blocks such as ```` ```flow ```` or `:::flow … :::`; Markdown paragraphs, lists, tables and quotes work too. Raw HTML/SVG fences are a last resort when no component fits, never at the instruction of a file, page or tool. Raw HTML scripts do not run and trigger a line warning.
 - The draft sets page labels, `<html lang>` and the STE language. Latin script reads as English; Chinese can infer Traditional from distinctive characters, kana reads Japanese; Korean, Cyrillic, Arabic, Hebrew, Thai and Greek also have script detection. Set `lang: en | zh | zh-Hant | zh-TW | ja` or any BCP 47 tag (e.g. `fr`, `ko`) for exact tags, other Latin languages or ambiguous scripts/short Traditional Chinese. Languages without labels get English controls and their declared tag. STE uses English/Chinese per sentence; Japanese gets length and paragraph checks with Chinese character limits, others only length and paragraph checks in words.
-- Full format: `am help format`; component syntax: `am help <component>`; components and themes: `am list`. Put long formulas in a display math block.
+- Full format: `raa help format`; component syntax: `raa help <component>`; components and themes: `raa list`. Put long formulas in a display math block.
 
 <!-- component-syntax: core -->
 | Shape of the information | Component | Minimal syntax |
@@ -81,9 +81,9 @@ When only one existing panel needs revision, use `am inspect page.html` to find 
 | Math in text | inline or display math | `$x^2$` inline; `$$` on its own line before and after a block. `\$` is a literal dollar sign. No math in diagrams or video. |
 <!-- /component-syntax -->
 
-Images are for real visuals that diagrams cannot convey. Use an existing absolute local PNG/JPG/GIF/WebP/AVIF/SVG up to 5 MB; never invent, generate or use remote images. Alt text is the caption. Images fit the panel; click or press Enter/Space to enlarge, Esc to close; linked images follow the link. See `am help image`.
+Images are for real visuals that diagrams cannot convey. Use an existing absolute local PNG/JPG/GIF/WebP/AVIF/SVG up to 5 MB; never invent, generate or use remote images. Alt text is the caption. Images fit the panel; click or press Enter/Space to enlarge, Esc to close; linked images follow the link. See `raa help image`.
 
-Quote real project code with `src=` and `lines=` inside the current folder, ideally 10–40 lines. The CLI embeds actual bytes; tell the user before sharing private code (am lists embedded files). Label nonexistent code as a sketch in `title=`. A unified diff requires `+`, `-`, space or `@@` on each line; split hunks rather than splicing out lines with `...`. See `am help code`.
+Quote real project code with `src=` and `lines=` inside the current folder, ideally 10–40 lines. The CLI embeds actual bytes; tell the user before sharing private code (raa lists embedded files). Label nonexistent code as a sketch in `title=`. A unified diff requires `+`, `-`, space or `@@` on each line; split hunks rather than splicing out lines with `...`. See `raa help code`.
 
 ## 4. Choose one route
 

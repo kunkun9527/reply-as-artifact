@@ -148,7 +148,7 @@ test('parseFlow: a group that is not removed and holds only removed nodes is a w
 test('the warning reaches the render result with the draft line, and the page is still written', () => {
   const src = '---\ntitle: T\n---\n## A Panel\n```flow\nKeep -> Hub\n- Old -> Older\ngroup Empty: Old, Older\n```\n';
   const { html, stats } = renderDoc(src);
-  assert.match(html, /am-cluster/);
+  assert.match(html, /raa-cluster/);
   assert.equal(stats.componentWarnings.length, 1);
   assert.equal(stats.componentWarnings[0].line, 8);
   assert.equal(stats.componentWarnings[0].component, 'flow');
@@ -157,17 +157,17 @@ test('the warning reaches the render result with the draft line, and the page is
 // ── flow: drawing ──
 test('flow: marked items carry data-delta, a corner badge and the count row; the switch is hidden until the page script shows it', () => {
   const html = render('flow', FLOW, 'LR');
-  assert.match(html, /^<figure class="am-diagram am-flow am-view-changes"><svg/);
-  assert.equal((html.match(/<g class="am-node [^"]*" data-key="[^"]*" data-step="\d+" data-delta="added"/g) || []).length, 1);
-  assert.equal((html.match(/<g class="am-node [^"]*" data-key="[^"]*" data-step="\d+" data-delta="changed"/g) || []).length, 1);
+  assert.match(html, /^<figure class="raa-diagram raa-flow raa-view-changes"><svg/);
+  assert.equal((html.match(/<g class="raa-node [^"]*" data-key="[^"]*" data-step="\d+" data-delta="added"/g) || []).length, 1);
+  assert.equal((html.match(/<g class="raa-node [^"]*" data-key="[^"]*" data-step="\d+" data-delta="changed"/g) || []).length, 1);
   assert.equal((html.match(/<g data-step="\d+" data-delta="added">/g) || []).length, 2);
   assert.equal((html.match(/<g data-step="\d+" data-delta="removed">/g) || []).length, 1);
-  assert.match(html, /<g class="am-delta-badge am-delta-badge--added"[^>]*><circle[^>]*\/><text[^>]*>\+<\/text><\/g>/);
-  assert.match(html, /<g class="am-delta-badge am-delta-badge--changed"[^>]*><circle[^>]*\/><text[^>]*>~<\/text><\/g>/);
-  assert.match(html, /<span class="am-delta-count am-delta-count--added">\+3 added<\/span>/);
-  assert.match(html, /<span class="am-delta-count am-delta-count--removed">−1 removed<\/span>/);
-  assert.match(html, /<span class="am-delta-count am-delta-count--changed">~1 changed<\/span>/);
-  assert.match(html, /<span class="am-delta-switch" role="group" aria-label="View" hidden>/);
+  assert.match(html, /<g class="raa-delta-badge raa-delta-badge--added"[^>]*><circle[^>]*\/><text[^>]*>\+<\/text><\/g>/);
+  assert.match(html, /<g class="raa-delta-badge raa-delta-badge--changed"[^>]*><circle[^>]*\/><text[^>]*>~<\/text><\/g>/);
+  assert.match(html, /<span class="raa-delta-count raa-delta-count--added">\+3 added<\/span>/);
+  assert.match(html, /<span class="raa-delta-count raa-delta-count--removed">−1 removed<\/span>/);
+  assert.match(html, /<span class="raa-delta-count raa-delta-count--changed">~1 changed<\/span>/);
+  assert.match(html, /<span class="raa-delta-switch" role="group" aria-label="View" hidden>/);
   for (const [view, label] of [['before', 'Before'], ['changes', 'Changes'], ['after', 'After']]) {
     assert.match(html, new RegExp(`<button type="button" data-view="${view}" aria-pressed="${view === 'changes'}">${label}</button>`));
   }
@@ -177,8 +177,8 @@ test('flow: added and removed links point with a matching arrowhead, and a remov
   const html = render('flow', 'A -> B\n+ A --> C\n- B -> D');
   assert.match(html, /<marker id="u1-arrow-added"/);
   assert.match(html, /<marker id="u1-arrow-removed"/);
-  assert.match(html, /am-edge am-edge--dashed"[^>]*marker-end="url\(#u1-arrow-added\)"/);
-  assert.match(html, /class="am-edge"[^>]*marker-end="url\(#u1-arrow-removed\)"/);
+  assert.match(html, /raa-edge raa-edge--dashed"[^>]*marker-end="url\(#u1-arrow-added\)"/);
+  assert.match(html, /class="raa-edge"[^>]*marker-end="url\(#u1-arrow-removed\)"/);
   assert.match(html, /marker-end="url\(#u1-arrow\)"/);
 });
 
@@ -188,20 +188,20 @@ test('flow: only the states in use are counted, and a group counts as one marked
   assert.doesNotMatch(html, / removed</);
   assert.doesNotMatch(html, / changed</);
   assert.doesNotMatch(html, /arrow-removed/);
-  assert.match(html, /<rect class="am-cluster" data-delta="added"/);
+  assert.match(html, /<rect class="raa-cluster" data-delta="added"/);
 });
 
 test('flow: a diagram without markers has no delta markup at all', () => {
   const html = render('flow', 'Client -> Gateway: HTTPS\nGateway -> Auth & *Service\ngroup Backend: Auth, Service', 'LR');
   assert.doesNotMatch(html, /delta/);
   assert.doesNotMatch(html, /arrow-added|arrow-removed/);
-  assert.match(html, /^<figure class="am-diagram am-flow">/);
+  assert.match(html, /^<figure class="raa-diagram raa-flow">/);
 });
 
 test('flow: marked and unmarked layouts place nodes at the same coordinates (the view switch moves nothing)', () => {
   const plain = render('flow', 'A -> B\nA -> C');
   const marked = render('flow', 'A -> B\n+ A -> C');
-  const sizes = (h) => [...h.matchAll(/<rect class="am-node-shape" x="([\d.]+)" y="([\d.]+)"/g)].map((m) => m.slice(1).join(','));
+  const sizes = (h) => [...h.matchAll(/<rect class="raa-node-shape" x="([\d.]+)" y="([\d.]+)"/g)].map((m) => m.slice(1).join(','));
   assert.deepEqual(sizes(marked), sizes(plain));
 });
 
@@ -217,7 +217,7 @@ test('flow: the labels follow the page language', () => {
 test('flow: in a video the count row stays and the switch, which needs a script, is left out', () => {
   const html = render('flow', FLOW, 'LR', { video: true });
   assert.match(html, /\+3 added/);
-  assert.doesNotMatch(html, /am-delta-switch/);
+  assert.doesNotMatch(html, /raa-delta-switch/);
 });
 
 // ── tree ──
@@ -228,7 +228,7 @@ test('tree: the marker comes after the indentation; indentation still sets the l
   assert.match(html, /<li data-key="delta.js" data-step="2" data-delta="added">/);
   assert.match(html, /<li data-key="flow.js" data-step="3" data-delta="changed">/);
   assert.match(html, /<li data-key="legacy\/" data-step="5" data-delta="removed"[^>]*>/);
-  assert.match(html, /<li data-key="components\/" data-step="1"[^>]*><span class="am-tree-label">components\/<\/span><ul>/);
+  assert.match(html, /<li data-key="components\/" data-step="1"[^>]*><span class="raa-tree-label">components\/<\/span><ul>/);
 });
 
 test('tree: children inherit + and -, ~ is not inherited, and the badge shows on every node', () => {
@@ -239,7 +239,7 @@ test('tree: children inherit + and -, ~ is not inherited, and the badge shows on
   assert.match(kids, /data-key="C" data-step="2"><span/);
   assert.match(kids, /data-key="E" data-step="4" data-delta="added"/);
   assert.match(kids, /data-key="F" data-step="5" data-delta="added"/);
-  assert.equal((treeOf(TREE).match(/<span class="am-delta-badge am-delta-badge--/g) || []).length, 5);
+  assert.equal((treeOf(TREE).match(/<span class="raa-delta-badge raa-delta-badge--/g) || []).length, 5);
 });
 
 test('tree: the count row counts every node with a state, children included', () => {
@@ -268,17 +268,17 @@ test('tree: a marker without a space, or escaped with a backslash, is a plain la
 
 test('tree: a marker combines with the * highlight and with the label | note form', () => {
   const html = treeOf('A\n  + *New | a note');
-  assert.match(html, /<li class="am-tree-hi" data-key="New" data-step="1" data-delta="added"[^>]*>/);
-  assert.match(html, /am-tree-sub">a note</);
+  assert.match(html, /<li class="raa-tree-hi" data-key="New" data-step="1" data-delta="added"[^>]*>/);
+  assert.match(html, /raa-tree-sub">a note</);
 });
 
 test('tree: org chart mode marks the root, columns and boxes, and hides in a view by data-delta alone', () => {
   const html = treeOf('Root\n  + New\n  - Old\n  ~ Same', '');
-  assert.match(html, /<div class="am-tree-col" data-delta="added"[^>]*><div class="am-tree-box" data-key="New"[^>]*data-delta="added">/);
-  assert.match(html, /<div class="am-tree-col" data-delta="removed"[^>]*>/);
+  assert.match(html, /<div class="raa-tree-col" data-delta="added"[^>]*><div class="raa-tree-box" data-key="New"[^>]*data-delta="added">/);
+  assert.match(html, /<div class="raa-tree-col" data-delta="removed"[^>]*>/);
   const gone = treeOf('- Root\n  A\n  B', '');
-  assert.match(gone, /<div class="am-tree-root" data-delta="removed"[^>]*><div class="am-tree-box am-tree-box--root"[^>]*data-delta="removed">/);
-  assert.match(gone, /<div class="am-tree-col" data-delta="removed"[^>]*>/);
+  assert.match(gone, /<div class="raa-tree-root" data-delta="removed"[^>]*><div class="raa-tree-box raa-tree-box--root"[^>]*data-delta="removed">/);
+  assert.match(gone, /<div class="raa-tree-col" data-delta="removed"[^>]*>/);
 });
 
 test('tree: several roots can carry their own markers', () => {
@@ -290,13 +290,13 @@ test('tree: several roots can carry their own markers', () => {
 test('tree: a tree without markers has no delta markup and keeps its first element', () => {
   const html = treeOf('Root\n  A\n  B\n    C', '');
   assert.doesNotMatch(html, /delta/);
-  assert.match(html, /^<div class="am-tree">/);
+  assert.match(html, /^<div class="raa-tree">/);
 });
 
 test('tree: the view class sits on the tree element when it has markers', () => {
   const html = treeOf(TREE);
-  assert.match(html, /^<div class="am-tree am-view-changes">/);
-  assert.match(html, /<div class="am-delta-bar">.*<\/div><\/div>$/);
+  assert.match(html, /^<div class="raa-tree raa-view-changes">/);
+  assert.match(html, /<div class="raa-delta-bar">.*<\/div><\/div>$/);
 });
 
 test('tree: the labels follow the page language', () => {
@@ -415,12 +415,12 @@ test('er relationships: an own marker on a written line wins, and it replaces th
 
 test('er: the count row counts marked entities, fields and written relationship lines, and an implied relationship is not counted again', () => {
   const html = erOf(ER);
-  assert.match(html, /^<figure class="am-diagram am-er am-view-changes"><svg/);
+  assert.match(html, /^<figure class="raa-diagram raa-er raa-view-changes"><svg/);
   // added: Coupon + its 2 fields + phone + coupon_id; removed: AuditLog + its 2 fields + legacy_ref; changed: Product + email
-  assert.match(html, /<span class="am-delta-count am-delta-count--added">\+5 added<\/span>/);
-  assert.match(html, /<span class="am-delta-count am-delta-count--removed">−4 removed<\/span>/);
-  assert.match(html, /<span class="am-delta-count am-delta-count--changed">~2 changed<\/span>/);
-  assert.match(html, /<span class="am-delta-switch" role="group" aria-label="View" hidden>/);
+  assert.match(html, /<span class="raa-delta-count raa-delta-count--added">\+5 added<\/span>/);
+  assert.match(html, /<span class="raa-delta-count raa-delta-count--removed">−4 removed<\/span>/);
+  assert.match(html, /<span class="raa-delta-count raa-delta-count--changed">~2 changed<\/span>/);
+  assert.match(html, /<span class="raa-delta-switch" role="group" aria-label="View" hidden>/);
   const lines = erOf('User\nCoupon\n+ User 1--* Coupon\n- User 1--1 Coupon');
   assert.match(lines, /\+1 added/);
   assert.match(lines, /−1 removed/);
@@ -429,39 +429,39 @@ test('er: the count row counts marked entities, fields and written relationship 
 test('er: marked entities and relationships carry data-delta and the entity gets a corner badge', () => {
   const html = erOf(ER);
   for (const [state, name] of [['added', 'Coupon'], ['removed', 'AuditLog'], ['changed', 'Product']]) {
-    assert.match(html, new RegExp(`<g class="am-node am-node--er" data-key="${name}" data-step="\\d+" data-delta="${state}">`));
+    assert.match(html, new RegExp(`<g class="raa-node raa-node--er" data-key="${name}" data-step="\\d+" data-delta="${state}">`));
   }
   assert.doesNotMatch(html, /data-key="Order"[^>]*data-delta/);
-  assert.equal((html.match(/<g class="am-delta-badge am-delta-badge--/g) || []).length, 3);
-  assert.match(html, /<g class="am-delta-badge am-delta-badge--removed" data-delta="removed"[^>]*><circle[^>]*\/><text[^>]*>−<\/text><\/g>/);
-  assert.equal((html.match(/<g data-step="\d+" data-delta="added"><path class="am-edge"/g) || []).length, 1, 'coupon_id');
-  assert.equal((html.match(/<g data-step="\d+" data-delta="removed"><path class="am-edge"/g) || []).length, 1, 'AuditLog user_id');
+  assert.equal((html.match(/<g class="raa-delta-badge raa-delta-badge--/g) || []).length, 3);
+  assert.match(html, /<g class="raa-delta-badge raa-delta-badge--removed" data-delta="removed"[^>]*><circle[^>]*\/><text[^>]*>−<\/text><\/g>/);
+  assert.equal((html.match(/<g data-step="\d+" data-delta="added"><path class="raa-edge"/g) || []).length, 1, 'coupon_id');
+  assert.equal((html.match(/<g data-step="\d+" data-delta="removed"><path class="raa-edge"/g) || []).length, 1, 'AuditLog user_id');
 });
 
 test('er: a self-reference with a marker carries it too', () => {
   const html = erOf('Employee\n  id PK\n+ Employee 1--* Employee: manages');
-  assert.match(html, /<g data-step="\d+" data-delta="added"><path class="am-edge"/);
+  assert.match(html, /<g data-step="\d+" data-delta="added"><path class="raa-edge"/);
 });
 
 test('er: a marked field row has a band, a sign at the start of the row, and data-delta on every part; unmarked rows are untouched', () => {
   const html = erOf('User\n  id PK\n  ~ email string UK\n  + phone string\n  - legacy string');
-  assert.equal((html.match(/<rect class="am-er-band" data-delta="(added|removed|changed)"/g) || []).length, 3);
-  assert.match(html, /<text class="am-er-sign" data-delta="changed" x="[\d.]+" y="[\d.]+" dominant-baseline="central">~<\/text>/);
-  assert.match(html, /<text class="am-er-sign" data-delta="removed"[^>]*>−<\/text>/);
-  assert.match(html, /<text class="am-er-field am-node-text" data-delta="added" style="font-size:12px"[^>]*>[^<]*phone string[^<]*<\/text>/);
-  assert.match(html, /<text class="am-er-key am-cluster-label" data-delta="changed"[^>]*>UK<\/text>/);
-  assert.match(html, /<text class="am-er-field am-node-text" style="font-size:12px"[^>]*>id<\/text><text class="am-er-key am-cluster-label"[^>]*>PK<\/text>/, 'the unmarked row has no data-delta');
-  assert.equal((html.match(/class="am-er-sign"/g) || []).length, 3);
+  assert.equal((html.match(/<rect class="raa-er-band" data-delta="(added|removed|changed)"/g) || []).length, 3);
+  assert.match(html, /<text class="raa-er-sign" data-delta="changed" x="[\d.]+" y="[\d.]+" dominant-baseline="central">~<\/text>/);
+  assert.match(html, /<text class="raa-er-sign" data-delta="removed"[^>]*>−<\/text>/);
+  assert.match(html, /<text class="raa-er-field raa-node-text" data-delta="added" style="font-size:12px"[^>]*>[^<]*phone string[^<]*<\/text>/);
+  assert.match(html, /<text class="raa-er-key raa-cluster-label" data-delta="changed"[^>]*>UK<\/text>/);
+  assert.match(html, /<text class="raa-er-field raa-node-text" style="font-size:12px"[^>]*>id<\/text><text class="raa-er-key raa-cluster-label"[^>]*>PK<\/text>/, 'the unmarked row has no data-delta');
+  assert.equal((html.match(/class="raa-er-sign"/g) || []).length, 3);
 });
 
 test('er: the fields of an added entity all carry its state', () => {
   const html = erOf('+ Coupon\n  id PK\n  code string');
-  assert.equal((html.match(/<rect class="am-er-band" data-delta="added"/g) || []).length, 2);
+  assert.equal((html.match(/<rect class="raa-er-band" data-delta="added"/g) || []).length, 2);
   assert.match(html, /\+3 added/);
 });
 
 test('er: an entity with a marked field makes room for the sign; an entity without one keeps its size', () => {
-  const widthOf = (text, name) => Number(erOf(text).match(new RegExp(`data-key="${name}"[^>]*><rect class="am-node-shape" x="[\\d.]+" y="[\\d.]+" width="([\\d.]+)"`))[1]);
+  const widthOf = (text, name) => Number(erOf(text).match(new RegExp(`data-key="${name}"[^>]*><rect class="raa-node-shape" x="[\\d.]+" y="[\\d.]+" width="([\\d.]+)"`))[1]);
   assert.ok(widthOf('User\n  email varchar(320) UK', 'User') < widthOf('User\n  ~ email varchar(320) UK', 'User'));
   assert.equal(widthOf('User\n  email varchar(320) UK\nOrder\n  + id PK', 'User'), widthOf('User\n  email varchar(320) UK', 'User'));
 });
@@ -471,11 +471,11 @@ test('er: the sign sits at the start of the row, which is the right on a right-t
   const at = (html, re) => Number(html.match(re)[1]);
   const ltr = erOf(text, '', { dir: 'ltr' });
   const rtl = erOf(text, '', { dir: 'rtl' });
-  const box = (html) => html.match(/<rect class="am-node-shape" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/).slice(1).map(Number);
+  const box = (html) => html.match(/<rect class="raa-node-shape" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/).slice(1).map(Number);
   const [lx, lw] = box(ltr);
   const [rx, rw] = box(rtl);
-  const sign = (html) => at(html, /class="am-er-sign"[^>]* x="([\d.]+)"/);
-  const name = (html) => at(html, /class="am-er-field am-node-text"[^>]* x="([\d.]+)"[^>]*>[^<]*phone/);
+  const sign = (html) => at(html, /class="raa-er-sign"[^>]* x="([\d.]+)"/);
+  const name = (html) => at(html, /class="raa-er-field raa-node-text"[^>]* x="([\d.]+)"[^>]*>[^<]*phone/);
   assert.ok(sign(ltr) < name(ltr) && sign(ltr) < lx + lw / 2, 'left to right: sign first, on the left');
   assert.ok(sign(rtl) > name(rtl) && sign(rtl) > rx + rw / 2, 'right to left: sign first, on the right');
   assert.ok(Math.abs(sign(rtl) - (rx + rw - 11)) < 0.2);
@@ -483,8 +483,8 @@ test('er: the sign sits at the start of the row, which is the right on a right-t
 });
 
 test('er: the entity badge sits in the corner opposite the one where reading starts', () => {
-  const box = (html) => html.match(/<rect class="am-node-shape" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/).slice(1).map(Number);
-  const badgeX = (html) => Number(html.match(/class="am-delta-badge[^>]*transform="translate\(([\d.]+),/)[1]);
+  const box = (html) => html.match(/<rect class="raa-node-shape" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/).slice(1).map(Number);
+  const badgeX = (html) => Number(html.match(/class="raa-delta-badge[^>]*transform="translate\(([\d.]+),/)[1]);
   const ltr = erOf('+ User\n  id PK', '', { dir: 'ltr' });
   const rtl = erOf('+ User\n  id PK', '', { dir: 'rtl' });
   assert.ok(Math.abs(badgeX(ltr) - (box(ltr)[0] + box(ltr)[1])) < 0.2);
@@ -494,12 +494,12 @@ test('er: the entity badge sits in the corner opposite the one where reading sta
 test('er: a diagram without markers has no delta markup', () => {
   const plain = ER.replace(/^[+\-~] /gm, '').replace(/^( {2})[+\-~] /gm, '$1');
   const html = erOf(plain, 'LR');
-  assert.doesNotMatch(html, /delta|am-er-band|am-er-sign/);
-  assert.match(html, /^<figure class="am-diagram am-er">/);
+  assert.doesNotMatch(html, /delta|raa-er-band|raa-er-sign/);
+  assert.match(html, /^<figure class="raa-diagram raa-er">/);
 });
 
 test('er: marked and unmarked layouts place the boxes alike when no field is marked (the view switch moves nothing)', () => {
-  const boxes = (h) => [...h.matchAll(/<rect class="am-node-shape" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => m.slice(1).join(','));
+  const boxes = (h) => [...h.matchAll(/<rect class="raa-node-shape" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => m.slice(1).join(','));
   assert.deepEqual(boxes(erOf('User\n  id PK\n+ Coupon\n  id PK\nUser 1--* Coupon')), boxes(erOf('User\n  id PK\nCoupon\n  id PK\nUser 1--* Coupon')));
 });
 
@@ -516,55 +516,55 @@ const page = (fence) => `---\ntitle: T\nlang: en\n---\n## A Panel\n${fence}\n`;
 test('page: the delta styles and script come only with a page that has markers', () => {
   const marked = renderDoc(page(`\`\`\`flow\n${FLOW}\n\`\`\``)).html;
   const plain = renderDoc(page('```flow\nA -> B\n```')).html;
-  assert.match(marked, /\.am-view-before \[data-delta="added"\]/);
-  assert.match(marked, /\.am-delta-switch/);
-  assert.doesNotMatch(plain, /data-delta|am-delta/);
+  assert.match(marked, /\.raa-view-before \[data-delta="added"\]/);
+  assert.match(marked, /\.raa-delta-switch/);
+  assert.doesNotMatch(plain, /data-delta|raa-delta/);
   assert.equal(pageCss(undefined, {}).includes('data-delta'), false);
 });
 
 test('page: a tree with markers brings the same styles and script', () => {
-  assert.match(renderDoc(page(`\`\`\`tree\n${TREE}\n\`\`\``)).html, /\.am-view-after \[data-delta="removed"\]/);
+  assert.match(renderDoc(page(`\`\`\`tree\n${TREE}\n\`\`\``)).html, /\.raa-view-after \[data-delta="removed"\]/);
 });
 
 test('page: an er with markers brings the same styles and script, and an er without does not', () => {
   const marked = renderDoc(page(`\`\`\`er\n${ER}\n\`\`\``)).html;
-  assert.match(marked, /\.am-view-after \[data-delta="removed"\]/);
-  assert.match(marked, /\.am-er-band/);
-  assert.match(marked, /am-view-changes/);
-  assert.doesNotMatch(renderDoc(page('```er\nUser\n  id PK\n```')).html, /data-delta|am-delta|am-er-band/);
+  assert.match(marked, /\.raa-view-after \[data-delta="removed"\]/);
+  assert.match(marked, /\.raa-er-band/);
+  assert.match(marked, /raa-view-changes/);
+  assert.doesNotMatch(renderDoc(page('```er\nUser\n  id PK\n```')).html, /data-delta|raa-delta|raa-er-band/);
 });
 
-test('page: the view switch script swaps the am-view class of its diagram and the pressed button', () => {
+test('page: the view switch script swaps the raa-view class of its diagram and the pressed button', () => {
   const { html } = renderDoc(page(`\`\`\`flow\n${FLOW}\n\`\`\``));
   const script = html.match(/<script>\n([\s\S]*?)<\/script>/)[1];
-  assert.match(script, /\.am-delta-switch/);
-  assert.match(script, /am-view-\$\{/);
+  assert.match(script, /\.raa-delta-switch/);
+  assert.match(script, /raa-view-\$\{/);
 });
 
 test('video: marked items use the same colors and badges, with no switch', async () => {
   const src = `---\ntitle: T\nlang: en\n---\n> Intro.\n\n## First\n\`\`\`flow LR\n${FLOW}\n\`\`\`\n> One line.\n`;
   const { html } = await renderVideo(src);
   assert.match(html, /data-delta="added"/);
-  assert.match(html, /am-delta-badge/);
-  assert.match(html, /am-delta-count/);
+  assert.match(html, /raa-delta-badge/);
+  assert.match(html, /raa-delta-count/);
   assert.doesNotMatch(html, /data-view=/);
-  assert.match(html, /\.am-delta-badge/);
+  assert.match(html, /\.raa-delta-badge/);
 });
 
 test('video: a marked er scene keeps its colors, badges and count row, with no switch', async () => {
   const src = `---\ntitle: T\nlang: en\n---\n> Intro.\n\n## First\n\`\`\`er\n${ER}\n\`\`\`\n> One line.\n`;
   const { html } = await renderVideo(src);
   assert.match(html, /data-delta="added"/);
-  assert.match(html, /am-delta-badge/);
-  assert.match(html, /class="am-er-band" data-delta=/);
+  assert.match(html, /raa-delta-badge/);
+  assert.match(html, /class="raa-er-band" data-delta=/);
   assert.match(html, /\+5 added/);
   assert.doesNotMatch(html, /data-view=/);
-  assert.match(html, /\.am-er-band/);
+  assert.match(html, /\.raa-er-band/);
 });
 
 test('video: a video without markers is not touched', async () => {
   const { html } = await renderVideo('---\ntitle: T\nlang: en\n---\n> Intro.\n\n## First\n```flow\nA -> B\n```\n> One line.\n');
-  assert.doesNotMatch(html, /data-delta|am-delta/);
+  assert.doesNotMatch(html, /data-delta|raa-delta/);
 });
 
 // ── cli ──
@@ -572,12 +572,12 @@ const sink = () => { let text = ''; return { stream: new Writable({ write(c, _e,
 const run = async (dir, args, stdin = '') => {
   const out = sink();
   const err = sink();
-  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { AM_NO_OPEN: '1', AM_HOME: join(dir, 'home') }, cwd: dir });
+  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { RAA_NO_OPEN: '1', RAA_HOME: join(dir, 'home') }, cwd: dir });
   return { code, out: out.text, err: err.text };
 };
 
 test('cli: a group that would be empty after the change is listed as a diagram warning and the page is still written', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-delta-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-delta-'));
   try {
     const src = '---\ntitle: T\nlang: en\n---\n## A Panel\n```flow\nKeep -> Hub\n- Old -> Older\ngroup Empty: Old, Older\n```\n';
     const r = await run(dir, ['render', '-', '-o', 'out/page.html'], src);
@@ -591,7 +591,7 @@ test('cli: a group that would be empty after the change is listed as a diagram w
 });
 
 test('cli patch: a page with change markers keeps them, with their styles and script, when another panel is patched', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-delta-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-delta-'));
   try {
     const src = `---\ntitle: T\nlang: en\n---\n## A Plan\n\`\`\`flow\n${FLOW}\n\`\`\`\n\n## B Other\nText.\n`;
     assert.equal((await run(dir, ['render', '-', '-o', 'out/page.html'], src)).code, 0);
@@ -599,15 +599,15 @@ test('cli patch: a page with change markers keeps them, with their styles and sc
     assert.equal(p.code, 0, p.err);
     const html = readFileSync(join(dir, 'out', 'page.html'), 'utf8');
     assert.match(html, /data-delta="added"/);
-    assert.match(html, /\.am-view-before \[data-delta="added"\]/);
+    assert.match(html, /\.raa-view-before \[data-delta="added"\]/);
     assert.match(html, /New text\./);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('cli: am help er documents the markers', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-delta-'));
+test('cli: raa help er documents the markers', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'raa-delta-'));
   try {
     const r = await run(dir, ['help', 'er']);
     assert.equal(r.code, 0, r.err);
@@ -619,8 +619,8 @@ test('cli: am help er documents the markers', async () => {
   }
 });
 
-test('cli: am help flow and am help tree document the markers', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-delta-'));
+test('cli: raa help flow and raa help tree document the markers', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'raa-delta-'));
   try {
     for (const name of ['flow', 'tree']) {
       const r = await run(dir, ['help', name]);
@@ -640,31 +640,31 @@ const cssOf = () => pageCss(undefined, { delta: true }).split('/* Change markers
 const rules = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
 
 test('delta css: every color, strike-through, fade and arrowhead rule is scoped to the Changes view', () => {
-  const styled = rules(cssOf()).filter((r) => /data-delta="(added|removed|changed)"|am-arrow--/.test(r.selector) && /stroke|fill|color|opacity|text-decoration/.test(r.body));
+  const styled = rules(cssOf()).filter((r) => /data-delta="(added|removed|changed)"|raa-arrow--/.test(r.selector) && /stroke|fill|color|opacity|text-decoration/.test(r.body));
   assert.ok(styled.length > 10);
   for (const r of styled) {
     for (const sel of r.selector.split(',').map((s) => s.trim())) {
-      if (/am-view-(before|after)/.test(sel) && /visibility: hidden/.test(r.body)) continue;
-      assert.match(sel, /^\.am-view-changes /, `not scoped to the Changes view: ${sel}`);
+      if (/raa-view-(before|after)/.test(sel) && /visibility: hidden/.test(r.body)) continue;
+      assert.match(sel, /^\.raa-view-changes /, `not scoped to the Changes view: ${sel}`);
     }
   }
 });
 
 test('delta css: Before hides added items and badges, After hides removed items and badges, and nothing leaves the layout', () => {
   const css = cssOf();
-  assert.match(css, /\.am-view-before \[data-delta="added"\], \.am-view-after \[data-delta="removed"\] \{ visibility: hidden; \}/);
-  assert.match(css, /\.am-view-before \.am-delta-badge, \.am-view-after \.am-delta-badge \{ visibility: hidden; \}/);
+  assert.match(css, /\.raa-view-before \[data-delta="added"\], \.raa-view-after \[data-delta="removed"\] \{ visibility: hidden; \}/);
+  assert.match(css, /\.raa-view-before \.raa-delta-badge, \.raa-view-after \.raa-delta-badge \{ visibility: hidden; \}/);
   assert.doesNotMatch(css, /display: none[^}]*\}\s*\n?[^{}]*data-delta="/);
-  const rule = rules(css).find((r) => /\.am-tree-label > \.am-delta-badge/.test(r.selector) && /display: none/.test(r.body));
+  const rule = rules(css).find((r) => /\.raa-tree-label > \.raa-delta-badge/.test(r.selector) && /display: none/.test(r.body));
   assert.ok(rule, 'a list label badge takes no space in Before and After');
-  assert.match(rule.selector, /\.am-view-before[^,]*,\s*\.am-view-after/);
-  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\.am-tree-box > \.am-delta-badge[^{]*\{[^}]*display: none/);
+  assert.match(rule.selector, /\.raa-view-before[^,]*,\s*\.raa-view-after/);
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\.raa-tree-box > \.raa-delta-badge[^{]*\{[^}]*display: none/);
 });
 
 // ── connector lines in a view that hides siblings ──
 // The data-line-* hooks of the list item or column that holds the node `key`.
 const hooks = (html, key) => {
-  const tag = html.match(new RegExp(`<li[^>]*data-key="${key}"[^>]*>`)) ?? html.match(new RegExp(`<div class="am-tree-col"[^>]*>(?=<div class="am-tree-box[^"]*" data-key="${key}")`));
+  const tag = html.match(new RegExp(`<li[^>]*data-key="${key}"[^>]*>`)) ?? html.match(new RegExp(`<div class="raa-tree-col"[^>]*>(?=<div class="raa-tree-box[^"]*" data-key="${key}")`));
   assert.ok(tag, `no node ${key}`);
   return [...tag[0].matchAll(/data-line-(?:before|after)="\w+"/g)].map((m) => m[0]).join(' ');
 };
@@ -707,8 +707,8 @@ test('tree columns of several roots follow the same rule', () => {
 });
 
 test('tree org chart: the line from a root has nothing to reach in a view that hides every column', () => {
-  assert.match(treeOf('Root\n  + a\n  + b', ''), /<div class="am-tree-root" data-line-before="none">/);
-  assert.match(treeOf('Root\n  - a\n  - b', ''), /<div class="am-tree-root" data-line-after="none">/);
+  assert.match(treeOf('Root\n  + a\n  + b', ''), /<div class="raa-tree-root" data-line-before="none">/);
+  assert.match(treeOf('Root\n  - a\n  - b', ''), /<div class="raa-tree-root" data-line-after="none">/);
 });
 
 test('tree: a tree without markers has no connector hooks', () => {
@@ -718,19 +718,19 @@ test('tree: a tree without markers has no connector hooks', () => {
 test('delta css: the connector hooks redraw the stretches in Before and After', () => {
   const css = cssOf();
   for (const view of ['before', 'after']) {
-    for (const kind of ['full', 'short', 'none']) assert.match(css, new RegExp(`\\.am-view-${view} \\.am-tree-list li\\[data-line-${view}="${kind}"\\]::after`));
-    for (const kind of ['full', 'start', 'end', 'none']) assert.match(css, new RegExp(`\\.am-view-${view} \\.am-tree-col\\[data-line-${view}="${kind}"\\]::before`));
+    for (const kind of ['full', 'short', 'none']) assert.match(css, new RegExp(`\\.raa-view-${view} \\.raa-tree-list li\\[data-line-${view}="${kind}"\\]::after`));
+    for (const kind of ['full', 'start', 'end', 'none']) assert.match(css, new RegExp(`\\.raa-view-${view} \\.raa-tree-col\\[data-line-${view}="${kind}"\\]::before`));
   }
 });
 
 test('delta css: er rows are tinted, colored and signed in the Changes view only, and Before and After hide the bands and signs without moving anything', () => {
   const css = cssOf();
   for (const [state, tone] of [['added', 'ok'], ['removed', 'err'], ['changed', 'warn']]) {
-    assert.match(css, new RegExp(`\\.am-view-changes \\.am-er-band\\[data-delta="${state}"\\] \\{ fill: var\\(--${tone}-bg\\); \\}`));
-    for (const part of ['sign', 'field', 'key']) assert.match(css, new RegExp(`\\.am-view-changes \\.am-er-${part}\\[data-delta="${state}"\\][^{]*\\{ fill: var\\(--${tone}\\); \\}`));
+    assert.match(css, new RegExp(`\\.raa-view-changes \\.raa-er-band\\[data-delta="${state}"\\] \\{ fill: var\\(--${tone}-bg\\); \\}`));
+    for (const part of ['sign', 'field', 'key']) assert.match(css, new RegExp(`\\.raa-view-changes \\.raa-er-${part}\\[data-delta="${state}"\\][^{]*\\{ fill: var\\(--${tone}\\); \\}`));
   }
-  const hide = rules(css).find((r) => /\.am-er-band/.test(r.selector) && /visibility: hidden/.test(r.body));
+  const hide = rules(css).find((r) => /\.raa-er-band/.test(r.selector) && /visibility: hidden/.test(r.body));
   assert.ok(hide);
-  for (const sel of ['.am-view-before .am-er-band', '.am-view-after .am-er-band', '.am-view-before .am-er-sign', '.am-view-after .am-er-sign']) assert.ok(hide.selector.includes(sel), sel);
-  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\.am-er[^{]*\{[^}]*display: none/);
+  for (const sel of ['.raa-view-before .raa-er-band', '.raa-view-after .raa-er-band', '.raa-view-before .raa-er-sign', '.raa-view-after .raa-er-sign']) assert.ok(hide.selector.includes(sel), sel);
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\.raa-er[^{]*\{[^}]*display: none/);
 });

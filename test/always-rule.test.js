@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const marker = '[answer-me-with-html always-on]';
+const marker = '[reply-as-artifact always-on]';
 
 test('already installed always-on rules retain their marker, no-open behavior, and link contract', () => {
-  const skill = read('skills/answer-me-with-html/SKILL.md');
+  const skill = read('skills/reply-as-artifact/SKILL.md');
   const rule = skill.split('\n').find((line) => line.includes(marker));
   assert.ok(rule, 'the old marker still selects the old behavior');
   assert.match(rule, /--no-open/);

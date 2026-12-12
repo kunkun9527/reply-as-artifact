@@ -7,25 +7,25 @@
 
 // A diagram is never drawn under MIN_SCALE of its natural width, the floor the planner keeps: below it the text is too small to read,
 // so its figure scrolls sideways instead. This covers what the planner does not size: the plain grid, a phone, a one-panel page and a
-// panel that holds more than the diagram. The svg width follows the reader's text size (page.js), so the floor follows am-scale;
+// panel that holds more than the diagram. The svg width follows the reader's text size (page.js), so the floor follows raa-scale;
 // restore() puts it back after resetting the inline styles. Printing drops it (base.css).
 const floorDiagrams = () => {
-  for (const svg of document.querySelectorAll('.am-diagram:not(.am-lightbox-canvas) > svg')) {
+  for (const svg of document.querySelectorAll('.raa-diagram:not(.raa-lightbox-canvas) > svg')) {
     const width = Number(svg.getAttribute('width'));
     if (width > 0) svg.style.minWidth = `${Math.floor(width * MIN_SCALE)}px`;
   }
 };
 floorDiagrams();
-addEventListener('am-scale', floorDiagrams);
+addEventListener('raa-scale', floorDiagrams);
 
-const grid = document.querySelector('.am-grid');
-const panels = grid ? [...grid.children].filter((el) => el.classList.contains('am-panel')) : [];
+const grid = document.querySelector('.raa-grid');
+const panels = grid ? [...grid.children].filter((el) => el.classList.contains('raa-panel')) : [];
 
 if (panels.length > 1) {
   const SINGLE_COLUMN = '(max-width: 760px)'; // the single-column breakpoint in src/themes/base.css
   const TWO_COLUMNS = '(max-width: 1100px)'; // below this the CSS grid has two columns
   const SAMPLE_STEP = 20; // width sampling step, px; the planner interpolates between samples
-  // The width floors are text sizes (px at scale 1). They take the page scale on every pass, so a runtime change of --am-scale re-plans.
+  // The width floors are text sizes (px at scale 1). They take the page scale on every pass, so a runtime change of --raa-scale re-plans.
   const TEXT_MIN = 260; // text keeps at least about 16 CJK characters per line
   const TABLE_COL_MIN = 96; // per table column, px
   const TABLE_COL_COMFORT = 220; // a table column this wide reads three or four words per line
@@ -34,22 +34,22 @@ if (panels.length > 1) {
   const DIAGRAM_MIN = 160;
   const RESIZE_DELAY = 150;
   const pageScale = () => {
-    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--am-scale'));
+    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--raa-scale'));
     return Number.isFinite(scale) && scale > 0 ? scale : 1;
   };
-  const OVERFLOWING = '.am-table-wrap, .am-diagram, .am-annot-scroll, pre';
+  const OVERFLOWING = '.raa-table-wrap, .raa-diagram, .raa-annot-scroll, pre';
 
   // The first-row cells of each table carry the column widths fitTables() sets, so restore() resets them too.
-  const tables = [...grid.querySelectorAll('.am-table-wrap > table')];
+  const tables = [...grid.querySelectorAll('.raa-table-wrap > table')];
   const headCells = (table) => [...(table.rows[0]?.cells ?? [])];
-  const original = new Map([grid, ...panels, ...grid.querySelectorAll('.am-diagram > svg'), ...tables.flatMap(headCells)].map((el) => [el, el.getAttribute('style')]));
+  const original = new Map([grid, ...panels, ...grid.querySelectorAll('.raa-diagram > svg'), ...tables.flatMap(headCells)].map((el) => [el, el.getAttribute('style')]));
   const restoreStyle = (el) => (original.get(el) === null ? el.removeAttribute('style') : el.setAttribute('style', original.get(el)));
 
   // Back to the plain grid markup and styles.
   const restore = () => {
-    for (const box of grid.querySelectorAll(':scope > .am-col')) box.replaceWith(...box.children);
+    for (const box of grid.querySelectorAll(':scope > .raa-col')) box.replaceWith(...box.children);
     for (const el of original.keys()) restoreStyle(el);
-    for (const table of tables) table.classList.remove('am-table-fit');
+    for (const table of tables) table.classList.remove('raa-table-fit');
     floorDiagrams();
   };
 
@@ -57,8 +57,8 @@ if (panels.length > 1) {
   // and may hold spans the server added, so it is never read here.
   const spanHint = (el) => Number(el.dataset.span) || 1;
   const diagramOnly = (el) => {
-    const body = el.querySelector(':scope > .am-panel-body');
-    return body && body.children.length === 1 ? body.querySelector(':scope > .am-diagram > svg') : null;
+    const body = el.querySelector(':scope > .raa-panel-body');
+    return body && body.children.length === 1 ? body.querySelector(':scope > .raa-diagram > svg') : null;
   };
   const naturalWidth = (svg) => Number(svg.getAttribute('width')) || 0;
 
@@ -66,7 +66,7 @@ if (panels.length > 1) {
   // needs more. Below it the cells wrap one word per line, so a panel with a table is not planned narrower than the sum, and
   // fitTables() keeps each column at its share (the browser would otherwise give the room to the longest column).
   // A column's floor is its longest word, but no more than TABLE_WORD_MAX: a long id would otherwise hold its column at full width and
-  // leave a prose column one word per line. fitTables() lets such a word break (am-table-fit) when the table is short of room.
+  // leave a prose column one word per line. fitTables() lets such a word break (raa-table-fit) when the table is short of room.
   const columnWidths = new Map();
   function comfortableWidth(table, scale) {
     const saved = table.getAttribute('style');
@@ -82,7 +82,7 @@ if (panels.length > 1) {
     // A max-content column comes out a fraction under its text in Chrome, enough to wrap the last word, so it gets one pixel more.
     const want = most.map((w, i) => Math.min(Math.ceil(w) + 1, Math.max(least[i], TABLE_COL_COMFORT * scale)));
     // unbroken: each column's longest word. A column the browser lays out is at least that wide, whatever its min-width, so
-    // fitTables() turns am-table-fit on when the columns would not fit at those widths, even if the capped widths do.
+    // fitTables() turns raa-table-fit on when the columns would not fit at those widths, even if the capped widths do.
     columnWidths.set(table, { least, want, unbroken });
     return want.reduce((sum, w) => sum + w, 0);
   }
@@ -98,9 +98,9 @@ if (panels.length > 1) {
       const k = high > room ? Math.max(0, (room - low) / (high - low || 1)) : 1;
       const widths = want.map((w, i) => Math.ceil(least[i] + (w - least[i]) * k));
       headCells(table).forEach((cell, i) => { cell.style.minWidth = `${widths[i]}px`; });
-      // Without am-table-fit a column holds its longest word, so a long id can widen the table past the room the widths left.
+      // Without raa-table-fit a column holds its longest word, so a long id can widen the table past the room the widths left.
       const whole = widths.reduce((s, w, i) => s + Math.max(w, unbroken[i]), 0);
-      table.classList.toggle('am-table-fit', high > room || whole > room);
+      table.classList.toggle('raa-table-fit', high > room || whole > room);
     }
   }
 
@@ -112,14 +112,14 @@ if (panels.length > 1) {
     for (const el of panels) {
       el.style.display = 'none';
       el.style.boxSizing = 'border-box';
-      for (const svg of el.querySelectorAll('.am-diagram > svg')) {
+      for (const svg of el.querySelectorAll('.raa-diagram > svg')) {
         svg.style.width = '100%';
         svg.style.maxWidth = `${naturalWidth(svg) * MAX_SCALE}px`;
       }
     }
     const info = panels.map((el) => {
       const svg = diagramOnly(el);
-      const svgs = [...el.querySelectorAll('.am-diagram > svg')];
+      const svgs = [...el.querySelectorAll('.raa-diagram > svg')];
       const scrollers = el.querySelectorAll(OVERFLOWING);
       const tableCols = Math.max(0, ...[...el.querySelectorAll('table tr:first-child')].map((tr) => tr.children.length));
       el.style.display = '';
@@ -127,9 +127,9 @@ if (panels.length > 1) {
       const pad = svg ? el.offsetWidth - svg.parentElement.clientWidth : 0;
       const natural = svg ? naturalWidth(svg) : 0;
       const shrunk = Math.max(0, ...svgs.map((s) => naturalWidth(s) * MIN_SCALE)) + (svg ? pad : 34);
-      const tableFloors = [...el.querySelectorAll('.am-table-wrap > table')].map((t) => comfortableWidth(t, scale) + el.offsetWidth - t.parentElement.clientWidth);
+      const tableFloors = [...el.querySelectorAll('.raa-table-wrap > table')].map((t) => comfortableWidth(t, scale) + el.offsetWidth - t.parentElement.clientWidth);
       // A key-value grid gets the same care: the room a table gains must not squeeze a neighbouring grid to one word per line.
-      const kvs = [...el.querySelectorAll('.am-kv')].map((kv) => (Number(kv.style.getPropertyValue('--kv-cols')) || 1) * KV_COL_MIN * scale + el.offsetWidth - kv.clientWidth);
+      const kvs = [...el.querySelectorAll('.raa-kv')].map((kv) => (Number(kv.style.getPropertyValue('--kv-cols')) || 1) * KV_COL_MIN * scale + el.offsetWidth - kv.clientWidth);
       const floor = svg ? Math.max(DIAGRAM_MIN * scale, natural * MIN_SCALE + pad) : Math.max(TEXT_MIN * scale, shrunk, tableCols * TABLE_COL_MIN * scale + 34, ...tableFloors, ...kvs);
       const from = Math.min(width, Math.floor(floor / STEP) * STEP);
       const samples = [];
@@ -178,7 +178,7 @@ if (panels.length > 1) {
           continue;
         }
         const box = document.createElement('div');
-        box.className = 'am-col';
+        box.className = 'raa-col';
         box.style.cssText = `width:${width};flex:0 0 auto;display:flex;flex-direction:column;gap:${gap}px`;
         panels[col.panels[0]].before(box);
         for (const k of col.panels) {
@@ -244,7 +244,7 @@ if (panels.length > 1) {
   justify();
   addEventListener('resize', later);
   // A reader's text size changes every panel's text widths and heights, so the sheet is planned again like a resize.
-  addEventListener('am-scale', later);
+  addEventListener('raa-scale', later);
   addEventListener('beforeprint', () => {
     printing = true;
     toPrint();
@@ -261,5 +261,5 @@ if (panels.length > 1) {
     if (e.target instanceof HTMLImageElement || e.target instanceof SVGImageElement) later();
   }, true);
   // Switching theme changes paddings and fonts, hence panel heights.
-  document.querySelector('[data-am="theme"]')?.addEventListener('click', later);
+  document.querySelector('[data-raa="theme"]')?.addEventListener('click', later);
 }

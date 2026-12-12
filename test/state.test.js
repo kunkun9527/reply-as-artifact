@@ -60,7 +60,7 @@ test('state: a state on a marked transition is removed or added unless an unmark
 
 test('state: a self-transition is drawn as a loop with an arrowhead and its event, not as a straight edge', () => {
   const svg = render('Idle -> Idle: poll');
-  const loop = svg.match(/<path class="am-edge" d="M([\d.]+),([\d.]+) C([\d.]+),[\d.]+ ([\d.]+),[\d.]+ ([\d.]+),([\d.]+)" marker-end="url\(#u1-arrow\)"\/>/);
+  const loop = svg.match(/<path class="raa-edge" d="M([\d.]+),([\d.]+) C([\d.]+),[\d.]+ ([\d.]+),[\d.]+ ([\d.]+),([\d.]+)" marker-end="url\(#u1-arrow\)"\/>/);
   assert.ok(loop, 'one loop path');
   const [x1, , cx1, cx2, x2] = loop.slice(1).map(Number);
   assert.equal(x1, x2, 'both ends sit on the same side of the state');
@@ -70,7 +70,7 @@ test('state: a self-transition is drawn as a loop with an arrowhead and its even
 
 test('state: in LR a self-transition loops below its state, clear of the edges beside it', () => {
   const svg = render('A -> B\nB -> B: retry', 'LR');
-  const loop = svg.match(/<path class="am-edge" d="M([\d.]+),([\d.]+) C[\d.]+,([\d.]+) [\d.]+,([\d.]+) ([\d.]+),([\d.]+)" marker-end="url\(#u1-arrow\)"\/>/);
+  const loop = svg.match(/<path class="raa-edge" d="M([\d.]+),([\d.]+) C[\d.]+,([\d.]+) [\d.]+,([\d.]+) ([\d.]+),([\d.]+)" marker-end="url\(#u1-arrow\)"\/>/);
   assert.ok(loop, 'one loop path');
   const [x1, y1, cy1, , x2, y2] = loop.slice(1).map(Number);
   assert.equal(y1, y2);
@@ -80,10 +80,10 @@ test('state: in LR a self-transition loops below its state, clear of the edges b
 
 test('state: a state is a rounded rectangle, the initial state a filled dot and the final one a ringed dot', () => {
   const svg = render('[*] -> A\nA -> [*]');
-  assert.match(svg, /^<figure class="am-diagram am-state"><svg /);
-  assert.match(svg, /<g class="am-node am-node--state" data-key="A"[^>]*><rect class="am-node-shape"[^>]* rx="8"\/>/);
-  assert.match(svg, /<g class="am-node am-node--state am-node--initial"[^>]*><circle class="am-state-dot"[^>]* r="6"\/>/);
-  assert.match(svg, /<g class="am-node am-node--state am-node--final"[^>]*><circle class="am-state-ring"[^>]* r="6"\/><circle class="am-state-core"[^>]* r="2\.8"\/>/);
+  assert.match(svg, /^<figure class="raa-diagram raa-state"><svg /);
+  assert.match(svg, /<g class="raa-node raa-node--state" data-key="A"[^>]*><rect class="raa-node-shape"[^>]* rx="8"\/>/);
+  assert.match(svg, /<g class="raa-node raa-node--state raa-node--initial"[^>]*><circle class="raa-state-dot"[^>]* r="6"\/>/);
+  assert.match(svg, /<g class="raa-node raa-node--state raa-node--final"[^>]*><circle class="raa-state-ring"[^>]* r="6"\/><circle class="raa-state-core"[^>]* r="2\.8"\/>/);
 });
 
 test('state: transitions leave the initial dot and stop at the final ring', () => {
@@ -92,9 +92,9 @@ test('state: transitions leave the initial dot and stop at the final ring', () =
     const m = svg.match(re);
     return [Number(m[1]), Number(m[2])];
   };
-  const dot = centre(/<circle class="am-state-dot" cx="([\d.]+)" cy="([\d.]+)"/);
-  const ring = centre(/<circle class="am-state-ring" cx="([\d.]+)" cy="([\d.]+)"/);
-  const paths = [...svg.matchAll(/<path class="am-edge" d="([^"]+)"/g)].map((m) => m[1]);
+  const dot = centre(/<circle class="raa-state-dot" cx="([\d.]+)" cy="([\d.]+)"/);
+  const ring = centre(/<circle class="raa-state-ring" cx="([\d.]+)" cy="([\d.]+)"/);
+  const paths = [...svg.matchAll(/<path class="raa-edge" d="([^"]+)"/g)].map((m) => m[1]);
   const start = paths[0].match(/^M([\d.]+),([\d.]+)/).slice(1).map(Number);
   const end = paths[1].match(/L([\d.]+),([\d.]+)$/).slice(1).map(Number);
   const distance = (p, c) => Math.hypot(p[0] - c[0], p[1] - c[1]);
@@ -118,13 +118,13 @@ test('state: the canvas is finite and holds the loops and labels', () => {
   const translate = (group[1] ?? 'translate(0,0)').match(/^translate\(([\d.eE+-]+),([\d.eE+-]+)\)$/);
   assert.ok(translate, 'the content transform is a recognized translation');
   const [sx, sy] = translate.slice(1).map(Number);
-  const loops = [...svg.matchAll(/<path class="am-edge" d="M([\d.-]+),([\d.-]+) C([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+)"/g)].map((m) => m.slice(1).map(Number));
+  const loops = [...svg.matchAll(/<path class="raa-edge" d="M([\d.-]+),([\d.-]+) C([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+)"/g)].map((m) => m.slice(1).map(Number));
   assert.equal(loops.length, 1);
   for (const [x1, y1, cx1, cy1, cx2, cy2, x2, y2] of loops) {
     for (const x of [x1, cx1, cx2, x2]) assert.ok(x + Number(sx) >= 0 && x + Number(sx) <= w, 'the loop lies inside the viewBox');
     for (const y of [y1, cy1, cy2, y2]) assert.ok(y + Number(sy) >= 0 && y + Number(sy) <= h, 'the loop lies inside the viewBox');
   }
-  const labels = [...svg.matchAll(/<g class="am-edge-label"><rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/g)].map((m) => m.slice(1).map(Number));
+  const labels = [...svg.matchAll(/<g class="raa-edge-label"><rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/g)].map((m) => m.slice(1).map(Number));
   assert.equal(labels.length, 1);
   for (const [x, y, lw, lh] of labels) {
     assert.ok(x + Number(sx) >= 0 && y + Number(sy) >= 0 && x + lw + Number(sx) <= w && y + lh + Number(sy) <= h, 'the label lies inside the viewBox');
@@ -187,7 +187,7 @@ test('state: a right-to-left page draws the mirror image, with direction="rtl" o
   const rtl = render(src, 'LR', { dir: 'rtl' });
   assert.doesNotMatch(ltr, / direction="rtl"/);
   assert.match(rtl, / direction="rtl" xmlns=/);
-  const dotX = (svg) => Number(svg.match(/<circle class="am-state-dot" cx="([\d.]+)"/)[1]);
+  const dotX = (svg) => Number(svg.match(/<circle class="raa-state-dot" cx="([\d.]+)"/)[1]);
   assert.ok(dotX(rtl) > dotX(ltr), 'the first state sits on the right');
   // A self-transition below the state keeps its ends in reading order: the first end is the one where reading starts.
   const loop = (svg) => svg.match(/d="M([\d.]+),\d+ C[\d.]+,[\d.]+ [\d.]+,[\d.]+ ([\d.]+),\d+"/).slice(1).map(Number);
@@ -197,35 +197,35 @@ test('state: a right-to-left page draws the mirror image, with direction="rtl" o
 
 test('state: marked items carry data-delta, a badge and the count row; the switch starts hidden', () => {
   const html = render('[*] -> Idle\n- Idle -> Open\n+ Idle -> Closed');
-  assert.match(html, /^<figure class="am-diagram am-state am-view-changes"><svg/);
+  assert.match(html, /^<figure class="raa-diagram raa-state raa-view-changes"><svg/);
   assert.match(html, /data-key="Open" data-step="\d+" data-delta="removed"/);
   assert.match(html, /data-key="Closed" data-step="\d+" data-delta="added"/);
-  assert.match(html, /am-delta-badge--removed/);
-  assert.match(html, /am-delta-badge--added/);
-  assert.match(html, /am-delta-count--removed">−2 removed/);
-  assert.match(html, /am-delta-count--added">\+2 added/);
-  assert.match(html, /<span class="am-delta-switch" role="group" aria-label="View" hidden>/);
+  assert.match(html, /raa-delta-badge--removed/);
+  assert.match(html, /raa-delta-badge--added/);
+  assert.match(html, /raa-delta-count--removed">−2 removed/);
+  assert.match(html, /raa-delta-count--added">\+2 added/);
+  assert.match(html, /<span class="raa-delta-switch" role="group" aria-label="View" hidden>/);
 });
 
 test('state: a diagram without markers has no delta markup at all', () => {
   const html = render('[*] -> Idle\nIdle -> Open: go');
-  assert.doesNotMatch(html, /am-delta|am-view-changes/);
+  assert.doesNotMatch(html, /raa-delta|raa-view-changes/);
 });
 
 test('state: video mode gives each source line one step and leaves the view switch out', () => {
   const svg = render('[*] -> Idle\nIdle -> Open: connect()\nOpen -> Open: retransmit', '', { video: true });
-  assert.doesNotMatch(svg, /am-delta-switch/);
+  assert.doesNotMatch(svg, /raa-delta-switch/);
   const steps = [...svg.matchAll(/data-step="(\d+)"/g)].map((m) => Number(m[1]));
   assert.deepEqual([...new Set(steps)].sort((a, b) => a - b), [0, 1, 2]);
   assert.equal(steps.filter((s) => s === 2).length, 1, 'the self-transition line is one step');
-  assert.match(svg, /<g data-step="2"><path class="am-edge" d="M[\d.,]+ C[\d.,]+ [\d.,]+ [\d.,]+"/, 'the loop is in that step');
+  assert.match(svg, /<g data-step="2"><path class="raa-edge" d="M[\d.,]+ C[\d.,]+ [\d.,]+ [\d.,]+"/, 'the loop is in that step');
 });
 
 test('state: a line that only marks a state still gets a video step, and the badge appears on it', () => {
   const svg = render('A -> B\n~ A', '', { video: true });
   const steps = [...svg.matchAll(/data-step="(\d+)"/g)].map((m) => Number(m[1]));
   assert.deepEqual([...new Set(steps)].sort((a, b) => a - b), [0, 1]);
-  assert.match(svg, /<g class="am-delta-badge am-delta-badge--changed" data-step="1"/);
+  assert.match(svg, /<g class="raa-delta-badge raa-delta-badge--changed" data-step="1"/);
 });
 
 test('state: a line that repeats a state still gets a video step, so later lines keep their beat', () => {
@@ -233,16 +233,16 @@ test('state: a line that repeats a state still gets a video step, so later lines
   const steps = [...svg.matchAll(/data-step="(\d+)"/g)].map((m) => Number(m[1]));
   assert.deepEqual([...new Set(steps)].sort((a, b) => a - b), [0, 1, 2]);
   assert.match(svg, /<g data-step="1"><\/g>/, 'the repeated declaration is an empty step');
-  assert.match(svg, /data-step="2"><path class="am-edge"/, 'the next transition stays on step 2');
+  assert.match(svg, /data-step="2"><path class="raa-edge"/, 'the next transition stays on step 2');
 });
 
 test('state: a labelled loop keeps room from the next state of its rank', () => {
   const svg = render('A -> C\nA -> B\nB -> B: a long retry event');
   const node = (key) => {
-    const m = svg.match(new RegExp(`data-key="${key}"[^>]*><rect class="am-node-shape" x="([\\d.]+)" y="[\\d.]+" width="([\\d.]+)"`));
+    const m = svg.match(new RegExp(`data-key="${key}"[^>]*><rect class="raa-node-shape" x="([\\d.]+)" y="[\\d.]+" width="([\\d.]+)"`));
     return { left: Number(m[1]), right: Number(m[1]) + Number(m[2]) };
   };
-  const labels = [...svg.matchAll(/<g class="am-edge-label"><rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)].map((m) => Number(m[1]) + Number(m[2]));
+  const labels = [...svg.matchAll(/<g class="raa-edge-label"><rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)].map((m) => Number(m[1]) + Number(m[2]));
   const right = Math.max(...labels);
   assert.ok(right < node('C').left, `loop label ends at ${right}, C starts at ${node('C').left}`);
   assert.ok(node('C').left - node('B').right > 100, 'the room beside B keeps C away');
@@ -250,7 +250,7 @@ test('state: a labelled loop keeps room from the next state of its rank', () => 
 
 test('state: the labels of two beside-loops do not cover each other', () => {
   const svg = render('A -> B\nB -> B: retry request\nB -> B: cancel request');
-  const labels = [...svg.matchAll(/<g class="am-edge-label"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), w: Number(m[3]) }));
+  const labels = [...svg.matchAll(/<g class="raa-edge-label"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), w: Number(m[3]) }));
   assert.equal(labels.length, 2);
   assert.equal(labels[0].y, labels[1].y, 'both labels sit at the centre of their loop');
   assert.ok(labels[0].x + labels[0].w + 5 <= labels[1].x, `labeled ${labels[0].x + labels[0].w} then ${labels[1].x}`);
@@ -260,7 +260,7 @@ test('state: a multi-line loop label stays inside the drawing', () => {
   const svg = render('A -> B\nB -> B: first\\nsecond', 'LR');
   const shift = svg.match(/<g transform="translate\(([-\d.]+),([-\d.]+)\)">/);
   const shiftY = shift ? Number(shift[2]) : 0;
-  const label = svg.match(/<g class="am-edge-label"><rect x="[-\d.]+" y="([-\d.]+)" width="[\d.]+" height="([\d.]+)"/);
+  const label = svg.match(/<g class="raa-edge-label"><rect x="[-\d.]+" y="([-\d.]+)" width="[\d.]+" height="([\d.]+)"/);
   const bottom = Number(label[1]) + Number(label[2]) + shiftY;
   const height = Number(svg.match(/viewBox="0 0 [\d.]+ ([\d.]+)"/)[1]);
   assert.ok(bottom <= height, `label ends at ${bottom}, drawing at ${height}`);
@@ -268,9 +268,9 @@ test('state: a multi-line loop label stays inside the drawing', () => {
 
 test('state: a tall below-loop label clears its state and the next loop', () => {
   const svg = render('A -> B\nB -> B: first\\nsecond\\nthird\\nfourth\\nfifth\\nsixth\nB -> B: seventh\\neighth\\nninth\\ntenth\\neleventh\\ntwelfth', 'LR');
-  const box = svg.match(/data-key="B"[^>]*><rect class="am-node-shape" x="[-\d.]+" y="([-\d.]+)" width="[\d.]+" height="([\d.]+)"/);
+  const box = svg.match(/data-key="B"[^>]*><rect class="raa-node-shape" x="[-\d.]+" y="([-\d.]+)" width="[\d.]+" height="([\d.]+)"/);
   const boxBottom = Number(box[1]) + Number(box[2]);
-  const labels = [...svg.matchAll(/<g class="am-edge-label"><rect x="[-\d.]+" y="([-\d.]+)" width="[\d.]+" height="([\d.]+)"/g)]
+  const labels = [...svg.matchAll(/<g class="raa-edge-label"><rect x="[-\d.]+" y="([-\d.]+)" width="[\d.]+" height="([\d.]+)"/g)]
     .map((m) => ({ top: Number(m[1]), bottom: Number(m[1]) + Number(m[2]) }));
   assert.equal(labels.length, 2);
   assert.ok(labels[0].top >= boxBottom, `first label starts at ${labels[0].top}, state ends at ${boxBottom}`);
@@ -279,5 +279,5 @@ test('state: a tall below-loop label clears its state and the next loop', () => 
 
 test('state: the component renders inside a panel with its own figure class', () => {
   const { html } = renderDoc('## A Connection\n```state LR\n[*] -> Idle\nIdle -> Open: connect()\n```\n', { theme: 'blueprint' });
-  assert.match(html, /<figure class="am-diagram am-state"><svg /);
+  assert.match(html, /<figure class="raa-diagram raa-state"><svg /);
 });

@@ -87,7 +87,7 @@ function assemble({ blocks, rest, code, diagram, steps, first }, ctx, host, prob
 
   checkSteps(steps, { link, hasDiagram: Boolean(diagram), codeHtml }, (message, step) => problem(message, first.line + step.line));
   // The pair keeps the order of the draft; a narrow page stacks it diagram first (src/themes/steps.css).
-  const diagramPart = diagram ? `<div class="am-steps-diagram">${groupSvg(diagramHtml)}</div>` : '';
+  const diagramPart = diagram ? `<div class="raa-steps-diagram">${groupSvg(diagramHtml)}</div>` : '';
   const second = code ? markCodeLines(codeHtml, steps) : explainList(steps, ctx.ui);
   const secondFirst = blocks.indexOf(code ?? first) < blocks.indexOf(diagram);
   const pair = diagram && secondFirst ? `${second}${diagramPart}` : `${diagramPart}${second}`;

@@ -1,5 +1,5 @@
-// Type scale (#302): one module holds every text size. Page CSS reads the --am-fs-* / --am-ln-* variables (scaled by --am-scale,
-// 1 until a later PR sets it); drawing text keeps its viewBox units in --am-fs-d-*, because Node measures the diagram there.
+// Type scale (#302): one module holds every text size. Page CSS reads the --raa-fs-* / --raa-ln-* variables (scaled by --raa-scale,
+// 1 until a later PR sets it); drawing text keeps its viewBox units in --raa-fs-d-*, because Node measures the diagram there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -27,17 +27,17 @@ test('type scale: the module is frozen and the page CSS has no literal px font s
 });
 
 test('type scale: every variable a stylesheet reads is defined by typeScaleCss, and every role is used', () => {
-  const defined = new Set([...typeScaleCss().matchAll(/--(am-fs-(?:d-)?[\w-]+|am-ln-[\w-]+)\s*:/g)].map((m) => m[1]));
+  const defined = new Set([...typeScaleCss().matchAll(/--(raa-fs-(?:d-)?[\w-]+|raa-ln-[\w-]+)\s*:/g)].map((m) => m[1]));
   const css = [...pageCss(), ...themeCss()].map(([, text]) => text).join('\n');
-  const used = new Set([...css.matchAll(/var\(--(am-fs-(?:d-)?[\w-]+|am-ln-[\w-]+)/g)].map((m) => m[1]));
+  const used = new Set([...css.matchAll(/var\(--(raa-fs-(?:d-)?[\w-]+|raa-ln-[\w-]+)/g)].map((m) => m[1]));
   for (const name of used) assert.ok(defined.has(name), `--${name} is read but not defined`);
 
   const components = readdirSync(join(ROOT, 'src/components')).filter((f) => f.endsWith('.js'))
     .map((f) => read(`src/components/${f}`)).join('\n') + read('src/svg/text.js');
   const uses = (group, role, prefix) => used.has(`${prefix}${role}`) || components.includes(`${group}.${role}`);
-  for (const role of Object.keys(SIZES)) assert.ok(uses('SIZES', role, 'am-fs-'), `SIZES.${role} is a dead role`);
-  for (const role of Object.keys(DRAWING)) assert.ok(uses('DRAWING', role, 'am-fs-d-'), `DRAWING.${role} is a dead role`);
-  for (const role of Object.keys(LINES)) assert.ok(uses('LINES', role, 'am-ln-'), `LINES.${role} is a dead role`);
+  for (const role of Object.keys(SIZES)) assert.ok(uses('SIZES', role, 'raa-fs-'), `SIZES.${role} is a dead role`);
+  for (const role of Object.keys(DRAWING)) assert.ok(uses('DRAWING', role, 'raa-fs-d-'), `DRAWING.${role} is a dead role`);
+  for (const role of Object.keys(LINES)) assert.ok(uses('LINES', role, 'raa-ln-'), `LINES.${role} is a dead role`);
 });
 
 test('type scale: components read the module, with no numeric font size left', () => {
@@ -51,19 +51,19 @@ test('type scale: components read the module, with no numeric font size left', (
 
 test('type scale: typeScaleCss scales page text and keeps the toolbar and lightbox header fixed', () => {
   const css = typeScaleCss();
-  assert.match(css, /--am-fs-body: calc\(14px \* var\(--am-scale, 1\)\)/);
-  assert.match(css, /\.am-toolbar, \.am-lightbox-header \{/);
-  assert.match(css, /\.am-toolbar, \.am-lightbox-header \{[^}]*--am-fs-body: 14px;/);
-  assert.match(css, /--am-fs-d-node: 13px;/);
-  assert.match(css, /--am-ln-segLine: calc\(16px \* var\(--am-scale, 1\)\)/);
+  assert.match(css, /--raa-fs-body: calc\(14px \* var\(--raa-scale, 1\)\)/);
+  assert.match(css, /\.raa-toolbar, \.raa-lightbox-header \{/);
+  assert.match(css, /\.raa-toolbar, \.raa-lightbox-header \{[^}]*--raa-fs-body: 14px;/);
+  assert.match(css, /--raa-fs-d-node: 13px;/);
+  assert.match(css, /--raa-ln-segLine: calc\(16px \* var\(--raa-scale, 1\)\)/);
 });
 
 test('type scale: a line height plus a fixed offset is a calc, not a scaled combined length', () => {
   // The timeline axis is drawn from the dots, so it follows the time label at any scale; no combined whenRule length is needed.
   assert.equal('whenRule' in LINES, false);
-  assert.match(read('src/themes/base.css'), /\.am-tl-when \{[^}]*min-height: var\(--am-ln-whenHeight\)/);
+  assert.match(read('src/themes/base.css'), /\.raa-tl-when \{[^}]*min-height: var\(--raa-ln-whenHeight\)/);
   // Each annotation note row is the note line (segLine) plus 1px; 17px scaled as a whole would drift away from its line.
   assert.equal('annotRow' in LINES, false);
-  assert.match(read('src/themes/base.css'), /var\(--rows, 0\) \* \(var\(--am-ln-segLine\) \+ 1px\)/);
-  assert.doesNotMatch(typeScaleCss(), /--am-ln-(whenRule|annotRow):/);
+  assert.match(read('src/themes/base.css'), /var\(--rows, 0\) \* \(var\(--raa-ln-segLine\) \+ 1px\)/);
+  assert.doesNotMatch(typeScaleCss(), /--raa-ln-(whenRule|annotRow):/);
 });

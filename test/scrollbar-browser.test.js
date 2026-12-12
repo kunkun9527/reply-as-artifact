@@ -1,6 +1,6 @@
 // Browser seam for the sheet layout under classic scrollbars, as on Windows. The other browser tests hide scrollbars (like macOS
 // overlay scrollbars), so a vertical scrollbar there never takes width. Here it does: Chrome runs without --hide-scrollbars.
-// Slow and needs Chrome, so it runs only with AM_E2E=1.
+// Slow and needs Chrome, so it runs only with RAA_E2E=1.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -12,9 +12,9 @@ import { connect, devtoolsUrl, findChrome } from '../src/video/export.js';
 import { renderDoc } from '../src/render.js';
 
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser scrollbar tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser scrollbar tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 const DESKTOP = 1440;
 const SHORT = 300; // a viewport shorter than any page here, so scrollHeight is the page's height
@@ -52,7 +52,7 @@ const open = async (width, height) => {
 
 // The grid's display, page height, scrollbar width, and whether every row of the justified layout adds up to the grid's width.
 const STATE = `(() => {
-  const grid = document.querySelector('.am-grid');
+  const grid = document.querySelector('.raa-grid');
   const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
   const rows = [];
   for (const el of grid.children) {
@@ -71,7 +71,7 @@ const STATE = `(() => {
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-scrollbar-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-scrollbar-'));
   file = join(tmp, 'ids.html');
   writeFileSync(file, renderDoc(DRAFT).html);
   chrome = spawn(CHROME, [

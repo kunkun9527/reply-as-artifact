@@ -2,7 +2,7 @@
 // A theme is one definition (see blueprint.js): name, summary, label per UI language, scope (page / video), an optional fixed mode,
 // tokens { common, light, dark } and optional decoration css; video-only tokens and css go under video.
 // In css every selector starts with &, which themes/index.js replaces with the theme's root selector.
-// The built-in themes are always there; loadThemes adds the user's theme files from <AM_HOME>/themes/.
+// The built-in themes are always there; loadThemes adds the user's theme files from <RAA_HOME>/themes/.
 import blueprint from './blueprint.js';
 import shadcn from './shadcn.js';
 import paper from './paper.js';
@@ -63,7 +63,7 @@ export const BUILTIN = themeSet();
 // The built-in themes plus theme definitions that are already normalized (normalizeTheme): for a caller with no themes folder, such as the website's browser engine.
 export const withThemes = (user) => themeSet(user);
 
-// extra: a theme file outside the home (am theme check <file>); it joins the set even when the home has a theme of that name.
+// extra: a theme file outside the home (raa theme check <file>); it joins the set even when the home has a theme of that name.
 export function loadThemes(home, { extra } = {}) {
   const { themes: user, broken, warning } = home ? readUserThemes(home, BUILTIN_NAMES) : { themes: [], broken: new Map() };
   if (!extra) return themeSet(user, broken, warning);

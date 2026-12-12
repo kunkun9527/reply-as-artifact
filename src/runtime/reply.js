@@ -1,18 +1,18 @@
 // Answer on the page: every panel gets a Comment box, and the Reply button collects the ask answers, the comments and the remarks
 // into one Markdown reply (replyText) to copy back to the agent. Answers and comments stay in localStorage across reloads.
 // The remark script (remark.js) adds the blocks the reader marked, through window.__amRemarkData, and tells this script about a change
-// with an "am-remark-change" event on the document.
+// with an "raa-remark-change" event on the document.
 // The Reply sheet shows the reply drawn (replyViewHtml) with the Markdown that Copy copies under a fold. Once the reader has given any
 // input, a bar at the bottom of the page shows the counts and copies the reply in one click, so there is no trip to the top-right button.
-const replyBtn = document.querySelector('[data-am="reply"]');
+const replyBtn = document.querySelector('[data-raa="reply"]');
 const COMMENT_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
 if (replyBtn) {
   const ui = JSON.parse(replyBtn.dataset.ui);
-  const storeKey = `am-reply:${location.pathname}`;
-  // A page served by `am serve` runs without localStorage and the phone may discard its tab, so it keeps the answers on the
-  // server: data-am-save names the write route and data-am-state carries what the server already holds for this page version.
+  const storeKey = `raa-reply:${location.pathname}`;
+  // A page served by `raa serve` runs without localStorage and the phone may discard its tab, so it keeps the answers on the
+  // server: data-raa-save names the write route and data-raa-state carries what the server already holds for this page version.
   const serve = (() => {
-    const { amSave: save, amState: state } = document.body?.dataset ?? {};
+    const { raaSave: save, raaState: state } = document.body?.dataset ?? {};
     if (!save) return null;
     try {
       return { save, restored: state ? JSON.parse(state) : null };
@@ -47,10 +47,10 @@ if (replyBtn) {
   });
   window.addEventListener('pagehide', flushSave);
   // A preview may draw a mock panel; it gets no comment box and cannot shadow the real panel's id.
-  const panels = [...document.querySelectorAll('.am-panel')].filter((panel) => !panel.closest('.am-ask-preview'));
+  const panels = [...document.querySelectorAll('.raa-panel')].filter((panel) => !panel.closest('.raa-ask-preview'));
   // An ask inside a preview is part of the drawing, not a decision of the page.
-  const asks = [...document.querySelectorAll('.am-ask')].filter((a) => !a.closest('.am-ask-preview'));
-  // Answers are saved by question text, so they still match after am patch has renumbered the asks.
+  const asks = [...document.querySelectorAll('.raa-ask')].filter((a) => !a.closest('.raa-ask-preview'));
+  // Answers are saved by question text, so they still match after raa patch has renumbered the asks.
   // Page text without the word joiners a right-to-left page puts after a Hebrew prefix hyphen (src/bidi.js): the reply and the saved
   // answers hold the text as the draft wrote it, a formula too (src/runtime/math-text.js).
   const WJ = new RegExp(String.fromCharCode(0x2060), 'g');
@@ -84,11 +84,11 @@ if (replyBtn) {
     if (serve) saveSoon({ reply: state });
   };
   // A preview can hold a mock form; those controls are a picture, not the reader's answer.
-  const inputsOf = (ask) => [...ask.querySelectorAll('input')].filter((i) => !i.closest('.am-ask-preview'));
+  const inputsOf = (ask) => [...ask.querySelectorAll('input')].filter((i) => !i.closest('.raa-ask-preview'));
   const picked = (ask) => inputsOf(ask).filter((i) => i.checked).map((i) => i.value);
   const panelOf = (el) => {
-    const panel = el.closest('.am-panel');
-    return { id: panel?.id.replace(/^panel-/, '') ?? '', title: textOf(panel?.querySelector('.am-panel-head h2')) ?? '' };
+    const panel = el.closest('.raa-panel');
+    return { id: panel?.id.replace(/^panel-/, '') ?? '', title: textOf(panel?.querySelector('.raa-panel-head h2')) ?? '' };
   };
 
   const saved = load();
@@ -103,7 +103,7 @@ if (replyBtn) {
     }
     // A click counts even on the option that is already picked: the reader confirms the suggestion.
     const answer = (e) => {
-      if (e?.target?.closest?.('.am-ask-preview')) return;
+      if (e?.target?.closest?.('.raa-ask-preview')) return;
       touched.add(ask);
       save();
       refreshBar();
@@ -112,9 +112,9 @@ if (replyBtn) {
     ask.addEventListener('click', (e) => { if (e.target.matches('input')) answer(e); });
     // In cards the whole card looks clickable, so a click on its preview picks the option too. A control in the drawing is not the answer; an image with the viewer opens the viewer instead.
     ask.addEventListener('click', (e) => {
-      if (!ask.classList.contains('am-ask--cards')) return;
-      if (!e.target.closest?.('.am-ask-preview') || e.target.closest('input, button, a, select, textarea, summary, label')) return;
-      const input = e.target.closest('.am-ask-card')?.querySelector('input');
+      if (!ask.classList.contains('raa-ask--cards')) return;
+      if (!e.target.closest?.('.raa-ask-preview') || e.target.closest('input, button, a, select, textarea, summary, label')) return;
+      const input = e.target.closest('.raa-ask-card')?.querySelector('input');
       if (!input) return;
       const wasPicked = input.checked;
       input.click();
@@ -126,10 +126,10 @@ if (replyBtn) {
   for (const panel of panels) {
     const id = panel.id.replace(/^panel-/, '');
     // An icon only: narrow panels have no room for a word next to the title.
-    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'am-comment-btn', title: ui.comment, innerHTML: COMMENT_ICON });
+    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'raa-comment-btn', title: ui.comment, innerHTML: COMMENT_ICON });
     btn.setAttribute('aria-label', `${ui.comment} ${id}`);
     btn.setAttribute('aria-expanded', 'false');
-    const wrap = Object.assign(document.createElement('div'), { className: 'am-comment', hidden: true });
+    const wrap = Object.assign(document.createElement('div'), { className: 'raa-comment', hidden: true });
     const box = Object.assign(document.createElement('textarea'), { rows: 3, placeholder: ui.commentHint, value: saved.comments?.[id] ?? '' });
     box.setAttribute('aria-label', `${ui.comment} ${id}`);
     wrap.append(box);
@@ -142,25 +142,25 @@ if (replyBtn) {
       if (!wrap.hidden) box.focus();
     });
     box.addEventListener('input', () => {
-      btn.classList.toggle('am-comment-btn--on', Boolean(box.value.trim()));
+      btn.classList.toggle('raa-comment-btn--on', Boolean(box.value.trim()));
       save();
       refreshBar();
     });
-    btn.classList.toggle('am-comment-btn--on', Boolean(box.value.trim()));
+    btn.classList.toggle('raa-comment-btn--on', Boolean(box.value.trim()));
     if (ui.commentsOpen || box.value.trim()) show(true);
-    (panel.querySelector('.am-panel-head') ?? panel).append(btn);
+    (panel.querySelector('.raa-panel-head') ?? panel).append(btn);
     panel.append(wrap);
     boxes.set(id, box);
   }
 
   const sheet = document.createElement('dialog');
-  sheet.className = 'am-reply';
+  sheet.className = 'raa-reply';
   sheet.setAttribute('aria-label', ui.title);
-  sheet.innerHTML = '<div class="am-reply-head"><strong></strong><span></span></div><div class="am-reply-view" tabindex="0"></div><details class="am-reply-raw"><summary></summary><textarea readonly rows="10"></textarea></details><div class="am-reply-actions"><button type="button" class="am-btn" data-act="copy"></button><button type="button" class="am-btn" data-act="close"></button></div>';
+  sheet.innerHTML = '<div class="raa-reply-head"><strong></strong><span></span></div><div class="raa-reply-view" tabindex="0"></div><details class="raa-reply-raw"><summary></summary><textarea readonly rows="10"></textarea></details><div class="raa-reply-actions"><button type="button" class="raa-btn" data-act="copy"></button><button type="button" class="raa-btn" data-act="close"></button></div>';
   sheet.querySelector('strong').textContent = ui.title;
   sheet.querySelector('span').textContent = ui.hint;
   sheet.querySelector('summary').textContent = ui.raw;
-  const view = sheet.querySelector('.am-reply-view');
+  const view = sheet.querySelector('.raa-reply-view');
   const raw = sheet.querySelector('details');
   const text = sheet.querySelector('textarea');
   const copy = sheet.querySelector('[data-act="copy"]');
@@ -180,7 +180,7 @@ if (replyBtn) {
     const comments = [...boxes].map(([id, box]) => ({ panel: id, title: panelOf(box).title, text: box.value }));
     const remarks = window.__amRemarkData?.() ?? [];
     const empty = !decisions.length && !comments.some((c) => c.text.trim()) && !remarks.length;
-    const title = textOf(document.querySelector('.am-head h1')) ?? document.title;
+    const title = textOf(document.querySelector('.raa-head h1')) ?? document.title;
     return empty ? '' : replyText({ title, decisions, comments, remarks, ui, rtl: document.documentElement.dir === 'rtl' });
   };
 
@@ -194,7 +194,7 @@ if (replyBtn) {
     try {
       await navigator.clipboard.writeText(str);
       // The close_after_reply script (close-after-reply.js) closes the tab once the reply is on the clipboard.
-      document.dispatchEvent(new Event('am-reply-copied'));
+      document.dispatchEvent(new Event('raa-reply-copied'));
     } catch {
       const tmp = Object.assign(document.createElement('textarea'), { value: str });
       tmp.style.cssText = 'position:fixed;top:-100px;opacity:0';
@@ -240,13 +240,13 @@ if (replyBtn) {
   sheet.addEventListener('close', () => { stuck?.remove(); stuck = null; });
   copy.addEventListener('click', () => copyText(text.value, copy));
 
-  const bar = Object.assign(document.createElement('div'), { className: 'am-reply-bar', hidden: true });
+  const bar = Object.assign(document.createElement('div'), { className: 'raa-reply-bar', hidden: true });
   bar.setAttribute('role', 'region');
   bar.setAttribute('aria-label', ui.title);
-  const summary = Object.assign(document.createElement('span'), { className: 'am-reply-bar-count' });
+  const summary = Object.assign(document.createElement('span'), { className: 'raa-reply-bar-count' });
   summary.setAttribute('aria-live', 'polite');
-  const preview = Object.assign(document.createElement('button'), { type: 'button', className: 'am-btn', textContent: ui.preview });
-  const barCopy = Object.assign(document.createElement('button'), { type: 'button', className: 'am-btn am-btn--reply', textContent: ui.copy });
+  const preview = Object.assign(document.createElement('button'), { type: 'button', className: 'raa-btn', textContent: ui.preview });
+  const barCopy = Object.assign(document.createElement('button'), { type: 'button', className: 'raa-btn raa-btn--reply', textContent: ui.copy });
   preview.addEventListener('click', open);
   barCopy.addEventListener('click', () => copyText(compose(), barCopy));
   bar.append(summary, preview, barCopy);
@@ -262,9 +262,9 @@ if (replyBtn) {
     const parts = Object.entries(counts).filter(([, n]) => n > 0).map(([kind, n]) => ui.count[kind].replace('{n}', n));
     summary.textContent = parts.join(' · ');
     bar.hidden = !parts.length;
-    document.body.classList.toggle('am-has-reply-bar', parts.length > 0);
+    document.body.classList.toggle('raa-has-reply-bar', parts.length > 0);
   };
-  document.addEventListener('am-remark-change', () => refreshBar());
+  document.addEventListener('raa-remark-change', () => refreshBar());
   // Saved remarks are restored by remark.js, which runs after this script in the same <script> element: its data is not there yet.
   // A microtask runs when that whole element has finished, so the first count includes them.
   queueMicrotask(() => refreshBar());

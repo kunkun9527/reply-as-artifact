@@ -36,11 +36,11 @@ test('parseSequence: a participants line fixes the order', () => {
 
 test('sequence: outputs SVG with participant boxes, lifelines and arrow labels', () => {
   const svg = render('sequence', 'Client -> Server: SYN\nServer --> Client: SYN-ACK');
-  assert.match(svg, /^<figure class="am-diagram am-seq">/);
-  assert.equal((svg.match(/class="am-actor"/g) || []).length, 2);
-  assert.equal((svg.match(/class="am-lifeline"/g) || []).length, 2);
+  assert.match(svg, /^<figure class="raa-diagram raa-seq">/);
+  assert.equal((svg.match(/class="raa-actor"/g) || []).length, 2);
+  assert.equal((svg.match(/class="raa-lifeline"/g) || []).length, 2);
   assert.match(svg, />SYN<\/text>/);
-  assert.match(svg, /am-edge am-edge--dashed/);
+  assert.match(svg, /raa-edge raa-edge--dashed/);
   assert.match(svg, /marker-end="url\(#u1-arrow\)"/);
 });
 
@@ -53,12 +53,12 @@ test('sequence: long message labels widen the gap between participants', () => {
 test('sequence: a note and a divider set their 12px size in a style, so the stylesheet cannot draw them at 13px', () => {
   const svg = render('sequence', 'A -> B: x\nnote A, B: hello\n== phase ==');
   assert.match(svg, /<text [^>]*style="font-size:12px"[^>]*>hello<\/text>/, 'the note text carries the measured size');
-  assert.match(svg, /<text [^>]*class="am-actor-text" style="font-size:12px"[^>]*>phase<\/text>/, 'the divider text carries the measured size');
+  assert.match(svg, /<text [^>]*class="raa-actor-text" style="font-size:12px"[^>]*>phase<\/text>/, 'the divider text carries the measured size');
   assert.doesNotMatch(svg, /<text [^>]*font-size="/, 'no SVG font-size attribute is left on the text');
 });
 
 test('sequence: the num argument adds step numbers', () => {
-  assert.match(render('sequence', 'A -> B: x', 'num'), /class="am-step"[^>]*>1<\/text>/);
+  assert.match(render('sequence', 'A -> B: x', 'num'), /class="raa-step"[^>]*>1<\/text>/);
 });
 
 test('sequence: a two-digit step number gets more room than a one-digit one, so it does not run into a centred label', () => {
@@ -97,11 +97,11 @@ test('parseFlow: group declares a group', () => {
 
 test('flow: outputs SVG with all nodes, edges, labels and groups', () => {
   const svg = render('flow', '用户 -> 网关: HTTPS\n网关 -> 鉴权\n网关 -> 业务\ngroup 后端: 鉴权, 业务');
-  assert.match(svg, /^<figure class="am-diagram am-flow">/);
-  assert.equal((svg.match(/class="am-node /g) || []).length, 4);
-  assert.equal((svg.match(/class="am-edge"/g) || []).length, 3);
-  assert.match(svg, /class="am-edge-label".*>HTTPS<\/text>/s);
-  assert.match(svg, /class="am-cluster"/);
+  assert.match(svg, /^<figure class="raa-diagram raa-flow">/);
+  assert.equal((svg.match(/class="raa-node /g) || []).length, 4);
+  assert.equal((svg.match(/class="raa-edge"/g) || []).length, 3);
+  assert.match(svg, /class="raa-edge-label".*>HTTPS<\/text>/s);
+  assert.match(svg, /class="raa-cluster"/);
   assert.match(svg, />后端<\/text>/);
 });
 
@@ -118,7 +118,7 @@ test('flow: an edge routed around the outside keeps the margin inside the drawin
   for (const dir of ['LR', 'RL', 'TB', 'BT']) {
     const svg = render('flow', src, dir);
     const [w, h] = viewBox(svg);
-    const points = [...svg.matchAll(/class="am-edge" d="([^"]+)"/g)].flatMap((m) => [...m[1].matchAll(/(-?[\d.]+),(-?[\d.]+)/g)]);
+    const points = [...svg.matchAll(/class="raa-edge" d="([^"]+)"/g)].flatMap((m) => [...m[1].matchAll(/(-?[\d.]+),(-?[\d.]+)/g)]);
     assert.ok(points.length > 0);
     for (const [, x, y] of points) {
       assert.ok(x >= 14 && x <= w - 14 && y >= 14 && y <= h - 14, `${dir}: ${x},${y} outside ${w}x${h}`);
@@ -128,7 +128,7 @@ test('flow: an edge routed around the outside keeps the margin inside the drawin
 
 // How many pairs of drawn edges cross, read from the bends of their paths. Two edges that only touch at a shared node do not count.
 const crossings = (svg, edges) => {
-  const lines = [...svg.matchAll(/class="am-edge[^"]*" d="([^"]+)"/g)].map((m) => [...m[1].matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(([, x, y]) => [+x, +y]));
+  const lines = [...svg.matchAll(/class="raa-edge[^"]*" d="([^"]+)"/g)].map((m) => [...m[1].matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(([, x, y]) => [+x, +y]));
   assert.equal(lines.length, edges, 'drawn edges');
   const side = ([ax, ay], [bx, by], [cx, cy]) => Math.sign((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
   const cross = ([a, b], [c, d]) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
@@ -186,8 +186,8 @@ test('flow: a flow of 21 edges still gets the order without crossings within the
 
 test('flow: diamond nodes draw as a polygon, databases as a cylinder', () => {
   const svg = render('flow', '{判断?} -> [(DB)]');
-  assert.match(svg, /<polygon class="am-node-shape"/);
-  assert.match(svg, /am-node--db/);
+  assert.match(svg, /<polygon class="raa-node-shape"/);
+  assert.match(svg, /raa-node--db/);
 });
 
 test('flow: error on a group that references a missing node; error on an empty graph', () => {
@@ -303,7 +303,7 @@ test('flow: a space or a leading bracket keeps a label out of the Mermaid ID che
 test('flow: empty brackets after a name are not a Mermaid node ID', () => {
   for (const text of ['init() -> render()', 'list[] -> obj{}']) {
     assert.deepEqual(parseFlow(text).warnings, [], text);
-    assert.match(render('flow', text), /^<figure class="am-diagram am-flow">/, text);
+    assert.match(render('flow', text), /^<figure class="raa-diagram raa-flow">/, text);
   }
 });
 
@@ -319,26 +319,26 @@ test('flow: a Mermaid node ID cut by a colon warns when it is the only occurrenc
   const m = parseFlow('A[v2rayN: x] -> B');
   assert.deepEqual(m.warnings.map((w) => w.line), [1]);
   assert.match(m.warnings[0].message, /the box shows "A\[v2rayN"\. If you meant the text, write it alone in brackets, colon included$/);
-  assert.match(render('flow', 'A[v2rayN: x] -> B'), /^<figure class="am-diagram am-flow">/);
+  assert.match(render('flow', 'A[v2rayN: x] -> B'), /^<figure class="raa-diagram raa-flow">/);
 });
 
 test('flow: an array index label gets one warning and still renders', () => {
   const m = parseFlow('Gateway (HTTPS) -> array[0]');
   assert.equal(m.warnings.length, 1);
   assert.equal(m.warnings[0].line, 1);
-  assert.match(render('flow', 'Gateway (HTTPS) -> array[0]'), /^<figure class="am-diagram am-flow">/);
+  assert.match(render('flow', 'Gateway (HTTPS) -> array[0]'), /^<figure class="raa-diagram raa-flow">/);
 });
 
 test('flow: lays out nodes whose names equal dagre reserved ids or internal group ids', () => {
   assert.match(render('flow', '\u0000 -> B'), /<svg/);
-  assert.match(render('flow', '__group0 -> B\ngroup G: B'), /am-cluster/);
-  assert.match(render('flow', 'g0 -> n0\ngroup g0: n0'), /am-cluster/);
+  assert.match(render('flow', '__group0 -> B\ngroup G: B'), /raa-cluster/);
+  assert.match(render('flow', 'g0 -> n0\ngroup g0: n0'), /raa-cluster/);
 });
 
 // A group name never sits on an edge, an edge label or a node, in any direction, on left-to-right and right-to-left pages.
 // On a right-to-left page the text is anchored at its right end and set in the sans font, so its box extends left from x.
-const NODE_BOX = /<rect class="am-node-shape" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g;
-const EDGE_LABEL_BOX = /<g class="am-edge-label"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g;
+const NODE_BOX = /<rect class="raa-node-shape" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g;
+const EDGE_LABEL_BOX = /<g class="raa-edge-label"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g;
 const rectBoxes = (svg, re) => [...svg.matchAll(re)].map((m) => {
   const [x, y, w, h] = m.slice(1).map(Number);
   return [x, y, x + w, y + h];
@@ -346,13 +346,13 @@ const rectBoxes = (svg, re) => [...svg.matchAll(re)].map((m) => {
 const intersects = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
 function labelClashes(svg, dir, which = 0) {
-  const label = [...svg.matchAll(/<text class="am-cluster-label" x="([\d.]+)" y="([\d.]+)">([^<]*)<\/text>/g)][which];
+  const label = [...svg.matchAll(/<text class="raa-cluster-label" x="([\d.]+)" y="([\d.]+)">([^<]*)<\/text>/g)][which];
   const [x, y] = [Number(label[1]), Number(label[2])];
   const w = measure(label[3].replace(/[\u2066-\u2069]/g, ''), 11, { mono: dir !== 'rtl' });
   const box = dir === 'rtl' ? [x - w, y - 11, x, y + 3] : [x, y - 11, x + w, y + 3];
   const inside = (p) => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3];
   const clashes = [];
-  for (const [, d] of svg.matchAll(/class="am-edge[^"]*" d="([^"]+)"/g)) {
+  for (const [, d] of svg.matchAll(/class="raa-edge[^"]*" d="([^"]+)"/g)) {
     const pts = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
     for (let k = 1; k < pts.length; k++) {
       for (let t = 0; t <= 1; t += 0.02) {
@@ -389,8 +389,8 @@ for (const [rankdir, text] of Object.entries(CROWDED)) {
       const svg = render('flow', dir === 'rtl' && rankdir === 'TB' ? CROWDED_HE_TB : text, rankdir, dir);
       assert.deepEqual(labelClashes(svg, dir), []);
       // The name stays inside its box.
-      const [bx, , bw] = svg.match(/<rect class="am-cluster" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/).slice(1).map(Number);
-      const x = Number(svg.match(/<text class="am-cluster-label" x="([\d.]+)"/)[1]);
+      const [bx, , bw] = svg.match(/<rect class="raa-cluster" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/).slice(1).map(Number);
+      const x = Number(svg.match(/<text class="raa-cluster-label" x="([\d.]+)"/)[1]);
       assert.ok(x >= bx && x <= bx + bw);
     });
   }
@@ -399,7 +399,7 @@ for (const [rankdir, text] of Object.entries(CROWDED)) {
 for (const dir of ['ltr', 'rtl']) {
   test(`flow: two crowded groups side by side both find a clear place (${dir})`, () => {
     const svg = render('flow', 'A -> B\nA -> C\nB -> D\nC -> D\ngroup Left side group label: B\ngroup Right side group label: C', 'TB', dir);
-    const labels = [...svg.matchAll(/<text class="am-cluster-label"[^>]*>/g)];
+    const labels = [...svg.matchAll(/<text class="raa-cluster-label"[^>]*>/g)];
     assert.equal(labels.length, 2);
     for (const which of [0, 1]) assert.deepEqual(labelClashes(svg, dir, which), []);
   });
@@ -407,15 +407,15 @@ for (const dir of ['ltr', 'rtl']) {
 
 test('flow: a group name that is already clear stays in the top left corner', () => {
   const svg = render('flow', 'A -> B\nB -> C\ngroup G: B, C');
-  const [bx, by] = svg.match(/<rect class="am-cluster" x="([\d.]+)" y="([\d.]+)"/).slice(1).map(Number);
-  const [lx, ly] = svg.match(/<text class="am-cluster-label" x="([\d.]+)" y="([\d.]+)"/).slice(1).map(Number);
+  const [bx, by] = svg.match(/<rect class="raa-cluster" x="([\d.]+)" y="([\d.]+)"/).slice(1).map(Number);
+  const [lx, ly] = svg.match(/<text class="raa-cluster-label" x="([\d.]+)" y="([\d.]+)"/).slice(1).map(Number);
   assert.deepEqual([Math.round(lx - bx), Math.round(ly - by)], [8, 14]);
 });
 
 test('flow: on a right-to-left page a group name that is already clear stays in the top right corner', () => {
   const svg = render('flow', 'A -> B\nB -> C\ngroup G: B, C', 'TB', 'rtl');
-  const [bx, by, bw] = svg.match(/<rect class="am-cluster" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/).slice(1).map(Number);
-  const [lx, ly] = svg.match(/<text class="am-cluster-label" x="([\d.]+)" y="([\d.]+)"/).slice(1).map(Number);
+  const [bx, by, bw] = svg.match(/<rect class="raa-cluster" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/).slice(1).map(Number);
+  const [lx, ly] = svg.match(/<text class="raa-cluster-label" x="([\d.]+)" y="([\d.]+)"/).slice(1).map(Number);
   assert.deepEqual([Math.round(bx + bw - lx), Math.round(ly - by)], [8, 14]);
 });
 
@@ -449,7 +449,7 @@ test('flow: a literal \\n in a node label draws one line per part in every shape
     const lines = textLines(svg);
     assert.deepEqual(lines.slice(0, 2), ['Scan job', 'AutoSignUpScanJob'], shape);
     assert.ok(!lines.some((line) => line.includes(BR)), `${shape}: no literal backslash-n in the text`);
-    assert.match(svg, new RegExp(`am-node--${shape === 'bare' ? 'rect' : shape}`), shape);
+    assert.match(svg, new RegExp(`raa-node--${shape === 'bare' ? 'rect' : shape}`), shape);
   }
 });
 
@@ -458,12 +458,12 @@ test('flow: a literal \\n in an edge label draws one line per part', () => {
   const lines = textLines(svg);
   assert.deepEqual(lines, ['first line', 'second line', 'A', 'B']);
   assert.ok(!lines.some((line) => line.includes(BR)), 'no literal backslash-n in the text');
-  assert.ok(Number(svg.match(/<g class="am-edge-label"><rect[^>]*height="([\d.]+)"/)[1]) > 18, 'the label box holds both lines');
+  assert.ok(Number(svg.match(/<g class="raa-edge-label"><rect[^>]*height="([\d.]+)"/)[1]) > 18, 'the label box holds both lines');
 });
 
 test('flow: a long forced edge-label part wraps inside the 240px budget', () => {
   const svg = render('flow', `A -> B: ${'long '.repeat(40).trim()}${BR}Short`);
-  const width = Number(svg.match(/<g class="am-edge-label"><rect[^>]*width="([\d.]+)"/)[1]);
+  const width = Number(svg.match(/<g class="raa-edge-label"><rect[^>]*width="([\d.]+)"/)[1]);
   assert.ok(width <= 250, `edge label width ${width} exceeds the 240px wrap limit plus 10px padding`);
 });
 
@@ -478,7 +478,7 @@ test('flow: each forced line still wraps by width, and the node grows by the ext
   const wrapped = lines.slice(0, lines.indexOf('Short'));
   assert.ok(wrapped.length > 1);
   for (const line of wrapped) assert.ok(measure(line, 13) <= 150, `line too wide: ${line}`);
-  const height = (svg) => Number(svg.match(/<rect class="am-node-shape"[^>]*height="([\d.]+)"/)[1]);
+  const height = (svg) => Number(svg.match(/<rect class="raa-node-shape"[^>]*height="([\d.]+)"/)[1]);
   assert.ok(height(render('flow', `[Short${BR}Short] -> Done`)) > height(render('flow', 'Short -> Done')));
 });
 
@@ -488,7 +488,7 @@ test('flow: the same \\n node text on two lines is one node', () => {
   const model = parseFlow(source);
   assert.deepEqual([...model.nodes.keys()], [label, 'First', 'Second']);
   const svg = render('flow', source);
-  assert.equal((svg.match(/class="am-node /g) || []).length, 3);
+  assert.equal((svg.match(/class="raa-node /g) || []).length, 3);
 });
 
 test('sequence: Korean and Thai messages wrap the same way', () => {
@@ -507,7 +507,7 @@ const erThrows = (text) => {
     return e;
   }
 };
-const endGroups = (svg) => [...svg.matchAll(/<g class="am-er-end[^"]*">([\s\S]*?)<\/g>/g)].map((m) => m[1]);
+const endGroups = (svg) => [...svg.matchAll(/<g class="raa-er-end[^"]*">([\s\S]*?)<\/g>/g)].map((m) => m[1]);
 
 test('parseEr: entities, fields with an optional type and key, both relationship forms', () => {
   const m = parseEr(ER);
@@ -537,13 +537,13 @@ test('er: two relationships from one entity keep the order of the entities they 
 
 test('er: draws a box per entity with its fields, and an end per cardinality', () => {
   const svg = render('er', ER);
-  assert.match(svg, /^<figure class="am-diagram am-er">/);
-  assert.equal((svg.match(/class="am-node am-node--er/g) || []).length, 2);
-  assert.match(svg, /class="am-node am-node--er am-node--hi" data-key="User"/);
+  assert.match(svg, /^<figure class="raa-diagram raa-er">/);
+  assert.equal((svg.match(/class="raa-node raa-node--er/g) || []).length, 2);
+  assert.match(svg, /class="raa-node raa-node--er raa-node--hi" data-key="User"/);
   assert.match(svg, />email string</);
-  assert.equal((svg.match(/class="am-er-key[^"]*"/g) || []).length, 4);
+  assert.equal((svg.match(/class="raa-er-key[^"]*"/g) || []).length, 4);
   assert.equal((endGroups(svg).length), 2);
-  assert.match(svg, /class="am-edge-label"[\s\S]*>places</);
+  assert.match(svg, /class="raa-edge-label"[\s\S]*>places</);
 });
 
 test('er: each cardinality draws its own end', () => {
@@ -583,7 +583,7 @@ test('er: a Mermaid line is an error that shows the line to write instead', () =
 test('er: two FK fields to one entity draw two relationships, and a written line replaces both', () => {
   const body = 'Order\n  billing_id FK -> Address\n  shipping_id FK -> Address\nAddress\n  id PK';
   assert.deepEqual(relationships(parseEr(body)).map((rel) => [rel.from, rel.to, rel.line]), [['Order', 'Address', 2], ['Order', 'Address', 3]]);
-  assert.equal((render('er', body).match(/<path class="am-edge"/g) || []).length, 2);
+  assert.equal((render('er', body).match(/<path class="raa-edge"/g) || []).length, 2);
   const written = relationships(parseEr(`${body}\nOrder *--1 Address: billed`));
   assert.equal(written.length, 1);
   assert.equal(written[0].label, 'billed');
@@ -592,18 +592,18 @@ test('er: two FK fields to one entity draw two relationships, and a written line
 test('er: a field that points at its own entity draws a loop that stays inside the drawing', () => {
   const svg = render('er', 'Employee\n  id PK\n  manager_id FK -> Employee');
   assert.doesNotMatch(svg, /NaN/);
-  const [, left, width] = svg.match(/class="am-node-shape" x="([\d.-]+)" y="[\d.-]+" width="([\d.-]+)"/).map(Number);
+  const [, left, width] = svg.match(/class="raa-node-shape" x="([\d.-]+)" y="[\d.-]+" width="([\d.-]+)"/).map(Number);
   const right = left + width;
-  const loop = svg.match(/<path class="am-edge" d="M([\d.]+),([\d.]+) C([\d.]+),[\d.]+ ([\d.]+),[\d.]+ ([\d.]+),([\d.]+)"/).map(Number);
+  const loop = svg.match(/<path class="raa-edge" d="M([\d.]+),([\d.]+) C([\d.]+),[\d.]+ ([\d.]+),[\d.]+ ([\d.]+),([\d.]+)"/).map(Number);
   const view = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number);
   assert.ok(Math.abs(loop[1] - right) < 0.2, 'the loop starts on the right edge of the box');
   assert.ok(loop[3] > right, 'and bulges outside it');
   assert.ok(loop[3] === loop[4], 'out and back with the same control point');
   assert.ok(view[1] >= loop[3] + 6, 'the drawing is wide enough to hold the loop');
-  assert.equal((svg.match(/class="am-er-end/g) || []).length, 2, 'both ends of the self-reference are drawn');
+  assert.equal((svg.match(/class="raa-er-end/g) || []).length, 2, 'both ends of the self-reference are drawn');
   // Two self-references of one entity take their own distance, so both stay visible.
   const both = render('er', 'Employee\n  manager_id FK -> Employee\n  mentor_id FK -> Employee');
-  const outs = [...both.matchAll(/<path class="am-edge" d="M[\d.]+,[\d.]+ C([\d.]+),/g)].map((m) => Number(m[1]));
+  const outs = [...both.matchAll(/<path class="raa-edge" d="M[\d.]+,[\d.]+ C([\d.]+),/g)].map((m) => Number(m[1]));
   assert.equal(outs.length, 2);
   assert.ok(outs[1] > outs[0], 'the second loop goes farther out');
 });
@@ -611,12 +611,12 @@ test('er: a field that points at its own entity draws a loop that stays inside t
 test('er: a box fits its widest field at the size the field renders, and a highlighted one is measured bold', () => {
   const field = 'shipping_address_reference bigint';
   const svg = render('er', `*Address\n  ${field} UK\nPlain\n  ${field} UK`);
-  const boxes = [...svg.matchAll(/class="am-node-shape" x="([\d.-]+)" y="[\d.-]+" width="([\d.-]+)"/g)].map((m) => Number(m[2]));
+  const boxes = [...svg.matchAll(/class="raa-node-shape" x="([\d.-]+)" y="[\d.-]+" width="([\d.-]+)"/g)].map((m) => Number(m[2]));
   assert.equal(boxes.length, 2);
   // 11px of padding on each side, then the 12px gap the FK/UK marker leaves; the fields render at 12px because the size
   // is set in the style attribute, which the stylesheet cannot override.
   const fits = (width, bold) => 11 + measure('shipping_address_reference', 12, { bold }) + 12 + measure('UK', 11, { mono: true, bold }) <= width - 11;
-  assert.match(svg, /class="am-er-field am-node-text" style="font-size:12px"/);
+  assert.match(svg, /class="raa-er-field raa-node-text" style="font-size:12px"/);
   assert.ok(fits(boxes[0], true), 'the highlighted entity is measured with bold text');
   assert.ok(fits(boxes[1], false));
   assert.ok(boxes[0] > boxes[1], 'bold text needs a wider box');
@@ -637,11 +637,11 @@ test('er: the canvas is finite and holds what is drawn, parallel edges and their
     // The drawing may carry a shift that keeps the origin at 0; every point still has to land inside the canvas.
     const shift = svg.match(/transform="translate\(([\d.-]+),([\d.-]+)\)"/);
     const [dx, dy] = shift ? [Number(shift[1]), Number(shift[2])] : [0, 0];
-    for (const m of svg.matchAll(/<path class="am-edge" d="M([\d.]+),([\d.]+)/g)) {
+    for (const m of svg.matchAll(/<path class="raa-edge" d="M([\d.]+),([\d.]+)/g)) {
       const [x, y] = [Number(m[1]) + dx, Number(m[2]) + dy];
       assert.ok(x >= 0 && x <= w && y >= 0 && y <= h, `a path starts inside the canvas: ${x},${y} of ${w}x${h}`);
     }
-    for (const m of svg.matchAll(/<rect class="am-node-shape" x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/g)) {
+    for (const m of svg.matchAll(/<rect class="raa-node-shape" x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/g)) {
       const [, x, y, bw, bh] = m.map(Number);
       assert.ok(x + dx >= 0 && y + dy >= 0 && x + bw + dx <= w && y + bh + dy <= h, 'a box is inside the canvas');
     }
@@ -654,14 +654,14 @@ test('er: the canvas is finite and holds what is drawn, parallel edges and their
 
 test('er: video mode gives every entity and relationship its own step', () => {
   const svg = COMPONENTS.get('er').render(ER, { args: '', uid: () => 'u1', video: true });
-  assert.match(svg, /class="am-node am-node--er am-node--hi" data-key="User" data-step="0"/);
-  assert.match(svg, /class="am-node am-node--er" data-key="Order" data-step="1"/);
+  assert.match(svg, /class="raa-node raa-node--er raa-node--hi" data-key="User" data-step="0"/);
+  assert.match(svg, /class="raa-node raa-node--er" data-key="Order" data-step="1"/);
   assert.match(svg, /<g data-step="2">/);
 });
 
 // ── er on a right-to-left page ──
 const erDir = (text, args, dir) => COMPONENTS.get('er').render(text, { args, uid: () => 'u1', ui: {}, dir });
-const boxes = (svg) => [...svg.matchAll(/class="am-node-shape" x="([\d.-]+)" y="[\d.-]+" width="([\d.-]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+const boxes = (svg) => [...svg.matchAll(/class="raa-node-shape" x="([\d.-]+)" y="[\d.-]+" width="([\d.-]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
 // The x of the text with this content, ignoring the left-to-right isolate marks (U+2066, U+2069) svgLine adds.
 const textX = (svg, content) => Number(svg.match(new RegExp(`<text [^>]*? x="([\\d.-]+)"[^>]*>(?:\\u2066)?${content}(?:\\u2069)?</text>`))[1]);
 
@@ -704,18 +704,18 @@ test('er: on a right-to-left page a self-reference loops out of the left side an
   const rtl = erDir(body, '', 'rtl');
   assert.doesNotMatch(rtl, /NaN/);
   const [left] = boxes(rtl)[0];
-  const loop = rtl.match(/<path class="am-edge" d="M([\d.-]+),([\d.-]+) C([\d.-]+),[\d.-]+ ([\d.-]+),[\d.-]+ ([\d.-]+),([\d.-]+)"/).map(Number);
+  const loop = rtl.match(/<path class="raa-edge" d="M([\d.-]+),([\d.-]+) C([\d.-]+),[\d.-]+ ([\d.-]+),[\d.-]+ ([\d.-]+),([\d.-]+)"/).map(Number);
   assert.ok(Math.abs(loop[1] - left) < 0.2, 'the loop starts on the left edge of the box');
   assert.ok(loop[3] < left, 'and bulges outside it');
   assert.equal(loop[3], loop[4], 'out and back with the same control point');
-  const label = rtl.match(/<g class="am-edge-label"><rect x="([\d.-]+)" y="[\d.-]+" width="([\d.-]+)"/).slice(1).map(Number);
+  const label = rtl.match(/<g class="raa-edge-label"><rect x="([\d.-]+)" y="[\d.-]+" width="([\d.-]+)"/).slice(1).map(Number);
   // The drawing is shifted so that its leftmost point lands on the margin.
   const shift = Number(rtl.match(/<g transform="translate\(([\d.-]+),/)?.[1] ?? 0);
   assert.ok(label[0] + shift >= 0, 'the drawing is wide enough to hold the loop and its label');
   assert.ok(label[0] + label[1] < loop[3], 'the label lies beyond the loop');
   assert.ok(left + boxes(rtl)[0][1] + shift <= viewBox(rtl)[0], 'and the box fits on the right');
   // The end marks are drawn outside the left border.
-  const ends = [...rtl.matchAll(/<g class="am-er-end am-edge">(.*?)<\/g>/g)];
+  const ends = [...rtl.matchAll(/<g class="raa-er-end raa-edge">(.*?)<\/g>/g)];
   assert.equal(ends.length, 2);
   for (const [, marks] of ends) for (const m of marks.matchAll(/(?:x1|x2|cx)="([\d.-]+)"/g)) assert.ok(Number(m[1]) <= left + 0.01);
 });
@@ -728,9 +728,9 @@ test('er: in LR and RL a self-reference loops below its box, clear of the edge t
     assert.doesNotMatch(svg, /NaN/);
     const [, sx, sy] = svg.match(/<g transform="translate\(([\d.-]+),([\d.-]+)\)"/) ?? [0, 0, 0];
     const [w, h] = viewBox(svg);
-    const box = svg.match(/data-key="Employee"[^>]*><rect class="am-node-shape" x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/).slice(1).map(Number);
+    const box = svg.match(/data-key="Employee"[^>]*><rect class="raa-node-shape" x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/).slice(1).map(Number);
     const bottom = box[1] + box[3];
-    const loops = [...svg.matchAll(/<path class="am-edge" d="M([\d.-]+),([\d.-]+) C([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+)"/g)].map((m) => num(m.slice(1)));
+    const loops = [...svg.matchAll(/<path class="raa-edge" d="M([\d.-]+),([\d.-]+) C([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+)"/g)].map((m) => num(m.slice(1)));
     assert.equal(loops.length, 2, `${args} ${dir}: both self-references are drawn`);
     for (const [x1, y1, cx1, cy1, cx2, cy2, x2, y2] of loops) {
       assert.ok([y1, cy1, cy2, y2].every((y) => y >= bottom - 0.01), `${args} ${dir}: the loop lies below the box`);
@@ -739,7 +739,7 @@ test('er: in LR and RL a self-reference loops below its box, clear of the edge t
       assert.ok(cy1 + Number(sy) <= h && x1 + Number(sx) >= 0 && x2 + Number(sx) <= w, 'and inside the viewBox');
     }
     assert.ok(loops[1][3] > loops[0][3] + 18, 'the second loop goes farther down, below the first one\'s label');
-    const labels = [...svg.matchAll(/<g class="am-edge-label"><rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/g)].map((m) => num(m.slice(1)));
+    const labels = [...svg.matchAll(/<g class="raa-edge-label"><rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/g)].map((m) => num(m.slice(1)));
     assert.equal(labels.length, 3);
     labels.forEach(([x, y, lw, lh]) => assert.ok(y + Number(sy) >= 0 && y + lh + Number(sy) <= h && x + Number(sx) >= 0 && x + lw + Number(sx) <= w, 'a label lies inside the viewBox'));
     labels.forEach((a, i) => labels.slice(i + 1).forEach((b, j) => {
@@ -754,14 +754,14 @@ test('er: in LR the room under a box for its loops keeps them clear of the other
   for (const dir of ['ltr', 'rtl']) {
     const svg = erDir(body, 'LR', dir);
     assert.doesNotMatch(svg, /NaN/);
-    const all = Object.fromEntries([...svg.matchAll(/data-key="(\w+)"[^>]*><rect class="am-node-shape" x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/g)].map((m) => [m[1], m.slice(2).map(Number)]));
+    const all = Object.fromEntries([...svg.matchAll(/data-key="(\w+)"[^>]*><rect class="raa-node-shape" x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/g)].map((m) => [m[1], m.slice(2).map(Number)]));
     const [x, y, w, h] = all.Employee;
     const others = Object.entries(all).filter(([name]) => name !== 'Employee').map(([, box]) => box);
     const apart = (a, b) => a[0] + a[2] <= b[0] || b[0] + b[2] <= a[0] || a[1] + a[3] <= b[1] || b[1] + b[3] <= a[1];
     // What the loop draws: its path, its two end marks and the label, as one bounding box under the Employee box.
-    const loop = svg.match(/<path class="am-edge" d="M([\d.-]+),([\d.-]+) C([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+)"/).slice(1).map(Number);
+    const loop = svg.match(/<path class="raa-edge" d="M([\d.-]+),([\d.-]+) C([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+)"/).slice(1).map(Number);
     assert.ok(loop[3] > y + h, `${dir}: the loop lies below the Employee box`);
-    const label = svg.match(/<g class="am-edge-label"><rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/).slice(1).map(Number);
+    const label = svg.match(/<g class="raa-edge-label"><rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/).slice(1).map(Number);
     const hang = [Math.min(label[0], x), y + h, Math.max(label[0] + label[2], x + w) - Math.min(label[0], x), label[1] + label[3] - (y + h)];
     assert.ok(hang[3] > 0);
     for (const box of others) assert.ok(apart(hang, box), `${dir}: the loop and its label do not touch another entity`);
@@ -771,7 +771,7 @@ test('er: in LR the room under a box for its loops keeps them clear of the other
       const inner = px > bx + 1 && px < bx + bw - 1 && py > by + 1 && py < by + bh - 1;
       return inside && !inner;
     });
-    const edges = [...svg.matchAll(/<path class="am-edge" d="(M[^"]*L[^"C]*)"/g)].map((m) => m[1].match(/[\d.-]+,[\d.-]+/g).map((p) => p.split(',').map(Number)));
+    const edges = [...svg.matchAll(/<path class="raa-edge" d="(M[^"]*L[^"C]*)"/g)].map((m) => m[1].match(/[\d.-]+,[\d.-]+/g).map((p) => p.split(',').map(Number)));
     assert.equal(edges.length, 3);
     for (const points of edges) assert.ok(onBorder(points[0]) && onBorder(points.at(-1)), `${dir}: an edge ends on a box border`);
   }

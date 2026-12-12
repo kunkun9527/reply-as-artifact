@@ -83,7 +83,7 @@
     <div class="demo-head">
       <span class="demo-step is-on" data-step="draft"><b>01</b> {{demo_file}}</span>
       <svg class="demo-arrow" viewBox="0 0 40 10" width="40" height="10" aria-hidden="true"><path d="M0 5h37" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/></svg>
-      <span class="demo-step" data-step="cli"><b>02</b> am render</span>
+      <span class="demo-step" data-step="cli"><b>02</b> raa render</span>
       <svg class="demo-arrow" viewBox="0 0 40 10" width="40" height="10" aria-hidden="true"><path d="M0 5h37" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/></svg>
       <span class="demo-step" data-step="page"><b>03</b> page.html</span>
       <span class="demo-status mono" aria-live="polite"></span>
@@ -170,7 +170,7 @@
       </g>
       <path class="draw edge" d="M322 130 H378" marker-end="url(#arr)"/>
       <rect class="draw group" x="382" y="30" width="560" height="200"/>
-      <text class="g" x="396" y="52">am CLI</text>
+      <text class="g" x="396" y="52">raa CLI</text>
       <text class="g2" x="928" y="52" text-anchor="end">{{pipe_cli_s}}</text>
       <g class="pn step"><rect class="box" x="400" y="102" width="112" height="56"/><text class="t" x="456" y="135" text-anchor="middle">parse</text><text class="s" x="456" y="182" text-anchor="middle">{{pipe_parse_s}}</text></g>
       <path class="draw edge" d="M512 130 H536" marker-end="url(#arr)"/>
@@ -195,7 +195,7 @@
       <g class="pn"><path class="box" d="M100 96 H200 L220 116 V176 H100 Z"/><path class="fold" d="M200 96 V116 H220"/><text class="t" x="160" y="134" text-anchor="middle">draft.md</text><text class="s" x="160" y="154" text-anchor="middle">{{pipe_draft_s}}</text></g>
       <path class="draw edge" d="M160 176 V208" marker-end="url(#arr)"/>
       <rect class="draw group" x="20" y="212" width="280" height="356"/>
-      <text class="g" x="34" y="234">am CLI</text>
+      <text class="g" x="34" y="234">raa CLI</text>
       <g class="pn step"><rect class="box" x="60" y="250" width="110" height="48"/><text class="t" x="115" y="279" text-anchor="middle">parse</text><text class="s" x="184" y="279">{{pipe_parse_s}}</text></g>
       <path class="draw edge" d="M115 298 V326" marker-end="url(#arr)"/>
       <g class="pn step"><rect class="box" x="60" y="330" width="110" height="48"/><text class="t" x="115" y="359" text-anchor="middle">{{pipe_ste}}</text><text class="s" x="184" y="359">{{pipe_ste_s}}</text></g>
@@ -348,7 +348,7 @@
     <li class="card" data-comp="ask"><button type="button" class="card-btn"><span class="thumb"></span><span class="card-meta"><code class="card-name">ask</code><span class="card-good">{{c_ask}}</span></span></button></li>
     <li class="card" data-comp="code"><button type="button" class="card-btn"><span class="thumb"></span><span class="card-meta"><code class="card-name">{{c_code_name}}</code><span class="card-good">{{c_code}}</span></span></button></li>
     <li class="card" data-comp="table"><button type="button" class="card-btn"><span class="thumb"></span><span class="card-meta"><code class="card-name">{{c_table_name}}</code><span class="card-good">{{c_table}}</span></span></button></li>
-    <li class="card card-note"><p>{{c_note}}</p><code class="mono">am help &lt;component&gt;</code></li>
+    <li class="card card-note"><p>{{c_note}}</p><code class="mono">raa help &lt;component&gt;</code></li>
   </ul>
 </section>
 
@@ -556,7 +556,7 @@
       <div class="tab-panel" role="tabpanel" id="ip-manual" aria-labelledby="it-manual" hidden>
         <p>{{i_manual_d}}</p>
         <div class="copybox"><pre>git clone --depth 1 https://github.com/kunkun9527/reply-as-artifact.git /tmp/reply-as-artifact
-cp -R /tmp/reply-as-artifact/skills/answer-me-with-html ~/.claude/skills/answer-me-with-html</pre><button type="button" class="copy-btn" data-done="{{copied}}">{{copy}}</button></div>
+cp -R /tmp/reply-as-artifact/skills/reply-as-artifact ~/.claude/skills/reply-as-artifact</pre><button type="button" class="copy-btn" data-done="{{copied}}">{{copy}}</button></div>
         <p class="fine">{{i_manual_note}}</p>
       </div>
     </div>

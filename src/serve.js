@@ -1,4 +1,4 @@
-// am serve: a foreground HTTP server on 127.0.0.1 that serves rendered pages through per-page capability links.
+// raa serve: a foreground HTTP server on 127.0.0.1 that serves rendered pages through per-page capability links.
 // Every start makes a new secret and writes it to serve.json (mode 0600, removed on exit). A link is /p/<token>/<file> (pages) or
 // /v/<token>/<file> (videos), with token = HMAC-SHA256(secret, "<dir>/<file>"). The server keeps no list of links, a link reveals
 // nothing about other pages, and a restart (new secret) revokes every old link. Only .html files directly inside pages/ and videos/ are served.
@@ -427,7 +427,7 @@ export function withLiveReload(html, eventPath, serve) {
   const { ui } = resolveLanguage({ declared: readPage(html).lang });
   const script = `<script data-live="${esc(JSON.stringify({ url: eventPath, ui: ui.live }))}">${LIVE_SCRIPT_BODY}</script>\n`;
   const attrs = serve
-    ? ` data-am-save="${esc(serve.save)}"${serve.state ? ` data-am-state="${esc(JSON.stringify(serve.state))}"` : ''}`
+    ? ` data-raa-save="${esc(serve.save)}"${serve.state ? ` data-raa-state="${esc(JSON.stringify(serve.state))}"` : ''}`
     : '';
   // A function, not a string: the restored state may hold `$&`, `$1`, `` $` `` or `$$`, which replace() would expand inside the page.
   const withState = attrs && /<body\b[^>]*>/i.test(html)
@@ -638,7 +638,7 @@ export async function startServer({ home, port = DEFAULT_PORT, lan = false, publ
   const listenHost = tail ? bindHost ?? tail.address : lan ? LAN_BIND : HOST;
   const allowedHosts = [...addresses, ...(publicOrigin ? [new URL(publicOrigin).host] : []), ...(tail ? [tail.address, tail.host] : [])]; // a bare MagicDNS host is what a browser sends on port 80
   const running = readServeInfo(home);
-  if (running && await listening(running.port, running.host)) throw new ServeError(`am serve is already running on ${running.baseUrl ?? `http://${HOST}:${running.port}`} (pid ${running.pid}); stop it first`);
+  if (running && await listening(running.port, running.host)) throw new ServeError(`raa serve is already running on ${running.baseUrl ?? `http://${HOST}:${running.port}`} (pid ${running.pid}); stop it first`);
   // The tailnet address stays the same, so its links last across restarts unless --secret-file names another file.
   if (tail && !secretFile) ensureHome(home); // the default secret file lives in home, which may not exist yet
   const secret = loadSecret(secretFile ?? (tail ? join(home, 'serve-secret') : undefined));
@@ -646,9 +646,9 @@ export async function startServer({ home, port = DEFAULT_PORT, lan = false, publ
   const server = createServer(handler(home, secret, allowedHosts, live, pagesDir));
   await new Promise((done, fail) => {
     server.once('error', (e) => fail(e.code === 'EADDRINUSE'
-      ? new ServeError(`Port ${port} is already in use; pick another with am serve --port <n>`)
+      ? new ServeError(`Port ${port} is already in use; pick another with raa serve --port <n>`)
       : tail && e.code === 'EADDRNOTAVAIL'
-        ? new ServeError(`Cannot listen on ${listenHost}: Tailscale in userspace-networking mode has no interface for it. For tailnet devices, run \`tailscale serve --bg ${port}\` and am serve --public-url https://<machine>.<tailnet>.ts.net; --lan reaches only the local network`)
+        ? new ServeError(`Cannot listen on ${listenHost}: Tailscale in userspace-networking mode has no interface for it. For tailnet devices, run \`tailscale serve --bg ${port}\` and raa serve --public-url https://<machine>.<tailnet>.ts.net; --lan reaches only the local network`)
         : e));
     server.listen(port, listenHost, done);
   });
@@ -676,7 +676,7 @@ export async function startServer({ home, port = DEFAULT_PORT, lan = false, publ
   return { port: actual, secret, close, baseUrl, addresses, lan, tailscale: !!tail, secretPath: tail && !secretFile ? join(home, 'serve-secret') : secretFile };
 }
 
-// am serve: run in the foreground until Ctrl-C / SIGTERM / SIGHUP. Resolves with the exit code.
+// raa serve: run in the foreground until Ctrl-C / SIGTERM / SIGHUP. Resolves with the exit code.
 export async function runServe({ home, port, lan = false, publicUrl, secretFile, tailscale = false, pagesDir, print, fail }) {
   let srv;
   try {
@@ -694,14 +694,14 @@ export async function runServe({ home, port, lan = false, publicUrl, secretFile,
     process.once('SIGHUP', stop); // the SSH session or terminal that runs the server closed
     process.once('exit', () => removeInfo(home, srv.secret, srv.port));
     if (srv.tailscale) {
-      print(`Serving pages on ${srv.baseUrl} on your tailnet only (Ctrl-C to stop). am render prints a link for each page.`);
+      print(`Serving pages on ${srv.baseUrl} on your tailnet only (Ctrl-C to stop). raa render prints a link for each page.`);
       print(`Links stay valid across restarts. To revoke every link, stop the server, delete ${srv.secretPath} and start it again.`);
     } else if (lan) {
-      print(`Serving pages on ${LAN_BIND}:${srv.port} (Ctrl-C to stop). am render prints a link for each page.`);
+      print(`Serving pages on ${LAN_BIND}:${srv.port} (Ctrl-C to stop). raa render prints a link for each page.`);
       print('WARNING: --lan exposes this port on every IPv4 interface, without built-in TLS. A page link is a secret: use a trusted LAN or an HTTPS reverse proxy.');
       for (const address of srv.addresses) print(`LAN address: http://${address}:${srv.port}`);
     } else {
-      print(`Serving pages on http://${HOST}:${srv.port} (Ctrl-C to stop). am render prints a link for each page.`);
+      print(`Serving pages on http://${HOST}:${srv.port} (Ctrl-C to stop). raa render prints a link for each page.`);
       // With --public-url a reverse proxy or tunnel already reaches the server, so the SSH hint would mislead.
       if (!publicUrl) print(`Reaching it from another computer: run ssh -L ${srv.port}:${HOST}:${srv.port} user@host there, then open the links in its browser.`);
     }

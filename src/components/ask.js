@@ -152,11 +152,11 @@ The question, one sentence
         if (!render) throw new ComponentError('ask: a preview needs a page, not a video', o.preview.line);
         const at = line + o.preview.line;
         const block = { type: 'fence', lang: o.preview.lang, args: o.preview.args, text: o.preview.text, line: at };
-        preview = `<div class="am-ask-preview">${render([block])}</div>`;
+        preview = `<div class="raa-ask-preview">${render([block])}</div>`;
       }
-      const body = `<span class="am-ask-body"><span class="am-ask-label">${mdInline(o.label)}</span>${o.suggested ? ` <span class="am-ask-tag">${esc(ui.reply?.suggested ?? 'suggested')}</span>` : ''}${o.note ? `<small class="am-ask-note">${mdInline(o.note)}</small>` : ''}</span>`;
-      return `<div class="am-ask-card"><label class="am-ask-opt"><input type="${type}" name="${id}" value="${esc(o.label)}"${o.suggested ? ' data-suggested' : ''}>${body}</label>${preview}</div>`;
+      const body = `<span class="raa-ask-body"><span class="raa-ask-label">${mdInline(o.label)}</span>${o.suggested ? ` <span class="raa-ask-tag">${esc(ui.reply?.suggested ?? 'suggested')}</span>` : ''}${o.note ? `<small class="raa-ask-note">${mdInline(o.note)}</small>` : ''}</span>`;
+      return `<div class="raa-ask-card"><label class="raa-ask-opt"><input type="${type}" name="${id}" value="${esc(o.label)}"${o.suggested ? ' data-suggested' : ''}>${body}</label>${preview}</div>`;
     });
-    return `<fieldset class="am-ask${cards ? ' am-ask--cards' : ''}" data-ask="${id}"${multi ? ' data-multi' : ''}><legend class="am-ask-q">${mdInline(question.text)}</legend><div class="am-ask-opts">${items.join('')}</div></fieldset>`;
+    return `<fieldset class="raa-ask${cards ? ' raa-ask--cards' : ''}" data-ask="${id}"${multi ? ' data-multi' : ''}><legend class="raa-ask-q">${mdInline(question.text)}</legend><div class="raa-ask-opts">${items.join('')}</div></fieldset>`;
   },
 };

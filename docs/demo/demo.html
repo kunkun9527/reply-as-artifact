@@ -162,7 +162,7 @@
   </div>
   <div class="stage3d">
     <div class="win a" id="t-win" style="left:0;top:0;width:900px;height:700px">
-      <div class="chrome"><i></i><i></i><i></i><div class="url">~/.answer-me-with-html/pages/TCP-three-way-handshake.html</div></div>
+      <div class="chrome"><i></i><i></i><i></i><div class="url">~/.reply-as-artifact/pages/TCP-three-way-handshake.html</div></div>
       <div class="view"><div class="cam" id="t-cam" style="transform:scale(0.7)"><iframe id="f-title" src="tcp.html"></iframe></div></div>
     </div>
   </div>
@@ -191,19 +191,19 @@
     <div class="tbar"><i></i><i></i><i></i><span>claude — ~/projects/net</span></div>
     <div class="tbody">
       <div class="prompt"><b>&gt;</b> <span id="m-typed"></span><span class="cursor" id="m-cursor"></span></div>
-      <div class="line a" id="m-l1"><span class="bullet">●</span> <span class="tool">Skill</span>(answer-me-with-html)</div>
-      <div class="line a" id="m-l2"><span class="bullet">●</span> <span class="tool">Bash</span>(am render - &lt;&lt;'AM_EOF' …)</div>
+      <div class="line a" id="m-l1"><span class="bullet">●</span> <span class="tool">Skill</span>(reply-as-artifact)</div>
+      <div class="line a" id="m-l2"><span class="bullet">●</span> <span class="tool">Bash</span>(raa render - &lt;&lt;'RAA_EOF' …)</div>
       <div class="dim a" id="m-spin"></div>
       <div class="dim a" id="m-l3">&nbsp;&nbsp;⎿&nbsp; <span class="ok">✓</span> TCP-three-way-handshake.html · 4 panels · 48 ms</div>
       <div class="line answer a" id="m-l4"><span class="bullet">●</span> <strong>Three messages open the connection:</strong> SYN, SYN+ACK, ACK.<br>&nbsp;&nbsp;Each side proves it can both send and receive.</div>
-      <div class="line a" id="m-l5">&nbsp;&nbsp;Page: <span class="path" id="m-path">~/.answer-me-with-html/pages/TCP-three-way-handshake.html</span></div>
+      <div class="line a" id="m-l5">&nbsp;&nbsp;Page: <span class="path" id="m-path">~/.reply-as-artifact/pages/TCP-three-way-handshake.html</span></div>
     </div>
   </div>
 </section>
 
 <section class="scene" id="s-page">
   <div class="win a" id="p-win">
-    <div class="chrome"><i></i><i></i><i></i><div class="url">~/.answer-me-with-html/pages/TCP-three-way-handshake.html</div></div>
+    <div class="chrome"><i></i><i></i><i></i><div class="url">~/.reply-as-artifact/pages/TCP-three-way-handshake.html</div></div>
     <div class="view" id="p-view">
       <div class="cam" id="p-cam">
         <iframe id="f-blue" src="tcp.html"></iframe>
@@ -221,9 +221,9 @@
 </section>
 
 <section class="scene" id="s-video">
-  <div class="head"><h2 class="a" id="v-h">Need more than a page?</h2><div class="sub a" id="v-sub">Ask for a video. <code>am video</code> builds it step by step, with narration.</div></div>
+  <div class="head"><h2 class="a" id="v-h">Need more than a page?</h2><div class="sub a" id="v-sub">Ask for a video. <code>raa video</code> builds it step by step, with narration.</div></div>
   <div class="player a" id="v-win">
-    <div class="chrome"><i></i><i></i><i></i><div class="url">~/.answer-me-with-html/videos/TCP-three-way-handshake.html</div></div>
+    <div class="chrome"><i></i><i></i><i></i><div class="url">~/.reply-as-artifact/videos/TCP-three-way-handshake.html</div></div>
     <div class="stage">
       <div class="scene-title"><b>01</b>Both sides wait</div>
       <div class="vcam" id="v-cam">
@@ -255,12 +255,12 @@
     <div class="tbar"><i></i><i></i><i></i></div>
     <div class="tbody">
       <div class="prompt" style="font-size:27px"><b>&gt;</b> <span id="q-typed"></span><span class="cursor" id="q-cursor" style="height:30px;width:13px"></span></div>
-      <div class="line a" id="q-l1"><span class="bullet">●</span> <span class="tool">Bash</span>(am patch tcp.html --panel C)</div>
+      <div class="line a" id="q-l1"><span class="bullet">●</span> <span class="tool">Bash</span>(raa patch tcp.html --panel C)</div>
       <div class="dim a" id="q-l2">&nbsp;&nbsp;⎿&nbsp; <span class="ok">✓</span> 1 panel replaced · same file</div>
     </div>
   </div>
   <div class="win a" id="q-win">
-    <div class="chrome"><i></i><i></i><i></i><div class="url">~/.answer-me-with-html/pages/TCP-three-way-handshake.html</div></div>
+    <div class="chrome"><i></i><i></i><i></i><div class="url">~/.reply-as-artifact/pages/TCP-three-way-handshake.html</div></div>
     <div class="view"><div class="cam" id="q-cam"><iframe id="f-patch" src="tcp.html"></iframe></div>
       <div class="sweep" id="q-sweep"></div><div class="hl" id="q-hl"></div><div class="badge" id="q-badge">panel C · rewritten</div>
     </div>
@@ -320,7 +320,7 @@
       const doc = iframe.contentDocument;
       doc.documentElement.setAttribute('data-theme', theme);
       doc.documentElement.setAttribute('data-mode', mode);
-      doc.querySelector('.am-toolbar').style.display = 'none';
+      doc.querySelector('.raa-toolbar').style.display = 'none';
       doc.documentElement.style.overflow = 'hidden';
       const h = doc.documentElement.scrollHeight;
       iframe.style.height = `${h}px`;
@@ -335,7 +335,7 @@
       }
       ok();
     };
-    if (iframe.contentDocument?.readyState === 'complete' && iframe.contentDocument.querySelector('.am-toolbar')) done();
+    if (iframe.contentDocument?.readyState === 'complete' && iframe.contentDocument.querySelector('.raa-toolbar')) done();
     else iframe.addEventListener('load', done, { once: true });
   });
   window.ready = Promise.all([

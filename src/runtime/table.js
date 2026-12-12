@@ -29,14 +29,14 @@
   };
   const relayout = () => window.dispatchEvent(new Event('resize'));
 
-  for (const table of document.querySelectorAll('table[data-am-table]')) {
-    const options = new Set(table.dataset.amTable.split(/\s+/));
+  for (const table of document.querySelectorAll('table[data-raa-table]')) {
+    const options = new Set(table.dataset.raaTable.split(/\s+/));
     const body = table.tBodies[0];
     if (!body) continue;
 
     if (options.has('filter')) {
       const controls = table.parentElement.previousElementSibling;
-      const input = controls?.classList.contains('am-table-controls') ? controls.querySelector('[data-am-table-filter]') : null;
+      const input = controls?.classList.contains('raa-table-controls') ? controls.querySelector('[data-raa-table-filter]') : null;
       if (input) {
         controls.hidden = false;
         input.addEventListener('input', () => {
@@ -52,7 +52,7 @@
     headers.forEach((head, column) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'am-table-sort';
+      button.className = 'raa-table-sort';
       button.setAttribute('aria-label', head.textContent.trim());
       const moved = [...head.childNodes].filter((child) => !(child.nodeType === 1 && (child.matches(INTERACTIVE) || child.querySelector(INTERACTIVE))));
       head.insertBefore(button, moved[0] ?? null);

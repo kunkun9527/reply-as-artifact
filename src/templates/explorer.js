@@ -7,9 +7,9 @@ export const explorer = (page) => {
   const { introHtml, ui } = page;
   const labels = esc(JSON.stringify({ ...ui.explorer, levels: ui.toc }));
   return doc({ ...page, introHtml: '' }, {
-    main: 'am-doc am-explorer',
+    main: 'raa-doc raa-explorer',
     mainAttrs: ` data-ex="${labels}"`,
-    lead: introHtml ? `<div class="am-intro am-md am-doc-lead">${introHtml}</div>\n` : '',
+    lead: introHtml ? `<div class="raa-intro raa-md raa-doc-lead">${introHtml}</div>\n` : '',
     panelAttrs: (p) => ` data-level="${esc(p.id)}"${p.parent ? ` data-parent="${esc(p.parent)}"` : ''}`,
   });
 };

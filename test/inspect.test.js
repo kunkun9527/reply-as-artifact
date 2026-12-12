@@ -7,14 +7,14 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPage, sourceTag } from '../src/page.js';
 
-const cli = fileURLToPath(new URL('../bin/am.js', import.meta.url));
+const cli = fileURLToPath(new URL('../bin/raa.js', import.meta.url));
 function fixture(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'am-inspect-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-inspect-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const home = join(dir, 'home');
   const run = (args, input = '') => spawnSync(process.execPath, [cli, ...args], {
     cwd: dir, input, encoding: 'utf8', timeout: 10_000,
-    env: { ...process.env, AM_HOME: home, AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1' },
+    env: { ...process.env, RAA_HOME: home, RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1' },
   });
   const put = (name, text) => writeFileSync(join(dir, name), text);
   return { dir, home, put, run };
@@ -77,14 +77,14 @@ test('inspect rejects unreadable, malformed, missing, and ambiguous sources or q
   put('ambig.html', '<html><body>' + sourceTag('## X Same\na\n## Y Same\nb\n') + '</body></html>');
   for (const [input, status, pattern] of [
     [['missing.html'], 2, /Cannot read the HTML/],
-    [['plain.html'], 1, /no #am-source/],
+    [['plain.html'], 1, /no #raa-source/],
     [['bad.html'], 1, /L2.*not closed/],
     [['ambig.html', '--panel', 'Same'], 1, /more than one panel/],
     [['ambig.html', '--panel', 'no match'], 1, /No panel titled/],
-    [['ambig.html', '--panel', ' '], 2, /Usage: am inspect/],
-    [['ambig.html', '--from', 'path'], 2, /Usage: am inspect/],
-    [['ambig.html', 'extra'], 2, /Usage: am inspect/],
-    [['-'], 2, /Usage: am inspect/],
+    [['ambig.html', '--panel', ' '], 2, /Usage: raa inspect/],
+    [['ambig.html', '--from', 'path'], 2, /Usage: raa inspect/],
+    [['ambig.html', 'extra'], 2, /Usage: raa inspect/],
+    [['-'], 2, /Usage: raa inspect/],
   ]) {
     const r = run(['inspect', ...input]);
     assert.equal(r.status, status, r.stderr);

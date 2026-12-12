@@ -50,12 +50,12 @@ test('render: flow / sequence SVG styles have fallbacks when the theme context i
   // After a previewer extracts the body, html[data-theme] no longer matches. Check every embedded SVG style rule
   // so no variable is missed in highlight, arrow, label, group or shared sequence styles.
   const selectors = [
-    '.am-diagram svg', '.am-diagram text', '.am-node-shape',
-    '.am-node--hi .am-node-shape', '.am-node--hi text', '.am-edge', '.am-arrow',
-    '.am-edge-label rect', '.am-diagram .am-edge-label text', '.am-cluster',
-    '.am-diagram .am-cluster-label', '.am-lifeline', '.am-actor', '.am-note',
-    '.am-diagram .am-step', '.am-diagram .am-node-text', '.am-diagram .am-node--hi .am-node-text', '.am-diagram .am-actor-text',
-    '.am-diagram .am-er-key', '.am-diagram .am-node--hi .am-er-key',
+    '.raa-diagram svg', '.raa-diagram text', '.raa-node-shape',
+    '.raa-node--hi .raa-node-shape', '.raa-node--hi text', '.raa-edge', '.raa-arrow',
+    '.raa-edge-label rect', '.raa-diagram .raa-edge-label text', '.raa-cluster',
+    '.raa-diagram .raa-cluster-label', '.raa-lifeline', '.raa-actor', '.raa-note',
+    '.raa-diagram .raa-step', '.raa-diagram .raa-node-text', '.raa-diagram .raa-node--hi .raa-node-text', '.raa-diagram .raa-actor-text',
+    '.raa-diagram .raa-er-key', '.raa-diagram .raa-node--hi .raa-er-key',
   ];
   const { common, light } = getTheme('blueprint').tokens;
   const tokens = { ...common, ...light };
@@ -69,7 +69,7 @@ test('render: flow / sequence SVG styles have fallbacks when the theme context i
     assert.ok(vars.length > 0);
     for (const [, value] of vars) {
       // The type scale sits on html, not on a theme, so losing html[data-theme] does not lose it.
-      if (value.startsWith('--am-fs-d-')) continue;
+      if (value.startsWith('--raa-fs-d-')) continue;
       assert.match(value, /^--[\w-]+,\s*\S/, `${selector} ${value} needs a fallback`);
     }
     // A fallback chain such as var(--node-fill, var(--paper, #ffffff)) ends in a literal: check the literal of every chain. Color and stroke-width
@@ -84,158 +84,158 @@ test('render: flow / sequence SVG styles have fallbacks when the theme context i
 test('render: panel ID, title, meta and span take effect', () => {
   const { html } = renderDoc(SRC);
   assert.match(html, /id="panel-A" style="grid-column: span 2"/);
-  assert.match(html, /<span class="am-panel-meta">Section 3<\/span>/);
+  assert.match(html, /<span class="raa-panel-meta">Section 3<\/span>/);
   assert.match(html, /<h2>原始块<\/h2>/);
 });
 
 test('render: the header has title, subtitle, extra meta and intro', () => {
   const { html } = renderDoc(SRC);
   assert.match(html, /<h1>测试页<\/h1>/);
-  assert.match(html, /am-sub">副标题/);
+  assert.match(html, /raa-sub">副标题/);
   assert.match(html, /<b>source<\/b>example.org/);
   assert.match(html, /<strong>加粗<\/strong>/);
 });
 
 test('render: status words in tables render as badges', () => {
   const { html } = renderDoc(SRC);
-  assert.match(html, /am-status--ok"><span class="am-status-icon" aria-hidden="true">✓<\/span><span class="am-status-text">已批准<\/span><\/span>/);
-  assert.match(html, /am-status--no/);
-  assert.match(html, /am-table-wrap/);
+  assert.match(html, /raa-status--ok"><span class="raa-status-icon" aria-hidden="true">✓<\/span><span class="raa-status-text">已批准<\/span><\/span>/);
+  assert.match(html, /raa-status--no/);
+  assert.match(html, /raa-table-wrap/);
 });
 
 test('render: embedded images are responsive and open an enlarged view', () => {
   const { html } = renderDoc('---\nlang: zh\n---\n## A 图片\n![示例](https://example.com/large.png)');
-  assert.match(html, /\.am-md img, \.am-intro img, \.am-panel-body img \{/);
+  assert.match(html, /\.raa-md img, \.raa-intro img, \.raa-panel-body img \{/);
   assert.match(html, /cursor: zoom-in/);
-  assert.match(html, /\.am-image-lightbox img \{[^}]*max-height: calc\(100dvh - 2 \* clamp\(16px, 4vw, 48px\)\);/);
-  assert.match(html, /am-image-lightbox/);
-  assert.match(html, /data-am-image-open="点击查看大图"/);
+  assert.match(html, /\.raa-image-lightbox img \{[^}]*max-height: calc\(100dvh - 2 \* clamp\(16px, 4vw, 48px\)\);/);
+  assert.match(html, /raa-image-lightbox/);
+  assert.match(html, /data-raa-image-open="点击查看大图"/);
 
   const plain = renderDoc('---\nlang: zh\n---\n## A\n纯文字。').html;
-  assert.doesNotMatch(plain, /am-image-lightbox|data-am-image/);
+  assert.doesNotMatch(plain, /raa-image-lightbox|data-raa-image/);
 
   const upper = renderDoc('---\nlang: en\n---\n## A\n```html\n<IMG src="data:image/png;base64,AAAA" alt="Upper">\n```').html;
-  assert.match(upper, /am-image-lightbox/);
+  assert.match(upper, /raa-image-lightbox/);
 
   for (const raw of ['<!-- <img src="data:image/png;base64,AAAA"> -->', '<span title="<img src=x>">hover</span>']) {
     const none = renderDoc(`---\nlang: en\n---\n## A\n\`\`\`html\n${raw}\n\`\`\``).html;
-    assert.doesNotMatch(none, /am-image-lightbox|data-am-image/, raw);
+    assert.doesNotMatch(none, /raa-image-lightbox|data-raa-image/, raw);
   }
 });
 
 test('render: a status word may be followed by inline HTML; only a leading word is a status', () => {
   const html = md('| a | b |\n|---|---|\n| ok shared with `page.js` | warn **slow** and *rare* |\n| no see [docs](https://x.org) | noted `x` |\n| uses ok `y` | ✓ |');
-  assert.match(html, /<td><span class="am-status am-status--ok"><span class="am-status-icon" aria-hidden="true">✓<\/span><span class="am-status-text">shared with <code>page.js<\/code><\/span><\/span><\/td>/);
-  assert.match(html, /am-status--warn"><span class="am-status-icon" aria-hidden="true">!<\/span><span class="am-status-text"><strong>slow<\/strong> and <em>rare<\/em><\/span><\/span><\/td>/);
-  assert.match(html, /am-status--no"><span class="am-status-icon" aria-hidden="true">✗<\/span><span class="am-status-text">see <a href="https:\/\/x.org">docs<\/a><\/span><\/span><\/td>/);
+  assert.match(html, /<td><span class="raa-status raa-status--ok"><span class="raa-status-icon" aria-hidden="true">✓<\/span><span class="raa-status-text">shared with <code>page.js<\/code><\/span><\/span><\/td>/);
+  assert.match(html, /raa-status--warn"><span class="raa-status-icon" aria-hidden="true">!<\/span><span class="raa-status-text"><strong>slow<\/strong> and <em>rare<\/em><\/span><\/span><\/td>/);
+  assert.match(html, /raa-status--no"><span class="raa-status-icon" aria-hidden="true">✗<\/span><span class="raa-status-text">see <a href="https:\/\/x.org">docs<\/a><\/span><\/span><\/td>/);
   assert.match(html, /<td>noted <code>x<\/code><\/td>/);
   assert.match(html, /<td>uses ok <code>y<\/code><\/td>/);
   assert.match(html, /aria-hidden="true">✓<\/span><\/span><\/td>/);
-  assert.equal(html.match(/am-status--/g).length, 4);
+  assert.equal(html.match(/raa-status--/g).length, 4);
 });
 
 test('render: html fences embed as is; a code fence becomes escaped code', () => {
   const { html } = renderDoc(SRC);
   assert.match(html, /<div class="raw-x">raw<\/div>/);
-  assert.match(html, /<pre class="am-code"><code data-lang="python"><span class="am-ln"><i data-am-syntax="function">print<\/i>\(<i data-am-syntax="string">&quot;&lt;x&gt;&quot;<\/i>\)<\/span><\/code><\/pre>/);
+  assert.match(html, /<pre class="raa-code"><code data-lang="python"><span class="raa-ln"><i data-raa-syntax="function">print<\/i>\(<i data-raa-syntax="string">&quot;&lt;x&gt;&quot;<\/i>\)<\/span><\/code><\/pre>/);
 });
 
 test('render: the escaped source is embedded in a hidden textarea and reads back unchanged', () => {
   const src = '## A\n```html\n<script>x</script></textarea>\n```';
   const { html } = renderDoc(src);
-  const embedded = html.match(/<textarea id="am-source" hidden readonly aria-hidden="true">([\s\S]*?)<\/textarea>/)[1];
+  const embedded = html.match(/<textarea id="raa-source" hidden readonly aria-hidden="true">([\s\S]*?)<\/textarea>/)[1];
   assert.doesNotMatch(embedded, /<\/?(script|textarea)/);
   const unescaped = embedded.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   assert.equal(unescaped, src);
 });
 
-const UPDATE = { latest: '0.9.0', current: '0.5.0', command: 'npx skills update answer-me-with-html -y' };
+const UPDATE = { latest: '0.9.0', current: '0.5.0', command: 'npx skills update reply-as-artifact -y' };
 
 test('render: a known newer version adds a hidden new-version button, its popover, styles and script', () => {
   const { html } = renderDoc('## A\nx', {}, {}, { update: UPDATE });
-  assert.match(html, /<div class="am-toolbar"[^>]*>\n<button class="am-btn am-btn--update" type="button" data-am="update" popovertarget="am-update" aria-label="New version 0\.9\.0" hidden>● <span class="am-update-text">New version <bdi>0\.9\.0<\/bdi><\/span><\/button>/);
-  assert.match(html, /<div class="am-update" id="am-update" popover>/);
+  assert.match(html, /<div class="raa-toolbar"[^>]*>\n<button class="raa-btn raa-btn--update" type="button" data-raa="update" popovertarget="raa-update" aria-label="New version 0\.9\.0" hidden>● <span class="raa-update-text">New version <bdi>0\.9\.0<\/bdi><\/span><\/button>/);
+  assert.match(html, /<div class="raa-update" id="raa-update" popover>/);
   assert.match(html, /You have <bdi>0\.5\.0<\/bdi>\./);
-  assert.match(html, /<code dir="ltr">npx skills update answer-me-with-html -y<\/code><button class="am-btn" type="button" data-am="copy-text" data-text="npx skills update answer-me-with-html -y"/);
-  assert.match(html, /<span>Update answer-me-with-html<\/span><button class="am-btn" type="button" data-am="copy-text" data-text="Update answer-me-with-html"/);
+  assert.match(html, /<code dir="ltr">npx skills update reply-as-artifact -y<\/code><button class="raa-btn" type="button" data-raa="copy-text" data-text="npx skills update reply-as-artifact -y"/);
+  assert.match(html, /<span>Update reply-as-artifact<\/span><button class="raa-btn" type="button" data-raa="copy-text" data-text="Update reply-as-artifact"/);
   assert.match(html, /href="https:\/\/github\.com\/kunkun9527\/reply-as-artifact\/releases"/);
-  assert.match(html, /\.am-update:popover-open/);
-  assert.match(html, /data-am="update"\]'\);/);
+  assert.match(html, /\.raa-update:popover-open/);
+  assert.match(html, /data-raa="update"\]'\);/);
 });
 
 test('withoutUpdateNotice: takes out the button and the popover and leaves the rest of the page', () => {
   const plain = renderDoc('## A\nx').html;
   assert.equal(withoutUpdateNotice(plain), plain);
   const stripped = withoutUpdateNotice(renderDoc('## A\nx', {}, {}, { update: UPDATE }).html);
-  assert.doesNotMatch(stripped, /<button[^>]*data-am="(update|copy-text)"|id="am-update"/);
-  assert.match(stripped, /<div class="am-toolbar"[^>]*>\n<label class="am-pick">/);
-  assert.match(stripped, /<\/div>\n<main class="am-sheet">/);
+  assert.doesNotMatch(stripped, /<button[^>]*data-raa="(update|copy-text)"|id="raa-update"/);
+  assert.match(stripped, /<div class="raa-toolbar"[^>]*>\n<label class="raa-pick">/);
+  assert.match(stripped, /<\/div>\n<main class="raa-sheet">/);
 });
 
 test('render: without a newer version the page carries nothing of the new-version notice', () => {
   const { html } = renderDoc('## A\nx');
-  assert.doesNotMatch(html, /am-update|copy-text|popovertarget="am-update"/);
+  assert.doesNotMatch(html, /raa-update|copy-text|popovertarget="raa-update"/);
 });
 
 test('render: the new-version notice speaks the page language and escapes the command', () => {
   const { html } = renderDoc('---\nlang: zh\n---\n## A\n中文', {}, {}, { update: { ...UPDATE, command: 'git pull && npm install' } });
   assert.match(html, /新版本 <bdi>0\.9\.0<\/bdi>/);
-  assert.match(html, /<span>更新 answer-me-with-html<\/span>/);
+  assert.match(html, /<span>更新 reply-as-artifact<\/span>/);
   assert.match(html, /<code dir="ltr">git pull &amp;&amp; npm install<\/code>/);
 });
 
 test('render: close_after_reply adds the countdown data, styles and script to the Reply button', () => {
   const { html } = renderDoc('## A\nx', {}, {}, { closeAfter: true });
-  const ui = JSON.parse(html.match(/data-am="reply" data-ui="([^"]*)"/)[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&'));
+  const ui = JSON.parse(html.match(/data-raa="reply" data-ui="([^"]*)"/)[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&'));
   assert.deepEqual(ui.closeAfter, { seconds: 3, closing: 'Closing this tab in {n}s', keep: 'Keep open', closeFailed: 'Reply copied. You can close this tab now.' });
-  assert.match(html, /\.am-closing:popover-open/);
-  assert.match(html, /am-reply-copied/);
+  assert.match(html, /\.raa-closing:popover-open/);
+  assert.match(html, /raa-reply-copied/);
   assert.match(html, /window\.close\(\)/);
 });
 
 test('render: without close_after_reply the page carries nothing of the countdown, and the labels follow the page language', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 0, 2, 3, 4, 5) });
   const plain = renderDoc('## A\nx').html;
-  assert.doesNotMatch(plain, /closeAfter|am-closing|window\.close/);
+  assert.doesNotMatch(plain, /closeAfter|raa-closing|window\.close/);
   assert.equal(renderDoc('## A\nx', {}, {}, { closeAfter: false }).html, plain);
   const zh = renderDoc('---\nlang: zh\n---\n## A\n中文', {}, {}, { closeAfter: true }).html;
   assert.match(zh, /\{n\} 秒后关闭此标签页/);
 });
 
 test('render: comments_open off keeps commentsOpen out of the Reply button data-ui', () => {
-  const replyUi = (html) => JSON.parse(html.match(/data-am="reply" data-ui="([^"]*)"/)[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&'));
+  const replyUi = (html) => JSON.parse(html.match(/data-raa="reply" data-ui="([^"]*)"/)[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&'));
   assert.equal(replyUi(renderDoc('## A\nx').html).commentsOpen, undefined);
   assert.equal(replyUi(renderDoc('## A\nx', {}, {}, { commentsOpen: false }).html).commentsOpen, undefined);
 });
 
 test('render: comments_open on writes commentsOpen into the Reply button data-ui', () => {
   const html = renderDoc('## A\nx', {}, {}, { commentsOpen: true }).html;
-  const ui = JSON.parse(html.match(/data-am="reply" data-ui="([^"]*)"/)[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&'));
+  const ui = JSON.parse(html.match(/data-raa="reply" data-ui="([^"]*)"/)[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&'));
   assert.equal(ui.commentsOpen, true);
 });
 
 test('render: the colophon links to the project and has the version, render time and a star link', () => {
-  assert.match(renderDoc('## A\nx').html, /<p class="am-colophon">Generated by <a href="https:\/\/github\.com\/kunkun9527\/reply-as-artifact" target="_blank" rel="noopener">Reply as Artifact<\/a> \d+\.\d+\.\d+ · \d{4}-\d{2}-\d{2} \d{2}:\d{2} · <a href="https:\/\/github\.com\/kunkun9527\/reply-as-artifact" target="_blank" rel="noopener">★ Star on GitHub<\/a><\/p>/);
+  assert.match(renderDoc('## A\nx').html, /<p class="raa-colophon">Generated by <a href="https:\/\/github\.com\/kunkun9527\/reply-as-artifact" target="_blank" rel="noopener">Reply as Artifact<\/a> \d+\.\d+\.\d+ · \d{4}-\d{2}-\d{2} \d{2}:\d{2} · <a href="https:\/\/github\.com\/kunkun9527\/reply-as-artifact" target="_blank" rel="noopener">★ Star on GitHub<\/a><\/p>/);
 });
 
 test('render: the colophon opens the page header, above the title, in both templates', () => {
   for (const template of ['sheet', 'doc']) {
     const html = renderDoc(`---\ntemplate: ${template}\ntitle: T\n---\n## A\nx`).html;
-    assert.match(html, /<header class="am-head"><p class="am-colophon">[^]*?<\/p><h1>T<\/h1>/);
-    assert.equal(html.split('class="am-colophon"').length, 2);
+    assert.match(html, /<header class="raa-head"><p class="raa-colophon">[^]*?<\/p><h1>T<\/h1>/);
+    assert.equal(html.split('class="raa-colophon"').length, 2);
   }
 });
 
 test('render: CLI overrides take effect and are validated', () => {
   const { html } = renderDoc(SRC, { theme: 'shadcn', template: 'doc' });
   assert.match(html, /data-theme="shadcn"/);
-  assert.match(html, /class="am-doc"/);
+  assert.match(html, /class="raa-doc"/);
   assert.throws(() => renderDoc(SRC, { theme: 'x' }), ParseError);
 });
 
 test('render: the doc template builds a table of contents with 3 or more panels', () => {
   const { html } = renderDoc('---\ntemplate: doc\n---\n## 一\na\n## 二\nb\n## 三\nc');
-  assert.match(html, /<nav class="am-toc"/);
+  assert.match(html, /<nav class="raa-toc"/);
   assert.match(html, /href="#panel-C">C · 三/);
 });
 
@@ -250,24 +250,24 @@ const A11Y_DRAFT = (a, b, c) => `---\ntemplate: doc\n---\n## A ${a}\n\`\`\`flow\
 
 test('render: aria-labels of diagrams and the table of contents follow the page language', () => {
   const en = renderDoc(A11Y_DRAFT('The request path', 'The handshake between them', 'Notes on what happens')).html;
-  assert.match(en, /<nav class="am-toc" aria-label="Contents"[^>]*>/);
+  assert.match(en, /<nav class="raa-toc" aria-label="Contents"[^>]*>/);
   assert.match(en, /aria-label="Flowchart: Client, Server"/);
   assert.match(en, /aria-label="Sequence diagram: Client, Server"/);
 
   const zh = renderDoc(A11Y_DRAFT('请求从客户端发出的路径', '客户端和服务器之间的握手过程', '关于整个过程的补充说明和注意事项')).html;
-  assert.match(zh, /<nav class="am-toc" aria-label="目录"[^>]*>/);
+  assert.match(zh, /<nav class="raa-toc" aria-label="目录"[^>]*>/);
   assert.match(zh, /aria-label="流程图：Client、Server"/);
   assert.match(zh, /aria-label="时序图：Client、Server"/);
 
   const ja = renderDoc(A11Y_DRAFT('クライアントから出るリクエストの流れ', 'クライアントとサーバーのあいだのハンドシェイクの手順', 'この流れについてのほかのメモと注意点')).html;
   assert.match(ja, /<html lang="ja"/);
-  assert.match(ja, /<nav class="am-toc" aria-label="目次"[^>]*>/);
+  assert.match(ja, /<nav class="raa-toc" aria-label="目次"[^>]*>/);
   assert.match(ja, /aria-label="フローチャート：Client、Server"/);
   assert.match(ja, /aria-label="シーケンス図：Client、Server"/);
 });
 
 test('render: a diagram rendered without a page context is named in English', () => {
-  const uid = () => 'am1';
+  const uid = () => 'raa1';
   assert.match(COMPONENTS.get('flow').render('A -> B', { args: '', uid }), /aria-label="Flowchart: A, B"/);
   assert.match(COMPONENTS.get('sequence').render('A -> B: hi', { args: '', uid }), /aria-label="Sequence diagram: A, B"/);
 });
@@ -276,7 +276,7 @@ test('render: Japanese drafts use Japanese UI labels and lang="ja"', () => {
   const { html } = renderDoc('# TCP の接続\n## A 概要\n接続は3回のやりとりで行う。');
   assert.match(html, /<html lang="ja"/);
   assert.match(html, /原稿をコピー/);
-  assert.match(html, /<label class="am-pick">テーマ<select data-am="theme">.*>図面<\/option>/);
+  assert.match(html, /<label class="raa-pick">テーマ<select data-raa="theme">.*>図面<\/option>/);
   assert.doesNotMatch(html, /复制源稿/);
 });
 
@@ -301,7 +301,7 @@ test('RenderError: the type exists', () => {
 test('render: the rows attribute spans rows; the bare attribute removes the panel title bar', () => {
   const { html } = renderDoc('## A 高面板 {rows=2 span=2}\nx\n## B {bare}\ny');
   assert.match(html, /id="panel-A" style="grid-column: span 2; grid-row: span 2"/);
-  assert.match(html, /<section class="am-panel am-panel--bare" id="panel-B">\n<div class="am-panel-body">/);
+  assert.match(html, /<section class="raa-panel raa-panel--bare" id="panel-B">\n<div class="raa-panel-body">/);
 });
 
 test('sheet: when the next panel does not fit, the current row is filled with no gap', async () => {
@@ -333,8 +333,8 @@ test('table: headers of right-aligned / centered columns follow align instead of
   const { html } = renderDoc('## A\n| 名 | 数 | 中 |\n| :--- | ---: | :---: |\n| a | 1 | x |\n');
   assert.match(html, /<th align="right">数<\/th>/);
   assert.match(html, /<th align="center">中<\/th>/);
-  assert.match(html, /\.am-md th\[align="right"\] \{ text-align: right; \}/);
-  assert.match(html, /\.am-md th\[align="center"\] \{ text-align: center; \}/);
+  assert.match(html, /\.raa-md th\[align="right"\] \{ text-align: right; \}/);
+  assert.match(html, /\.raa-md th\[align="center"\] \{ text-align: center; \}/);
 });
 
 test('render: diagram lightbox and pan-zoom viewer has complete styles, runtime, print rules and zero external deps', () => {
@@ -354,18 +354,18 @@ Bob --> Alice: reply
 \`\`\`
 `;
   const { html } = renderDoc(src);
-  assert.match(html, /\.am-diagram-expand\b/);
-  assert.match(html, /\.am-lightbox\b/);
-  assert.match(html, /\.am-lightbox-stage\b/);
-  assert.doesNotMatch(html, /\.am-lightbox-bar\b/);
-  assert.doesNotMatch(html, /\.am-lightbox-scale\b/);
+  assert.match(html, /\.raa-diagram-expand\b/);
+  assert.match(html, /\.raa-lightbox\b/);
+  assert.match(html, /\.raa-lightbox-stage\b/);
+  assert.doesNotMatch(html, /\.raa-lightbox-bar\b/);
+  assert.doesNotMatch(html, /\.raa-lightbox-scale\b/);
   assert.doesNotMatch(html, /<script[^>]+src=/);
   assert.doesNotMatch(html, /<link[^>]+href=/);
-  assert.match(html, /@media print\s*\{[^}]*\.am-diagram-expand/);
-  assert.match(html, /@media print\s*\{[^}]*\.am-lightbox/);
+  assert.match(html, /@media print\s*\{[^}]*\.raa-diagram-expand/);
+  assert.match(html, /@media print\s*\{[^}]*\.raa-lightbox/);
   assert.match(html, /display:\s*none\s*!important/);
-  assert.match(html, /am-diagram-expand/);
-  assert.match(html, /am-lightbox-stage/);
+  assert.match(html, /raa-diagram-expand/);
+  assert.match(html, /raa-lightbox-stage/);
   assert.match(html, /setPointerCapture/);
 });
 
@@ -373,27 +373,27 @@ test('render: diagram viewer labels follow the resolved page language and fallba
   const diagDraft = (lang) => `${lang ? `---\nlang: ${lang}\n---\n` : ''}## Diagram\n\`\`\`flow\nA -> B\n\`\`\`\n`;
 
   const zh = renderDoc(diagDraft('zh-CN')).html;
-  assert.match(zh, /<div class="am-lightbox"[^>]*aria-label="图表查看"[^>]*data-expand="展开查看图表"/);
-  assert.match(zh, /class="am-lightbox-close"[^>]*title="关闭"[^>]*aria-label="关闭"/);
+  assert.match(zh, /<div class="raa-lightbox"[^>]*aria-label="图表查看"[^>]*data-expand="展开查看图表"/);
+  assert.match(zh, /class="raa-lightbox-close"[^>]*title="关闭"[^>]*aria-label="关闭"/);
 
   const hant = renderDoc(diagDraft('zh-TW')).html;
-  assert.match(hant, /<div class="am-lightbox"[^>]*aria-label="圖表檢視"[^>]*data-expand="展開查看圖表"/);
-  assert.match(hant, /class="am-lightbox-close"[^>]*title="關閉"[^>]*aria-label="關閉"/);
+  assert.match(hant, /<div class="raa-lightbox"[^>]*aria-label="圖表檢視"[^>]*data-expand="展開查看圖表"/);
+  assert.match(hant, /class="raa-lightbox-close"[^>]*title="關閉"[^>]*aria-label="關閉"/);
 
   const ja = renderDoc(diagDraft('ja')).html;
-  assert.match(ja, /<div class="am-lightbox"[^>]*aria-label="ダイアグラム"[^>]*data-expand="拡大表示"/);
-  assert.match(ja, /class="am-lightbox-close"[^>]*title="閉じる"[^>]*aria-label="閉じる"/);
+  assert.match(ja, /<div class="raa-lightbox"[^>]*aria-label="ダイアグラム"[^>]*data-expand="拡大表示"/);
+  assert.match(ja, /class="raa-lightbox-close"[^>]*title="閉じる"[^>]*aria-label="閉じる"/);
 
   const en = renderDoc(diagDraft('en')).html;
-  assert.match(en, /<div class="am-lightbox"[^>]*aria-label="Diagram viewer"[^>]*data-expand="Expand diagram"/);
-  assert.match(en, /class="am-lightbox-close"[^>]*title="Close"[^>]*aria-label="Close"/);
+  assert.match(en, /<div class="raa-lightbox"[^>]*aria-label="Diagram viewer"[^>]*data-expand="Expand diagram"/);
+  assert.match(en, /class="raa-lightbox-close"[^>]*title="Close"[^>]*aria-label="Close"/);
 
   const fr = renderDoc(diagDraft('fr')).html;
-  assert.match(fr, /<div class="am-lightbox"[^>]*aria-label="Diagram viewer"[^>]*data-expand="Expand diagram"/);
-  assert.match(fr, /class="am-lightbox-close"[^>]*title="Close"[^>]*aria-label="Close"/);
+  assert.match(fr, /<div class="raa-lightbox"[^>]*aria-label="Diagram viewer"[^>]*data-expand="Expand diagram"/);
+  assert.match(fr, /class="raa-lightbox-close"[^>]*title="Close"[^>]*aria-label="Close"/);
 
   const noDiag = renderDoc('## Plain\nNo diagrams here.\n').html;
-  assert.doesNotMatch(noDiag, /<div class="am-lightbox"/);
+  assert.doesNotMatch(noDiag, /<div class="raa-lightbox"/);
 });
 
 
@@ -606,16 +606,16 @@ test('render: lightbox behavior — diagrams and images open and close', () => {
   };
 
   const panel = doc.createElement('div');
-  panel.className = 'am-panel';
+  panel.className = 'raa-panel';
   const panelHead = doc.createElement('div');
-  panelHead.className = 'am-panel-head';
+  panelHead.className = 'raa-panel-head';
   const h2 = doc.createElement('h2');
   h2.textContent = 'Architecture Flow';
   panelHead.append(h2);
   panel.append(panelHead);
 
   const diag = doc.createElement('div');
-  diag.className = 'am-diagram';
+  diag.className = 'raa-diagram';
   const svg = doc.createElement('svg');
   svg.setAttribute('viewBox', '0 0 400 200');
   const marker = doc.createElement('marker');
@@ -629,34 +629,34 @@ test('render: lightbox behavior — diagrams and images open and close', () => {
   doc.body.append(panel);
 
   const lb = doc.createElement('div');
-  lb.className = 'am-lightbox';
+  lb.className = 'raa-lightbox';
   lb.setAttribute('hidden', '');
   lb.setAttribute('aria-modal', 'true');
   lb.setAttribute('role', 'dialog');
   lb.setAttribute('aria-label', 'Diagram viewer');
   lb.setAttribute('data-expand', 'Expand diagram');
   lb.innerHTML = `
-    <div class="am-lightbox-backdrop"></div>
-    <div class="am-lightbox-header">
-      <div class="am-lightbox-title">
+    <div class="raa-lightbox-backdrop"></div>
+    <div class="raa-lightbox-header">
+      <div class="raa-lightbox-title">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-        <span class="am-lightbox-title-text"></span>
+        <span class="raa-lightbox-title-text"></span>
       </div>
-      <div class="am-lightbox-actions">
-        <button class="am-lightbox-close" data-action="close" title="Close" aria-label="Close">✕</button>
+      <div class="raa-lightbox-actions">
+        <button class="raa-lightbox-close" data-action="close" title="Close" aria-label="Close">✕</button>
       </div>
     </div>
-    <div class="am-lightbox-stage">
-      <div class="am-lightbox-canvas am-diagram"></div>
+    <div class="raa-lightbox-stage">
+      <div class="raa-lightbox-canvas raa-diagram"></div>
     </div>
   `;
   doc.body.append(lb);
 
   const toolbar = doc.createElement('div');
-  toolbar.className = 'am-toolbar';
-  toolbar.setAttribute('data-am-image-open', '点击查看大图');
-  toolbar.setAttribute('data-am-image-close', '关闭大图');
-  toolbar.setAttribute('data-am-image-sep', '，');
+  toolbar.className = 'raa-toolbar';
+  toolbar.setAttribute('data-raa-image-open', '点击查看大图');
+  toolbar.setAttribute('data-raa-image-close', '关闭大图');
+  toolbar.setAttribute('data-raa-image-sep', '，');
   toolbar.scrollWidth = 0;
   toolbar.clientWidth = 0;
   doc.body.append(toolbar);
@@ -665,7 +665,7 @@ test('render: lightbox behavior — diagrams and images open and close', () => {
   image.src = 'data:image/png;base64,AAAA';
   image.alt = '状态截图';
   const md = doc.createElement('div');
-  md.className = 'am-md';
+  md.className = 'raa-md';
   md.append(image);
   doc.body.append(md);
 
@@ -677,24 +677,24 @@ test('render: lightbox behavior — diagrams and images open and close', () => {
   };
   vm.runInNewContext(code, sandbox);
 
-  const expandBtn = diag.querySelector('.am-diagram-expand');
+  const expandBtn = diag.querySelector('.raa-diagram-expand');
   assert.ok(expandBtn, 'expand button was appended to diagram');
-  assert.equal(lb.querySelector('.am-lightbox-canvas .am-diagram-expand'), null, 'canvas has no expand button');
+  assert.equal(lb.querySelector('.raa-lightbox-canvas .raa-diagram-expand'), null, 'canvas has no expand button');
   assert.equal(lb.hasAttribute('hidden'), true, 'lightbox starts hidden');
 
   // 1. Click expand -> opens lightbox and clones SVG with deduplicated marker IDs
   expandBtn.click();
   assert.equal(lb.hasAttribute('hidden'), false, 'lightbox opens after clicking expand');
-  assert.equal(doc.activeElement?.className, 'am-lightbox-close', 'focus moves to close button');
-  const clonedSvg = lb.querySelector('.am-lightbox-canvas svg');
+  assert.equal(doc.activeElement?.className, 'raa-lightbox-close', 'focus moves to close button');
+  const clonedSvg = lb.querySelector('.raa-lightbox-canvas svg');
   assert.ok(clonedSvg, 'svg is cloned into lightbox canvas');
   const clonedMarker = clonedSvg.querySelector('[id*="-lb-"]');
   assert.ok(clonedMarker, 'marker ID was deduplicated to avoid collisions');
   assert.match(clonedSvg.querySelector('path').getAttribute('marker-end'), /url\(#arrow-lb-\d+\)/);
 
   // 2. Wheel zoom scales continuously based on deltaY
-  const stage = lb.querySelector('.am-lightbox-stage');
-  const canvas = lb.querySelector('.am-lightbox-canvas');
+  const stage = lb.querySelector('.raa-lightbox-stage');
+  const canvas = lb.querySelector('.raa-lightbox-canvas');
   const initTransform = canvas.style.transform;
   stage.dispatchEvent({ type: 'wheel', deltaY: 80, deltaMode: 0, clientX: 400, clientY: 300, preventDefault() {} });
   const zoomedOutTransform = canvas.style.transform;
@@ -702,15 +702,15 @@ test('render: lightbox behavior — diagrams and images open and close', () => {
 
   // 3. Pointer drag pans canvas, second pointer is ignored
   stage.dispatchEvent({ type: 'pointerdown', button: 0, pointerId: 1, clientX: 100, clientY: 100 });
-  assert.ok(stage.classList.contains('am-panning'), 'panning class added during drag');
+  assert.ok(stage.classList.contains('raa-panning'), 'panning class added during drag');
   stage.dispatchEvent({ type: 'pointerdown', button: 0, pointerId: 2, clientX: 200, clientY: 200 });
   stage.dispatchEvent({ type: 'pointermove', pointerId: 1, clientX: 130, clientY: 140 });
   assert.match(canvas.style.transform, /translate3d\(.*px,.*px, 0\)/);
   stage.dispatchEvent({ type: 'pointerup', pointerId: 1 });
-  assert.equal(stage.classList.contains('am-panning'), false, 'panning class removed after pointerup');
+  assert.equal(stage.classList.contains('raa-panning'), false, 'panning class removed after pointerup');
 
   // 4. Focus trap keeps Tab inside modal
-  const closeBtn = lb.querySelector('.am-lightbox-close');
+  const closeBtn = lb.querySelector('.raa-lightbox-close');
   closeBtn.focus();
   let defaultPrevented = false;
   lb.dispatchEvent({ type: 'keydown', key: 'Tab', shiftKey: false, preventDefault() { defaultPrevented = true; } });
@@ -729,12 +729,12 @@ test('render: lightbox behavior — diagrams and images open and close', () => {
   // 7. Click expand again, then backdrop -> closes
   expandBtn.click();
   assert.equal(lb.hasAttribute('hidden'), false);
-  const backdrop = lb.querySelector('.am-lightbox-backdrop');
+  const backdrop = lb.querySelector('.raa-lightbox-backdrop');
   backdrop.click();
   assert.equal(lb.hasAttribute('hidden'), true, 'lightbox closes on backdrop click');
 
   // 8. An image opens its own dialog, keeps its alt text and closes on every path.
-  const imageBox = doc.body.querySelector('.am-image-lightbox');
+  const imageBox = doc.body.querySelector('.raa-image-lightbox');
   assert.ok(imageBox, 'image lightbox was created');
   assert.equal(imageBox.hidden, true, 'image lightbox starts hidden');
   assert.equal(image.getAttribute('role'), 'button');
@@ -742,7 +742,7 @@ test('render: lightbox behavior — diagrams and images open and close', () => {
 
   image.click();
   assert.equal(imageBox.hidden, false, 'image opens on click');
-  assert.equal(doc.activeElement?.className, 'am-image-lightbox-close', 'focus moves to the image close button');
+  assert.equal(doc.activeElement?.className, 'raa-image-lightbox-close', 'focus moves to the image close button');
   assert.equal(imageBox.querySelector('img').src, 'data:image/png;base64,AAAA');
   assert.equal(imageBox.getAttribute('aria-label'), '状态截图');
 
@@ -756,7 +756,7 @@ test('render: lightbox behavior — diagrams and images open and close', () => {
 
   image.dispatchEvent({ type: 'keydown', key: 'Enter', preventDefault() {} });
   assert.equal(imageBox.hidden, false, 'image opens on Enter');
-  imageBox.querySelector('.am-image-lightbox-close').click();
+  imageBox.querySelector('.raa-image-lightbox-close').click();
   assert.equal(imageBox.hidden, true, 'image closes on the close button');
 
   image.click();
@@ -769,10 +769,10 @@ const RAIL = (frontmatter, count = 3) => `---\ntemplate: doc\n${frontmatter}---\
 
 test('render: a doc page with 3 or more panels has an outline rail on the right by default', () => {
   const { html } = renderDoc(RAIL(''));
-  assert.match(html, /<nav class="am-toc" aria-label="Contents" data-side="end"[^>]*><details class="am-outline"><summary/);
+  assert.match(html, /<nav class="raa-toc" aria-label="Contents" data-side="end"[^>]*><details class="raa-outline"><summary/);
   assert.match(html, /<a href="#panel-B">B · Part 2<\/a>/);
-  assert.equal(html.match(/class="am-tick"/g).length, 3, 'one tick per section');
-  assert.match(html, /am-doc-layout am-doc-layout--rail-end/);
+  assert.equal(html.match(/class="raa-tick"/g).length, 3, 'one tick per section');
+  assert.match(html, /raa-doc-layout raa-doc-layout--rail-end/);
 });
 
 test('render: outline: left puts the rail on the inline-start side; an invalid value is an error', () => {
@@ -783,7 +783,7 @@ test('render: outline: left puts the rail on the inline-start side; an invalid v
 
 test('render: file: is not shown in the page header meta line', () => {
   const { html } = renderDoc('---\ntitle: T\nfile: my-topic\nauthor: Cyan\n---\n## A one\nText.\n');
-  const head = html.match(/<header class="am-head">[\s\S]*?<\/header>/)[0];
+  const head = html.match(/<header class="raa-head">[\s\S]*?<\/header>/)[0];
   assert.match(head, /Cyan/);
   assert.doesNotMatch(head, /my-topic/);
 });
@@ -791,7 +791,7 @@ test('render: file: is not shown in the page header meta line', () => {
 test('render: a front matter field whose value is a hex color stays out of the meta line and warns with its line', () => {
   const src = "---\ntitle: T\naccent: '#1d4ed8'\nauthor: Cyan\nfill: '#fff'\nbg: '#1122334a'\nrev: '#abc'\n---\n## A one\nText.\n";
   const { html, stats } = renderDoc(src);
-  const head = html.match(/<header class="am-head">[\s\S]*?<\/header>/)[0];
+  const head = html.match(/<header class="raa-head">[\s\S]*?<\/header>/)[0];
   assert.match(head, /<b>author<\/b>Cyan/);
   assert.doesNotMatch(head, /accent|#1d4ed8|fill|bg|rev/);
   assert.deepEqual(stats.htmlWarnings, [
@@ -805,7 +805,7 @@ test('render: a front matter field whose value is a hex color stays out of the m
 test('render: front matter keys that are not colors, and the keys the page reads, behave as before', () => {
   const src = "---\ntitle: '#1'\nline: 3\nok: yes\nsource: '#12'\nref: '#abcde'\nid: '#gggggg'\nissue: '#318'\npr: '#4900'\n---\n## A one\nText.\n";
   const { html, stats } = renderDoc(src);
-  const head = html.match(/<header class="am-head">[\s\S]*?<\/header>/)[0];
+  const head = html.match(/<header class="raa-head">[\s\S]*?<\/header>/)[0];
   assert.match(head, /<b>line<\/b>3/);
   assert.match(head, /<b>ok<\/b>yes/);
   assert.match(head, /<b>source<\/b>#12/);
@@ -825,32 +825,32 @@ test('render: a :::name block whose name is not a component warns with its line 
 
 test('render: a :::lead wrapper at the start of the intro leaves no :::lead line and no warning', () => {
   const { html, stats } = renderDoc(':::lead\nBoth runs score the same.\n:::\n\n## A one\nText.\n');
-  assert.match(html, /<div class="am-intro am-md"><div class="am-md"><p>Both runs score the same\.<\/p>/);
-  assert.doesNotMatch(html.match(/<header class="am-head">[\s\S]*?<\/header>/)[0], /:::/);
+  assert.match(html, /<div class="raa-intro raa-md"><div class="raa-md"><p>Both runs score the same\.<\/p>/);
+  assert.doesNotMatch(html.match(/<header class="raa-head">[\s\S]*?<\/header>/)[0], /:::/);
   assert.deepEqual(stats.htmlWarnings, []);
   const later = renderDoc('First.\n\n:::lead\nNot the start.\n:::\n\n## A one\nText.\n');
   assert.deepEqual(later.stats.htmlWarnings.map((w) => w.line), [3]);
 });
 
 test('render: a doc page with fewer than 3 panels has no rail, and outline is not shown in the meta line', () => {
-  assert.doesNotMatch(renderDoc(RAIL('outline: left\n', 2)).html, /<nav class="am-toc"/);
-  assert.doesNotMatch(renderDoc(RAIL('outline: left\n')).html, /<div class="am-head-meta">/);
+  assert.doesNotMatch(renderDoc(RAIL('outline: left\n', 2)).html, /<nav class="raa-toc"/);
+  assert.doesNotMatch(renderDoc(RAIL('outline: left\n')).html, /<div class="raa-head-meta">/);
 });
 
 test('render: the Export button starts hidden and opens a popover menu of three items, in the page language', () => {
   const { html } = renderDoc('---\nlang: zh\n---\n## A\n中文');
-  assert.match(html, /<button class="am-btn am-btn--export" type="button" data-am="export" popovertarget="am-export" aria-haspopup="menu" aria-expanded="false" aria-controls="am-export" hidden>导出<\/button>/);
-  const menu = html.match(/<div class="am-export" id="am-export" popover role="menu"[\s\S]*?\n<\/div>/)[0];
+  assert.match(html, /<button class="raa-btn raa-btn--export" type="button" data-raa="export" popovertarget="raa-export" aria-haspopup="menu" aria-expanded="false" aria-controls="raa-export" hidden>导出<\/button>/);
+  const menu = html.match(/<div class="raa-export" id="raa-export" popover role="menu"[\s\S]*?\n<\/div>/)[0];
   assert.match(menu, /aria-label="导出"/);
   assert.match(menu, /data-working="正在生成…" data-copied="已复制 ✓" data-saved="已保存 ✓" data-failed="导出失败"/);
   assert.match(menu, /data-unavailable-browser="当前浏览器不支持导出图片。" data-unavailable-clipboard="当前浏览器不支持写入剪贴板。" data-unavailable-policy="当前预览窗口未开启剪贴板权限，不支持复制。" data-unverified-effect="当前浏览器导出效果可能不保证。"/);
-  const items = [...menu.matchAll(/<button class="am-export-item" type="button" role="menuitem" data-export="(\w+)" aria-describedby="am-export-\1-note"><span>([^<]*)<\/span><small class="am-export-note" id="am-export-\1-note" aria-hidden="true"><\/small><\/button>/g)];
+  const items = [...menu.matchAll(/<button class="raa-export-item" type="button" role="menuitem" data-export="(\w+)" aria-describedby="raa-export-\1-note"><span>([^<]*)<\/span><small class="raa-export-note" id="raa-export-\1-note" aria-hidden="true"><\/small><\/button>/g)];
   assert.deepEqual(items.map((m) => [m[1], m[2]]), [['copy', '复制为图片'], ['download', '下载 PNG'], ['pdf', '保存为 PDF']]);
   // The toolbar carries no reason text: a disabled copy must not widen the button, so the page has no data-* labels on it.
-  assert.doesNotMatch(html, /am-btn--copy-image|data-am="copy-image"/);
+  assert.doesNotMatch(html, /raa-btn--copy-image|data-raa="copy-image"/);
 });
 
 test('render: print hides the Export button and its menu, open or not', () => {
   const { html } = renderDoc('---\nlang: en\n---\n## A\nText');
-  assert.match(html, /\.am-btn--export, \.am-export \{ display: none !important; \}/);
+  assert.match(html, /\.raa-btn--export, \.raa-export \{ display: none !important; \}/);
 });

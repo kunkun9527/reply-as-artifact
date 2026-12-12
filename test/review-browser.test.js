@@ -10,10 +10,10 @@ import { connect, devtoolsUrl, findChrome } from '../src/video/export.js';
 import { renderDoc } from '../src/render.js';
 
 const CHROME = findChrome();
-const skip = process.env.AM_E2E !== '1' ? 'set AM_E2E=1' : !CHROME ? 'no Chrome found' : typeof WebSocket === 'undefined' ? 'needs Node 22' : false;
+const skip = process.env.RAA_E2E !== '1' ? 'set RAA_E2E=1' : !CHROME ? 'no Chrome found' : typeof WebSocket === 'undefined' ? 'needs Node 22' : false;
 
 test('e2e review: sidebar alignment, narrow-line placement, and print without JavaScript', { skip, timeout: 60000 }, async () => {
-  const tmp = mkdtempSync(join(tmpdir(), 'am-review-browser-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'raa-review-browser-'));
   const file = join(tmp, 'review.html');
   const draft = [
     '---', 'theme: blueprint', 'lang: en', 'style: off', '---', '## A Change',
@@ -42,7 +42,7 @@ test('e2e review: sidebar alignment, narrow-line placement, and print without Ja
       await loaded;
       const browser = await send('Runtime.evaluate', {
         expression: `(() => {
-          const boxes = [...document.querySelectorAll('.am-ln[data-n="10"], .am-review-note, .am-compare-option')];
+          const boxes = [...document.querySelectorAll('.raa-ln[data-n="10"], .raa-review-note, .raa-compare-option')];
           return boxes.map(node => {
             const { x, y, width, height } = node.getBoundingClientRect();
             return { x, y, width, height, transition: getComputedStyle(node).transitionDuration };

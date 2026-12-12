@@ -41,7 +41,7 @@ test('tailscale target: refuses a state that is not Running and a machine withou
 });
 
 test('tailscale mode: MagicDNS link, exact Host allowlist, persistent secret', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'am-ts-test-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-ts-test-'));
   mkdirSync(join(home, 'pages'));
   writeFileSync(join(home, 'pages', 'test.html'), '<h1>ts</h1>');
   // bindHost: CI has no 100.x interface, so the listener goes on loopback while the status names a tailnet address.
@@ -75,7 +75,7 @@ test('tailscale mode: MagicDNS link, exact Host allowlist, persistent secret', a
 });
 
 test('tailscale mode: a failing status read stops before any listener or secret file', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'am-ts-test-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-ts-test-'));
   try {
     await assert.rejects(startServer({ home, port: 0, tailscale: true, tailscaleStatus: () => status({ BackendState: 'Stopped' }) }), /Stopped/);
     assert.throws(() => statSync(join(home, 'serve-secret')));
@@ -84,10 +84,10 @@ test('tailscale mode: a failing status read stops before any listener or secret 
   }
 });
 
-test('am serve --tailscale cannot be combined with --lan or --public-url', async () => {
+test('raa serve --tailscale cannot be combined with --lan or --public-url', async () => {
   for (const extra of [['--lan'], ['--public-url', 'https://x.example']]) {
     const err = [];
-    const code = await main(['serve', '--tailscale', ...extra], { stdout: { write() {} }, stderr: { write: (s) => err.push(s) }, env: { AM_HOME: tmpdir() } });
+    const code = await main(['serve', '--tailscale', ...extra], { stdout: { write() {} }, stderr: { write: (s) => err.push(s) }, env: { RAA_HOME: tmpdir() } });
     assert.equal(code, 2);
     assert.match(err.join(''), /--tailscale cannot be combined with --lan or --public-url/);
   }
@@ -103,7 +103,7 @@ test('tailscale status: a missing CLI, a failed command and output that is not J
 });
 
 test('tailscale mode: creates a missing home before its default secret file', async () => {
-  const parent = mkdtempSync(join(tmpdir(), 'am-ts-test-'));
+  const parent = mkdtempSync(join(tmpdir(), 'raa-ts-test-'));
   const home = join(parent, 'home');
   const srv = await startServer({ home, port: 0, tailscale: true, tailscaleStatus: () => status(), bindHost: '127.0.0.1' });
   try {

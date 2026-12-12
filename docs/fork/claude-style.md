@@ -7,19 +7,19 @@
 ## 0. 硬约束（所有改动都要满足）
 
 1. **草稿要短**：每种新语法写一个条目只要一行；不新增必填 frontmatter；草稿里不需要写任何 HTML/CSS/JS。
-2. **SKILL.md 增量小**：`skills/answer-me-with-html/SKILL.md` 每次都会被模型读入。新组件在第 4 节表格里各占一行，其他章节合计最多再加 3 行；SKILL.md 总增量不超过 1.5 KB。完整语法放进 `am help <组件>`。
+2. **SKILL.md 增量小**：`skills/reply-as-artifact/SKILL.md` 每次都会被模型读入。新组件在第 4 节表格里各占一行，其他章节合计最多再加 3 行；SKILL.md 总增量不超过 1.5 KB。完整语法放进 `raa help <组件>`。
 3. **不破坏现有草稿**：现有语法、组件、主题、模板行为不变；其他内置主题（blueprint/shadcn/paper）仍可在页面右上角切换，并且新组件在它们下面也要正常显示（用它们的颜色变量）。
 4. **单文件、离线、CSP**：不引入外链字体、CDN、`@import`；新增脚本只在页面用到对应组件时才嵌入（参照 `image-lightbox` 的做法）；遵守现有 CSP。
 5. **报错风格一致**：每种新语法的错误都给 `✗ L<行号> …` 和 `Correct example:`，和现有组件一样一次列出全部错误。
-6. **打印/导出/回复不坏**：打印和 PNG/PDF 导出时折叠段落全部展开、标签页内容依次全部显示、动效关闭；Remark/Reply/`#am-source`/`am patch` 照常工作。
+6. **打印/导出/回复不坏**：打印和 PNG/PDF 导出时折叠段落全部展开、标签页内容依次全部显示、动效关闭；Remark/Reply/`#raa-source`/`raa patch` 照常工作。
 7. 遵守 `CONTRIBUTING.md` 里的主题与组件规则（主题一文件、`THEME_SELECTORS` 只增不删、颜色 token 不增必填项等）。
 
 ## 1. 内置 `claude` 主题并设为默认
 
 - 新文件 `src/themes/claude.js`，登记到 `src/themes/registry.js`，scope 为 `page`（视频仍按原逻辑）。
-- 颜色 token 以 `docs/fork/claude-theme-prototype.json` 为起点（已通过 `am theme check`，浅色/深色对比度达标）。调色板来自参考页：ivory `#FAF9F5`、slate `#141413`、clay `#D97757`（文字用加深的 `#A9522F` 以满足 4.5:1）、oat `#E3DACC`、olive `#788C5D`、rust `#B04A3F`、gray `#F0EEE6/#D1CFC5/#87867F/#3D3D3A`。深色模式用 Claude 深色：底 `#262624`、卡片 `#30302E`。
+- 颜色 token 以 `docs/fork/claude-theme-prototype.json` 为起点（已通过 `raa theme check`，浅色/深色对比度达标）。调色板来自参考页：ivory `#FAF9F5`、slate `#141413`、clay `#D97757`（文字用加深的 `#A9522F` 以满足 4.5:1）、oat `#E3DACC`、olive `#788C5D`、rust `#B04A3F`、gray `#F0EEE6/#D1CFC5/#87867F/#3D3D3A`。深色模式用 Claude 深色：底 `#262624`、卡片 `#30302E`。
 - 字体：标题 `ui-serif, Georgia, "Times New Roman"` + 中日文衬线回退（`"Noto Serif SC", "Source Han Serif SC", "Songti SC"`）再回退到 `"Microsoft YaHei"`；正文 `system-ui` 系；代码 `ui-monospace` 系。不嵌入网络字体。
-- **默认**：`theme: auto` 对页面一律选 `claude`（`pickTheme`），视频不变。`am config` 的 theme 说明、`am list`、`docs/reference*.md`、README 中关于 auto 的描述同步更新。
+- **默认**：`theme: auto` 对页面一律选 `claude`（`pickTheme`），视频不变。`raa config` 的 theme 说明、`raa list`、`docs/reference*.md`、README 中关于 auto 的描述同步更新。
 
 ## 2. 排版（claude 主题下）
 
@@ -46,7 +46,7 @@
 
 ## 4. 新组件和新语法
 
-每项都要：解析 + 渲染 + 错误提示 + `am help` 条目 + `am list` 一行 + 测试；在所有内置主题下可用，claude 主题下按参考页样式。
+每项都要：解析 + 渲染 + 错误提示 + `raa help` 条目 + `raa list` 一行 + 测试；在所有内置主题下可用，claude 主题下按参考页样式。
 
 ### 4.1 报告类
 
@@ -148,9 +148,9 @@ C · Server-side throttle
 
 ## 5. 文档与 skill
 
-- `skills/answer-me-with-html/SKILL.md`：第 3 节 frontmatter 示例加 `eyebrow:`，theme 默认说明改为 claude；第 4 节表格为 `stats`、任务清单/标签、`{fold}`、`{tabs}`、`compare`、`review` 各加一行；遵守 0.2 的体积限制。
-- `am help <组件>`、`am help format`、`docs/reference.md` 同步。
-- 每次改动后 `npm run build` 重新生成 `skills/answer-me-with-html/scripts/am.mjs`（`test/bundle.test.js` 会检查）。
+- `skills/reply-as-artifact/SKILL.md`：第 3 节 frontmatter 示例加 `eyebrow:`，theme 默认说明改为 claude；第 4 节表格为 `stats`、任务清单/标签、`{fold}`、`{tabs}`、`compare`、`review` 各加一行；遵守 0.2 的体积限制。
+- `raa help <组件>`、`raa help format`、`docs/reference.md` 同步。
+- 每次改动后 `npm run build` 重新生成 `skills/reply-as-artifact/scripts/raa.mjs`（`test/bundle.test.js` 会检查）。
 
 ## 6. 视频（第二轮）
 

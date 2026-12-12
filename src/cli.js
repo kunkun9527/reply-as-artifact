@@ -1,4 +1,4 @@
-// am CLI: render / patch / inspect / video / export / lint / theme / list / help. main() takes injected streams and environment variables, for testing.
+// raa CLI: render / patch / inspect / video / export / lint / theme / list / help. main() takes injected streams and environment variables, for testing.
 
 import { parseArgs } from 'node:util';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, statSync, chmodSync, openSync, closeSync } from 'node:fs';
@@ -24,7 +24,7 @@ import { exportMp4, exportWebm, ExportError } from './video/export.js';
 import { exportPage, isHtmlPage } from './export.js';
 import { afterRender, clean, usage, mb, CLEAN } from './housekeeping.js';
 import { runUpdateCheck, pageUpdate } from './update.js';
-import { amHome, pagesDir, readConfig, setConfig, resetConfig, configChoices, CONFIG_KEYS, ConfigError } from './config.js';
+import { raaHome, pagesDir, readConfig, setConfig, resetConfig, configChoices, CONFIG_KEYS, ConfigError } from './config.js';
 import { ensureHome, tempHome, checkedTempHome, UnsafeTempHome } from './home.js';
 import { hasCommand, renameOver, isDenied } from './sys.js';
 import { loadMath } from './math-load.js';
@@ -43,34 +43,34 @@ const MAX_LISTED_WARNINGS = 20;
 const USAGE = `Reply as Artifact ${VERSION} — renders a Markdown draft into a single-file HTML explainer page
 
 Usage:
-  am render <file|->  [-o <file>] [--replace <page>] [--no-open] [--theme ${['auto', ...themeNames('page')].join('|')}]
+  raa render <file|->  [-o <file>] [--replace <page>] [--no-open] [--theme ${['auto', ...themeNames('page')].join('|')}]
                       [--template sheet|doc] [--style off|80|strict] [--mode auto|light|dark]
-  am patch  <html> --panel <title> [file|-] [--from file] [--theme …] [--no-open]
+  raa patch  <html> --panel <title> [file|-] [--from file] [--theme …] [--no-open]
                                                   replace one ## panel of an existing page and overwrite that HTML in place
-  am inspect <html> [--panel <ID-or-title>]      list panels, or print only one panel’s original Markdown
-  am video  <file|->  [-o <file>] [--voice auto|elevenlabs|edge|local|cmd|system|off | --audio-map <file.json>]
+  raa inspect <html> [--panel <ID-or-title>]      list panels, or print only one panel’s original Markdown
+  raa video  <file|->  [-o <file>] [--voice auto|elevenlabs|edge|local|cmd|system|off | --audio-map <file.json>]
                       [--mp4] [--webm] [--no-open] [--theme ${['auto', ...themeNames('video')].join('|')}] [--mode light|dark]
                                                   render a video draft into a 3b1b-style explainer video player page (--mp4 / --webm also save a video file)
-  am export <page.html> [--pdf <file.pdf>] [--png <dir>]
+  raa export <page.html> [--pdf <file.pdf>] [--png <dir>]
                         export a rendered page as an A4 PDF and/or as PNG slices for a chat app (needs Chrome)
-  am lint   <file|->  [--style off|80|strict]     run only the STE controlled-writing check
-  am config [set <key> <value> | get <key> | reset [key]]  show or change settings
-  am serve  [--port 8765] [--lan | --tailscale | --public-url <origin>] [--secret-file <path>]  serve pages over http on 127.0.0.1 (--lan: on the local network; --tailscale: on your tailnet only); am render then prints the served link
-  am clean  [--days 30] [--all] [--dry-run]       delete old pages, videos and saved drafts, and the voice-over cache
-  am theme check <name|file.json> [--no-open]     check a theme's colors and contrast, and render specimen pages
-  am theme add <name> [--use] [--force]           install a theme from the catalog (bundled by default); --use makes it the default
-  am theme list [--remote] | update [name] | remove <name>  show, update or delete the themes in your themes folder
-  am list                                         list templates, themes and components
-  am help [component|format|code|image|video|patch|inspect|theme|export]  show component syntax / page draft format / code block / image syntax / video draft format / patch / inspect / theme / export usage
-  am help brief <component> [component ...]  print only the requested compact syntax rows
+  raa lint   <file|->  [--style off|80|strict]     run only the STE controlled-writing check
+  raa config [set <key> <value> | get <key> | reset [key]]  show or change settings
+  raa serve  [--port 8765] [--lan | --tailscale | --public-url <origin>] [--secret-file <path>]  serve pages over http on 127.0.0.1 (--lan: on the local network; --tailscale: on your tailnet only); raa render then prints the served link
+  raa clean  [--days 30] [--all] [--dry-run]       delete old pages, videos and saved drafts, and the voice-over cache
+  raa theme check <name|file.json> [--no-open]     check a theme's colors and contrast, and render specimen pages
+  raa theme add <name> [--use] [--force]           install a theme from the catalog (bundled by default); --use makes it the default
+  raa theme list [--remote] | update [name] | remove <name>  show, update or delete the themes in your themes folder
+  raa list                                         list templates, themes and components
+  raa help [component|format|code|image|video|patch|inspect|theme|export]  show component syntax / page draft format / code block / image syntax / video draft format / patch / inspect / theme / export usage
+  raa help brief <component> [component ...]  print only the requested compact syntax rows
 
 - After writing a page, copy the reply: link as the last line of the response. Follow next: if printed.
-- A file argument of - reads from stdin (good for heredoc: am render - <<'EOF' ... EOF).
+- A file argument of - reads from stdin (good for heredoc: raa render - <<'EOF' ... EOF).
 - -o names an output file, for example -o page.html; it does not name a folder.
-- Output goes to ~/.answer-me-with-html/pages/ by default (change it with the AM_HOME environment variable).
+- Output goes to ~/.reply-as-artifact/pages/ by default (change it with the RAA_HOME environment variable).
 - A page with STE, code or ref warnings does not open. Fix the draft and render again with --replace <page>: the earlier page is deleted once the new one is written.
-- Set auto-open, the default theme and more with am config; --open / --no-open apply to this run only.
-- am patch reads the source draft from the page's hidden #am-source, changes only the ## section that --panel names, and writes the page back to the same path.`;
+- Set auto-open, the default theme and more with raa config; --open / --no-open apply to this run only.
+- raa patch reads the source draft from the page's hidden #raa-source, changes only the ## section that --panel names, and writes the page back to the same path.`;
 
 const FORMAT = `Draft format (extended Markdown)
 
@@ -103,17 +103,17 @@ A -> B
 \`\`\`
 
 - "## " starts a panel; the ID is optional (A to Z are assigned automatically, then P27, P28 ...). A capital letter and a space before a capitalized word is read as the ID: write "## B A Miss Goes Unseen" to keep the word "A". An ID you write yourself must be unique: a panel that declares P27 takes the ID an automatic P27 would get, so write one or the other. span is a hint: the page sizes panels to fit their content, so wide tables and diagrams need no span. Write span only for a panel that must stand out.
-- An image on its own line, ![what it shows](path), becomes a captioned figure and is embedded in the page; see am help image.
+- An image on its own line, ![what it shows](path), becomes a captioned figure and is embedded in the page; see raa help image.
 - Math in text: $x^2$ is inline; a block is a line with only $$, the TeX, and a line with only $$ (or one line: $$ E = mc^2 $$). Put a long formula in a block: a block scrolls
   inside its panel, and an inline formula may wrap after = or +. \\$ writes a dollar sign. The TeX is typeset when the page is made (Temml): no script, no network.
   $5 and $10 stay text (a closing $ has no space before it and no digit after it), and so does $PATH:$HOME (a closing $ with a letter or _ after it does not close; write $n$-th, not $n$th).
   Code, diagrams and video take no math. In a table cell write \\vert x \\vert, not |x|. \\ref, \\eqref and \\label are not supported (they give a warning; \\tag{1} works in a block).
   TeX that cannot be read stays as raw TeX in red, with a warning and its line: fix it and render again with --replace.
 - A placeholder such as <host> is shown as text. Inside a sentence only text-level tags stay (b, i, kbd, sup, a, span, br, img ...), and tags that break the page (script, style, iframe ...) are shown as text too. Put raw markup in an html or svg fence and code in backticks.
-- Any other fence language is a code block; \`\`\`ts src=path lines=18-30 quotes real code from a file; see am help code.
-- Reports: - [ ] Task | Person | Due, [[label|ok]], and table cells like risk:high. See am help task, tag and risk.
-- Reading: ### Title {fold where=path:line}, consecutive ### Title {tab}, or {tabs} after code fences. See am help fold and tabs.
-- For the component list see am list; for one component's syntax see am help <component>.
+- Any other fence language is a code block; \`\`\`ts src=path lines=18-30 quotes real code from a file; see raa help code.
+- Reports: - [ ] Task | Person | Due, [[label|ok]], and table cells like risk:high. See raa help task, tag and risk.
+- Reading: ### Title {fold where=path:line}, consecutive ### Title {tab}, or {tabs} after code fences. See raa help fold and tabs.
+- For the component list see raa list; for one component's syntax see raa help <component>.
 
 ${AUTOFIX_HELP}`;
 
@@ -137,7 +137,7 @@ const IMAGE_HELP = `Images: a screenshot, photo or render that already exists as
 - PNG, JPG, GIF, WebP, AVIF and SVG files up to 5 MB. The file is embedded in the page, which stays one file that opens offline.
 - Click an image, or focus it and press Enter / Space, to open it at full size. Esc or a click closes it. An image inside a link follows the link instead.
 - Remote images do not load: the page blocks every remote request, so an http(s) or // URL shows nothing and the render warns about it. Save the image and use its local path. data: URIs work.
-- The page keeps the path of each image. am patch embeds the image again from the file, or from the page when the file is gone.
+- The page keeps the path of each image. raa patch embeds the image again from the file, or from the page when the file is gone.
 - Images are for things a diagram cannot show, such as a real screen. Do not generate or invent images.`;
 
 const CODE_HELP = `Code blocks: real code from a file, or code you type
@@ -157,7 +157,7 @@ export const LIMIT = 50
 - A diff: a fence with the language diff holds a unified diff you paste, and the CLI draws it (see below).
 - 10 to ${LONG_CODE_LINES} lines make the point best: a longer block gets a warning, and more than ${MAX_CODE_LINES} lines is an error.
 - Files that hold keys by convention (.env, *.pem, id_rsa, .ssh/, .git/ …) and files with anything that looks like a key or a token are refused.
-- The render lists every embedded file. The page keeps the path; am patch reads the file again, or keeps the page's copy when the file has moved.
+- The render lists every embedded file. The page keeps the path; raa patch reads the file again, or keeps the page's copy when the file has moved.
 - In the text, a code span that is only a path and a line (\`src/cli.js:42\` or \`src/cli.js:18-30\`) cites the file (also in tree, timeline, kv and ask text;
   diagram text is not checked). The render checks it against the same
   folder and prints a refs warning when the file is missing, the lines go past its end, or the range runs backwards; the page then does not open.
@@ -194,7 +194,7 @@ Example:
 <div style="color: var(--accent)">any content</div>
 \`\`\``;
 
-const VIDEO_FORMAT = `Video draft format (am video)
+const VIDEO_FORMAT = `Video draft format (raa video)
 
 ---
 title: TCP three-way handshake
@@ -227,26 +227,26 @@ Client -> Server: ACK
   A line whose language has no installed voice keeps its caption without narration, and the run says which language that was.
   Set the ElevenLabs voice with ELEVENLABS_VOICE_ID and the model with ELEVENLABS_MODEL_ID (default eleven_v4_turbo).
   edge opts in to Microsoft Edge online speech through edge-tts (install with python -m pip install edge-tts; needs ffmpeg).
-    Mandarin uses Xiaoxiao; English uses Jenny. Set AM_EDGE_VOICE to a name from edge-tts --list-voices to override it
+    Mandarin uses Xiaoxiao; English uses Jenny. Set RAA_EDGE_VOICE to a name from edge-tts --list-voices to override it
     or read another language. This sends narration lines to Microsoft's service. auto never selects edge.
   local calls a local OpenAI-compatible speech service (POST /v1/audio/speech, returns 16-bit PCM WAV):
-  AM_TTS_URL (required, service base URL), AM_TTS_MODEL, AM_TTS_VOICE (required when the service has no default),
-  AM_TTS_API_KEY is sent as a Bearer token when set; AM_TTS_EXTRA holds model-specific parameters (a JSON object); AM_TTS_MODEL / AM_TTS_VOICE override the same fields in it,
-  and am always sets input, response_format and stream. A line whose duration is clearly wrong is synthesized again,
-  up to AM_TTS_ATTEMPTS times per line (default 3; set 1 to turn this off).
-  Example: AM_TTS_URL=http://127.0.0.1:8000 AM_TTS_MODEL=mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit \
-      AM_TTS_VOICE=vivian am video draft.md --voice local
-  cmd runs a command-line TTS once per line, with no server: AM_TTS_CMD is the command, split into words by am and run
+  RAA_TTS_URL (required, service base URL), RAA_TTS_MODEL, RAA_TTS_VOICE (required when the service has no default),
+  RAA_TTS_API_KEY is sent as a Bearer token when set; RAA_TTS_EXTRA holds model-specific parameters (a JSON object); RAA_TTS_MODEL / RAA_TTS_VOICE override the same fields in it,
+  and raa always sets input, response_format and stream. A line whose duration is clearly wrong is synthesized again,
+  up to RAA_TTS_ATTEMPTS times per line (default 3; set 1 to turn this off).
+  Example: RAA_TTS_URL=http://127.0.0.1:8000 RAA_TTS_MODEL=mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit \
+      RAA_TTS_VOICE=vivian raa video draft.md --voice local
+  cmd runs a command-line TTS once per line, with no server: RAA_TTS_CMD is the command, split into words by raa and run
   without a shell. In each word {text} is the line, {text_file} a file holding it, {out} the file the command writes its audio to
   (required) and {lang} the line's language tag; the line is also written to its stdin. Audio that is not 16-bit PCM WAV needs ffmpeg.
   Example (edge-tts reads with Microsoft's online voices, so it needs the network; pip install edge-tts):
-      AM_TTS_CMD='edge-tts --voice zh-CN-XiaoxiaoNeural --file {text_file} --write-media {out}' am video draft.md --voice cmd
+      RAA_TTS_CMD='edge-tts --voice zh-CN-XiaoxiaoNeural --file {text_file} --write-media {out}' raa video draft.md --voice cmd
   --audio-map lines.json reads ready-made audio from a JSON object of narration line to audio file, for example
   {"First the client sends SYN.":"audio/01.mp3"}. Relative audio paths start at the map file's folder. Keys ignore > and [ ]
   markers and extra whitespace. Non-WAV audio needs ffmpeg; every line needs an entry and every audio file must exist.
   --audio-map cannot be combined with an explicit --voice; when a map is given, the configured voice is ignored.
-  Example: am video draft.md --audio-map lines.json
-- Output goes to ~/.answer-me-with-html/videos/. The player carries a chapter strip (a chip jumps into that scene), a
+  Example: raa video draft.md --audio-map lines.json
+- Output goes to ~/.reply-as-artifact/videos/. The player carries a chapter strip (a chip jumps into that scene), a
   speed button (0.5x to 2x) and an export button that saves the same video through the browser, without a terminal.
 - --mp4 also saves a 1080p .mp4 next to the page (H.264 + AAC; needs ffmpeg; about 1.3 times the video length).
   --webm saves a 1080p .webm that the page encodes itself (VP9 + Opus; no ffmpeg; the time follows how much of the page moves).
@@ -309,7 +309,7 @@ export async function main(argv, io = {}) {
   if (cmd === 'help' && arg === 'brief') return cmdBriefHelp(rest, { print, fail });
 
   // The built-in themes plus the user's theme files, read once per command.
-  const themes = loadThemes(amHome(env));
+  const themes = loadThemes(raaHome(env));
   const ctx = { print, fail, env, io, themes };
   switch (cmd) {
     case 'render': return withSource(arg, io, fail, (src, baseDir, from) => cmdRender(src, opts, ctx, baseDir, from));
@@ -321,7 +321,7 @@ export async function main(argv, io = {}) {
     case 'theme': return cmdTheme(arg, rest[0], opts, ctx);
     case 'clean': return cmdClean(opts, { print, fail, env });
     case 'serve': return cmdServe(opts, ctx);
-    case '__update-check': return (await runUpdateCheck(amHome(env))) ? 0 : 1;
+    case '__update-check': return (await runUpdateCheck(raaHome(env))) ? 0 : 1;
     case 'list': return cmdList(ctx), 0;
     case 'help': return cmdHelp(arg, { print, fail });
     default:
@@ -358,17 +358,17 @@ async function readStream(stream) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-// The line bin/am.js adds to an internal error on a Node.js older than 20, so the user knows to update Node rather than report a bug.
+// The line bin/raa.js adds to an internal error on a Node.js older than 20, so the user knows to update Node rather than report a bug.
 export function oldNodeHint(version = process.version) {
   if (Number(version.slice(1).split('.')[0]) >= 20) return '';
   return `Reply as Artifact needs Node.js 20 or newer (found ${version}). Update Node.js: https://nodejs.org/`;
 }
 
-// Whether to open automatically: --open forces it > --no-open > AM_NO_OPEN (not 0) > CI environment > config open.
+// Whether to open automatically: --open forces it > --no-open > RAA_NO_OPEN (not 0) > CI environment > config open.
 export function shouldOpen(opts, env, config) {
   if (opts.open) return true;
   if (opts['no-open']) return false;
-  if (env.AM_NO_OPEN && env.AM_NO_OPEN !== '0') return false;
+  if (env.RAA_NO_OPEN && env.RAA_NO_OPEN !== '0') return false;
   if (env.CI) return false;
   return config.open !== false;
 }
@@ -379,7 +379,7 @@ async function cmdRender(src, opts, ctx, baseDir, from) {
   const pages = pagesDir(ctx.env, config);
   const replaced = opts.replace === undefined ? null : pagePath(opts.replace, ctx, pages);
   if (replaced === false) {
-    fail(`✗ --replace takes a page that am render wrote (a .html file in ${pages} or ${join(tempHome(), 'pages')})`);
+    fail(`✗ --replace takes a page that raa render wrote (a .html file in ${pages} or ${join(tempHome(), 'pages')})`);
     return 2;
   }
   const { theme, mode, style } = config.values;
@@ -412,7 +412,7 @@ function fixPageDraft(src, defaults, style, ctx, previousLanguage, range) {
 }
 
 // The new-version button for the page, from the version the background check last saw (src/update.js).
-const updateFor = (config, { env, io }) => pageUpdate(readState(amHome(env)), VERSION, io.scriptPath, env, config.values);
+const updateFor = (config, { env, io }) => pageUpdate(readState(raaHome(env)), VERSION, io.scriptPath, env, config.values);
 
 // Any note that asks the author to fix the draft: STE, code, math, diagram and raw-HTML warnings.
 const hasWarnings = (result) => hasRetryWarnings(result) || (result.stats.componentWarnings ?? []).length > 0 || (result.stats.htmlWarnings ?? []).length > 0;
@@ -440,7 +440,7 @@ function draftName(src) {
 // step: a page may already be written, so any file-system error only moves on to the next folder.
 function saveDraft(src, { env, io }) {
   const name = `${slug(draftName(src))}-${stamp(new Date(io.now?.() ?? Date.now()))}.md`;
-  const home = amHome(env);
+  const home = raaHome(env);
   const folders = [() => { ensureHome(home); return draftsDir(home); }, () => draftsDir(checkedTempHome({ create: true }))];
   for (const folder of folders) {
     try {
@@ -468,7 +468,7 @@ function writeNew(dir, name, text) {
 }
 
 // After a render that wrote a page: a stdin draft with warnings is saved for the fix-and-render-again round; a draft file in drafts/
-// that renders clean is deleted (the page keeps the source in #am-source).
+// that renders clean is deleted (the page keeps the source in #raa-source).
 function keepDraft(result, src, from, ctx) {
   const warned = hasWarnings(result);
   if (from?.stdin && warned) {
@@ -485,7 +485,7 @@ function keepDraft(result, src, from, ctx) {
 
 // A .md file directly inside drafts/ of the data directory or of the temporary folder.
 function isKeptDraft(path, { env }) {
-  return [draftsDir(amHome(env)), draftsDir(tempHome())].includes(dirname(path)) && basename(path).endsWith('.md');
+  return [draftsDir(raaHome(env)), draftsDir(tempHome())].includes(dirname(path)) && basename(path).endsWith('.md');
 }
 
 // Errors that name a place in the draft: a stdin draft is saved so the agent edits only the flagged lines.
@@ -504,7 +504,7 @@ const hasRetryWarnings = (result) => result.warnings.length > 0 || (result.stats
 
 // The absolute path of a page, or false when arg does not name a .html file directly inside pages/ of the data directory or of the
 // temporary folder (where a page goes when the data directory is not writable). The file may be gone.
-function pagePath(arg, { env, io }, pages = join(amHome(env), 'pages')) {
+function pagePath(arg, { env, io }, pages = join(raaHome(env), 'pages')) {
   const path = resolve(io.cwd ?? process.cwd(), arg);
   const folders = [resolve(pages), resolve(tempHome(), 'pages')];
   return folders.includes(dirname(path)) && basename(path).endsWith('.html') ? path : false;
@@ -513,11 +513,11 @@ function pagePath(arg, { env, io }, pages = join(amHome(env), 'pages')) {
 const EXPORT_HELP = `Export a rendered page as an A4 PDF and/or PNG slices for a chat app
 
 Usage:
-  am export <page.html> --pdf <file.pdf>
-  am export <page.html> --png <dir>
-  am export <page.html> --pdf <file.pdf> --png <dir>
+  raa export <page.html> --pdf <file.pdf>
+  raa export <page.html> --png <dir>
+  raa export <page.html> --pdf <file.pdf> --png <dir>
 
-- The page must be an existing .html file, opened as a file:// URL; am export does not change it.
+- The page must be an existing .html file, opened as a file:// URL; raa export does not change it.
 - --pdf writes an A4 PDF with the page's own print rules (@media print), background colors, no header and no footer.
 - --png writes <dir>/<page-name>-1.png, -2.png ... at 1200 CSS px wide and 2x (2400 px), in slices no taller than 1800 CSS px.
   A cut falls in a gap between panels; a panel taller than 1800 CSS px is cut at the limit, so its text can span two PNG files.
@@ -526,48 +526,48 @@ Usage:
   A slice that is the input page, or that cannot be removed, is left in place and reported.
   Run one export of a page into a folder at a time. Two at once can remove each other's slices.
 - Give both flags to write both; at least one is required. The folder for --png is created when missing.
-- Needs Chrome / Chromium / Edge, like am video --mp4 / --webm. Set AM_CHROME when it is not in a usual place.
+- Needs Chrome / Chromium / Edge, like raa video --mp4 / --webm. Set RAA_CHROME when it is not in a usual place.
 - A PDF or PNG is a picture: reply, remarks, the theme switch and the Before/After switches do not work in it.`;
 
 const PATCH_HELP = `Replace one panel of a rendered page in place
 
 Usage:
-  am patch <html-file> --panel <title> < new-panel.md
-  am patch <html-file> --panel <title> --from new-panel.md
-  am patch <html-file> --panel <title> -
+  raa patch <html-file> --panel <title> < new-panel.md
+  raa patch <html-file> --panel <title> --from new-panel.md
+  raa patch <html-file> --panel <title> -
 
-- Reads the source draft from the hidden <textarea id="am-source"> in <html-file>.
+- Reads the source draft from the hidden <textarea id="raa-source"> in <html-file>.
 - --panel matches a ## section's title, its letter ID, or "ID title". An explicit ID (## B Title) stays the same when the title changes; an automatic ID moves when a panel before it is added or removed.
 - The new draft comes from stdin or from --from / a second file argument: it may include the ## heading or only the panel body. A new ## heading renames the panel.
 - Renders again with the current renderer and overwrites the same HTML path; it writes no new timestamped file.
 - Keeps the page's template, theme, light/dark mode and STE style (recorded on the page's root tag when it was made). Later config changes do not apply to patched pages; to change them add --theme / --mode / --style.
-- If the panel is not found, or the page has no #am-source, the exit code is non-zero and the file is not changed.`;
+- If the panel is not found, or the page has no #raa-source, the exit code is non-zero and the file is not changed.`;
 
 const INSPECT_HELP = `Read a rendered page without changing it
 
-  am inspect <page.html>                  list panel IDs and titles (* means automatic ID)
-  am inspect <page.html> --panel <ID-or-title>  print that ## panel’s original Markdown
+  raa inspect <page.html>                  list panel IDs and titles (* means automatic ID)
+  raa inspect <page.html> --panel <ID-or-title>  print that ## panel’s original Markdown
 
 - The outline contains at most 32 panels and shortens long titles. If you know the ID or full title, you can inspect any panel.
-- Use the same ID or unambiguous title with am patch. Explicit IDs survive panel renames; automatic IDs can move when panels change.
+- Use the same ID or unambiguous title with raa patch. Explicit IDs survive panel renames; automatic IDs can move when panels change.
 - Does not render, launch a browser, or write a file.`;
 
-const THEME_HELP = `Install a ready-made theme from the bundled catalog or an explicit AM_CATALOG_URL mirror
+const THEME_HELP = `Install a ready-made theme from the bundled catalog or an explicit RAA_CATALOG_URL mirror
 
-am theme add <name> [--use] [--force]
-- Reads the catalog, downloads themes/<name>.json, checks its size, sha256, colors and links, and saves it to ~/.answer-me-with-html/themes/<name>.json.
-  Only catalog names work, not URLs or paths. --use also makes it the default theme (the same as am config set theme <name>); without it, the theme is still in every new page's theme picker.
+raa theme add <name> [--use] [--force]
+- Reads the catalog, downloads themes/<name>.json, checks its size, sha256, colors and links, and saves it to ~/.reply-as-artifact/themes/<name>.json.
+  Only catalog names work, not URLs or paths. --use also makes it the default theme (the same as raa config set theme <name>); without it, the theme is still in every new page's theme picker.
 - A file of that name that is not the catalog's is never overwritten (it may be your own theme): add --force to replace it.
-- It asks nothing else. The catalog address can be moved with the AM_CATALOG_URL environment variable (an https URL of an index.json; http only for localhost).
-am theme list [--remote]     built-in themes, then your themes with version and source (catalog, catalog edited, local) and files that cannot be used; --remote also reads the catalog and marks updates and themes you do not have
-am theme update [name]       update themes installed from the catalog; a file you changed is skipped (am theme add <name> --force replaces it)
-am theme remove <name>       delete a theme file (not a built-in theme); if it was the default theme, the default is auto again
+- It asks nothing else. The catalog address can be moved with the RAA_CATALOG_URL environment variable (an https URL of an index.json; http only for localhost).
+raa theme list [--remote]     built-in themes, then your themes with version and source (catalog, catalog edited, local) and files that cannot be used; --remote also reads the catalog and marks updates and themes you do not have
+raa theme update [name]       update themes installed from the catalog; a file you changed is skipped (raa theme add <name> --force replaces it)
+raa theme remove <name>       delete a theme file (not a built-in theme); if it was the default theme, the default is auto again
 - Where each theme came from is recorded in state.json (catalogThemes). Needs Reply as Artifact 0.5.3 or newer; before that, save the file by hand (see the catalog page).
 
-Your own theme: one JSON file per theme in ~/.answer-me-with-html/themes/ (AM_HOME moves it)
+Your own theme: one JSON file per theme in ~/.reply-as-artifact/themes/ (RAA_HOME moves it)
 
 The file name is the theme name: themes/notes.json is theme "notes" (lowercase letters, digits and -; not a built-in name).
-Pick it like a built-in theme: theme: notes in the draft, --theme notes, or am config set theme notes. The draft does not change.
+Pick it like a built-in theme: theme: notes in the draft, --theme notes, or raa config set theme notes. The draft does not change.
 
 {
   "label": "Notes",
@@ -576,7 +576,7 @@ Pick it like a built-in theme: theme: notes in the draft, --theme notes, or am c
     "light": { "--bg": "#f7f5ef", "--paper": "#fffdf8", "--ink": "#1f1d1a", ... },
     "dark": { "--bg": "#14130f", "--paper": "#1c1b17", "--ink": "#eeeae0", ... }
   },
-  "css": "& .am-panel-head { letter-spacing: 0.01em; }",
+  "css": "& .raa-panel-head { letter-spacing: 0.01em; }",
   "video": { "tokens": { "light": { "--v-stage": "#fffdf8" } }, "css": "& .amv-title { font-weight: 500; }" }
 }
 
@@ -584,21 +584,21 @@ Pick it like a built-in theme: theme: notes in the draft, --theme notes, or am c
 - tokens: light and dark must each set every color: ${COLOR_TOKENS.join(' ')}.
   common holds values shared by both; --radius --shadow --bw --head-font --font-sans --font-mono are optional.
 - Fonts: name installed fonts only; the default font stack is added as the fallback.
-- font (optional): a font this tool ships, embedded once in every page that carries the theme: ${FONT_NAMES.join(' | ')}. Use it in css, for example & .am-head h1 { font-family: "Bangers", Impact, sans-serif; }.
+- font (optional): a font this tool ships, embedded once in every page that carries the theme: ${FONT_NAMES.join(' | ')}. Use it in css, for example & .raa-head h1 { font-family: "Bangers", Impact, sans-serif; }.
   An older version ignores the field and shows the fallback font.
 - requires (optional): the oldest version of this tool the theme supports, as x.y.z. A newer requirement makes this tool skip the theme.
 - css (optional): start every selector with &, which stands for the theme's root, so the rules apply only under this theme.
   Target these classes (they stay stable): ${THEME_SELECTORS.join(' ')}.
   Keep the file self-contained: no url() or image-set() to http(s) or //, no @import, no @font-face, no backslash escapes. A link would send a request each time a page opens.
-  am theme check warns about them; the catalog and am theme add reject them.
+  raa theme check warns about them; the catalog and raa theme add reject them.
 - Diagram tokens (optional): node-fill node-stroke node-width node-radius node-shadow node-text, hi-fill hi-stroke hi-text, edge-color edge-width edge-label, actor-fill actor-stroke actor-text, note-fill note-stroke note-width note-radius, cluster-fill cluster-stroke, lifeline-color, series-1 series-2 series-3 series-4 series-5 series-6 (each with a -- prefix).
   They restyle what is inside flow, state, sequence and er diagrams and tree boxes, and each defaults to today's look. The series tokens color the bars, lines and slices of a chart: a fixed palette is the default (a light set and a dark set); a series color below 3:1 against --paper in light or dark gives a warning. Widths and radii are a number or px / em (a bare number is px);
   --node-shadow is none or drop-shadow(...), like drop-shadow(3px 3px 0 #111). Do not write diagram selectors in css. There is no token for fonts: diagram text is measured for the sans font.
-- video (optional): video-only variables (--v-stage, --v-title-font, --v-cap-fg, --v-cap-bg, --v-glow) and & css for am video.
+- video (optional): video-only variables (--v-stage, --v-title-font, --v-cap-fg, --v-cap-bg, --v-glow) and & css for raa video.
 - A page carries the built-in themes plus every installed user theme, so the toolbar can switch to any of them and the page opens anywhere; readers without your fonts see the fallback.
-- A file with problems is skipped with a warning; am theme check <name|file.json> tells you why.
+- A file with problems is skipped with a warning; raa theme check <name|file.json> tells you why.
 
-am theme check <name|file.json> [--no-open]
+raa theme check <name|file.json> [--no-open]
 - Reports invalid colors, missing variables and contrast below WCAG AA in light and dark (text 4.5:1; status badges 3:1, warning below 4.5:1),
   and diagram text on its fill (node, highlighted node, actor, note, edge label) when the theme sets a diagram token for it. A width, radius or shadow token with a bad value is an error.
 - Warns about external resources in css, video.css and token values (url() or image-set() to http(s) or //, @import, @font-face, backslash escapes).
@@ -606,7 +606,7 @@ am theme check <name|file.json> [--no-open]
 
 function cmdInspect(htmlArg, rest, opts, { print, fail, io }) {
   if (!htmlArg || htmlArg === '-' || rest.length || Object.keys(opts).some((key) => key !== 'panel') || opts.panel?.trim() === '') {
-    fail('✗ Usage: am inspect <page.html> [--panel <ID-or-title>]');
+    fail('✗ Usage: raa inspect <page.html> [--panel <ID-or-title>]');
     return 2;
   }
   let html;
@@ -618,7 +618,7 @@ function cmdInspect(htmlArg, rest, opts, { print, fail, io }) {
   }
   const { source } = readPage(html);
   if (source == null) {
-    fail('✗ The page has no #am-source, so the source draft cannot be recovered');
+    fail('✗ The page has no #raa-source, so the source draft cannot be recovered');
     return 1;
   }
   // This only reads the source, so finding panels does not require the original theme or the user’s settings.
@@ -656,7 +656,7 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
   const page = readPage(html);
   const { source, video } = page;
   if (source == null) {
-    fail('✗ The page has no #am-source, so the source draft cannot be recovered');
+    fail('✗ The page has no #raa-source, so the source draft cannot be recovered');
     return 1;
   }
   const from = opts.from ?? fromArg;
@@ -718,7 +718,7 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
     }
     return reportError(e, fail);
   }
-  if (!emit(result, file, ctx, { note: video ? ' (an MP4 or WebM with the same name is not updated; run am video --mp4 or --webm again if you need it)' : '', inPlace: true, pages, open: config.values.open })) return 1;
+  if (!emit(result, file, ctx, { note: video ? ' (an MP4 or WebM with the same name is not updated; run raa video --mp4 or --webm again if you need it)' : '', inPlace: true, pages, open: config.values.open })) return 1;
   return finish(file, opts, config, ctx);
 }
 
@@ -730,11 +730,11 @@ async function cmdExport(arg, opts, ctx) {
     return 2;
   }
   if (opts.pdf === undefined && opts.png === undefined) {
-    fail('✗ export needs --pdf <file.pdf> or --png <dir>\n\n  am export <page.html> --pdf <file.pdf> | --png <dir>');
+    fail('✗ export needs --pdf <file.pdf> or --png <dir>\n\n  raa export <page.html> --pdf <file.pdf> | --png <dir>');
     return 2;
   }
   if (!arg) {
-    fail('✗ Missing the page argument: pass the .html file am render wrote');
+    fail('✗ Missing the page argument: pass the .html file raa render wrote');
     return 2;
   }
   const cwd = io.cwd ?? process.cwd();
@@ -747,7 +747,7 @@ async function cmdExport(arg, opts, ctx) {
     return 2;
   }
   if (!isPage) {
-    fail(`✗ ${arg} is not an existing .html file: am export takes a page am render wrote`);
+    fail(`✗ ${arg} is not an existing .html file: raa export takes a page raa render wrote`);
     return 2;
   }
   const pdf = opts.pdf === undefined ? undefined : resolve(cwd, opts.pdf);
@@ -815,7 +815,7 @@ async function buildVideo(src, voice, opts, config, { fail, env, io, themes }) {
     : io.ttsProvider !== undefined ? io.ttsProvider : pickProvider(voice, env);
   const result = await renderVideo(src, {
     provider,
-    cacheDir: provider ? narrationCache(amHome(env)) : undefined,
+    cacheDir: provider ? narrationCache(raaHome(env)) : undefined,
     defaults: { style: config.values.style, theme: config.values.theme, mode: config.values.mode },
     overrides: { style: opts.style, theme: opts.theme, mode: opts.mode },
     previousLanguage: opts.previousLanguage,
@@ -876,7 +876,7 @@ function themeWarnings({ fail, themes }) {
 }
 
 // Output path: the -o path when given, otherwise a file in folder (pages/ or videos/ by default). io.now can inject a clock.
-function outputPath(dir, title, opts, { env, io, fail }, folder = join(amHome(env), dir)) {
+function outputPath(dir, title, opts, { env, io, fail }, folder = join(raaHome(env), dir)) {
   if (opts.out) {
     const file = resolve(io.cwd ?? process.cwd(), opts.out);
     if (statSync(file, { throwIfNoEntry: false })?.isDirectory()) {
@@ -905,12 +905,12 @@ const inside = (dir, target) => {
 };
 
 // Write a page. A page inside the data directory makes it private first; a page saved elsewhere (-o) leaves its folder alone.
-// A page in the managed pages folder (pages/ or pages_dir) is written to a temp file and renamed over the old one, so am serve
+// A page in the managed pages folder (pages/ or pages_dir) is written to a temp file and renamed over the old one, so raa serve
 // (src/serve.js) never reloads a half-written page. Elsewhere it is written in place: a rename would replace a symlink with a
 // plain file and drop the file's mode and hard links.
 // modeFrom: the earlier page that --replace names. The new page usually has a new name (a later stamp), so it takes that page's mode.
-function writePage(file, html, env, pages = join(amHome(env), 'pages'), modeFrom = null) {
-  const home = resolve(amHome(env));
+function writePage(file, html, env, pages = join(raaHome(env), 'pages'), modeFrom = null) {
+  const home = resolve(raaHome(env));
   const path = resolve(file);
   if (inside(home, path)) ensureHome(home);
   mkdirSync(dirname(file), { recursive: true });
@@ -954,9 +954,9 @@ function modeOf(path) {
 // and the temporary folder) gets the page in a private folder of the temporary folder instead, but only when fallback ('pages' or
 // 'videos') names the default location's folder: a page the user named with -o, or one patched in place, never moves. Returns
 // { file, notice } with the path actually written, or null after one line that says what to run instead.
-// inPlace: am patch, which takes no -o, so its hint does not name -o. modeFrom: the page --replace names (see writePage).
+// inPlace: raa patch, which takes no -o, so its hint does not name -o. modeFrom: the page --replace names (see writePage).
 function savePage(html, file, { fallback, inPlace, pages, modeFrom }, { fail, env }) {
-  const home = amHome(env);
+  const home = raaHome(env);
   const pageRoot = pages ?? join(home, 'pages');
   const inHome = inside(home, file);
   const hint = (path) => {
@@ -1004,8 +1004,8 @@ function emit(result, file, ctx, { note = '', fallback, inPlace, pages, modeFrom
   if (!saved) return null;
   print(`✓ ${saved.file}`);
   if (saved.notice) print(saved.notice);
-  // With am serve running, a page inside the data directory also gets an http link.
-  const link = serveLink(amHome(env), saved.file, pages);
+  // With raa serve running, a page inside the data directory also gets an http link.
+  const link = serveLink(raaHome(env), saved.file, pages);
   if (link) print(`  link: ${link}`);
   replyLines(saved.file, link, { env, scriptPath: io.scriptPath, open }).forEach(print);
   print(`  ${summaryLine(result)}${note}`);
@@ -1080,7 +1080,7 @@ function finish(file, opts, config, ctx) {
 function printHints(config, { env, io, print }) {
   try {
     const hints = afterRender({
-      home: amHome(env), env, config: config.values, current: VERSION, pages: pagesDir(env, config),
+      home: raaHome(env), env, config: config.values, current: VERSION, pages: pagesDir(env, config),
       scriptPath: io.scriptPath, background: Boolean(io.background),
     });
     hints.forEach((h) => print(h));
@@ -1095,7 +1095,7 @@ function cmdClean(opts, { print, fail, env }) {
     return 2;
   }
   const days = opts.days === undefined ? CLEAN.days : Number(opts.days);
-  const home = amHome(env);
+  const home = raaHome(env);
   const pages = pagesDir(env, readConfig(env));
   const before = usage(home, pages);
   // The temporary folder holds pages written while the data directory was not writable. Only a folder that exists and is private.
@@ -1112,7 +1112,7 @@ function cmdClean(opts, { print, fail, env }) {
   return 0;
 }
 
-// The temporary folder when it already exists and is private to this user, otherwise null. am clean never creates it.
+// The temporary folder when it already exists and is private to this user, otherwise null. raa clean never creates it.
 function existingTempHome() {
   try {
     return checkedTempHome();
@@ -1134,7 +1134,7 @@ function cmdServe(opts, { print, fail, env, io }) {
   const port = opts.port === undefined ? DEFAULT_PORT : Number(opts.port);
   const secretFile = opts['secret-file'] === undefined ? undefined : resolve(io?.cwd ?? process.cwd(), opts['secret-file']);
   const pages = pagesDir(env, readConfig(env));
-  return runServe({ home: amHome(env), port, lan: !!opts.lan, tailscale: !!opts.tailscale, publicUrl: opts['public-url'], secretFile, pagesDir: pages, print, fail });
+  return runServe({ home: raaHome(env), port, lan: !!opts.lan, tailscale: !!opts.tailscale, publicUrl: opts['public-url'], secretFile, pagesDir: pages, print, fail });
 }
 
 function cmdLint(src, opts, { print, fail }) {
@@ -1162,7 +1162,7 @@ function printWarnings(warnings, print, style) {
   if (!warnings.length) return print('  STE ✓ 0 warnings');
   print(`  STE ${count(warnings.length, 'warning')} (fix the draft and run again):`);
   warnings.slice(0, MAX_LISTED_WARNINGS).forEach((w) => print(`  ${formatWarning(w)}`));
-  if (warnings.length > MAX_LISTED_WARNINGS) print(`  … ${warnings.length - MAX_LISTED_WARNINGS} more; run am lint to see all`);
+  if (warnings.length > MAX_LISTED_WARNINGS) print(`  … ${warnings.length - MAX_LISTED_WARNINGS} more; run raa lint to see all`);
 }
 
 // Print one draft error in its format; false when e is not one.
@@ -1170,7 +1170,7 @@ function reportItem(e, fail) {
   if (e instanceof RenderError) {
     fail(`✗ L${e.line} [${e.component}] ${e.message}`);
     if (e.example) fail(`  Correct example:\n${e.example.replace(/^/gm, '    ')}`);
-    fail(`  Full syntax: am help ${e.component}`);
+    fail(`  Full syntax: raa help ${e.component}`);
     return true;
   }
   if (e instanceof ParseError) {
@@ -1203,7 +1203,7 @@ function cmdConfig(args, { print, fail, env, themes }) {
   const [action, key, value] = args;
   try {
     if (action === 'set') {
-      if (key === undefined || value === undefined) throw new ConfigError('Usage: am config set <key> <value>');
+      if (key === undefined || value === undefined) throw new ConfigError('Usage: raa config set <key> <value>');
       print(`✓ ${key} = ${showValue(setConfig(key, value, env, themes))}`);
       return 0;
     }
@@ -1217,7 +1217,7 @@ function cmdConfig(args, { print, fail, env, themes }) {
       print(key ? `✓ ${key} reset to default` : '✓ All settings reset to default');
       return 0;
     }
-    if (action !== undefined) throw new ConfigError(`Unknown action "${action}". Usage: am config [set <key> <value> | get <key> | reset [key]]`);
+    if (action !== undefined) throw new ConfigError(`Unknown action "${action}". Usage: raa config [set <key> <value> | get <key> | reset [key]]`);
   } catch (e) {
     if (!(e instanceof ConfigError)) throw e;
     fail(`✗ ${e.message}`);
@@ -1236,8 +1236,8 @@ function cmdConfig(args, { print, fail, env, themes }) {
     const shown = showValue(values[k]);
     print(`${mark} ${k.padEnd(19)}${shown.length >= 10 ? `${shown} ` : shown.padEnd(10)}${spec.label} (${options})`);
   }
-  if (env.AM_NO_OPEN && env.AM_NO_OPEN !== '0') print('Note: the AM_NO_OPEN environment variable is set and overrides the open setting.');
-  print('* marks a value you changed. Change: am config set <key> <value>; reset to default: am config reset [key]');
+  if (env.RAA_NO_OPEN && env.RAA_NO_OPEN !== '0') print('Note: the RAA_NO_OPEN environment variable is set and overrides the open setting.');
+  print('* marks a value you changed. Change: raa config set <key> <value>; reset to default: raa config reset [key]');
   return 0;
 }
 
@@ -1246,7 +1246,7 @@ function cmdList({ print, fail, themes }) {
   print('Templates (template):');
   print('  sheet   blueprint board: a grid of letter-numbered panels, for a one-screen overview (default)');
   print('  doc     linear explainer: one-column reading, with contents when there are 3+ panels');
-  print('  video   explainer video: render with am video, see am help video');
+  print('  video   explainer video: render with raa video, see raa help video');
   print('\nThemes (theme):');
   const note = (t) => (t.user ? ' (yours)' : t.scope.includes('page') ? '' : ' (video only)');
   print('  auto      claude for pages and videos (default)');
@@ -1254,7 +1254,7 @@ function cmdList({ print, fail, themes }) {
   print('\nComponents (fence language):');
   for (const c of COMPONENTS.values()) print(`  ${c.name.padEnd(10)}${c.summary}`);
   print('  html/svg  embed as-is (escape hatch)');
-  print('  <other>   code block; src=path lines=a-b quotes a file (am help code)');
+  print('  <other>   code block; src=path lines=a-b quotes a file (raa help code)');
   print('\nMarkdown extensions:');
   for (const [key, summary] of [
     ['task', 'task checklist, optional owner and due date'],
@@ -1263,7 +1263,7 @@ function cmdList({ print, fail, themes }) {
     ['fold', 'collapsible subsection'],
     ['tabs', 'tabbed code or subsections'],
   ]) print(`  ${key.padEnd(10)}${summary}`);
-  print('\nSyntax: am help <component>; draft format: am help format');
+  print('\nSyntax: raa help <component>; draft format: raa help format');
 }
 
 // Every component's example plus a table, so one page shows how a theme looks on all of them.
@@ -1277,11 +1277,11 @@ function cmdTheme(action, target, opts, ctx) {
   if (['add', 'list', 'update', 'remove'].includes(action)) return cmdThemeMarket(action, target, opts, ctx);
   const { print, fail, env, io } = ctx;
   if (action !== 'check' || !target) {
-    fail(`✗ Usage: am theme check <name|file.json> | ${THEME_MARKET_USAGE}`);
+    fail(`✗ Usage: raa theme check <name|file.json> | ${THEME_MARKET_USAGE}`);
     return 2;
   }
   const isFile = /\.json$/i.test(target) || /[\\/]/.test(target);
-  const path = isFile ? resolve(io.cwd ?? process.cwd(), target) : join(amHome(env), 'themes', `${target}.json`);
+  const path = isFile ? resolve(io.cwd ?? process.cwd(), target) : join(raaHome(env), 'themes', `${target}.json`);
   const name = isFile ? basename(path).replace(/\.json$/i, '') : target;
   let theme;
   let errors = [];
@@ -1303,7 +1303,7 @@ function cmdTheme(action, target, opts, ctx) {
   if (all.length) return 1;
   if (!theme.scope.includes('page')) return 0;
 
-  const themes = isFile ? loadThemes(amHome(env), { extra: path }) : ctx.themes;
+  const themes = isFile ? loadThemes(raaHome(env), { extra: path }) : ctx.themes;
   const config = readConfig(env, themes);
   const pages = pagesDir(env, config);
   const files = ['light', 'dark'].map((mode) => {
@@ -1320,7 +1320,7 @@ function cmdTheme(action, target, opts, ctx) {
 // Use the same short rows projected into the skill guides, not the longer component examples.
 function cmdBriefHelp(names, { print, fail }) {
   if (!names.length) {
-    fail('✗ Usage: am help brief <component> [component ...]');
+    fail('✗ Usage: raa help brief <component> [component ...]');
     return 2;
   }
   const aliases = new Map([['task', 'tasks'], ['tag', 'tasks'], ['risk', 'tasks'], ['table-options', 'tableOptions']]);
@@ -1328,7 +1328,7 @@ function cmdBriefHelp(names, { print, fail }) {
   for (const name of names) {
     const id = aliases.get(name) ?? name;
     if (!Object.hasOwn(COMPONENT_SYNTAX, id)) {
-      fail(`✗ No brief syntax for "${name}". Run am list or use am help <component> for full help.`);
+      fail(`✗ No brief syntax for "${name}". Run raa list or use raa help <component> for full help.`);
       return 2;
     }
     requested.add(id);

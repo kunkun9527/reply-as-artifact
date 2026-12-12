@@ -148,7 +148,7 @@ ${cspMeta([MUX_SCRIPT, EXPORT_SCRIPT, PLAYER_SCRIPT])}
 <meta name="generator" content="Reply as Artifact ${VERSION}">
 <title>${esc(meta.title || 'Reply as Artifact')}</title>
 <style>
-${videoCss(embedded, { diff: scenesHtml.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(scenesHtml), rtl: language.dir === 'rtl', chart: hasChart(scenesHtml), subtitle: hasSubtitle(scenesHtml) })}
+${videoCss(embedded, { diff: scenesHtml.includes('class="raa-codeblock raa-codeblock--diff"'), delta: hasDelta(scenesHtml), rtl: language.dir === 'rtl', chart: hasChart(scenesHtml), subtitle: hasSubtitle(scenesHtml) })}
 </style>
 </head>
 <body>

@@ -12,7 +12,7 @@ import { isolateLtrRuns, svgLine } from '../src/bidi.js';
 import { RTL_LETTER } from '../src/runtime/rtl-letter.js';
 
 const draft = (lang, body) => `---\nlang: ${lang}\n---\n${body}`;
-const FLOW = '## A זרימה\n```flow LR\nטיוטה -> הכלי am: קורא\nהכלי am -> דף HTML\n```\n';
+const FLOW = '## A זרימה\n```flow LR\nטיוטה -> הכלי raa: קורא\nהכלי raa -> דף HTML\n```\n';
 
 // The page body without its script: the reply view in the script writes <bdi> for any page, but the page text gets none.
 const withoutScript = (html) => html.replace(/<script>[\s\S]*<\/script>/, '');
@@ -23,7 +23,7 @@ const sequence = (text, dir) => COMPONENTS.get('sequence').render(text, { args: 
 // The centre x of each node, by name, read from the node's text.
 function nodeCentres(svg) {
   const out = {};
-  for (const m of svg.matchAll(/<g class="am-node[^"]*" data-key="([^"]+)"[^>]*>[\s\S]*?<text x="([\d.]+)"/g)) out[m[1]] = Number(m[2]);
+  for (const m of svg.matchAll(/<g class="raa-node[^"]*" data-key="([^"]+)"[^>]*>[\s\S]*?<text x="([\d.]+)"/g)) out[m[1]] = Number(m[2]);
   return out;
 }
 const svgWidth = (svg) => Number(svg.match(/<svg viewBox="0 0 (\d+)/)[1]);
@@ -32,7 +32,7 @@ test('rtl: a Hebrew page writes dir="rtl" on the root and on the toolbar copy of
   const { html, language } = renderDoc(draft('he', FLOW));
   assert.equal(language.dir, 'rtl');
   assert.match(html, /<html lang="he" dir="rtl" data-theme=/);
-  assert.match(html, /data-am-root-lang="he" data-am-root-dir="rtl"/);
+  assert.match(html, /data-raa-root-lang="he" data-raa-root-dir="rtl"/);
 });
 
 test('rtl: Arabic, Persian, Urdu and Yiddish pages are right to left too, without a label file of their own', () => {
@@ -55,15 +55,15 @@ test('rtl: a right-to-left page carries the rtl styles, a left-to-right page doe
 });
 
 test('rtl: code blocks, diffs and inline code stay left to right', () => {
-  assert.match(RTL_CSS, /html\[dir="rtl"\] \.am-codeblock, html\[dir="rtl"\] \.am-code, html\[dir="rtl"\] pre \{ direction: ltr; text-align: left; \}/);
+  assert.match(RTL_CSS, /html\[dir="rtl"\] \.raa-codeblock, html\[dir="rtl"\] \.raa-code, html\[dir="rtl"\] pre \{ direction: ltr; text-align: left; \}/);
   assert.match(RTL_CSS, /html\[dir="rtl"\] :not\(pre\) > code \{ direction: ltr; unicode-bidi: isolate; \}/);
-  // The diff block uses the same .am-codeblock / .am-code classes.
+  // The diff block uses the same .raa-codeblock / .raa-code classes.
   const { html } = renderDoc(draft('he', '## A קוד\n```diff\n- a\n+ b\n```\n'));
-  assert.match(html, /class="am-codeblock am-codeblock--diff"/);
+  assert.match(html, /class="raa-codeblock raa-codeblock--diff"/);
 });
 
 test('rtl: table headers and other small labels use the sans font, with no letter spacing or capitals', () => {
-  const rule = RTL_CSS.match(/html\[dir="rtl"\] \.am-md th,[^{]*\{([^}]*)\}/);
+  const rule = RTL_CSS.match(/html\[dir="rtl"\] \.raa-md th,[^{]*\{([^}]*)\}/);
   assert.ok(rule, 'a rule for table headers');
   assert.match(rule[1], /font-family: var\(--font-sans\)/);
   assert.match(rule[1], /letter-spacing: normal/);
@@ -81,7 +81,7 @@ test('rtl: flow LR is mirrored, the first node on the right and arrows pointing 
   // The viewBox rounds the drawing width up, so the mirror image is within one pixel.
   for (const name of ['Start', 'Middle', 'End']) assert.ok(Math.abs(b[name] - (w - a[name])) <= 1, `${name} is the mirror image`);
   // Edges run from a larger x to a smaller one.
-  const [x1, x2] = rtl.match(/class="am-edge" d="M([\d.]+),[\d.]+ L([\d.]+)/).slice(1).map(Number);
+  const [x1, x2] = rtl.match(/class="raa-edge" d="M([\d.]+),[\d.]+ L([\d.]+)/).slice(1).map(Number);
   assert.ok(x1 > x2);
   assert.match(rtl, /<svg [^>]*direction="rtl"/);
   assert.doesNotMatch(ltr, /direction=/);
@@ -89,8 +89,8 @@ test('rtl: flow LR is mirrored, the first node on the right and arrows pointing 
 
 test('rtl: the label of a group box sits in its top right corner on an rtl page', () => {
   const text = 'A -> B\ngroup G: A, B';
-  const rect = (svg) => svg.match(/<rect class="am-cluster" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/).slice(1).map(Number);
-  const labelX = (svg) => Number(svg.match(/<text class="am-cluster-label" x="([\d.]+)"/)[1]);
+  const rect = (svg) => svg.match(/<rect class="raa-cluster" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/).slice(1).map(Number);
+  const labelX = (svg) => Number(svg.match(/<text class="raa-cluster-label" x="([\d.]+)"/)[1]);
   const [lx, lw] = rect(flow(text, 'LR', 'ltr'));
   assert.equal(labelX(flow(text, 'LR', 'ltr')), lx + 8);
   const rtl = flow(text, 'LR', 'rtl');
@@ -101,7 +101,7 @@ test('rtl: the label of a group box sits in its top right corner on an rtl page'
 
 test('rtl: a sequence diagram puts the first participant on the right', () => {
   const text = 'Client -> Server: hello\nServer -> Server: think';
-  const actorX = (svg, name) => Number(svg.match(new RegExp(`<g data-key="${name}"><rect class="am-actor" x="([\\d.]+)"`))[1]);
+  const actorX = (svg, name) => Number(svg.match(new RegExp(`<g data-key="${name}"><rect class="raa-actor" x="([\\d.]+)"`))[1]);
   const ltr = sequence(text, 'ltr');
   const rtl = sequence(text, 'rtl');
   assert.ok(actorX(ltr, 'Client') < actorX(ltr, 'Server'));
@@ -120,8 +120,8 @@ test('rtl: a sequence or flow without a page direction renders exactly as before
 
 test('rtl: the limits scale starts from the right on an rtl page', () => {
   const render = (dir) => COMPONENTS.get('limits').render('Size | 4 / 10 | KB', { args: '', dir });
-  assert.match(render('rtl'), /class="am-lim-mark" style="right: /);
-  assert.match(render('ltr'), /class="am-lim-mark" style="left: /);
+  assert.match(render('rtl'), /class="raa-lim-mark" style="right: /);
+  assert.match(render('ltr'), /class="raa-lim-mark" style="left: /);
   assert.doesNotMatch(render('rtl'), /style="left: /);
 });
 
@@ -135,7 +135,7 @@ test('rtl: the reply arrow points the way the text runs', () => {
 test('rtl: a left-to-right page has no dir attribute and no mirrored diagram', () => {
   const { html } = renderDoc(draft('en', '## A Flow\n```flow LR\nA -> B\n```\n'));
   assert.doesNotMatch(html, /<html[^>]*\sdir=/);
-  assert.doesNotMatch(html, /data-am-root-dir="/);
+  assert.doesNotMatch(html, /data-raa-root-dir="/);
   assert.doesNotMatch(html, /direction="rtl"/);
 });
 
@@ -155,8 +155,8 @@ src/ | כל הקוד
   cache/ | שכבת הקאש
 \`\`\`
 `);
-  assert.match(html, /<div class="am-tree-box am-tree-box--root"[^>]*><bdi dir="ltr">src\/<\/bdi><small>כל הקוד<\/small>/);
-  assert.match(html, /<span class="am-tree-label"><bdi dir="ltr">cache\/<\/bdi><\/span><span class="am-tree-sub">שכבת הקאש<\/span>/);
+  assert.match(html, /<div class="raa-tree-box raa-tree-box--root"[^>]*><bdi dir="ltr">src\/<\/bdi><small>כל הקוד<\/small>/);
+  assert.match(html, /<span class="raa-tree-label"><bdi dir="ltr">cache\/<\/bdi><\/span><span class="raa-tree-sub">שכבת הקאש<\/span>/);
 });
 
 test('rtl: an English term with a colon before Hebrew words keeps the page direction, so the colon is read right after the term', () => {
@@ -217,9 +217,9 @@ test('rtl: the meta row under the title uses Hebrew key names and keeps each val
 
 test('rtl: the footer is in Hebrew with the date written day.month.year and an isolated English star link', () => {
   const html = hebrewPage('## A x\nטקסט\n');
-  assert.match(html, /<p class="am-colophon">נוצר באמצעות <bdi><a href="https:\/\/github\.com\/kunkun9527\/reply-as-artifact" target="_blank" rel="noopener">Reply as Artifact<\/a> \d+\.\d+\.\d+<\/bdi> · <bdi>\d{1,2}\.\d{1,2}\.\d{4} \d{2}:\d{2}<\/bdi> · <bdi><a href="https:\/\/github\.com\/kunkun9527\/reply-as-artifact" target="_blank" rel="noopener">★ Star on GitHub<\/a><\/bdi><\/p>/);
+  assert.match(html, /<p class="raa-colophon">נוצר באמצעות <bdi><a href="https:\/\/github\.com\/kunkun9527\/reply-as-artifact" target="_blank" rel="noopener">Reply as Artifact<\/a> \d+\.\d+\.\d+<\/bdi> · <bdi>\d{1,2}\.\d{1,2}\.\d{4} \d{2}:\d{2}<\/bdi> · <bdi><a href="https:\/\/github\.com\/kunkun9527\/reply-as-artifact" target="_blank" rel="noopener">★ Star on GitHub<\/a><\/bdi><\/p>/);
   assert.doesNotMatch(html, /Generated by/);
-  assert.match(RTL_CSS, /\.am-colophon/);
+  assert.match(RTL_CSS, /\.raa-colophon/);
 });
 
 test('rtl: the limits value is written in Hebrew and reads right to left; English keeps "/ max"', () => {
@@ -229,13 +229,13 @@ test('rtl: the limits value is written in Hebrew and reads right to left; Englis
 חיבורים | max 1000 | חיבורים
 \`\`\`
 `);
-  assert.match(html, /<span class="am-lim-val">1\.4 מתוך 2 GB<\/span>/);
-  assert.match(html, /<span class="am-lim-val">עד 1000 חיבורים<\/span>/);
-  assert.match(RTL_CSS, /\.am-lim-note[^{]*\{ unicode-bidi: isolate; \}/);
-  assert.doesNotMatch(RTL_CSS, /\.am-lim-val \{ direction: ltr/);
+  assert.match(html, /<span class="raa-lim-val">1\.4 מתוך 2 GB<\/span>/);
+  assert.match(html, /<span class="raa-lim-val">עד 1000 חיבורים<\/span>/);
+  assert.match(RTL_CSS, /\.raa-lim-note[^{]*\{ unicode-bidi: isolate; \}/);
+  assert.doesNotMatch(RTL_CSS, /\.raa-lim-val \{ direction: ltr/);
   const en = COMPONENTS.get('limits').render('Size | 4 / 10 | KB\nCap | max 5 | MB', { args: '', dir: 'ltr' });
-  assert.match(en, /<span class="am-lim-val">4 \/ max 10 KB<\/span>/);
-  assert.match(en, /<span class="am-lim-val">max 5 MB<\/span>/);
+  assert.match(en, /<span class="raa-lim-val">4 \/ max 10 KB<\/span>/);
+  assert.match(en, /<span class="raa-lim-val">max 5 MB<\/span>/);
 });
 
 test('rtl: a signed number keeps its sign on the left, and a Hebrew prefix stays with the word after its hyphen', () => {
@@ -254,15 +254,15 @@ test('rtl: drawings, code and plain words are left as they are', () => {
 });
 
 test('rtl: a horizontal timeline shrinks a long date to fit its column instead of running into the next one', () => {
-  // cqi is the width of the timeline's container (.am-tl-wrap in base.css); rtl.css declares none of its own.
+  // cqi is the width of the timeline's container (.raa-tl-wrap in base.css); rtl.css declares none of its own.
   assert.doesNotMatch(RTL_CSS, /container-type/);
-  assert.match(RTL_CSS, /\.am-tl-when \{ font-size: min\(var\(--am-fs-heading\), calc\(100cqi \/ var\(--n, 1\) \/ 6\.2\)\)/);
+  assert.match(RTL_CSS, /\.raa-tl-when \{ font-size: min\(var\(--raa-fs-heading\), calc\(100cqi \/ var\(--n, 1\) \/ 6\.2\)\)/);
 });
 
 test('rtl: left-to-right pages get no bdi isolates and keep the English footer', () => {
   const { html } = renderDoc('---\nlang: en\n---\n## A Tree\n```tree list\nsrc/\n  lint: check\n```\n');
   assert.doesNotMatch(withoutScript(html), /<bdi/);
-  assert.match(html, /<p class="am-colophon">Generated by <a /);
+  assert.match(html, /<p class="raa-colophon">Generated by <a /);
 });
 
 test('rtl: a meta value that opens with an English word but holds Hebrew reads right to left', () => {
@@ -310,35 +310,35 @@ test('rtl: the reply view draws each line of the reply in its own direction, wit
   const html = replyViewHtml(text);
   const rows = [...html.matchAll(/<div class="([^"]*)"(?: dir="(\w+)")?>(.*?)<\/div>/g)].map(([, cls, dir, inner]) => ({ cls, dir, inner }));
   const row = (cls) => rows.find((r) => r.cls === cls);
-  assert.equal(row('am-rv-h1').dir, 'rtl');
-  assert.match(row('am-rv-h1').inner, /^Re: סקירת הענף hebrew-rtl$/);
+  assert.equal(row('raa-rv-h1').dir, 'rtl');
+  assert.match(row('raa-rv-h1').inner, /^Re: סקירת הענף hebrew-rtl$/);
   // "1. [E] question": the number and the panel letter are isolated, so they stay at the start of the right-to-left line.
-  assert.equal(row('am-rv-q').dir, 'rtl');
-  assert.match(row('am-rv-q').inner, /^<bdi>1\.<\/bdi> <bdi class="am-rv-tag">E<\/bdi> איזה מטמון\?$/);
+  assert.equal(row('raa-rv-q').dir, 'rtl');
+  assert.match(row('raa-rv-q').inner, /^<bdi>1\.<\/bdi> <bdi class="raa-rv-tag">E<\/bdi> איזה מטמון\?$/);
   // A Latin answer is isolated left to right inside the right-to-left line; the note is right to left.
-  assert.match(row('am-rv-a').inner, /^← <strong><bdi dir="ltr">Redis<\/bdi><\/strong> <em><bdi dir="rtl">\(היה: Memcached\)<\/bdi><\/em>$/);
+  assert.match(row('raa-rv-a').inner, /^← <strong><bdi dir="ltr">Redis<\/bdi><\/strong> <em><bdi dir="rtl">\(היה: Memcached\)<\/bdi><\/em>$/);
   // "A · title" reads right to left, so the panel letter comes first for a Hebrew reader.
-  assert.match(row('am-rv-c').inner, /<bdi dir="rtl">A · מה השתנה<\/bdi>/);
+  assert.match(row('raa-rv-c').inner, /<bdi dir="rtl">A · מה השתנה<\/bdi>/);
   // Comment lines are shown as typed (escaped, no bold), each in its own direction.
-  const quotes = rows.filter((r) => r.cls === 'am-rv-quote');
+  const quotes = rows.filter((r) => r.cls === 'raa-rv-quote');
   assert.deepEqual(quotes.map((q) => q.dir), ['rtl', 'ltr']);
   assert.equal(quotes[1].inner, 'Also check **bold** &lt;b&gt;');
   // No line keeps the Markdown markers the textarea showed.
-  for (const r of rows.filter((x) => x.cls !== 'am-rv-quote')) assert.doesNotMatch(r.inner.replace(/<[^>]+>/g, ''), /\*\*|^#|^\d+\. \[|^- /);
+  for (const r of rows.filter((x) => x.cls !== 'raa-rv-quote')) assert.doesNotMatch(r.inner.replace(/<[^>]+>/g, ''), /\*\*|^#|^\d+\. \[|^- /);
 });
 
 test('rtl: every page carries the reply view, and the copied reply text is unchanged', () => {
   const he = renderDoc(draft('he', FLOW)).html;
-  const en = renderDoc(draft('en', '## A Flow\n```flow LR\nDraft -> am\n```\n')).html;
+  const en = renderDoc(draft('en', '## A Flow\n```flow LR\nDraft -> raa\n```\n')).html;
   for (const html of [he, en]) {
-    assert.match(html, /am-reply-view/);
+    assert.match(html, /raa-reply-view/);
     assert.match(html, /function replyViewHtml/);
     // The sheet draws the reply from the Markdown, which still sits in the textarea under a fold: Copy copies the textarea.
     assert.match(html, /copyText\(text\.value, copy\)/);
   }
   // The rules are in base.css for both directions; the old right-to-left switch that hid the textarea is gone.
-  assert.match(BASE_CSS, /\n\.am-reply-view \{/);
-  assert.doesNotMatch(RTL_CSS, /am-reply--view|\.am-reply-view|\.am-rv-/);
+  assert.match(BASE_CSS, /\n\.raa-reply-view \{/);
+  assert.doesNotMatch(RTL_CSS, /raa-reply--view|\.raa-reply-view|\.raa-rv-/);
 });
 
 // A `>` or `<` inside a quoted attribute value belongs to the tag: no isolate is ever written inside an attribute.
@@ -431,13 +431,13 @@ test('rtl: a path in a Hebrew paragraph is isolated on the page, and a left-to-r
 
 // ── annot on a right-to-left page ──
 const annot = (text, dir) => COMPONENTS.get('annot').render(text, { args: '', uid: () => 'u1', ui: {}, dir });
-const rowsOf = (html) => [...html.matchAll(/class="am-seg-n" style="--row: (\d+)"/g)].map((m) => Number(m[1]));
+const rowsOf = (html) => [...html.matchAll(/class="raa-seg-n" style="--row: (\d+)"/g)].map((m) => Number(m[1]));
 
 test('rtl: an annot sentence is set in the sans font, because no monospace font has Hebrew letters', () => {
-  const rule = RTL_CSS.match(/html\[dir="rtl"\] \.am-annot-line \{([^}]*)\}/);
+  const rule = RTL_CSS.match(/html\[dir="rtl"\] \.raa-annot-line \{([^}]*)\}/);
   assert.ok(rule, 'a rule for the annot sentence');
   assert.match(rule[1], /font-family: var\(--font-sans\)/);
-  assert.match(RTL_CSS, /html\[dir="rtl"\] [^{]*\.am-annot-meta/);
+  assert.match(RTL_CSS, /html\[dir="rtl"\] [^{]*\.raa-annot-meta/);
 });
 
 test('rtl: annot notes are placed with the widths of the sans font, as the sentence is drawn in it', () => {
@@ -456,17 +456,17 @@ test('rtl: an annot block on a Hebrew page keeps Latin terms, paths and notes in
 > כתבו הוראה אחת בכל משפט
 \`\`\`
 `);
-  assert.match(html, /<span class="am-seg"><span class="am-seg-t"><bdi dir="ltr">src\/<\/bdi><\/span><span class="am-seg-n" style="--row: 0">נתיב<\/span><\/span>/);
-  assert.match(html, /<span class="am-seg-t">Redis<\/span>/);
+  assert.match(html, /<span class="raa-seg"><span class="raa-seg-t"><bdi dir="ltr">src\/<\/bdi><\/span><span class="raa-seg-n" style="--row: 0">נתיב<\/span><\/span>/);
+  assert.match(html, /<span class="raa-seg-t">Redis<\/span>/);
   assert.match(html, /ב-⁠<bdi dir="ltr">\/usr\/bin<\/bdi>\.<\/div>/);
-  assert.match(html, /am-annot-head"><span>משפט 1<\/span><span class="am-annot-meta">13 מילים<\/span>/);
+  assert.match(html, /raa-annot-head"><span>משפט 1<\/span><span class="raa-annot-meta">13 מילים<\/span>/);
 });
 
 test('rtl: annot on a left-to-right page is drawn as before', () => {
   const text = '# Head | meta\nMake sure [the hydraulic reservoir]{Technical name} is [full]{!Not "replenished"}.\n> Caption';
   assert.equal(annot(text, 'ltr'), annot(text));
   assert.equal(annot(text, 'ltr'), annot(text, undefined));
-  assert.doesNotMatch(renderDoc(`---\nlang: en\n---\n## A S\n\`\`\`annot\n${text}\n\`\`\`\n`).html, /am-seg-n[^>]*>[^<]*<bdi/);
+  assert.doesNotMatch(renderDoc(`---\nlang: en\n---\n## A S\n\`\`\`annot\n${text}\n\`\`\`\n`).html, /raa-seg-n[^>]*>[^<]*<bdi/);
 });
 
 // ── Video pages: the player and its scenes lay out right to left like a page (#158) ──

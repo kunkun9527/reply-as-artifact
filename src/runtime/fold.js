@@ -3,7 +3,7 @@
   let folds;
   const open = () => {
     if (folds) return;
-    folds = [...document.querySelectorAll('.am-fold:not([open])')];
+    folds = [...document.querySelectorAll('.raa-fold:not([open])')];
     folds.forEach((el) => { el.open = true; });
   };
   const close = () => {
@@ -12,6 +12,6 @@
   };
   addEventListener('beforeprint', open);
   addEventListener('afterprint', close);
-  addEventListener('am:present', open);
-  addEventListener('am:restore', close);
+  addEventListener('raa:present', open);
+  addEventListener('raa:restore', close);
 })();

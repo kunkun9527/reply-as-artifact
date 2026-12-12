@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const SKILL = readFileSync(fileURLToPath(new URL('../skills/answer-me-with-html/SKILL.md', import.meta.url)), 'utf8');
+const SKILL = readFileSync(fileURLToPath(new URL('../skills/reply-as-artifact/SKILL.md', import.meta.url)), 'utf8');
 
 const section = (start, end) => {
   const from = SKILL.indexOf(start);
@@ -23,7 +23,7 @@ test('#320 scenario 1: a delegated research report returns findings and renders 
 });
 
 test('#320 scenario 2: an inherited always-on rule does not make a page for a review report', () => {
-  assert.match(alwaysOn, /\[answer-me-with-html always-on\]/);
+  assert.match(alwaysOn, /\[reply-as-artifact always-on\]/);
   assert.match(alwaysOn, /No page .*internal reports unless explicitly asked for a page/);
 });
 

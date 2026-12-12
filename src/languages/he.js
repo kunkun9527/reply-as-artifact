@@ -28,7 +28,7 @@ export default {
       unverifiedEffect: 'ייתכן שהייצוא לא יעבוד כראוי בדפדפן הזה.',
     },
     copy: 'העתקת המקור', done: 'הועתק ✓', failed: 'ההעתקה נכשלה', copyCode: 'העתקה',
-    update: { button: 'גרסה חדשה {version}', current: 'הגרסה שלכם {current}. הגרסה החדשה נמצאה כשהדף נוצר.', whatsNew: 'מה חדש בגרסה:', run: 'הריצו בטרמינל:', agent: 'או בקשו מה-Agent:', agentText: 'עדכן את answer-me-with-html', notes: 'מה חדש' },
+    update: { button: 'גרסה חדשה {version}', current: 'הגרסה שלכם {current}. הגרסה החדשה נמצאה כשהדף נוצר.', whatsNew: 'מה חדש בגרסה:', run: 'הריצו בטרמינל:', agent: 'או בקשו מה-Agent:', agentText: 'עדכן את reply-as-artifact', notes: 'מה חדש' },
     live: { updated: 'הדף עודכן', reload: 'רענון' },
     reply: {
       button: 'תגובה', comment: 'הערה', commentHint: 'ההערה שלך על החלק הזה', title: 'התגובה שלך',

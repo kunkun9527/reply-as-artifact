@@ -9,8 +9,8 @@ import { openPage, findChrome } from '../src/chrome.js';
 import { writePngSlices } from '../src/export.js';
 import { renderDoc } from '../src/render.js';
 
-const SKIP = process.env.AM_E2E !== '1' ? 'set AM_E2E=1 to run the browser reading tests'
-  : !findChrome() ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1' ? 'set RAA_E2E=1 to run the browser reading tests'
+  : !findChrome() ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 const source = `---
 theme: blueprint
 template: doc
@@ -36,11 +36,11 @@ const visible = `(() => {
   // getClientRects can report skipped boxes; checkVisibility with contentVisibilityAuto detects a collapsed native details.
   const show = (el) => el.checkVisibility({ contentVisibilityAuto: true });
   return {
-    folds: [...document.querySelectorAll('.am-fold-body')].map(show),
-    tabs: [...document.querySelectorAll('.am-tab-panel')].map(show),
-    headings: [...document.querySelectorAll('.am-tab-heading')].map(show),
-    strip: show(document.querySelector('.am-tablist')),
-    animating: [...document.querySelectorAll('.am-tab-panel')].some((el) => getComputedStyle(el).animationName !== 'none'),
+    folds: [...document.querySelectorAll('.raa-fold-body')].map(show),
+    tabs: [...document.querySelectorAll('.raa-tab-panel')].map(show),
+    headings: [...document.querySelectorAll('.raa-tab-heading')].map(show),
+    strip: show(document.querySelector('.raa-tablist')),
+    animating: [...document.querySelectorAll('.raa-tab-panel')].some((el) => getComputedStyle(el).animationName !== 'none'),
   };
 })()`;
 // CDP changes media immediately, but Chrome updates native details display locks on the next paint.
@@ -48,7 +48,7 @@ const painted = (evaluate) => evaluate('new Promise(resolve => requestAnimationF
 const staticLook = { folds: [true, true], tabs: [true, true], headings: [true, true], strip: false, animating: false };
 
 async function inChrome(run, { noScript = false } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'am-reading-browser-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-reading-browser-'));
   const file = join(dir, 'reading.html');
   const html = renderDoc(source).html;
   writeFileSync(file, noScript ? html.replace(/<script>[\s\S]*?<\/script>/g, '') : html);
@@ -65,13 +65,13 @@ async function inChrome(run, { noScript = false } = {}) {
 test('reading: native fold toggles; keyboard tabs keep selection, focus and visibility in sync', { skip: SKIP, timeout: 120000 }, () => inChrome(async ({ evaluate }) => {
   assert.deepEqual((await evaluate(visible)).tabs, [true, false]);
   assert.equal((await evaluate(visible)).animating, false, 'the first tab shows at once on load, without a fade');
-  assert.deepEqual(await evaluate("[...document.querySelectorAll('.am-fold')].map((el) => el.open)"), [false, true]);
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.raa-fold')].map((el) => el.open)"), [false, true]);
   assert.deepEqual(await evaluate(`(() => {
-    document.querySelector('.am-fold summary').click();
+    document.querySelector('.raa-fold summary').click();
     const first = document.querySelector('[role=tab]');
     first.focus();
     first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    return [document.querySelector('.am-fold').open, document.activeElement.textContent, document.activeElement.getAttribute('aria-selected'), first.tabIndex];
+    return [document.querySelector('.raa-fold').open, document.activeElement.textContent, document.activeElement.getAttribute('aria-selected'), first.tabIndex];
   })()`), [true, 'Second', 'true', -1]);
   assert.deepEqual((await evaluate(visible)).tabs, [false, true]);
   assert.equal((await evaluate(visible)).animating, true, 'a switch fades the new tab in');
@@ -88,7 +88,7 @@ test('reading: print and CLI PNG reveal and label every tab and open every fold,
   await page('Emulation.setEmulatedMedia', { media: 'screen' });
   await evaluate("dispatchEvent(new Event('afterprint'))");
   await painted(evaluate);
-  assert.deepEqual(await evaluate("[...document.querySelectorAll('.am-fold')].map((el) => el.open)"), [false, true]);
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.raa-fold')].map((el) => el.open)"), [false, true]);
   assert.deepEqual((await evaluate(visible)).tabs, [true, false]);
   assert.ok((await writePngSlices(browser, file, join(dir, 'png'))).length);
   await painted(evaluate);

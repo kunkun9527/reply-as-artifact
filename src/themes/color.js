@@ -1,4 +1,4 @@
-// Colors for am theme check: parse hex / rgb() / hsl() into [r, g, b, a] and measure WCAG contrast.
+// Colors for raa theme check: parse hex / rgb() / hsl() into [r, g, b, a] and measure WCAG contrast.
 
 const HEX = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const FN = /^(rgba?|hsla?)\(\s*([^)]*)\)$/i;

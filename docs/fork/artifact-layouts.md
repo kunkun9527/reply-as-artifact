@@ -17,10 +17,10 @@ A preset implies `template: doc` if the draft omits its template. An explicit sh
 From the repository root, with the bundled CLI:
 
 ```sh
-node skills/answer-me-with-html/scripts/am.mjs render examples/workflows/warehouse-rollout.md --no-open -o /tmp/report-default.html
+node skills/reply-as-artifact/scripts/raa.mjs render examples/workflows/warehouse-rollout.md --no-open -o /tmp/report-default.html
 sed '/^template: doc$/a\
 layout: report' examples/workflows/warehouse-rollout.md > /tmp/report-layout.md
-node skills/answer-me-with-html/scripts/am.mjs render /tmp/report-layout.md --no-open -o /tmp/report-layout.html
+node skills/reply-as-artifact/scripts/raa.mjs render /tmp/report-layout.md --no-open -o /tmp/report-layout.html
 ```
 
 Both pages use the same measurements and prose. The report view changes visual hierarchy. For a review, make a copy of `examples/workflows/queue-retry-review.md` in the same folder so its code references still resolve, add `layout: review`, and render the copy. To place a standalone code panel next to prose, put the two adjacent in that order.

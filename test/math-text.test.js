@@ -24,7 +24,7 @@ const el = (localName, attrs, ...kids) => {
   return node;
 };
 // E = mc^2 as MathML lays it out: one text node per token.
-const emc2 = (tex) => el('math', { 'data-am-tex': tex }, el('mi', {}, text('E')), el('mo', {}, text('=')), el('mi', {}, text('m')), el('msup', {}, el('mi', {}, text('c')), el('mn', {}, text('2'))));
+const emc2 = (tex) => el('math', { 'data-raa-tex': tex }, el('mi', {}, text('E')), el('mo', {}, text('=')), el('mi', {}, text('m')), el('msup', {}, el('mi', {}, text('c')), el('mn', {}, text('2'))));
 const read = (node) => textWithMath(node).replace(/\s+/g, ' ').trim();
 
 test('math text: an inline formula is quoted as the TeX the draft wrote, delimiters included', () => {
@@ -58,12 +58,12 @@ test('math text: text without a formula is what textContent gives', () => {
 });
 
 test('math text: a formula that Temml could not read is its raw TeX once, because it is plain text and not a <math>', () => {
-  const p = el('p', {}, text('bad '), el('span', { class: 'am-math-error' }, text('$\\frac{$')), text(' end'));
+  const p = el('p', {}, text('bad '), el('span', { class: 'raa-math-error' }, text('$\\frac{$')), text(' end'));
   assert.equal(textWithMath(p), 'bad $\\frac{$ end');
 });
 
 // ── the attribute that render writes ──
-const tex = (html) => [...html.matchAll(/<math [^>]*data-am-tex="([^"]*)"/g)].map((m) => m[1]);
+const tex = (html) => [...html.matchAll(/<math [^>]*data-raa-tex="([^"]*)"/g)].map((m) => m[1]);
 
 test('math text: render writes the draft formula, escaped, on each <math>', () => {
   assert.deepEqual(tex(md('Energy $E = mc^2$ holds')), ['$E = mc^2$']);

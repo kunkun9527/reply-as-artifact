@@ -1,5 +1,5 @@
-// Install a bundled catalog theme or fetch one from the mirror explicitly configured in AM_CATALOG_URL.
-// The same name, size, hash, theme, and contrast checks apply; the installed file lives in <AM_HOME>/themes/.
+// Install a bundled catalog theme or fetch one from the mirror explicitly configured in RAA_CATALOG_URL.
+// The same name, size, hash, theme, and contrast checks apply; the installed file lives in <RAA_HOME>/themes/.
 //
 // Remote text stays out of the CLI output. An error here (CatalogError) carries a fixed sentence or a status code, never text the
 // server sent; the index is read into entries that hold a name, version numbers, a size and a hash, and nothing else (labels and
@@ -44,20 +44,20 @@ export const themeFile = (home, name) => join(themesDir(home), `${name}.json`);
 
 // The explicit mirror URL, or null for the bundled catalog.
 export function catalogUrl(env = process.env) {
-  const url = env.AM_CATALOG_URL;
+  const url = env.RAA_CATALOG_URL;
   if (!url) return null;
   let parsed;
   try {
     parsed = new URL(url);
   } catch {
-    throw new CatalogError(`AM_CATALOG_URL is not a URL: ${url}`);
+    throw new CatalogError(`RAA_CATALOG_URL is not a URL: ${url}`);
   }
-  if (!isSecure(parsed)) throw new CatalogError('AM_CATALOG_URL must be an https URL (http only for localhost)');
+  if (!isSecure(parsed)) throw new CatalogError('RAA_CATALOG_URL must be an https URL (http only for localhost)');
   return parsed.href;
 }
 
 // Over plain http the index and the theme file can both be swapped in transit, so the sha256 check would prove nothing:
-// https only, and http for this machine (tests and local mirrors). Applies to AM_CATALOG_URL and to every redirect.
+// https only, and http for this machine (tests and local mirrors). Applies to RAA_CATALOG_URL and to every redirect.
 const isSecure = (url) => url.protocol === 'https:' || (url.protocol === 'http:' && LOOPBACK.includes(url.hostname));
 
 // A short reason for a failed request, from the error and never from the response.

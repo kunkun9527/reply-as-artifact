@@ -9,12 +9,12 @@ import { renderDoc } from '../src/render.js';
 let home;
 let env;
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), 'am-config-'));
-  env = { AM_HOME: home };
+  home = mkdtempSync(join(tmpdir(), 'raa-config-'));
+  env = { RAA_HOME: home };
 });
 afterEach(() => rmSync(home, { recursive: true, force: true }));
 
-test('configPath: is AM_HOME/config.json', () => {
+test('configPath: is RAA_HOME/config.json', () => {
   assert.equal(configPath(env), join(home, 'config.json'));
 });
 

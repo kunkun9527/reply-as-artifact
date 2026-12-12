@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { openPage } from '../src/chrome.js';
 
 const root = new URL('../', import.meta.url);
-const cli = fileURLToPath(new URL('skills/answer-me-with-html/scripts/am.mjs', root));
+const cli = fileURLToPath(new URL('skills/reply-as-artifact/scripts/raa.mjs', root));
 const output = new URL('docs/demo/checkout/', root);
 mkdirSync(output, { recursive: true });
 
@@ -20,8 +20,8 @@ for (const { source, locale, suffix } of [
   try {
     await page.evaluate(`(async () => {
       await document.fonts.ready;
-      if (document.querySelectorAll('.am-panel').length !== 7 ||
-          !document.querySelector('.am-chart') || !document.querySelector('.am-compare')) {
+      if (document.querySelectorAll('.raa-panel').length !== 7 ||
+          !document.querySelector('.raa-chart') || !document.querySelector('.raa-compare')) {
         throw new Error('Missing demo panels or charts');
       }
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));

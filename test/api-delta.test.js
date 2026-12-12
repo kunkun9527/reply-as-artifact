@@ -42,18 +42,18 @@ test('api: rejects conflicting markers at the original section or field line', (
 test('api: renders one shared change switch for multiple endpoints and keeps both field versions', () => {
   const source = '~ GET /users/{id}\nresponse 200 User\n  - email string optional\n  + email string required\n+ RPC Users/BatchGet\nrequest BatchRequest\n  ids string[] required';
   const html = render(source);
-  assert.equal((html.match(/class="am-api-contract"/g) ?? []).length, 2);
-  assert.equal((html.match(/class="am-delta-switch"/g) ?? []).length, 1);
-  assert.match(html, /class="am-api am-md am-view-changes"/);
+  assert.equal((html.match(/class="raa-api-contract"/g) ?? []).length, 2);
+  assert.equal((html.match(/class="raa-delta-switch"/g) ?? []).length, 1);
+  assert.match(html, /class="raa-api raa-md raa-view-changes"/);
   assert.match(html, /<tr data-delta="removed"><th scope="row">/);
   assert.match(html, /<td>Optional<\/td>/);
   assert.match(html, /<td>Required<\/td>/);
-  assert.match(html, /<article class="am-api-contract" data-delta="added">/);
-  assert.doesNotMatch(render('GET /users\nresponse 200'), /am-delta-bar|data-delta=/);
+  assert.match(html, /<article class="raa-api-contract" data-delta="added">/);
+  assert.doesNotMatch(render('GET /users\nresponse 200'), /raa-delta-bar|data-delta=/);
   const video = COMPONENTS.get('api').render(source, { video: true });
-  assert.match(video, /am-delta-bar/);
-  assert.doesNotMatch(video, /am-delta-switch/);
+  assert.match(video, /raa-delta-bar/);
+  assert.doesNotMatch(video, /raa-delta-switch/);
   const page = renderDoc(`---\nlang: zh\n---\n## API\n\`\`\`api\n${source}\n\`\`\``).html;
   assert.equal(page.match(/data-view="before"[^>]*>([^<]+)/)?.[1], '改前');
-  assert.match(page, /\.am-api\.am-view-before \[data-delta="added"\]/);
+  assert.match(page, /\.raa-api\.raa-view-before \[data-delta="added"\]/);
 });

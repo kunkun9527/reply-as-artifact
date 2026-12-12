@@ -15,7 +15,7 @@ const TEMP_VARS = ['TMPDIR', 'TEMP', 'TMP'];
 let home;
 let savedTemp;
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), 'am-hk-'));
+  home = mkdtempSync(join(tmpdir(), 'raa-hk-'));
   const temp = join(home, 'tmp');
   mkdirSync(temp);
   savedTemp = Object.fromEntries(TEMP_VARS.map((k) => [k, process.env[k]]));
@@ -236,7 +236,7 @@ const skipWin = process.platform === 'win32' ? 'creating file symlinks on Window
 
 // Put a 40-day-old file in an outside directory, then replace home/<dir> with a symlink to it (a junction on Windows). The outside directory is removed after the test.
 function linkRoot(t, dir) {
-  const outside = mkdtempSync(join(tmpdir(), 'am-hk-outside-'));
+  const outside = mkdtempSync(join(tmpdir(), 'raa-hk-outside-'));
   t.after(() => rmSync(outside, { recursive: true, force: true }));
   const target = join(outside, 'nested', 'keep.txt');
   mkdirSync(join(outside, 'nested'));
@@ -281,7 +281,7 @@ for (const dir of ROOTS) {
   });
 
   test(`usage / clean: a ${dir} root symlinked to a regular file is skipped and the file is kept`, { skip: skipWin }, (t) => {
-    const outside = mkdtempSync(join(tmpdir(), 'am-hk-outside-'));
+    const outside = mkdtempSync(join(tmpdir(), 'raa-hk-outside-'));
     t.after(() => rmSync(outside, { recursive: true, force: true }));
     const target = join(outside, 'keep.txt');
     writeFileSync(target, '外部文件');
@@ -309,28 +309,28 @@ test('newer / updateHint / updateCommand: hint only when a newer version exists,
   assert.ok(!newer('0.3.0', '0.3.0'));
   assert.ok(!newer('0.2.9', '0.3.0'));
   assert.equal(updateHint({ latestVersion: '0.3.0' }, '0.3.0', ''), null);
-  assert.match(updateCommand('/Users/u/.claude/skills/answer-me-with-html/scripts/am.mjs'), /npx skills update answer-me-with-html -y/);
-  assert.match(updateHint({ latestVersion: '0.4.0' }, '0.3.0', '/x/.agents/skills/a/scripts/am.mjs'), /npx skills update answer-me-with-html -y/);
+  assert.match(updateCommand('/Users/u/.claude/skills/reply-as-artifact/scripts/raa.mjs'), /npx skills update reply-as-artifact -y/);
+  assert.match(updateHint({ latestVersion: '0.4.0' }, '0.3.0', '/x/.agents/skills/a/scripts/raa.mjs'), /npx skills update reply-as-artifact -y/);
   assert.equal(updateHint({ latestVersion: '0.4.0', lastUpdateHint: NOW - DAY }, '0.3.0', '', NOW), null, 'throttled');
 });
 
 test('pageUpdate: the page gets the button whenever a newer version is known, with the plain command for the install method', () => {
   assert.equal(pageUpdate({}, '0.3.0', '', {}, {}), null);
   assert.equal(pageUpdate({ latestVersion: '0.3.0' }, '0.3.0', '', {}, {}), null);
-  assert.deepEqual(pageUpdate({ latestVersion: '0.4.0', lastUpdateHint: NOW }, '0.3.0', '/x/.agents/skills/a/scripts/am.mjs', {}, {}),
-    { latest: '0.4.0', current: '0.3.0', command: 'npx skills update answer-me-with-html -y', highlights: null }, 'not throttled by the agent hint');
-  assert.equal(pageUpdate({ latestVersion: '0.4.0' }, '0.3.0', '/home/u/answer-me-with-html/bin/am.js', {}, {}).command, 'git pull && npm install');
+  assert.deepEqual(pageUpdate({ latestVersion: '0.4.0', lastUpdateHint: NOW }, '0.3.0', '/x/.agents/skills/a/scripts/raa.mjs', {}, {}),
+    { latest: '0.4.0', current: '0.3.0', command: 'npx skills update reply-as-artifact -y', highlights: null }, 'not throttled by the agent hint');
+  assert.equal(pageUpdate({ latestVersion: '0.4.0' }, '0.3.0', '/home/u/reply-as-artifact/bin/raa.js', {}, {}).command, 'git pull && npm install');
   assert.equal(pageUpdate({ latestVersion: '0.4.0' }, '0.3.0', '', { CI: 'true' }, {}), null);
-  assert.equal(pageUpdate({ latestVersion: '0.4.0' }, '0.3.0', '', { AM_NO_UPDATE_CHECK: '1' }, {}), null);
+  assert.equal(pageUpdate({ latestVersion: '0.4.0' }, '0.3.0', '', { RAA_NO_UPDATE_CHECK: '1' }, {}), null);
   assert.equal(pageUpdate({ latestVersion: '0.4.0' }, '0.3.0', '', {}, { update_check: false }), null);
 });
 
-test('shouldCheckUpdate: once a day; no check under CI, AM_NO_UPDATE_CHECK or update_check off', () => {
+test('shouldCheckUpdate: once a day; no check under CI, RAA_NO_UPDATE_CHECK or update_check off', () => {
   assert.ok(shouldCheckUpdate({}, {}, {}, NOW));
   assert.ok(!shouldCheckUpdate({ lastUpdateCheck: NOW - DAY / 2 }, {}, {}, NOW));
   assert.ok(shouldCheckUpdate({ lastUpdateCheck: NOW - DAY }, {}, {}, NOW));
   assert.ok(!shouldCheckUpdate({}, { CI: 'true' }, {}, NOW));
-  assert.ok(!shouldCheckUpdate({}, { AM_NO_UPDATE_CHECK: '1' }, {}, NOW));
+  assert.ok(!shouldCheckUpdate({}, { RAA_NO_UPDATE_CHECK: '1' }, {}, NOW));
   assert.ok(!shouldCheckUpdate({}, {}, { update_check: false }, NOW));
 });
 
@@ -354,12 +354,12 @@ test('afterRender: records first use; stores the throttle time after a hint; sta
   assert.deepEqual(afterRender({ home, env: {}, config: {}, current: '0.3.0', scriptPath: '', background: false, now: NOW + DAY }), []);
 });
 
-test('afterRender: no hint for a known newer version under update_check off, CI or AM_NO_UPDATE_CHECK', () => {
+test('afterRender: no hint for a known newer version under update_check off, CI or RAA_NO_UPDATE_CHECK', () => {
   writeState(home, { latestVersion: '9.0.0', lastUpdateCheck: NOW, firstSeen: NOW });
   const run = (env, config) => afterRender({ home, env, config, current: '0.3.0', scriptPath: '', background: false, now: NOW });
   assert.deepEqual(run({}, { update_check: false }), []);
   assert.deepEqual(run({ CI: 'true' }, {}), []);
-  assert.deepEqual(run({ AM_NO_UPDATE_CHECK: '1' }, {}), []);
+  assert.deepEqual(run({ RAA_NO_UPDATE_CHECK: '1' }, {}), []);
   assert.equal(run({}, {}).length, 1, 'hints as usual when on');
 });
 
@@ -380,7 +380,7 @@ async function run(args, { stdin = '' } = {}) {
   const err = sink();
   const code = await main(args, {
     stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]),
-    env: { AM_NO_OPEN: '1', AM_HOME: home }, cwd: home,
+    env: { RAA_NO_OPEN: '1', RAA_HOME: home }, cwd: home,
   });
   return { code, out: out.text, err: err.text };
 }
@@ -398,7 +398,7 @@ test('cli clean: dry run and real run; --days validation', async () => {
 });
 
 test('cli clean: symlinked root directories are not counted; dry run and real run print the same count', async (t) => {
-  const outside = mkdtempSync(join(tmpdir(), 'am-hk-cli-outside-'));
+  const outside = mkdtempSync(join(tmpdir(), 'raa-hk-cli-outside-'));
   t.after(() => rmSync(outside, { recursive: true, force: true }));
   const target = join(outside, 'keep.txt');
   writeFileSync(target, '外部文件');
@@ -443,35 +443,35 @@ test('parseVersion / newer: accept a v prefix; pre-releases and garbage never co
 });
 
 test('updateCommand: suggests git pull when running from git clone / npm link', () => {
-  assert.match(updateCommand('/home/u/answer-me-with-html/bin/am.js'), /git pull && npm install/);
+  assert.match(updateCommand('/home/u/reply-as-artifact/bin/raa.js'), /git pull && npm install/);
 });
 
 test('updateCommand: gives the exact dsh command, with the profile and package read out of the path', () => {
-  assert.match(updateCommand('/Users/u/.dsh/profiles/web/node_modules/answer-me-with-html/skills/a/scripts/am.mjs'),
-    /run dsh plugin --profile web up answer-me-with-html/);
-  assert.match(updateCommand('/Users/u/.dsh/profiles/desktop/node_modules/dsh-answer-me-with-html/skills/a/scripts/am.mjs'),
-    /run dsh plugin --profile desktop up dsh-answer-me-with-html/);
+  assert.match(updateCommand('/Users/u/.dsh/profiles/web/node_modules/reply-as-artifact/skills/a/scripts/raa.mjs'),
+    /run dsh plugin --profile web up reply-as-artifact/);
+  assert.match(updateCommand('/Users/u/.dsh/profiles/desktop/node_modules/dsh-reply-as-artifact/skills/a/scripts/raa.mjs'),
+    /run dsh plugin --profile desktop up dsh-reply-as-artifact/);
   // A scoped package keeps its scope, so the name stays the one `dsh plugin` takes.
-  assert.match(updateCommand('/Users/u/.dsh/profiles/web/node_modules/@wjvalue/dsh-answer-me-with-html/skills/a/scripts/am.mjs'),
-    /run dsh plugin --profile web up @wjvalue\/dsh-answer-me-with-html/);
+  assert.match(updateCommand('/Users/u/.dsh/profiles/web/node_modules/@wjvalue/dsh-reply-as-artifact/skills/a/scripts/raa.mjs'),
+    /run dsh plugin --profile web up @wjvalue\/dsh-reply-as-artifact/);
   // A one-letter package name is still a package name.
-  assert.equal(updateCommand('/Users/u/.dsh/profiles/web/node_modules/a/skills/x/scripts/am.mjs'),
+  assert.equal(updateCommand('/Users/u/.dsh/profiles/web/node_modules/a/skills/x/scripts/raa.mjs'),
     'run dsh plugin --profile web up a');
   // A name that is not plain never goes into a command the agent runs: it becomes a placeholder.
-  assert.equal(updateCommand('/Users/u/.dsh/profiles/my web/node_modules/am;rm -rf ~/skills/x/scripts/am.mjs'),
+  assert.equal(updateCommand('/Users/u/.dsh/profiles/my web/node_modules/raa;rm -rf ~/skills/x/scripts/raa.mjs'),
     'run dsh plugin --profile <profile> up <package>');
-  assert.equal(updateCommand('/Users/u/.dsh/profiles/web/node_modules/$(id)/skills/x/scripts/am.mjs'),
+  assert.equal(updateCommand('/Users/u/.dsh/profiles/web/node_modules/$(id)/skills/x/scripts/raa.mjs'),
     'run dsh plugin --profile web up <package>');
   // Windows-style separators classify the same way.
-  assert.match(updateCommand('C:\\Users\\u\\.dsh\\profiles\\web\\node_modules\\answer-me-with-html\\skills\\a\\scripts\\am.mjs'),
-    /run dsh plugin --profile web up answer-me-with-html/);
+  assert.match(updateCommand('C:\\Users\\u\\.dsh\\profiles\\web\\node_modules\\reply-as-artifact\\skills\\a\\scripts\\raa.mjs'),
+    /run dsh plugin --profile web up reply-as-artifact/);
 });
 
 test('pageUpdate: the DSH button carries the exact dsh command, not a placeholder', () => {
-  assert.equal(pageUpdate({ latestVersion: '0.6.0' }, '0.5.0', '/Users/u/.dsh/profiles/web/node_modules/answer-me-with-html/skills/a/scripts/am.mjs', {}, {}).command,
-    'dsh plugin --profile web up answer-me-with-html');
-  assert.equal(pageUpdate({ latestVersion: '0.6.0' }, '0.5.0', '/Users/u/.dsh/profiles/desktop/node_modules/@wjvalue/dsh-answer-me-with-html/skills/a/scripts/am.mjs', {}, {}).command,
-    'dsh plugin --profile desktop up @wjvalue/dsh-answer-me-with-html');
+  assert.equal(pageUpdate({ latestVersion: '0.6.0' }, '0.5.0', '/Users/u/.dsh/profiles/web/node_modules/reply-as-artifact/skills/a/scripts/raa.mjs', {}, {}).command,
+    'dsh plugin --profile web up reply-as-artifact');
+  assert.equal(pageUpdate({ latestVersion: '0.6.0' }, '0.5.0', '/Users/u/.dsh/profiles/desktop/node_modules/@wjvalue/dsh-reply-as-artifact/skills/a/scripts/raa.mjs', {}, {}).command,
+    'dsh plugin --profile desktop up @wjvalue/dsh-reply-as-artifact');
 });
 
 test('runUpdateCheck: ignores a malformed remote version and does not write state', async () => {

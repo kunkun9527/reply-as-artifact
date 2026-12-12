@@ -6,13 +6,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const CLI = fileURLToPath(new URL('../bin/am.js', import.meta.url));
+const CLI = fileURLToPath(new URL('../bin/raa.js', import.meta.url));
 const syntax = JSON.parse(readFileSync(new URL('../scripts/component-syntax.json', import.meta.url), 'utf8'));
 function run(args) {
-  const cwd = mkdtempSync(join(tmpdir(), 'am-brief-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'raa-brief-'));
   try {
     const r = spawnSync(process.execPath, [CLI, ...args], {
-      cwd, env: { ...process.env, AM_HOME: cwd }, encoding: 'utf8',
+      cwd, env: { ...process.env, RAA_HOME: cwd }, encoding: 'utf8',
     });
     assert.ifError(r.error);
     return r;
@@ -36,7 +36,7 @@ test('CLI brief help fails without partial output for missing, undocumented or p
     const r = run(['help', 'brief', ...args]);
     assert.equal(r.status, 2);
     assert.equal(r.stdout, '');
-    assert.match(r.stderr, /Usage: am help brief|No brief syntax/);
+    assert.match(r.stderr, /Usage: raa help brief|No brief syntax/);
   }
 });
 

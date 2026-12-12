@@ -19,14 +19,14 @@ import { unescapeHtml } from '../src/page.js';
 const isWin = process.platform === 'win32';
 const assertPrivate = (file) => isWin || assert.equal(statSync(file).mode & 0o777, 0o600);
 
-const AM_BIN = fileURLToPath(new URL('../bin/am.js', import.meta.url));
+const RAA_BIN = fileURLToPath(new URL('../bin/raa.js', import.meta.url));
 
 let home;
 let outside;
 let srv;
 before(async () => {
-  home = mkdtempSync(join(tmpdir(), 'am-serve-'));
-  outside = mkdtempSync(join(tmpdir(), 'am-serve-out-'));
+  home = mkdtempSync(join(tmpdir(), 'raa-serve-'));
+  outside = mkdtempSync(join(tmpdir(), 'raa-serve-out-'));
   mkdirSync(join(home, 'pages', 'sub'), { recursive: true });
   mkdirSync(join(home, 'videos'));
   writeFileSync(join(home, 'pages', 'a.html'), '<h1>A</h1>');
@@ -57,7 +57,7 @@ const urlOf = (dir, file, secret = srv.secret) => `/${dir === 'pages' ? 'p' : 'v
 const eventsOf = (file, secret = srv.secret) => eventLink({ secret }, file);
 
 test('serve: pages_dir serves pages from the configured folder and builds their links', async () => {
-  const customHome = mkdtempSync(join(tmpdir(), 'am-serve-custom-'));
+  const customHome = mkdtempSync(join(tmpdir(), 'raa-serve-custom-'));
   const custom = join(customHome, 'custom-pages');
   mkdirSync(custom, { recursive: true });
   writeFileSync(join(custom, 'custom.html'), '<h1>Custom</h1>');
@@ -195,7 +195,7 @@ test('serve: methods other than GET and HEAD are 405', async () => {
   }
 });
 
-test('serve.json: mode 0600 while running, a second start is refused, removed after close, am clean keeps it', async () => {
+test('serve.json: mode 0600 while running, a second start is refused, removed after close, raa clean keeps it', async () => {
   const file = join(home, 'serve.json');
   assertPrivate(file);
   const info = JSON.parse(readFileSync(file, 'utf8'));
@@ -204,11 +204,11 @@ test('serve.json: mode 0600 while running, a second start is refused, removed af
   assert.match(info.secret, /^[0-9a-f]{64}$/);
   await assert.rejects(startServer({ home, port: 0 }), (e) => e instanceof ServeError && e.message.includes(`${srv.port}`));
   clean(home, { all: true });
-  assert.ok(existsSync(file), 'am clean --all keeps serve.json');
+  assert.ok(existsSync(file), 'raa clean --all keeps serve.json');
   writeFileSync(join(home, 'pages', 'a.html'), '<h1>A</h1>');
   writeFileSync(join(home, 'pages', '中文-1.html'), '<h1>中文</h1>');
 
-  const other = mkdtempSync(join(tmpdir(), 'am-serve-b-'));
+  const other = mkdtempSync(join(tmpdir(), 'raa-serve-b-'));
   try {
     const second = await startServer({ home: other, port: 0 });
     assert.notEqual(second.secret, info.secret, 'a new secret on every start');
@@ -221,8 +221,8 @@ test('serve.json: mode 0600 while running, a second start is refused, removed af
   }
 });
 
-test('am serve: --secret-file creates a private secret and reuses it across restarts', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-secret-file-'));
+test('raa serve: --secret-file creates a private secret and reuses it across restarts', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-secret-file-'));
   const secretFile = join(dir, 'secret');
   try {
     const first = await startServer({ home: dir, port: 0, secretFile });
@@ -239,8 +239,8 @@ test('am serve: --secret-file creates a private secret and reuses it across rest
   }
 });
 
-test('am serve: --secret-file refuses invalid files before listening', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-secret-invalid-'));
+test('raa serve: --secret-file refuses invalid files before listening', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-secret-invalid-'));
   try {
     for (const [name, contents] of [['short', 'abc'], ['upper', 'A'.repeat(64)], ['newline', `${'a'.repeat(64)}\n`]]) {
       const file = join(dir, name);
@@ -268,7 +268,7 @@ test('am serve: --secret-file refuses invalid files before listening', async () 
 });
 
 test('serve cleanup: same secret on another port keeps the replacement metadata', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-cleanup-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-cleanup-'));
   const secretFile = join(dir, 'secret');
   try {
     const first = await startServer({ home: dir, port: 0, secretFile });
@@ -282,13 +282,13 @@ test('serve cleanup: same secret on another port keeps the replacement metadata'
 });
 
 test('serve: a stale serve.json (dead pid) is overwritten; a busy port is a clear error', async () => {
-  const other = mkdtempSync(join(tmpdir(), 'am-serve-c-'));
+  const other = mkdtempSync(join(tmpdir(), 'raa-serve-c-'));
   try {
     writeFileSync(join(other, 'serve.json'), JSON.stringify({ pid: 2 ** 22 + 12345, port: 1, secret: 'old' }));
     const fresh = await startServer({ home: other, port: 0 });
     assert.equal(JSON.parse(readFileSync(join(other, 'serve.json'), 'utf8')).pid, process.pid);
     await fresh.close();
-    const busy = mkdtempSync(join(tmpdir(), 'am-serve-d-'));
+    const busy = mkdtempSync(join(tmpdir(), 'raa-serve-d-'));
     try {
       await assert.rejects(startServer({ home: busy, port: srv.port }), (e) => e instanceof ServeError && /--port/.test(e.message));
       assert.equal(existsSync(join(busy, 'serve.json')), false);
@@ -301,11 +301,11 @@ test('serve: a stale serve.json (dead pid) is overwritten; a busy port is a clea
 });
 
 test('serve.json from before the boot (a reused pid) is stale: no link, and serve starts', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-boot-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-boot-'));
   try {
     const beforeBoot = Date.now() - uptime() * 1000 - 60_000;
     writeFileSync(join(dir, 'serve.json'), JSON.stringify({ pid: 1, port: srv.port, secret: 'abc', startedAt: beforeBoot }));
-    assert.doesNotMatch(await render({ AM_HOME: dir }), /link:/);
+    assert.doesNotMatch(await render({ RAA_HOME: dir }), /link:/);
     const fresh = await startServer({ home: dir, port: 0 });
     assert.equal(JSON.parse(readFileSync(join(dir, 'serve.json'), 'utf8')).pid, process.pid);
     await fresh.close();
@@ -315,11 +315,11 @@ test('serve.json from before the boot (a reused pid) is stale: no link, and serv
 });
 
 test('serve.json of a pid that belongs to another user (a reused pid) is stale: no link, and serve starts', { skip: isWin && 'pid 1 is not another user on Windows' }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-eperm-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-eperm-'));
   try {
     // pid 1 is init / launchd: alive, but not ours, so process.kill(1, 0) gives EPERM.
     writeFileSync(join(dir, 'serve.json'), JSON.stringify({ pid: 1, port: srv.port, secret: 'abc', startedAt: Date.now() }));
-    assert.doesNotMatch(await render({ AM_HOME: dir }), /link:/);
+    assert.doesNotMatch(await render({ RAA_HOME: dir }), /link:/);
     const fresh = await startServer({ home: dir, port: 0 });
     assert.equal(JSON.parse(readFileSync(join(dir, 'serve.json'), 'utf8')).pid, process.pid);
     await fresh.close();
@@ -329,7 +329,7 @@ test('serve.json of a pid that belongs to another user (a reused pid) is stale: 
 });
 
 test('serve.json of a live pid with nothing listening on its port is overwritten', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-probe-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-probe-'));
   try {
     const probe = createServer();
     await new Promise((done) => probe.listen(0, '127.0.0.1', done));
@@ -347,7 +347,7 @@ test('serve.json of a live pid with nothing listening on its port is overwritten
 });
 
 test('serve.json: a leftover temp file with a loose mode does not weaken the new file', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-tmp-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-tmp-'));
   try {
     const tmp = join(dir, `serve.json.${process.pid}.tmp`);
     writeFileSync(tmp, 'old', { mode: 0o644 });
@@ -368,18 +368,18 @@ async function render(env, extra = []) {
   const out = sink();
   const code = await main(['render', '-', '--no-open', ...extra], {
     stdout: out.stream, stderr: sink().stream, stdin: Readable.from(['---\ntitle: Serve link\n---\n## A one\nText\n']),
-    env: { AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1', ...env }, cwd: env.AM_HOME,
+    env: { RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1', ...env }, cwd: env.RAA_HOME,
   });
   assert.equal(code, 0);
   return out.text;
 }
 
-test('am render: prints a link: line for a page in pages/ when a live server is recorded', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-cli-'));
+test('raa render: prints a link: line for a page in pages/ when a live server is recorded', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-cli-'));
   try {
     const secret = 'cli-secret';
     writeFileSync(join(dir, 'serve.json'), JSON.stringify({ pid: process.pid, port: 4321, secret, startedAt: Date.now() }));
-    const text = await render({ AM_HOME: dir });
+    const text = await render({ RAA_HOME: dir });
     const file = text.match(/✓ (.+\.html)/)[1];
     const name = file.slice(join(dir, 'pages').length + 1);
     const link = text.match(/^ {2}link: (\S+)$/m)[1];
@@ -387,7 +387,7 @@ test('am render: prints a link: line for a page in pages/ when a live server is 
     assert.ok(text.indexOf('link:') > text.indexOf('✓ '), 'the link follows the ✓ line');
     assert.equal(serveLink(dir, file), link);
 
-    const elsewhere = await render({ AM_HOME: dir }, ['-o', join(outside, 'o.html')]);
+    const elsewhere = await render({ RAA_HOME: dir }, ['-o', join(outside, 'o.html')]);
     assert.doesNotMatch(elsewhere, /link:/);
     assert.equal(serveLink(dir, join(dir, 'pages', 'sub', 'x.html')), null, 'not directly inside pages/');
     assert.equal(serveLink(dir, join(dir, 'pages', 'x.txt')), null);
@@ -396,36 +396,36 @@ test('am render: prints a link: line for a page in pages/ when a live server is 
   }
 });
 
-test('am render: no link: line without a server, with a dead pid, or with a broken serve.json', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-cli2-'));
+test('raa render: no link: line without a server, with a dead pid, or with a broken serve.json', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-cli2-'));
   try {
-    assert.doesNotMatch(await render({ AM_HOME: dir }), /link:/);
+    assert.doesNotMatch(await render({ RAA_HOME: dir }), /link:/);
     writeFileSync(join(dir, 'serve.json'), JSON.stringify({ pid: 2 ** 22 + 12345, port: 4321, secret: 's', startedAt: Date.now() }));
-    assert.doesNotMatch(await render({ AM_HOME: dir }), /link:/);
+    assert.doesNotMatch(await render({ RAA_HOME: dir }), /link:/);
     writeFileSync(join(dir, 'serve.json'), JSON.stringify({ pid: process.pid, port: 4321, secret: 's' }));
-    assert.doesNotMatch(await render({ AM_HOME: dir }), /link:/, 'no startedAt');
+    assert.doesNotMatch(await render({ RAA_HOME: dir }), /link:/, 'no startedAt');
     writeFileSync(join(dir, 'serve.json'), '{ not json');
-    assert.doesNotMatch(await render({ AM_HOME: dir }), /link:/);
+    assert.doesNotMatch(await render({ RAA_HOME: dir }), /link:/);
     writeFileSync(join(dir, 'serve.json'), JSON.stringify({ pid: process.pid, port: 'x' }));
-    assert.doesNotMatch(await render({ AM_HOME: dir }), /link:/);
+    assert.doesNotMatch(await render({ RAA_HOME: dir }), /link:/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('am serve: rejects a bad --port', async () => {
+test('raa serve: rejects a bad --port', async () => {
   for (const port of ['abc', '70000', '-1', '']) {
     const err = sink();
-    const code = await main(['serve', '--port', port], { stdout: sink().stream, stderr: err.stream, env: { AM_HOME: home } });
+    const code = await main(['serve', '--port', port], { stdout: sink().stream, stderr: err.stream, env: { RAA_HOME: home } });
     assert.equal(code, 2, port);
     assert.match(err.text, /--port/);
   }
 });
 
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
-  test(`am serve: runs in the foreground, writes serve.json and removes it on ${signal}`, { skip: isWin && 'Windows cannot send signals to a child' }, async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'am-serve-proc-'));
-    const child = spawn(process.execPath, [AM_BIN, 'serve', '--port', '0'], { env: { ...process.env, AM_HOME: dir }, stdio: ['ignore', 'pipe', 'pipe'] });
+  test(`raa serve: runs in the foreground, writes serve.json and removes it on ${signal}`, { skip: isWin && 'Windows cannot send signals to a child' }, async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'raa-serve-proc-'));
+    const child = spawn(process.execPath, [RAA_BIN, 'serve', '--port', '0'], { env: { ...process.env, RAA_HOME: dir }, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
     const exited = new Promise((resolve) => child.on('exit', (code, sig) => resolve({ code, signal: sig })));
     try {
@@ -563,8 +563,8 @@ test('serve events: the reload script is added only to served pages, never to th
   const savePath = `/r/${pageToken(srv.secret, 'pages', 'he.html')}/${encodeURIComponent('he.html')}`;
   assert.equal(r.body, withLiveReload(page, eventsOf('he.html'), { save: savePath }));
   assert.equal(r.body
-    .replace(/\sdata-am-save="[^"]*"/, '')
-    .replace(/\sdata-am-state="[^"]*"/, '')
+    .replace(/\sdata-raa-save="[^"]*"/, '')
+    .replace(/\sdata-raa-state="[^"]*"/, '')
     .replace(/<script data-live="[^"]*">\n[^]*?<\/script>\n(?=<\/body>)/, ''), page, 'only the save link and the script are added');
   const data = JSON.parse(unescapeHtml(r.body.match(/<script data-live="([^"]*)">/)[1]));
   assert.deepEqual(data, { url: eventsOf('he.html'), ui: { updated: 'הדף עודכן', reload: 'רענון' } }, 'labels in the page language');
@@ -578,7 +578,7 @@ test('serve events: the state attributes and the reload script find an upper-cas
     .replace('<body', '<BODY')
     .replace('</body>', '</BODY>');
   const out = withLiveReload(page, '/e/t/f.html', { save: '/r/t/f.html' });
-  assert.match(out, /<BODY[^>]* data-am-save="\/r\/t\/f.html">/);
+  assert.match(out, /<BODY[^>]* data-raa-save="\/r\/t\/f.html">/);
   assert.match(out, /<\/script>\n<\/BODY>/, 'the reload script still goes before the closing body tag');
 });
 
@@ -603,11 +603,11 @@ test('serve state: a page saves its answers, and the next open gets them back', 
   assert.equal(records.length, 1);
   assert.equal((await get(`/serve-state/${records[0]}`)).status, 404);
   const reopened = await get(urlOf('pages', 'state.html'));
-  const restored = JSON.parse(unescapeHtml(reopened.body.match(/data-am-state="([^"]*)"/)[1]));
+  const restored = JSON.parse(unescapeHtml(reopened.body.match(/data-raa-state="([^"]*)"/)[1]));
   assert.deepEqual(restored.reply, state, 'the answers come back with the page');
   // A remark saved by the other script merges into the same record instead of replacing the answers.
   assert.equal((await send(savePath, { body: JSON.stringify({ remark: [{ key: 'a|p|x', kind: 'keep', note: '' }] }) })).status, 204);
-  const merged = JSON.parse(unescapeHtml((await get(urlOf('pages', 'state.html'))).body.match(/data-am-state="([^"]*)"/)[1]));
+  const merged = JSON.parse(unescapeHtml((await get(urlOf('pages', 'state.html'))).body.match(/data-raa-state="([^"]*)"/)[1]));
   assert.deepEqual([merged.reply, merged.remark], [state, [{ key: 'a|p|x', kind: 'keep', note: '' }]]);
 });
 
@@ -635,7 +635,7 @@ test('serve state: a multi-byte character split across two reads is saved whole'
   const at = body.indexOf(Buffer.from('中', 'utf8')) + 1;
   assert.equal((await putState(`/r/${token}/split.html`, body, { splitAt: at })).status, 204);
   const reopened = await get(urlOf('pages', 'split.html'));
-  const restored = JSON.parse(unescapeHtml(reopened.body.match(/data-am-state="([^"]*)"/)[1]));
+  const restored = JSON.parse(unescapeHtml(reopened.body.match(/data-raa-state="([^"]*)"/)[1]));
   assert.equal(restored.reply.comments.A, '中文回答', 'the character survives the split');
 });
 
@@ -645,7 +645,7 @@ test('serve state: a saved answer with $ sequences comes back unchanged', async 
   const text = "cost $1 and $& and $` and $$";
   assert.equal((await putState(`/r/${token}/dollar.html`, JSON.stringify({ reply: { comments: { A: text } } }))).status, 204);
   const reopened = await get(urlOf('pages', 'dollar.html'));
-  const restored = JSON.parse(unescapeHtml(reopened.body.match(/data-am-state="([^"]*)"/)[1]));
+  const restored = JSON.parse(unescapeHtml(reopened.body.match(/data-raa-state="([^"]*)"/)[1]));
   assert.equal(restored.reply.comments.A, text, 'replace() does not expand $ in the restored state');
 });
 
@@ -658,7 +658,7 @@ test('serve state: the stored record stays under the cap after a merge', async (
   const second = await putState(`/r/${token}/merged.html`, JSON.stringify({ remark }));
   assert.equal(second.status, 413, 'the merged record may not pass the cap');
   const reopened = await get(urlOf('pages', 'merged.html'));
-  const restored = JSON.parse(unescapeHtml(reopened.body.match(/data-am-state="([^"]*)"/)[1]));
+  const restored = JSON.parse(unescapeHtml(reopened.body.match(/data-raa-state="([^"]*)"/)[1]));
   assert.deepEqual(restored.reply, reply);
   assert.equal(restored.remark, undefined, 'the refused patch was not stored');
 });
@@ -706,15 +706,15 @@ test('serve state: a re-render drops the saved answers instead of attaching them
     req.end(JSON.stringify({ reply: { asks: { 'Old question?': { picked: ['a'], touched: true } } } }));
   });
   assert.equal(await save(), 204);
-  assert.match((await get(urlOf('pages', 'version.html'))).body, /data-am-state=/, 'the same page gets it back');
+  assert.match((await get(urlOf('pages', 'version.html'))).body, /data-raa-state=/, 'the same page gets it back');
   await new Promise((r) => setTimeout(r, 20)); // a new mtime, so the version differs
   writeFileSync(join(home, 'pages', 'version.html'), renderDoc('---\nlang: en\n---\n## B\nSecond', {}, {}, {}).html);
   const after = await get(urlOf('pages', 'version.html'));
-  assert.doesNotMatch(after.body, /data-am-state=/, 'the state of the old page is not handed to the new one');
-  assert.match(after.body, /data-am-save=/, 'the new page can still save its own');
+  assert.doesNotMatch(after.body, /data-raa-state=/, 'the state of the old page is not handed to the new one');
+  assert.match(after.body, /data-raa-save=/, 'the new page can still save its own');
 });
 
-test('serve state: am clean removes the record with its page', async () => {
+test('serve state: raa clean removes the record with its page', async () => {
   writeFileSync(join(home, 'pages', 'cleanme.html'), renderDoc('---\nlang: en\n---\n## A\nText', {}, {}, {}).html);
   const token = pageToken(srv.secret, 'pages', 'cleanme.html');
   await new Promise((resolve, reject) => {
@@ -731,7 +731,7 @@ test('serve state: am clean removes the record with its page', async () => {
 });
 
 test('serve events: the watcher closes with the last stream, and a pages/ folder made again is watched again', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-rewatch-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-rewatch-'));
   let server;
   try {
     mkdirSync(join(dir, 'pages'));
@@ -759,11 +759,11 @@ test('serve events: the watcher closes with the last stream, and a pages/ folder
   }
 });
 
-test('am render: writes the page through a temp file and leaves no temp file behind', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-tmpwrite-'));
+test('raa render: writes the page through a temp file and leaves no temp file behind', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-tmpwrite-'));
   try {
-    await render({ AM_HOME: dir });
-    await render({ AM_HOME: dir });
+    await render({ RAA_HOME: dir });
+    await render({ RAA_HOME: dir });
     const files = readdirSync(join(dir, 'pages'));
     assert.ok(files.length > 0);
     assert.ok(files.every((f) => f.endsWith('.html') && !f.startsWith('.')), files.join(', '));
@@ -772,13 +772,13 @@ test('am render: writes the page through a temp file and leaves no temp file beh
   }
 });
 
-test('am render -o: a page outside pages/ is written in place, so a hard link to it sees the new page', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-inplace-'));
-  const out = mkdtempSync(join(tmpdir(), 'am-serve-inplace-out-'));
+test('raa render -o: a page outside pages/ is written in place, so a hard link to it sees the new page', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-inplace-'));
+  const out = mkdtempSync(join(tmpdir(), 'raa-serve-inplace-out-'));
   try {
     writeFileSync(join(out, 'o.html'), 'OLD');
     linkSync(join(out, 'o.html'), join(out, 'o-link.html'));
-    await render({ AM_HOME: dir }, ['-o', join(out, 'o.html')]);
+    await render({ RAA_HOME: dir }, ['-o', join(out, 'o.html')]);
     const page = readFileSync(join(out, 'o.html'), 'utf8');
     assert.match(page, /A one/);
     assert.equal(readFileSync(join(out, 'o-link.html'), 'utf8'), page, 'a rename would have left the link on the old file');
@@ -790,7 +790,7 @@ test('am render -o: a page outside pages/ is written in place, so a hard link to
 });
 
 test('serve events: shutting the server down ends every open stream', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-serve-events-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-serve-events-'));
   try {
     mkdirSync(join(dir, 'pages'));
     writeFileSync(join(dir, 'pages', 'x.html'), '<h1>X</h1>');

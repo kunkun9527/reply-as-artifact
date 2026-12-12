@@ -1,5 +1,5 @@
 // Local images: a file named in the draft is embedded in the page as a data URI, so the page stays one file that opens offline.
-// The page keeps the draft's path in data-am-src. `am patch` reads it back, so an image survives a patch after the file has moved.
+// The page keeps the draft's path in data-raa-src. `raa patch` reads it back, so an image survives a patch after the file has moved.
 // Remote URLs and data URIs are left as they are; the page's Content-Security-Policy (src/csp.js) stops a remote image from loading,
 // so remoteImages names them for a warning.
 // A file is embedded only when it really is the image its extension claims, so a link or a renamed file cannot carry other data into a page.
@@ -27,7 +27,7 @@ export const IMAGE_EXAMPLE = '![What the picture shows](/absolute/path/to/screen
 const NOT_LOCAL = /^(?:(?!file:)[a-z][a-z0-9+.-]+:|\/\/|#)/i;
 const IMG_SRC = /<img\b([^>]*?)\bsrc="([^"]*)"/g;
 const TEXT_IMAGE = /!\[[^\]\n]*\](?:\([^)\n]*\)|\[[^\]\n]*\])/;
-const EMBEDDED = /<img\b[^>]*?\bdata-am-src="([^"]*)" src="(data:[^"]*)"/g;
+const EMBEDDED = /<img\b[^>]*?\bdata-raa-src="([^"]*)" src="(data:[^"]*)"/g;
 
 export class ImageError extends Error {
   constructor(message, ref) {
@@ -116,7 +116,7 @@ export function inlineImages(html, { baseDir = process.cwd(), known = new Map(),
     if (NOT_LOCAL.test(ref)) return whole;
     const uri = readImage(ref, baseDir) ?? known.get(ref);
     if (!uri) throw new ImageError(`Image not found: "${ref}"${isAbsolute(ref) ? '' : ` (relative paths are read from ${baseDir})`}. Use the absolute path of an existing file`, ref);
-    return `<img${before}data-am-src="${src}" src="${uri}"`;
+    return `<img${before}data-raa-src="${src}" src="${uri}"`;
   });
 }
 
@@ -128,7 +128,7 @@ export function remoteImages(html) {
     .filter((ref) => /^(?:https?:)?\/\//i.test(ref));
 }
 
-// The images a page already embeds, for am patch.
+// The images a page already embeds, for raa patch.
 export function readEmbeddedImages(html) {
   return new Map([...String(html).matchAll(EMBEDDED)].map(([, src, uri]) => [decodeRef(src), uri]));
 }

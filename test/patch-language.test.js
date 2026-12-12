@@ -1,4 +1,4 @@
-// `am patch` keeps the language of the page it patches (#84). The language of a detected page is not stored in the draft, so patching
+// `raa patch` keeps the language of the page it patches (#84). The language of a detected page is not stored in the draft, so patching
 // a panel with text that does not show a language must not flip the page to another language.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { main } from '../src/cli.js';
 
 let dir;
-before(() => { dir = mkdtempSync(join(tmpdir(), 'am-patch-lang-')); });
+before(() => { dir = mkdtempSync(join(tmpdir(), 'raa-patch-lang-')); });
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 const sink = () => {
@@ -19,7 +19,7 @@ const sink = () => {
 async function run(args, stdin = '') {
   const out = sink();
   const err = sink();
-  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { AM_NO_OPEN: '1', AM_HOME: dir }, cwd: dir });
+  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { RAA_NO_OPEN: '1', RAA_HOME: dir }, cwd: dir });
   return { code, out: out.text, err: err.text };
 }
 const htmlLangOf = (file) => readFileSync(join(dir, file), 'utf8').match(/<html lang="([^"]*)"/)?.[1];

@@ -12,7 +12,7 @@ on:
       - 'docs/images/**'
       - 'package.json'
       - 'scripts/inline-assets.mjs'
-      - 'skills/answer-me-with-html/scripts/am.mjs'
+      - 'skills/reply-as-artifact/scripts/raa.mjs'
       - '.github/workflows/pages.yml'
   # Rebuild once a day so the star count baked into the page stays current.
   schedule:

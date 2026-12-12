@@ -41,7 +41,7 @@ label | limit | unit         ← limit only: the bar fills to the limit
     // Headroom only gives an over-limit value room to show. With no row over its limit (scores out of a maximum), each scale ends at its
     // limit, rounded up to a nice number, so the fills use the whole track (#471).
     const headroom = rows.some(isOver) ? 1.4 : 1;
-    return `<div class="am-limits">${rows.map((row) => rowHtml(row, dir === 'rtl' ? 'right' : 'left', words, headroom)).join('')}</div>`;
+    return `<div class="raa-limits">${rows.map((row) => rowHtml(row, dir === 'rtl' ? 'right' : 'left', words, headroom)).join('')}</div>`;
   },
 };
 
@@ -78,9 +78,9 @@ function rowHtml({ label, value, limit, unit, note }, side = 'left', words = EN_
       ticks.push(`<span style="${side}: ${pct(v, max)}">${v}</span>`);
     }
   }
-  return `<div class="am-lim${over ? ' is-over' : ''}">
-<div class="am-lim-head"><span>${esc(label)}${note ? `<span class="am-lim-note">${esc(note)}</span>` : ''}</span><span class="am-lim-val">${esc(valText)}</span></div>
-<div class="am-lim-track"><div class="am-lim-fill" style="width: ${pct(shown, max)}"></div><div class="am-lim-mark" style="${side}: ${pct(limit, max)}"></div></div>
-<div class="am-lim-ticks" aria-hidden="true">${ticks.join('')}</div>
+  return `<div class="raa-lim${over ? ' is-over' : ''}">
+<div class="raa-lim-head"><span>${esc(label)}${note ? `<span class="raa-lim-note">${esc(note)}</span>` : ''}</span><span class="raa-lim-val">${esc(valText)}</span></div>
+<div class="raa-lim-track"><div class="raa-lim-fill" style="width: ${pct(shown, max)}"></div><div class="raa-lim-mark" style="${side}: ${pct(limit, max)}"></div></div>
+<div class="raa-lim-ticks" aria-hidden="true">${ticks.join('')}</div>
 </div>`;
 }

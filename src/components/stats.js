@@ -40,7 +40,7 @@ export default {
     }
     if (errors.length === 1) throw errors[0];
     if (errors.length) throw Object.assign(errors[0], { errors: [...errors] });
-    return `<dl class="am-stats">${cards.map(({ value, label, note, tone, highlighted }) =>
-      `<div class="am-stat${highlighted ? ' am-stat--highlight' : ''}"><dt class="am-stat-label">${mdInline(label)}</dt><dd class="am-stat-value">${esc(value)}</dd>${note ? `<dd class="am-stat-note${tone ? ` am-stat-note--${tone}` : ''}">${mdInline(note)}</dd>` : ''}</div>`).join('')}</dl>`;
+    return `<dl class="raa-stats">${cards.map(({ value, label, note, tone, highlighted }) =>
+      `<div class="raa-stat${highlighted ? ' raa-stat--highlight' : ''}"><dt class="raa-stat-label">${mdInline(label)}</dt><dd class="raa-stat-value">${esc(value)}</dd>${note ? `<dd class="raa-stat-note${tone ? ` raa-stat-note--${tone}` : ''}">${mdInline(note)}</dd>` : ''}</div>`).join('')}</dl>`;
   },
 };

@@ -1,5 +1,5 @@
 // theme: auto picks Claude for pages and video, and the toolbar uses drop-down lists.
-// Seam: the CLI with a temporary AM_HOME, and the rendered page.
+// Seam: the CLI with a temporary RAA_HOME, and the rendered page.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable, Writable } from 'node:stream';
@@ -10,7 +10,7 @@ import { main } from '../src/cli.js';
 import { themeNames } from '../src/themes/registry.js';
 
 let home;
-beforeEach(() => { home = mkdtempSync(join(tmpdir(), 'am-auto-')); });
+beforeEach(() => { home = mkdtempSync(join(tmpdir(), 'raa-auto-')); });
 afterEach(() => rmSync(home, { recursive: true, force: true }));
 
 async function run(args, stdin = '') {
@@ -19,7 +19,7 @@ async function run(args, stdin = '') {
   const sink = (fn) => new Writable({ write(c, _e, cb) { fn(String(c)); cb(); } });
   const code = await main(args, {
     stdout: sink((s) => { out += s; }), stderr: sink((s) => { err += s; }), stdin: Readable.from([stdin]),
-    env: { AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1', AM_HOME: home }, cwd: home,
+    env: { RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1', RAA_HOME: home }, cwd: home,
   });
   return { code, out, err };
 }
@@ -31,7 +31,7 @@ const page = async (args, stdin) => {
 const theme = (html) => html.match(/<html [^>]*data-theme="([^"]+)"/)[1];
 // The <option>s of a toolbar list: [value, text, selected].
 const options = (html, name) => {
-  const select = html.match(new RegExp(`<select[^>]*data-am="${name}"[^>]*>([\\s\\S]*?)</select>`))[1];
+  const select = html.match(new RegExp(`<select[^>]*data-raa="${name}"[^>]*>([\\s\\S]*?)</select>`))[1];
   return [...select.matchAll(/<option value="([^"]+)"( selected)?>([^<]*)<\/option>/g)].map((m) => [m[1], m[3], Boolean(m[2])]);
 };
 
@@ -76,6 +76,6 @@ test('toolbar: theme and mode are drop-down lists with the current value selecte
   assert.deepEqual(options(html, 'theme').map(([v]) => v), themeNames('page'));
   assert.deepEqual(options(html, 'theme').find(([, , s]) => s), ['claude', 'Claude', true]);
   assert.deepEqual(options(html, 'mode').map(([v, , s]) => [v, s]), [['auto', true], ['light', false], ['dark', false]]);
-  assert.match(html, /<label class="am-pick">主题<select/); // lang-ok: expected Chinese UI label
+  assert.match(html, /<label class="raa-pick">主题<select/); // lang-ok: expected Chinese UI label
   assert.doesNotMatch(html, /data-labels=/);
 });

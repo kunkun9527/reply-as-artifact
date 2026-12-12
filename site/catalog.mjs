@@ -43,15 +43,15 @@ export function catalogIndex(entries, siteUrl) {
   return `${JSON.stringify({ schema: 1, themes }, null, 2)}\n`;
 }
 
-// The install commands of one theme: `am theme add` (0.5.3 and newer), an agent prompt that names it and the manual save for older versions.
+// The install commands of one theme: `raa theme add` (0.5.3 and newer), an agent prompt that names it and the manual save for older versions.
 function installTexts(name, siteUrl, dict) {
   const url = siteUrl ? `${siteUrl}themes/${name}.json`
     : `https://raw.githubusercontent.com/kunkun9527/reply-as-artifact/main/marketplace/themes/${name}.json`;
   return {
-    command: `am theme add ${name} --use`,
+    command: `raa theme add ${name} --use`,
     agent: fill(dict.th_agent_prompt, { name, url }),
-    unix: `curl -fsSL ${url} -o ~/.answer-me-with-html/themes/${name}.json --create-dirs`,
-    windows: `New-Item -ItemType Directory -Force "$HOME\\.answer-me-with-html\\themes" | Out-Null\nInvoke-WebRequest ${url} -OutFile "$HOME\\.answer-me-with-html\\themes\\${name}.json"`,
+    unix: `curl -fsSL ${url} -o ~/.reply-as-artifact/themes/${name}.json --create-dirs`,
+    windows: `New-Item -ItemType Directory -Force "$HOME\\.reply-as-artifact\\themes" | Out-Null\nInvoke-WebRequest ${url} -OutFile "$HOME\\.reply-as-artifact\\themes\\${name}.json"`,
   };
 }
 

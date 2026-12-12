@@ -5,7 +5,7 @@
 // is how a stream is written: nothing needs to be measured first and nothing is patched afterwards.
 // Plain bytes only (no Buffer, no imports), so the same source runs in Node and inside a page (scripts/inline-assets.mjs
 // turns it into a script for the player page).
-const APP = 'answer-me-with-html';   // MuxingApp / WritingApp
+const APP = 'reply-as-artifact';   // MuxingApp / WritingApp
 const CLUSTER_MS = 1000;              // how much time one cluster holds
 const SEEK_PRE_ROLL_NS = 80_000_000;  // what the Opus specification asks for
 

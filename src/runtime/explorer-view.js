@@ -1,8 +1,8 @@
 // Not a module: compose.js puts it after explorer-math.js and explorer-canvas.js, inside one function scope.
-// The explorer view of an explorer page: a second layout of the Document view's elements. The class am-ex on the root turns it on; a level's
+// The explorer view of an explorer page: a second layout of the Document view's elements. The class raa-ex on the root turns it on; a level's
 // diagram becomes the canvas, and the level's text, step bar and list become the sidebar. src/runtime/steps.js keeps the steps: this script
 // drives it through its own controls (an entry, the Previous and Next buttons, Esc) and follows what it selects.
-const main = document.querySelector('main.am-explorer');
+const main = document.querySelector('main.raa-explorer');
 if (main) {
   const root = document.documentElement;
   const labels = JSON.parse(main.dataset.ex);
@@ -18,36 +18,36 @@ if (main) {
   };
   const button = (cls, text) => Object.assign(make('button', cls, text), { type: 'button' });
 
-  const head = main.querySelector('.am-head');
-  const toolbar = document.querySelector('.am-toolbar');
-  const layout = main.querySelector('.am-doc-layout');
+  const head = main.querySelector('.raa-head');
+  const toolbar = document.querySelector('.raa-toolbar');
+  const layout = main.querySelector('.raa-doc-layout');
 
   function initLevel(panel) {
-    const steps = panel.querySelector('.am-steps');
-    const frame = steps.querySelector('.am-steps-diagram');
-    const list = steps.querySelector('.am-steps-list');
+    const steps = panel.querySelector('.raa-steps');
+    const frame = steps.querySelector('.raa-steps-diagram');
+    const list = steps.querySelector('.raa-steps-list');
     const svg = frame.querySelector('figure > svg');
-    const nodes = new Map([...svg.querySelectorAll('g.am-node[data-key]')].map((g) => [g.dataset.key, g]));
+    const nodes = new Map([...svg.querySelectorAll('g.raa-node[data-key]')].map((g) => [g.dataset.key, g]));
     const edges = [...svg.querySelectorAll('g[data-from]')].map((el) => ({
       el,
       from: el.dataset.from,
       to: el.dataset.to,
-      both: el.querySelector('.am-edge')?.hasAttribute('marker-start') ?? false,
+      both: el.querySelector('.raa-edge')?.hasAttribute('marker-start') ?? false,
       label: joinLines((el.dataset.label ?? '').split('\\n')),
     }));
     const items = [...list.querySelectorAll(':scope > li[data-item]')];
-    const keys = items.map((_, i) => svg.querySelector(`g.am-node[data-link="${i}"]`)?.dataset.key);
+    const keys = items.map((_, i) => svg.querySelector(`g.raa-node[data-link="${i}"]`)?.dataset.key);
     for (const marker of svg.querySelectorAll('defs marker')) {
       const lit = marker.cloneNode(true);
       lit.id = `${marker.id}-lit`;
-      lit.querySelector('path')?.classList.add('am-arrow--lit');
+      lit.querySelector('path')?.classList.add('raa-arrow--lit');
       marker.after(lit);
     }
     const level = {
       id: panel.dataset.level,
-      title: panel.querySelector('.am-panel-head h2')?.textContent ?? panel.dataset.level,
+      title: panel.querySelector('.raa-panel-head h2')?.textContent ?? panel.dataset.level,
       parentId: panel.dataset.parent ?? null,
-      drills: new Map([...svg.querySelectorAll('g.am-node[data-drill]')].map((g) => [g.dataset.key, g.dataset.drill])),
+      drills: new Map([...svg.querySelectorAll('g.raa-node[data-drill]')].map((g) => [g.dataset.key, g.dataset.drill])),
       panel,
       steps,
       frame,
@@ -56,22 +56,22 @@ if (main) {
       edges,
       items,
       keys,
-      entries: items.map((li) => li.querySelector('.am-steps-entry')),
+      entries: items.map((li) => li.querySelector('.raa-steps-entry')),
       stepOf: new Map(keys.map((key, i) => [key, i])),
       currentStep: () => {
-        const on = list.querySelector('.am-steps-entry.am-step-current');
+        const on = list.querySelector('.raa-steps-entry.raa-step-current');
         return on ? Number(on.dataset.link) : -1;
       },
-      listHead: make('h3', 'am-ex-list-head', labels.items),
-      nodeHead: make('div', 'am-ex-nodehead'),
-      related: make('div', 'am-ex-related'),
-      back: button('am-ex-back', labels.back),
-      open: button('am-ex-open am-btn', labels.open),
+      listHead: make('h3', 'raa-ex-list-head', labels.items),
+      nodeHead: make('div', 'raa-ex-nodehead'),
+      related: make('div', 'raa-ex-related'),
+      back: button('raa-ex-back', labels.back),
+      open: button('raa-ex-open raa-btn', labels.open),
     };
-    level.nameEl = make('h3', 'am-ex-name');
+    level.nameEl = make('h3', 'raa-ex-name');
     level.nameEl.tabIndex = -1;
     level.listHead.tabIndex = -1;
-    level.subEl = make('p', 'am-ex-sub');
+    level.subEl = make('p', 'raa-ex-sub');
     level.open.hidden = true;
     level.nodeHead.append(level.back, level.nameEl, level.subEl, level.open);
     list.before(level.listHead, level.nodeHead);
@@ -85,17 +85,17 @@ if (main) {
     const plan = listOrder(level.items.map((li) => li.dataset.group));
     level.items.forEach((li, i) => {
       li.style.order = plan.order[i];
-      li.classList.toggle('am-ex-split', i === plan.split);
+      li.classList.toggle('raa-ex-split', i === plan.split);
     });
     for (const h of plan.headings) {
-      const li = make('li', 'am-ex-group', h.name);
+      const li = make('li', 'raa-ex-group', h.name);
       li.setAttribute('aria-hidden', 'true');
       li.style.order = h.order;
       level.list.append(li);
     }
   }
 
-  const levels = [...main.querySelectorAll('section.am-panel[data-level]')].map(initLevel);
+  const levels = [...main.querySelectorAll('section.raa-panel[data-level]')].map(initLevel);
   const byId = new Map(levels.map((level) => [level.id, level]));
   const nav = { level: levels[0], item: null };
   const parentOf = (level) => byId.get(level.parentId);
@@ -103,27 +103,27 @@ if (main) {
   let timer = null;
   let playAt = 0;
 
-  const live = make('div', 'am-visually-hidden');
+  const live = make('div', 'raa-visually-hidden');
   live.setAttribute('aria-live', 'polite');
   main.append(live);
 
-  const tabs = make('nav', 'am-ex-tabs');
+  const tabs = make('nav', 'raa-ex-tabs');
   tabs.setAttribute('aria-label', labels.levels);
   for (const level of levels) {
-    level.tab = button('am-ex-tab');
-    level.tab.append(make('span', 'am-ex-tab-id', level.id), level.title);
+    level.tab = button('raa-ex-tab');
+    level.tab.append(make('span', 'raa-ex-tab-id', level.id), level.title);
     level.tab.addEventListener('click', () => openLevel(level));
     tabs.append(level.tab);
   }
-  const crumbs = make('nav', 'am-ex-crumbs');
+  const crumbs = make('nav', 'raa-ex-crumbs');
   crumbs.setAttribute('aria-label', labels.breadcrumb);
-  const play = button('am-btn am-ex-play', labels.play);
-  const view = button('am-btn');
-  view.dataset.am = 'view';
+  const play = button('raa-btn raa-ex-play', labels.play);
+  const view = button('raa-btn');
+  view.dataset.raa = 'view';
   head.append(tabs, play, crumbs);
   toolbar.append(view);
 
-  const resizer = make('div', 'am-ex-resizer');
+  const resizer = make('div', 'raa-ex-resizer');
   resizer.setAttribute('role', 'separator');
   resizer.setAttribute('aria-orientation', 'vertical');
   resizer.setAttribute('aria-label', labels.resize);
@@ -134,33 +134,33 @@ if (main) {
     const level = nav.level;
     const lit = nav.item == null ? null : litNodes(level.edges, nav.item);
     for (const [key, node] of level.nodes) {
-      node.classList.toggle('am-ex-sel', key === nav.item);
-      node.classList.toggle('am-ex-dim', lit != null && !lit.has(key));
+      node.classList.toggle('raa-ex-sel', key === nav.item);
+      node.classList.toggle('raa-ex-dim', lit != null && !lit.has(key));
       if (key === nav.item) node.setAttribute('aria-current', 'true');
       else node.removeAttribute('aria-current');
     }
     for (const edge of level.edges) {
       const on = lit != null && lit.has(edge.from) && lit.has(edge.to);
-      edge.el.classList.toggle('am-ex-dim', lit != null && !on);
-      edge.el.classList.toggle('am-ex-lit', on);
-      for (const path of edge.el.querySelectorAll('.am-edge')) {
+      edge.el.classList.toggle('raa-ex-dim', lit != null && !on);
+      edge.el.classList.toggle('raa-ex-lit', on);
+      for (const path of edge.el.querySelectorAll('.raa-edge')) {
         for (const attr of ['marker-start', 'marker-end']) {
           const value = path.getAttribute(attr);
           if (value) path.setAttribute(attr, on ? value.replace(/(-lit)?\)$/, '-lit)') : value.replace(/-lit\)$/, ')'));
         }
       }
     }
-    main.classList.toggle('am-ex-has-sel', nav.item != null);
-    main.classList.toggle('am-ex-first', nav.level === levels[0]);
+    main.classList.toggle('raa-ex-has-sel', nav.item != null);
+    main.classList.toggle('raa-ex-first', nav.level === levels[0]);
     const step = nav.item == null ? -1 : level.stepOf.get(nav.item) ?? -1;
-    level.items.forEach((li, i) => li.classList.toggle('am-ex-cur', i === step));
+    level.items.forEach((li, i) => li.classList.toggle('raa-ex-cur', i === step));
     if (nav.item != null) fillNode(level, step);
   };
 
   function fillNode(level, step) {
     const node = level.nodes.get(nav.item);
     level.nameEl.replaceChildren();
-    if (step >= 0) level.nameEl.append(make('span', 'am-ex-num', String(step + 1)));
+    if (step >= 0) level.nameEl.append(make('span', 'raa-ex-num', String(step + 1)));
     level.nameEl.append(nav.item);
     const sub = joinLines((node.dataset.sub ?? '').split('\\n'));
     level.subEl.textContent = sub;
@@ -169,21 +169,21 @@ if (main) {
     const rows = near.map((n) => {
       const mark = { in: rtl() ? '→' : '←', out: rtl() ? '←' : '→', both: '↔' }[n.dir];
       const word = { in: labels.incoming, out: labels.outgoing, both: labels.twoWay }[n.dir];
-      const row = button('am-ex-rel');
+      const row = button('raa-ex-rel');
       row.dataset.key = n.key;
       row.dataset.dir = n.dir;
       row.setAttribute('aria-label', `${n.key}, ${word}${n.label ? `: ${n.label}` : ''}`);
-      const name = make('span', 'am-ex-rel-name', n.key);
+      const name = make('span', 'raa-ex-rel-name', n.key);
       const n1 = level.stepOf.get(n.key);
-      if (n1 != null) name.prepend(make('span', 'am-ex-num', String(n1 + 1)));
-      row.append(name, make('span', 'am-ex-rel-dir', `${mark} ${word}${n.label ? ` · ${n.label}` : ''}`));
+      if (n1 != null) name.prepend(make('span', 'raa-ex-num', String(n1 + 1)));
+      row.append(name, make('span', 'raa-ex-rel-dir', `${mark} ${word}${n.label ? ` · ${n.label}` : ''}`));
       row.addEventListener('click', () => {
         select(n.key);
         level.nameEl.focus({ preventScroll: true });
       });
       return row;
     });
-    level.related.replaceChildren(...(rows.length ? [make('h4', 'am-ex-related-head', labels.related), ...rows] : []));
+    level.related.replaceChildren(...(rows.length ? [make('h4', 'raa-ex-related-head', labels.related), ...rows] : []));
     const target = byId.get(level.drills.get(nav.item));
     level.open.hidden = !target;
     if (target) level.open.setAttribute('aria-label', fill(labels.openNamed, { title: target.title }));
@@ -203,7 +203,7 @@ if (main) {
     }
   }
   function writeAddress(mode) {
-    if (!root.classList.contains('am-ex')) return;
+    if (!root.classList.contains('raa-ex')) return;
     try {
       history[`${mode}State`](null, '', addressOf(nav));
     } catch {
@@ -240,11 +240,11 @@ if (main) {
 
   function renderCrumbs() {
     const chain = trail(nav.level);
-    const list = make('ol', 'am-ex-crumb-list');
+    const list = make('ol', 'raa-ex-crumb-list');
     list.append(...chain.map((level, i) => {
       const here = i === chain.length - 1;
-      const crumb = here ? make('span', 'am-ex-crumb') : button('am-ex-crumb');
-      crumb.append(make('span', 'am-ex-tab-id', level.id), level.title);
+      const crumb = here ? make('span', 'raa-ex-crumb') : button('raa-ex-crumb');
+      crumb.append(make('span', 'raa-ex-tab-id', level.id), level.title);
       if (here) crumb.setAttribute('aria-current', 'page');
       else crumb.addEventListener('click', () => openLevel(level, { focus: true }));
       const li = document.createElement('li');
@@ -257,11 +257,11 @@ if (main) {
   function openLevel(level, { item, history = 'push', focus = false } = {}) {
     if (level !== nav.level) {
       stopPlay();
-      nav.level.panel.classList.remove('am-ex-current');
+      nav.level.panel.classList.remove('raa-ex-current');
       select(null, { announce: false, history: null });
       nav.level = level;
       nav.item = level.keys[level.currentStep()] ?? null;
-      level.panel.classList.add('am-ex-current');
+      level.panel.classList.add('raa-ex-current');
       for (const l of levels) {
         if (l === level) l.tab.setAttribute('aria-current', 'page');
         else l.tab.removeAttribute('aria-current');
@@ -280,16 +280,16 @@ if (main) {
 
   for (const level of levels) {
     level.frame.addEventListener('click', (e) => {
-      const node = e.target.closest('g.am-node[data-key]');
+      const node = e.target.closest('g.raa-node[data-key]');
       if (node && level === nav.level) select(node.dataset.key);
     });
     level.frame.addEventListener('dblclick', (e) => {
-      const target = byId.get(e.target.closest?.('g.am-node[data-drill]')?.dataset.drill);
+      const target = byId.get(e.target.closest?.('g.raa-node[data-drill]')?.dataset.drill);
       if (target && level === nav.level && inExplorer()) openLevel(target);
     });
     level.open.addEventListener('click', () => openLevel(byId.get(level.drills.get(nav.item)), { focus: true }));
     level.frame.addEventListener('keydown', (e) => {
-      const node = e.target.closest?.('g.am-node[data-key]');
+      const node = e.target.closest?.('g.raa-node[data-key]');
       if (!node || (e.key !== 'Enter' && e.key !== ' ') || e.altKey || e.ctrlKey || e.metaKey) return;
       e.preventDefault();
       select(node.dataset.key);
@@ -337,15 +337,15 @@ if (main) {
 
   const escapeTo = ({ level, item }) => (item != null ? { item: null } : parentOf(level) ? { level: parentOf(level) } : null);
   // An open image lightbox or menu closes on this Esc by itself: the lightbox listens on window, after this, and the browser closes a popover after the keydown.
-  const overlayOpen = () => document.body.classList.contains('am-image-lightbox-open')
-    || [...document.querySelectorAll('[popover], #am-export')].some((el) => el.classList.contains('is-open') || (el.popover != null && el.matches(':popover-open')));
+  const overlayOpen = () => document.body.classList.contains('raa-image-lightbox-open')
+    || [...document.querySelectorAll('[popover], #raa-export')].some((el) => el.classList.contains('is-open') || (el.popover != null && el.matches(':popover-open')));
   let escapeFrom = nav;
   document.addEventListener('keydown', (e) => {
     if (!driving && e.key === 'Escape') escapeFrom = overlayOpen() ? null : { ...nav };
   }, true);
 
   document.addEventListener('keydown', (e) => {
-    if (driving || !root.classList.contains('am-ex') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (driving || !root.classList.contains('raa-ex') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.closest?.('input, textarea, select')) return;
     if (e.key === 'Escape') {
       const to = escapeFrom && escapeTo(escapeFrom);
@@ -353,7 +353,7 @@ if (main) {
       else if (to) select(null);
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       const forward = (e.key === 'ArrowRight') !== rtl();
-      nav.level.steps.querySelector(`.am-steps-bar [data-steps="${forward ? 'next' : 'prev'}"]`)?.click();
+      nav.level.steps.querySelector(`.raa-steps-bar [data-steps="${forward ? 'next' : 'prev'}"]`)?.click();
       e.preventDefault();
     }
   });
@@ -364,7 +364,7 @@ if (main) {
     root.style.setProperty('--ex-side', `${Math.round(Math.min(sideMax(), Math.max(SIDE_MIN, px)))}px`);
   };
   function toggleSide() {
-    const collapsed = root.classList.toggle('am-ex-collapsed');
+    const collapsed = root.classList.toggle('raa-ex-collapsed');
     for (const level of levels) {
       const b = level.canvas.buttons.side;
       b.setAttribute('aria-expanded', String(!collapsed));
@@ -375,14 +375,14 @@ if (main) {
   resizer.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     resizer.setPointerCapture(e.pointerId);
-    resizer.classList.add('am-ex-dragging');
+    resizer.classList.add('raa-ex-dragging');
   });
   resizer.addEventListener('pointermove', (e) => {
     if (resizer.hasPointerCapture(e.pointerId)) setSide(rtl() ? e.clientX : innerWidth - e.clientX);
   });
   resizer.addEventListener('pointerup', (e) => {
     resizer.releasePointerCapture(e.pointerId);
-    resizer.classList.remove('am-ex-dragging');
+    resizer.classList.remove('raa-ex-dragging');
   });
   resizer.addEventListener('dblclick', () => root.style.removeProperty('--ex-side'));
   resizer.addEventListener('keydown', (e) => {
@@ -394,7 +394,7 @@ if (main) {
 
   let started = false;
   function setView(on) {
-    root.classList.toggle('am-ex', on);
+    root.classList.toggle('raa-ex', on);
     view.textContent = on ? labels.documentView : labels.explorerView;
     for (const level of levels) {
       for (const [key, node] of level.nodes) {
@@ -411,10 +411,10 @@ if (main) {
     if (!on) stopPlay();
     else if (started) writeAddress('replace');
   }
-  view.addEventListener('click', () => setView(!root.classList.contains('am-ex')));
+  view.addEventListener('click', () => setView(!root.classList.contains('raa-ex')));
 
-  const exportMenu = document.getElementById('am-export');
-  const exportButton = document.querySelector('[data-am="export"]');
+  const exportMenu = document.getElementById('raa-export');
+  const exportButton = document.querySelector('[data-raa="export"]');
   if (exportMenu && exportButton) {
     let suspended = false;
     const resume = () => {
@@ -424,7 +424,7 @@ if (main) {
     };
     exportMenu.addEventListener('click', (e) => {
       const item = e.target.closest('[data-export="copy"], [data-export="download"]');
-      if (!item || item.getAttribute('aria-disabled') === 'true' || !root.classList.contains('am-ex')) return;
+      if (!item || item.getAttribute('aria-disabled') === 'true' || !root.classList.contains('raa-ex')) return;
       suspended = true;
       setView(false);
       setTimeout(resume, 400);
@@ -442,7 +442,7 @@ if (main) {
   sizes.observe(head, { box: 'border-box' });
   sizes.observe(toolbar);
 
-  nav.level.panel.classList.add('am-ex-current');
+  nav.level.panel.classList.add('raa-ex-current');
   nav.level.tab.setAttribute('aria-current', 'page');
   setView(true);
   renderCrumbs();
@@ -454,7 +454,7 @@ if (main) {
     openLevel(to.level, { item: to.item, history: null });
   };
   addEventListener('hashchange', () => {
-    if (root.classList.contains('am-ex')) follow();
+    if (root.classList.contains('raa-ex')) follow();
   });
   follow();
   started = true;

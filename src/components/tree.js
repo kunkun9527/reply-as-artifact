@@ -44,12 +44,12 @@ function treeHtml(roots, listMode, ui, link) {
     const [root] = roots;
     const n = root.children.length;
     if (!listMode && n >= 2 && n <= 4) return orgHtml(root, ui, link);
-    return `<div class="am-tree">${rootBox(root, ui, link, true)}${listHtml(root.children, ui, link)}</div>`;
+    return `<div class="raa-tree">${rootBox(root, ui, link, true)}${listHtml(root.children, ui, link)}</div>`;
   }
   if (!listMode && roots.length <= 4) {
-    return `<div class="am-tree"><div class="am-tree-cols am-tree-cols--free" style="--n: ${roots.length}">${colsHtml(roots, ui, link)}</div></div>`;
+    return `<div class="raa-tree"><div class="raa-tree-cols raa-tree-cols--free" style="--n: ${roots.length}">${colsHtml(roots, ui, link)}</div></div>`;
   }
-  return `<div class="am-tree">${listHtml(roots, ui, link)}</div>`;
+  return `<div class="raa-tree">${listHtml(roots, ui, link)}</div>`;
 }
 
 const statesOf = (nodes) => nodes.flatMap((n) => [n.state, ...statesOf(n.children)]);
@@ -96,7 +96,7 @@ function parseLabel(t) {
 const softBreaks = (html) => html.replace(/(<(?:[^>"']|"[^"]*"|'[^']*')*>)|([^<]+)/g, (_, tag, text) => tag ?? text.replace(/\S{12,}/g, (word) => word.replace(/[.@/_:]+(?=[^.@/_:])/g, '$&<wbr>')));
 
 // When a label starts with inline code followed by text (e.g. `Section 1` Words), the code part becomes a grey number tag.
-const labelHtml = (label) => softBreaks(mdInline(label).replace(/^<code>([^<]*)<\/code>(?=\s*\S)/, '<span class="am-tree-tag">$1</span>'));
+const labelHtml = (label) => softBreaks(mdInline(label).replace(/^<code>([^<]*)<\/code>(?=\s*\S)/, '<span class="raa-tree-tag">$1</span>'));
 
 // data-key / data-step are for video mode: same-named nodes morph across scenes, appearing step by step by source line.
 // data-delta is the node's change state; the root wrapper and the column carry it too, so a view can hide their connector lines with the node.
@@ -136,28 +136,28 @@ const boxInner = (n, ui, badge = '') => `${badge}${deltaBadge(n.state, ui)}${lab
 function rootBox(root, ui, link, solo = false) {
   const drop = solo ? '' : dropAttrs(root.children);
   const step = stepOf(root, link);
-  return `<div class="am-tree-root${solo ? ' am-tree-root--solo' : ''}"${deltaAttr(root.state)}${drop}><div class="am-tree-box am-tree-box--root"${vattrs(root)}${step.attrs}>${boxInner(root, ui, step.badge)}</div></div>`;
+  return `<div class="raa-tree-root${solo ? ' raa-tree-root--solo' : ''}"${deltaAttr(root.state)}${drop}><div class="raa-tree-box raa-tree-box--root"${vattrs(root)}${step.attrs}>${boxInner(root, ui, step.badge)}</div></div>`;
 }
 
 function colHtml(node, ui, link, siblings, i) {
   const children = node.children.length ? listHtml(node.children, ui, link) : '';
   const step = stepOf(node, link);
-  return `<div class="am-tree-col"${deltaAttr(node.state)}${lineAttrs(siblings, i, true)}><div class="am-tree-box${node.hi ? ' am-tree-box--hi' : ''}"${vattrs(node)}${step.attrs}>${boxInner(node, ui, step.badge)}</div>${children}</div>`;
+  return `<div class="raa-tree-col"${deltaAttr(node.state)}${lineAttrs(siblings, i, true)}><div class="raa-tree-box${node.hi ? ' raa-tree-box--hi' : ''}"${vattrs(node)}${step.attrs}>${boxInner(node, ui, step.badge)}</div>${children}</div>`;
 }
 
 const colsHtml = (nodes, ui, link) => nodes.map((n, i) => colHtml(n, ui, link, nodes, i)).join('');
 
 function orgHtml(root, ui, link) {
-  return `<div class="am-tree">${rootBox(root, ui, link)}<div class="am-tree-cols" style="--n: ${root.children.length}">${colsHtml(root.children, ui, link)}</div></div>`;
+  return `<div class="raa-tree">${rootBox(root, ui, link)}<div class="raa-tree-cols" style="--n: ${root.children.length}">${colsHtml(root.children, ui, link)}</div></div>`;
 }
 
 function listHtml(nodes, ui, link) {
-  return `<ul class="am-tree-list">${nodes.map((n, i) => liHtml(n, ui, link, nodes, i)).join('')}</ul>`;
+  return `<ul class="raa-tree-list">${nodes.map((n, i) => liHtml(n, ui, link, nodes, i)).join('')}</ul>`;
 }
 
 function liHtml(n, ui, link, siblings, i) {
   const step = stepOf(n, link);
-  const sub = n.sub ? `<span class="am-tree-sub">${softBreaks(mdInline(n.sub))}</span>` : '';
+  const sub = n.sub ? `<span class="raa-tree-sub">${softBreaks(mdInline(n.sub))}</span>` : '';
   const kids = n.children.length ? `<ul>${n.children.map((c, k) => liHtml(c, ui, link, n.children, k)).join('')}</ul>` : '';
-  return `<li${n.hi ? ' class="am-tree-hi"' : ''}${vattrs(n)}${lineAttrs(siblings, i, false)}><span class="am-tree-label"${step.attrs}>${step.badge}${deltaBadge(n.state, ui)}${labelHtml(n.label)}</span>${sub}${kids}</li>`;
+  return `<li${n.hi ? ' class="raa-tree-hi"' : ''}${vattrs(n)}${lineAttrs(siblings, i, false)}><span class="raa-tree-label"${step.attrs}>${step.badge}${deltaBadge(n.state, ui)}${labelHtml(n.label)}</span>${sub}${kids}</li>`;
 }

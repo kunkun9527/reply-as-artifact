@@ -17,10 +17,10 @@ const render = (text, args = 'bar', extra = {}) => chart.render(text, { args, ui
 const throwsAt = (fn, line, pattern) => assert.throws(fn, (e) => e instanceof ComponentError && e.line === line && (!pattern || pattern.test(e.message)), `line ${line} ${pattern ?? ''}`);
 const num = (s) => Number(s);
 // The bars of a drawing, in document order: { x, y, w, h, cls }.
-const bars = (html) => [...html.matchAll(/<rect class="am-ch-bar ([^"]*)" x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"/g)]
+const bars = (html) => [...html.matchAll(/<rect class="raa-ch-bar ([^"]*)" x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"/g)]
   .map((m) => ({ cls: m[1], x: num(m[2]), y: num(m[3]), w: num(m[4]), h: num(m[5]) }));
 const texts = (html, cls) => [...html.matchAll(new RegExp(`<text class="${cls}"[^>]*>([^<]*)</text>`, 'g'))].map((m) => m[1]);
-const zeroY = (html) => num(html.match(/<line class="am-ch-zero" x1="[\d.]+" y1="([\d.]+)"/)[1]);
+const zeroY = (html) => num(html.match(/<line class="raa-ch-zero" x1="[\d.]+" y1="([\d.]+)"/)[1]);
 const LRI = String.fromCharCode(0x2066);
 const PDI = String.fromCharCode(0x2069);
 
@@ -31,7 +31,7 @@ test('chart: is a component with a summary, syntax and an example that renders',
   assert.equal(chart.name, 'chart');
   assert.ok(chart.summary && chart.syntax);
   const [, args, body] = chart.example.match(/^```chart (.*)\n([\s\S]*)\n```$/);
-  assert.match(render(body, args), /^<figure class="am-diagram am-chart"><svg /);
+  assert.match(render(body, args), /^<figure class="raa-diagram raa-chart"><svg /);
 });
 
 // ── parsing ──
@@ -185,9 +185,9 @@ test('fmt: no float noise and no negative zero', () => {
 // ── drawing ──
 test('chart bar: a static svg with one bar per value, grouped by row, and no script or foreign content', () => {
   const html = render(TWO);
-  assert.match(html, /^<figure class="am-diagram am-chart"><svg viewBox="0 0 \d+ \d+"[^>]* role="img"/);
+  assert.match(html, /^<figure class="raa-diagram raa-chart"><svg viewBox="0 0 \d+ \d+"[^>]* role="img"/);
   assert.equal(bars(html).length, 6);
-  assert.equal((html.match(/<g data-step="\d" class="am-ch-row/g) || []).length, 3, 'a group per row, for the video steps');
+  assert.equal((html.match(/<g data-step="\d" class="raa-ch-row/g) || []).length, 3, 'a group per row, for the video steps');
   assert.doesNotMatch(html, /<script|foreignObject|<style|href=/);
 });
 
@@ -207,40 +207,40 @@ test('chart bar: a negative value draws below the zero line, with a zero line an
   assert.ok(Math.abs(a.y + a.h - zero) < 0.01, 'a positive bar ends on the zero line');
   assert.ok(Math.abs(b.y - zero) < 0.01 && b.h > 0, 'a negative bar starts on the zero line and goes down');
   assert.equal(c.h, 0);
-  assert.ok(texts(html, 'am-ch-tick').some((t) => t.startsWith('-')), 'the axis has negative ticks');
-  assert.ok(texts(html, 'am-ch-tick').includes('0'));
-  assert.equal((html.match(/class="am-ch-zero"/g) || []).length, 1);
+  assert.ok(texts(html, 'raa-ch-tick').some((t) => t.startsWith('-')), 'the axis has negative ticks');
+  assert.ok(texts(html, 'raa-ch-tick').includes('0'));
+  assert.equal((html.match(/class="raa-ch-zero"/g) || []).length, 1);
 });
 
 test('chart bar: the axis starts at 0 even when every value is large', () => {
   const html = render('A | 1000\nB | 1010');
   const [a, b] = bars(html);
   assert.ok(b.h / a.h < 1.02, 'a 1% difference stays a 1% difference in height');
-  assert.equal(texts(html, 'am-ch-tick')[0], '0');
+  assert.equal(texts(html, 'raa-ch-tick')[0], '0');
 });
 
 test('chart bar: unit is added to the ticks, the value labels and the table', () => {
   const html = render('A | 12\nB | -8', 'bar unit=ms');
-  assert.ok(texts(html, 'am-ch-tick').every((t) => t.endsWith('ms')));
-  assert.deepEqual(texts(html, 'am-ch-val'), ['12ms', '-8ms']);
+  assert.ok(texts(html, 'raa-ch-tick').every((t) => t.endsWith('ms')));
+  assert.deepEqual(texts(html, 'raa-ch-val'), ['12ms', '-8ms']);
   assert.match(html, /<td dir="ltr">12ms<\/td>/);
-  assert.deepEqual(texts(render('A | 5', 'bar unit=%'), 'am-ch-val'), ['5%']);
+  assert.deepEqual(texts(render('A | 5', 'bar unit=%'), 'raa-ch-val'), ['5%']);
 });
 
 test('chart bar: bars carry their value up to 12 bars, and not more', () => {
   const rows = (n) => Array.from({ length: n }, (_, i) => `R${i + 1} | ${i + 1}`).join('\n');
-  assert.equal(texts(render(rows(12)), 'am-ch-val').length, 12);
-  assert.equal(texts(render(rows(13)), 'am-ch-val').length, 0);
+  assert.equal(texts(render(rows(12)), 'raa-ch-val').length, 12);
+  assert.equal(texts(render(rows(13)), 'raa-ch-val').length, 0);
   const two = (n) => `| a | b\n${Array.from({ length: n }, (_, i) => `R${i + 1} | ${i + 1} | ${i + 2}`).join('\n')}`;
-  assert.equal(texts(render(two(6)), 'am-ch-val').length, 12, '6 rows of 2 series are 12 bars');
-  assert.equal(texts(render(two(7)), 'am-ch-val').length, 0, 'and 7 rows of 2 are 14');
-  assert.equal(texts(render(rows(13), 'bar horizontal'), 'am-ch-val').length, 0);
+  assert.equal(texts(render(two(6)), 'raa-ch-val').length, 12, '6 rows of 2 series are 12 bars');
+  assert.equal(texts(render(two(7)), 'raa-ch-val').length, 0, 'and 7 rows of 2 are 14');
+  assert.equal(texts(render(rows(13), 'bar horizontal'), 'raa-ch-val').length, 0);
 });
 
 test('chart bar: a legend only when there is more than one series', () => {
-  const swatches = (html) => (html.match(/class="am-ch-sw /g) || []).length;
+  const swatches = (html) => (html.match(/class="raa-ch-sw /g) || []).length;
   assert.equal(swatches(render(TWO)), 2);
-  assert.deepEqual(texts(render(TWO), 'am-ch-leg'), ['p50', 'p95']);
+  assert.deepEqual(texts(render(TWO), 'raa-ch-leg'), ['p50', 'p95']);
   assert.equal(swatches(render('| only\nA | 1\nB | 2')), 0, 'one named series has no legend');
   assert.equal(swatches(render('A | 1\nB | 2')), 0);
   assert.equal(swatches(render(TWO, 'bar horizontal')), 2);
@@ -248,33 +248,33 @@ test('chart bar: a legend only when there is more than one series', () => {
 
 test('chart bar: each series has its own class, matching its swatch', () => {
   const html = render('| a | b | c\nA | 1 | 2 | 3');
-  assert.deepEqual(bars(html).map((b) => b.cls), ['am-ch-s1', 'am-ch-s2', 'am-ch-s3']);
-  assert.deepEqual([...html.matchAll(/class="am-ch-sw (am-ch-s\d)"/g)].map((m) => m[1]), ['am-ch-s1', 'am-ch-s2', 'am-ch-s3']);
+  assert.deepEqual(bars(html).map((b) => b.cls), ['raa-ch-s1', 'raa-ch-s2', 'raa-ch-s3']);
+  assert.deepEqual([...html.matchAll(/class="raa-ch-sw (raa-ch-s\d)"/g)].map((m) => m[1]), ['raa-ch-s1', 'raa-ch-s2', 'raa-ch-s3']);
 });
 
 test('chart bar: * highlights a row; the other rows are muted', () => {
   const html = render('* A | 5\nB | 4\nC | 3');
-  assert.deepEqual(bars(html).map((b) => b.cls), ['am-ch-hi', 'am-ch-s1', 'am-ch-s1']);
-  assert.deepEqual([...html.matchAll(/<g data-step="\d" class="(am-ch-row[^"]*)"/g)].map((m) => m[1]), ['am-ch-row is-hi', 'am-ch-row is-dim', 'am-ch-row is-dim']);
-  assert.match(html, /<text class="am-ch-cat"[^>]*>A<\/text>/, 'the * is not part of the label');
+  assert.deepEqual(bars(html).map((b) => b.cls), ['raa-ch-hi', 'raa-ch-s1', 'raa-ch-s1']);
+  assert.deepEqual([...html.matchAll(/<g data-step="\d" class="(raa-ch-row[^"]*)"/g)].map((m) => m[1]), ['raa-ch-row is-hi', 'raa-ch-row is-dim', 'raa-ch-row is-dim']);
+  assert.match(html, /<text class="raa-ch-cat"[^>]*>A<\/text>/, 'the * is not part of the label');
   // With several series the highlighted row keeps its series colors.
-  assert.deepEqual(bars(render(TWO)).slice(0, 2).map((b) => b.cls), ['am-ch-s1', 'am-ch-s2']);
+  assert.deepEqual(bars(render(TWO)).slice(0, 2).map((b) => b.cls), ['raa-ch-s1', 'raa-ch-s2']);
   // No highlight: no row is muted.
   assert.doesNotMatch(render('A | 5\nB | 4'), /is-dim|is-hi/);
 });
 
 test('chart.css: the rows next to a highlight are gray, not translucent, and the data table triangle points down when open in both directions', () => {
-  const rule = CHART_CSS.match(/\.am-ch-row\.is-dim \.am-ch-bar, \.am-ch-row\.is-dim \.am-ch-slice, \.am-ch-row\.is-dim \.am-ch-sw \{([^}]*)\}/)[1];
-  assert.match(rule, /fill: var\(--line-2, #d6dae1\); fill: var\(--am-chart-dim, color-mix\(in oklch, var\(--ink-3, #8b929e\) 40%, var\(--paper, #ffffff\)\)\);/, 'a fallback first, then the mix');
+  const rule = CHART_CSS.match(/\.raa-ch-row\.is-dim \.raa-ch-bar, \.raa-ch-row\.is-dim \.raa-ch-slice, \.raa-ch-row\.is-dim \.raa-ch-sw \{([^}]*)\}/)[1];
+  assert.match(rule, /fill: var\(--line-2, #d6dae1\); fill: var\(--raa-chart-dim, color-mix\(in oklch, var\(--ink-3, #8b929e\) 40%, var\(--paper, #ffffff\)\)\);/, 'a fallback first, then the mix');
   assert.doesNotMatch(rule, /opacity/);
-  assert.match(CHART_CSS, /\.am-ch-data\[open\] summary::before \{ transform: rotate\(90deg\); \}/);
-  assert.match(CHART_CSS, /html\[dir="rtl"\] \.am-ch-data\[open\] summary::before \{ transform: rotate\(-90deg\); \}/);
-  assert.match(CHART_CSS, /prefers-reduced-motion: reduce\) \{ \.am-ch-data summary::before \{ transition: none; \}/);
+  assert.match(CHART_CSS, /\.raa-ch-data\[open\] summary::before \{ transform: rotate\(90deg\); \}/);
+  assert.match(CHART_CSS, /html\[dir="rtl"\] \.raa-ch-data\[open\] summary::before \{ transform: rotate\(-90deg\); \}/);
+  assert.match(CHART_CSS, /prefers-reduced-motion: reduce\) \{ \.raa-ch-data summary::before \{ transition: none; \}/);
 });
 
 test('chart bar: the data table is collapsed, has the series as column headers and the labels as row headers', () => {
   const html = render(TWO, 'bar unit=ms');
-  const details = html.match(/<details class="am-ch-data"><summary>([^<]*)<\/summary>([\s\S]*)<\/details>/);
+  const details = html.match(/<details class="raa-ch-data"><summary>([^<]*)<\/summary>([\s\S]*)<\/details>/);
   assert.equal(details[1], 'Data');
   assert.doesNotMatch(html, /<details[^>]* open/);
   assert.match(details[2], /<th scope="col">p50<\/th><th scope="col">p95<\/th>/);
@@ -301,18 +301,18 @@ test('chart bar: a long label in a vertical chart is slanted before it is shorte
   assert.match(long, /…<\/text>/);
   // A horizontal chart wraps its labels instead.
   assert.doesNotMatch(render('Authentication service for the whole company network | 1', 'bar horizontal'), /rotate\(/);
-  assert.ok(texts(render('Authentication service for the whole company network | 1', 'bar horizontal'), 'am-ch-cat').length >= 2);
+  assert.ok(texts(render('Authentication service for the whole company network | 1', 'bar horizontal'), 'raa-ch-cat').length >= 2);
 });
 
 test('chart bar horizontal: bars grow to the right from the zero line, the first row at the top', () => {
   const html = render('A | 10\nB | -5\nC | 20', 'bar horizontal');
   const [a, b, c] = bars(html);
-  const zero = num(html.match(/<line class="am-ch-zero" x1="([\d.]+)"/)[1]);
+  const zero = num(html.match(/<line class="raa-ch-zero" x1="([\d.]+)"/)[1]);
   assert.ok(Math.abs(a.x - zero) < 0.01 && a.w > 0, 'a positive bar starts on the zero line and goes right');
   assert.ok(Math.abs(b.x + b.w - zero) < 0.01, 'a negative bar ends on the zero line');
   assert.ok(Math.abs(c.w - 2 * a.w) < 0.5);
   assert.ok(a.y < b.y && b.y < c.y);
-  assert.deepEqual(texts(html, 'am-ch-val'), ['10', '-5', '20']);
+  assert.deepEqual(texts(html, 'raa-ch-val'), ['10', '-5', '20']);
 });
 
 test('chart bar: many series fit, and the labels never leave the drawing', () => {
@@ -333,9 +333,9 @@ test('chart bar, rtl: the first row is on the right, the svg says so, and number
   assert.deepEqual(r.map((b) => b.h), l.map((b) => b.h), 'only the positions mirror');
   const [lw] = ltr.match(/viewBox="0 0 (\d+)/).slice(1).map(Number);
   assert.ok(Math.abs(l[0].x + r[0].x + l[0].w - lw) < 0.2, 'x is the mirror image');
-  assert.ok(texts(rtl, 'am-ch-val').every((t) => t.startsWith(LRI) && t.endsWith(PDI)), 'a value such as -4% keeps its sign on the left');
-  assert.ok(texts(rtl, 'am-ch-tick').every((t) => t.startsWith(LRI) && t.endsWith(PDI)));
-  assert.deepEqual(texts(ltr, 'am-ch-val'), ['5%', '-4%', '3%'], 'a left-to-right page is unchanged');
+  assert.ok(texts(rtl, 'raa-ch-val').every((t) => t.startsWith(LRI) && t.endsWith(PDI)), 'a value such as -4% keeps its sign on the left');
+  assert.ok(texts(rtl, 'raa-ch-tick').every((t) => t.startsWith(LRI) && t.endsWith(PDI)));
+  assert.deepEqual(texts(ltr, 'raa-ch-val'), ['5%', '-4%', '3%'], 'a left-to-right page is unchanged');
 });
 
 test('chart bar horizontal, rtl: bars grow to the left, and labels sit on the right', () => {
@@ -344,20 +344,20 @@ test('chart bar horizontal, rtl: bars grow to the left, and labels sit on the ri
   const [lw] = ltr.match(/viewBox="0 0 (\d+)/).slice(1).map(Number);
   const [l, r] = [bars(ltr), bars(rtl)];
   assert.ok(Math.abs(l[0].x + r[0].x + l[0].w - lw) < 0.2);
-  const zero = num(rtl.match(/<line class="am-ch-zero" x1="([\d.]+)"/)[1]);
+  const zero = num(rtl.match(/<line class="raa-ch-zero" x1="([\d.]+)"/)[1]);
   assert.ok(Math.abs(r[1].x + r[1].w - zero) < 0.01, 'the bars end on the zero line, which is their right end');
-  const catX = num(rtl.match(/<text class="am-ch-cat" x="([\d.]+)"/)[1]);
+  const catX = num(rtl.match(/<text class="raa-ch-cat" x="([\d.]+)"/)[1]);
   assert.ok(catX > zero, 'the category labels are on the right of the plot');
 });
 
 test('chart rtl: every tick and value is an isolated left-to-right run, so -8% keeps its sign on the left, in both directions of bars', () => {
   for (const args of ['bar unit=%', 'bar horizontal unit=%']) {
     const html = render('A | 12\nB | -8\nC | -3.5', args, { dir: 'rtl' });
-    const numbers = [...texts(html, 'am-ch-tick'), ...texts(html, 'am-ch-val')];
+    const numbers = [...texts(html, 'raa-ch-tick'), ...texts(html, 'raa-ch-val')];
     assert.ok(numbers.length > 6);
     assert.ok(numbers.every((t) => t.startsWith(LRI) && t.endsWith(PDI)), `${args}: ${numbers.join(' ')}`);
     assert.ok(numbers.includes(`${LRI}-8%${PDI}`) && numbers.includes(`${LRI}-3.5%${PDI}`), args);
-    assert.ok(!texts(html, 'am-ch-cat').some((t) => t.includes('%')));
+    assert.ok(!texts(html, 'raa-ch-cat').some((t) => t.includes('%')));
   }
 });
 
@@ -385,11 +385,11 @@ const PAGE = (body) => `## A Latency\n${body}\n`;
 test('page: the chart styles come with a chart only, and a page without one is unchanged', () => {
   const withChart = renderDoc(PAGE('```chart bar\nA | 1\n```'), { theme: 'blueprint' }).html;
   const without = renderDoc(PAGE('```limits\nA | 1 / 2\n```'), { theme: 'blueprint' }).html;
-  assert.match(withChart, /\.am-ch-s1 \{ fill: var\(--series-1, /);
-  assert.match(withChart, /--am-ch-2: /);
-  assert.doesNotMatch(without, /am-ch-/); // A switchable theme can carry its palette without carrying any chart styles.
+  assert.match(withChart, /\.raa-ch-s1 \{ fill: var\(--series-1, /);
+  assert.match(withChart, /--raa-ch-2: /);
+  assert.doesNotMatch(without, /raa-ch-/); // A switchable theme can carry its palette without carrying any chart styles.
   // A chart in a code fence, or the word chart in text, does not bring the styles.
-  assert.doesNotMatch(renderDoc(PAGE('A chart is a picture of numbers.\n\n```js\nconst chart = 1;\n```'), { theme: 'blueprint' }).html, /\.am-ch-s1/);
+  assert.doesNotMatch(renderDoc(PAGE('A chart is a picture of numbers.\n\n```js\nconst chart = 1;\n```'), { theme: 'blueprint' }).html, /\.raa-ch-s1/);
 });
 
 test('page: a chart error names the line and shows a correct example', () => {
@@ -399,16 +399,16 @@ test('page: a chart error names the line and shows a correct example', () => {
   assert.throws(() => renderDoc('## A\n```chart radar\nA | 1\n```\n', { theme: 'blueprint' }), (e) => e instanceof RenderError && /unknown chart type/.test(e.message));
 });
 
-test('page: the diagram viewer opens a chart, because its svg is a direct child of an am-diagram', () => {
+test('page: the diagram viewer opens a chart, because its svg is a direct child of an raa-diagram', () => {
   const { html } = renderDoc(PAGE('```chart bar\nA | 1\n```'), { theme: 'blueprint' });
-  assert.match(html, /<figure class="am-diagram am-chart"><svg /);
-  assert.match(html, /class="am-lightbox"/);
+  assert.match(html, /<figure class="raa-diagram raa-chart"><svg /);
+  assert.match(html, /class="raa-lightbox"/);
 });
 
 test('video: a chart steps row by row, carries its styles, and has no data table', async () => {
   const draft = '---\ntitle: T\n---\n## A\n```chart bar horizontal unit=ms\n* Redis | 12\nMemcached | 9\nPostgres | 28\n```\n> Redis is fast.\n> Memcached is faster.\n> Postgres is slow.\n';
   const { html } = await renderVideo(draft);
-  assert.deepEqual([...html.matchAll(/<g data-step="(\d)" class="am-ch-row/g)].map((m) => m[1]), ['0', '1', '2']);
-  assert.match(html, /\.am-ch-s1 \{ fill: var\(--series-1, /);
-  assert.doesNotMatch(html, /<details class="am-ch-data"/);
+  assert.deepEqual([...html.matchAll(/<g data-step="(\d)" class="raa-ch-row/g)].map((m) => m[1]), ['0', '1', '2']);
+  assert.match(html, /\.raa-ch-s1 \{ fill: var\(--series-1, /);
+  assert.doesNotMatch(html, /<details class="raa-ch-data"/);
 });

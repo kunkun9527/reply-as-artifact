@@ -15,14 +15,14 @@ export function panelHtml(panel, { cols = 3, grid = true, hints = {}, attrs: ext
   const style = layout ? ` style="${layout}"` : '';
   const hinted = Math.floor(Number(hints.span));
   const data = grid && hinted >= 1 ? ` data-span="${Math.min(hinted, cols)}"` : '';
-  const cls = `${span > 1 ? ' am-span-wide' : ''}${attrs.bare ? ' am-panel--bare' : ''}`;
+  const cls = `${span > 1 ? ' raa-span-wide' : ''}${attrs.bare ? ' raa-panel--bare' : ''}`;
   const metaText = [attrs.meta, panel.reviewMeta].filter(Boolean).join(' · ');
-  const meta = metaText ? `<span class="am-panel-meta">${esc(metaText)}</span>` : '';
+  const meta = metaText ? `<span class="raa-panel-meta">${esc(metaText)}</span>` : '';
   const head = attrs.bare
     ? ''
-    : `<header class="am-panel-head"><span class="am-panel-id">${esc(panel.id)}</span><h2>${esc(panel.title)}</h2>${meta}</header>\n`;
-  return `<section class="am-panel${cls}" id="panel-${esc(panel.id)}"${style}${data}${extra}>
-${head}<div class="am-panel-body">${panel.html}</div>
+    : `<header class="raa-panel-head"><span class="raa-panel-id">${esc(panel.id)}</span><h2>${esc(panel.title)}</h2>${meta}</header>\n`;
+  return `<section class="raa-panel${cls}" id="panel-${esc(panel.id)}"${style}${data}${extra}>
+${head}<div class="raa-panel-body">${panel.html}</div>
 </section>`;
 }
 
@@ -37,10 +37,10 @@ export function headHtml(meta, introHtml, language = {}) {
   // <bdi> would take its direction from that first word and show the Hebrew sentence in left-to-right order.
   const value = (v) => (language.dir === 'rtl' ? `<bdi${hasRtl(v) ? ' dir="rtl"' : ''}>${esc(v)}</bdi>` : esc(v));
   const metaRow = extras.length
-    ? `<div class="am-head-meta">${extras.map(([k, v]) => `<span><b>${esc(names[k.toLowerCase()] ?? k)}</b>${value(v)}</span>`).join('')}</div>`
+    ? `<div class="raa-head-meta">${extras.map(([k, v]) => `<span><b>${esc(names[k.toLowerCase()] ?? k)}</b>${value(v)}</span>`).join('')}</div>`
     : '';
-  const eyebrow = meta.eyebrow ? `<p class="am-eyebrow">${value(meta.eyebrow)}</p>` : '';
-  const sub = meta.subtitle ? `<p class="am-sub">${esc(meta.subtitle)}</p>` : '';
-  const intro = introHtml ? `<div class="am-intro am-md">${introHtml}</div>` : '';
-  return `<header class="am-head">${eyebrow}<h1>${esc(meta.title || 'Untitled')}</h1>${sub}${metaRow}${intro}</header>`;
+  const eyebrow = meta.eyebrow ? `<p class="raa-eyebrow">${value(meta.eyebrow)}</p>` : '';
+  const sub = meta.subtitle ? `<p class="raa-sub">${esc(meta.subtitle)}</p>` : '';
+  const intro = introHtml ? `<div class="raa-intro raa-md">${introHtml}</div>` : '';
+  return `<header class="raa-head">${eyebrow}<h1>${esc(meta.title || 'Untitled')}</h1>${sub}${metaRow}${intro}</header>`;
 }

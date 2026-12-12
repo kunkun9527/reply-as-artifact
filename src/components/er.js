@@ -13,8 +13,8 @@ import { DRAWING } from '../themes/type-scale.js';
 
 const FS = DRAWING.node;
 const FIELD_FS = DRAWING.field;
-const KEY_FS = DRAWING.cluster; // .am-cluster-label, which the key markers use
-const EDGE_FS = DRAWING.edge; // .am-edge-label text
+const KEY_FS = DRAWING.cluster; // .raa-cluster-label, which the key markers use
+const EDGE_FS = DRAWING.edge; // .raa-edge-label text
 const LH = 17;
 const HEAD_LH = 20;
 const FIELD_LH = 17;
@@ -72,7 +72,7 @@ Order
   render(text, { args, ui, video, dir: pageDir = 'ltr' }) {
     const model = parseEr(text);
     const dir = (args.match(/\b(TB|LR|BT|RL)\b/i)?.[1] ?? 'TB').toUpperCase();
-    const html = `<figure class="am-diagram am-er">${layout(model, DIRS.has(dir) ? dir : 'TB', ui, pageDir)}</figure>`;
+    const html = `<figure class="raa-diagram raa-er">${layout(model, DIRS.has(dir) ? dir : 'TB', ui, pageDir)}</figure>`;
     // The count row counts what is marked: entities, fields (inherited marks too, as tree does) and relationship lines with a marker of their own.
     const states = [...model.entities.values()].flatMap((e) => [e.state, ...e.fields.map((x) => x.state)]).concat(model.written.map((rel) => rel.state));
     return withDelta(html, states.map((state) => state ?? null), { ui, video });
@@ -283,7 +283,7 @@ function layout(model, rankdir, ui, pageDir = 'ltr') {
   });
   const edgeSvg = straight.map(({ rel, data, points }) => {
     const label = rel.label ? labelSvg(rel.label, data.x, data.y, pageDir) : '';
-    return `<g data-step="${stepOf.get(rel.line)}"${deltaAttr(rel.state)}><path class="am-edge" d="${smoothPath(points)}"/>${endsSvg(points, rel)}${label}</g>`;
+    return `<g data-step="${stepOf.get(rel.line)}"${deltaAttr(rel.state)}><path class="raa-edge" d="${smoothPath(points)}"/>${endsSvg(points, rel)}${label}</g>`;
   });
 
   const nodeSvg = [...entities.values()].map((entity) => {
@@ -351,8 +351,8 @@ function nodeSvgOf(entity, x, y, size, step, pageDir) {
   // The name starts at the edge where reading starts and the key marker sits at the other one. The anchors keep their names:
   // the svg's direction="rtl" turns "start" into the right end of the text, so on a right-to-left page the name moves to the right edge.
   const [nameX, keyX] = pageDir === 'rtl' ? [left + size.width - PAD, left + PAD] : [left + PAD, left + size.width - PAD];
-  const head = `<text class="am-er-head am-node-text" font-weight="600" x="${f(nameX)}" y="${f(top + PAD + HEAD_LH / 2)}" dominant-baseline="central">${esc(svgLine(entity.name, pageDir))}</text>`;
-  const rule = `<line class="am-er-rule am-edge" opacity="0.45" x1="${f(left)}" y1="${f(top + PAD + HEAD_LH)}" x2="${f(left + size.width)}" y2="${f(top + PAD + HEAD_LH)}"/>`;
+  const head = `<text class="raa-er-head raa-node-text" font-weight="600" x="${f(nameX)}" y="${f(top + PAD + HEAD_LH / 2)}" dominant-baseline="central">${esc(svgLine(entity.name, pageDir))}</text>`;
+  const rule = `<line class="raa-er-rule raa-edge" opacity="0.45" x1="${f(left)}" y1="${f(top + PAD + HEAD_LH)}" x2="${f(left + size.width)}" y2="${f(top + PAD + HEAD_LH)}"/>`;
   // A marked row has a band across the box and its sign at the start of the row; every row of such an entity moves in by the sign column.
   const rtl = pageDir === 'rtl';
   const shift = (rtl ? -1 : 1) * signWidth(entity);
@@ -360,20 +360,20 @@ function nodeSvgOf(entity, x, y, size, step, pageDir) {
     .map((field, i) => {
       const cy = top + PAD + HEAD_LH + FIELD_LH * (i + 0.5) + 1;
       const mark = deltaAttr(field.state);
-      // style, not the SVG attribute: `.am-diagram text` sets 13px and a stylesheet wins over a presentation attribute.
-      const marker = field.marker ? `<text class="am-er-key am-cluster-label"${mark} x="${f(keyX)}" y="${f(cy)}" text-anchor="end" dominant-baseline="central">${esc(svgLine(field.marker, pageDir))}</text>` : '';
-      const band = field.state ? `<rect class="am-er-band"${mark} x="${f(left + 1)}" y="${f(cy - FIELD_LH / 2)}" width="${f(size.width - 2)}" height="${FIELD_LH}"/><text class="am-er-sign"${mark} x="${f(nameX)}" y="${f(cy)}" dominant-baseline="central">${esc(svgLine(SIGN[field.state], pageDir))}</text>` : '';
-      return `${band}<text class="am-er-field am-node-text"${mark} style="font-size:${FIELD_FS}px" x="${f(nameX + shift)}" y="${f(cy)}" dominant-baseline="central">${esc(svgLine(fieldText(field), pageDir))}</text>${marker}`;
+      // style, not the SVG attribute: `.raa-diagram text` sets 13px and a stylesheet wins over a presentation attribute.
+      const marker = field.marker ? `<text class="raa-er-key raa-cluster-label"${mark} x="${f(keyX)}" y="${f(cy)}" text-anchor="end" dominant-baseline="central">${esc(svgLine(field.marker, pageDir))}</text>` : '';
+      const band = field.state ? `<rect class="raa-er-band"${mark} x="${f(left + 1)}" y="${f(cy - FIELD_LH / 2)}" width="${f(size.width - 2)}" height="${FIELD_LH}"/><text class="raa-er-sign"${mark} x="${f(nameX)}" y="${f(cy)}" dominant-baseline="central">${esc(svgLine(SIGN[field.state], pageDir))}</text>` : '';
+      return `${band}<text class="raa-er-field raa-node-text"${mark} style="font-size:${FIELD_FS}px" x="${f(nameX + shift)}" y="${f(cy)}" dominant-baseline="central">${esc(svgLine(fieldText(field), pageDir))}</text>${marker}`;
     })
     .join('');
   // The badge sits in the corner opposite the one where reading starts.
   const badge = badgeSvg(entity.state, rtl ? left : left + size.width, top);
-  return `<g class="am-node am-node--er${entity.hi ? ' am-node--hi' : ''}" data-key="${esc(entity.name)}" data-step="${step}"${deltaAttr(entity.state)}><rect class="am-node-shape" x="${f(left)}" y="${f(top)}" width="${f(size.width)}" height="${f(size.height)}" rx="3"/>${head}${rule}${fields}${badge}</g>`;
+  return `<g class="raa-node raa-node--er${entity.hi ? ' raa-node--hi' : ''}" data-key="${esc(entity.name)}" data-step="${step}"${deltaAttr(entity.state)}><rect class="raa-node-shape" x="${f(left)}" y="${f(top)}" width="${f(size.width)}" height="${f(size.height)}" rx="3"/>${head}${rule}${fields}${badge}</g>`;
 }
 
 // A self-reference: the shared geometry (src/svg/loop.js) plus this component's crow's-foot end marks and label.
 function loopSvg({ rel, a, b, c, away, label }, step, pageDir) {
-  const path = `<path class="am-edge" d="${loopPath({ a, b, c })}"/>`;
+  const path = `<path class="raa-edge" d="${loopPath({ a, b, c })}"/>`;
   const ends = `${endMark(a, { x: a.x + away.x, y: a.y + away.y }, rel.fromCard)}${endMark(b, { x: b.x + away.x, y: b.y + away.y }, rel.toCard)}`;
   const text = label ? labelSvg(rel.label, label.x, label.y, pageDir) : '';
   return `<g data-step="${step}"${deltaAttr(rel.state)}>${path}${ends}${text}</g>`;
@@ -385,7 +385,7 @@ function labelWidth(text) {
 
 function labelSvg(text, x, y, pageDir) {
   const w = labelWidth(text);
-  return `<g class="am-edge-label"><rect x="${f(x - w / 2)}" y="${f(y - 9)}" width="${f(w)}" height="18" rx="3"/>${textLines([text], x, y, LH, '', pageDir)}</g>`;
+  return `<g class="raa-edge-label"><rect x="${f(x - w / 2)}" y="${f(y - 9)}" width="${f(w)}" height="18" rx="3"/>${textLines([text], x, y, LH, '', pageDir)}</g>`;
 }
 
 // The end marks of one relationship: the written (or implied) cardinality at each end, drawn just outside the boxes.
@@ -424,5 +424,5 @@ function endMark(point, toward, card) {
     '*': () => foot(R.back),
     '1..*': () => foot(R.back) + bar(R.back + R.gap),
   }[card]();
-  return `<g class="am-er-end am-edge">${marks}</g>`;
+  return `<g class="raa-er-end raa-edge">${marks}</g>`;
 }

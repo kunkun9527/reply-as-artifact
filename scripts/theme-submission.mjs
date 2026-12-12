@@ -87,7 +87,7 @@ const issueBody = (env) => readIssue(env).body ?? '';
 function check(env, cwd) {
   const issue = readIssue(env);
   const result = checkSubmission(issue.body ?? '', existingNames());
-  writeFileSync(join(cwd, 'comment.md'), commentBody({ ...result, number: issue.number, base: siteUrl(env.AM_SITE_URL ?? '') }));
+  writeFileSync(join(cwd, 'comment.md'), commentBody({ ...result, number: issue.number, base: siteUrl(env.RAA_SITE_URL ?? '') }));
   const ok = result.problems.length === 0;
   const out = `name=${NAME.test(result.name) ? result.name : ''}\nok=${ok}\n`;
   if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, out);

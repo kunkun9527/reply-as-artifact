@@ -1,5 +1,5 @@
 // Browser seam for answering on the page: render a page with asks, then pick, comment, open Reply and reload in headless Chrome.
-// Needs Chrome, so it runs only with AM_E2E=1 (CI job `video`) like test/layout-browser.test.js.
+// Needs Chrome, so it runs only with RAA_E2E=1 (CI job `video`) like test/layout-browser.test.js.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -12,9 +12,9 @@ import { startServer, pageLink, pageToken } from '../src/serve.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser reply tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser reply tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 const DRAFT = `---
 title: Cache for the session store
@@ -57,8 +57,8 @@ lang: en
 Which outer?
 * Outer A
   :::html
-  <fieldset class="am-ask" data-ask="mock"><legend>Mock question?</legend><label><input type="radio" name="mock" value="Ghost" data-suggested checked>Ghost</label></fieldset>
-  <section class="am-panel" id="panel-A"><div class="am-panel-body">Mock panel</div></section>
+  <fieldset class="raa-ask" data-ask="mock"><legend>Mock question?</legend><label><input type="radio" name="mock" value="Ghost" data-suggested checked>Ghost</label></fieldset>
+  <section class="raa-panel" id="panel-A"><div class="raa-panel-body">Mock panel</div></section>
   :::
 - Outer B
   :::ask
@@ -113,33 +113,33 @@ const load = async (page = file) => {
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-reply-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-reply-'));
   writeFileSync(join(tmp, 'd.md'), DRAFT);
   file = join(tmp, 'page.html');
-  execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', join(tmp, 'd.md'), '-o', file, '--no-open'], {
-    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: join(tmp, 'home') }, stdio: 'pipe',
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', join(tmp, 'd.md'), '-o', file, '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: join(tmp, 'home') }, stdio: 'pipe',
   });
   // The same draft, made while close_after_reply is on.
   const closingHome = join(tmp, 'closing-home');
-  const am = (...args) => execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), ...args], { env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: closingHome }, stdio: 'pipe' });
-  am('config', 'set', 'close_after_reply', 'on');
+  const raa = (...args) => execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), ...args], { env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: closingHome }, stdio: 'pipe' });
+  raa('config', 'set', 'close_after_reply', 'on');
   closingFile = join(tmp, 'closing.html');
-  am('render', join(tmp, 'd.md'), '-o', closingFile, '--no-open');
+  raa('render', join(tmp, 'd.md'), '-o', closingFile, '--no-open');
   // The same draft, made while comments_open is on.
   const commentsHome = join(tmp, 'comments-home');
-  const commentsAm = (...args) => execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), ...args], { env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: commentsHome }, stdio: 'pipe' });
+  const commentsAm = (...args) => execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), ...args], { env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: commentsHome }, stdio: 'pipe' });
   commentsAm('config', 'set', 'comments_open', 'on');
   openCommentsFile = join(tmp, 'comments-open.html');
   commentsAm('render', join(tmp, 'd.md'), '-o', openCommentsFile, '--no-open');
   writeFileSync(join(tmp, 'preview.md'), PREVIEW_DRAFT);
   previewFile = join(tmp, 'preview.html');
-  execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', join(tmp, 'preview.md'), '-o', previewFile, '--no-open'], {
-    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: join(tmp, 'home') }, stdio: 'pipe',
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', join(tmp, 'preview.md'), '-o', previewFile, '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: join(tmp, 'home') }, stdio: 'pipe',
   });
   writeFileSync(join(tmp, 'cards.md'), CARDS_DRAFT);
   cardsFile = join(tmp, 'cards.html');
-  execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', join(tmp, 'cards.md'), '-o', cardsFile, '--no-open'], {
-    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: join(tmp, 'home') }, stdio: 'pipe',
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', join(tmp, 'cards.md'), '-o', cardsFile, '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: join(tmp, 'home') }, stdio: 'pipe',
   });
   chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profile')}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   cdp = await connect(await devtoolsUrl(chrome));
@@ -166,27 +166,27 @@ after(async () => {
 
 test('reply: picks and comments become one reply, and both survive a reload', { skip: SKIP }, async () => {
   await load();
-  assert.equal(await evaluate('document.querySelectorAll(".am-comment-btn").length'), 4);
-  const bar = () => evaluate(`({ hidden: document.querySelector('.am-reply-bar').hidden, text: document.querySelector('.am-reply-bar-count').textContent })`);
+  assert.equal(await evaluate('document.querySelectorAll(".raa-comment-btn").length'), 4);
+  const bar = () => evaluate(`({ hidden: document.querySelector('.raa-reply-bar').hidden, text: document.querySelector('.raa-reply-bar-count').textContent })`);
   assert.equal((await bar()).hidden, true);
   // The suggestions carry a tag, but nothing starts selected.
   assert.equal(await evaluate('document.querySelectorAll("input[data-suggested]").length'), 3);
-  assert.equal(await evaluate('document.querySelectorAll(".am-ask input:checked").length'), 0);
+  assert.equal(await evaluate('document.querySelectorAll(".raa-ask input:checked").length'), 0);
   await evaluate('document.querySelector("input[value=Memcached]").click()');
   assert.deepEqual(await bar(), { hidden: false, text: 'Answered: 1' });
   const reply = await evaluate(`(() => {
     document.querySelector('input[value="Yes"]').click();
-    document.querySelector('#panel-C .am-comment-btn').click();
-    const box = document.querySelector('#panel-C .am-comment textarea');
+    document.querySelector('#panel-C .raa-comment-btn').click();
+    const box = document.querySelector('#panel-C .raa-comment textarea');
     box.value = 'Make the TTL a setting.';
     box.dispatchEvent(new Event('input'));
-    document.querySelector('[data-am="reply"]').click();
-    const sheet = document.querySelector('dialog.am-reply');
+    document.querySelector('[data-raa="reply"]').click();
+    const sheet = document.querySelector('dialog.raa-reply');
     return {
       open: sheet.open,
       text: sheet.querySelector('textarea').value,
-      heading: sheet.querySelector('.am-reply-view .am-rv-h1')?.textContent,
-      rawOpen: sheet.querySelector('details.am-reply-raw').open,
+      heading: sheet.querySelector('.raa-reply-view .raa-rv-h1')?.textContent,
+      rawOpen: sheet.querySelector('details.raa-reply-raw').open,
     };
   })()`);
   assert.deepEqual(await bar(), { hidden: false, text: 'Answered: 2 · Comments: 1' });
@@ -202,8 +202,8 @@ test('reply: picks and comments become one reply, and both survive a reload', { 
   await load();
   const after = await evaluate(`({
     memcached: document.querySelector('input[value="Memcached"]').checked,
-    comment: document.querySelector('#panel-C .am-comment textarea').value,
-    open: !document.querySelector('#panel-C .am-comment').hidden,
+    comment: document.querySelector('#panel-C .raa-comment textarea').value,
+    open: !document.querySelector('#panel-C .raa-comment').hidden,
   })`);
   assert.deepEqual(after, { memcached: true, comment: 'Make the TTL a setting.', open: true });
 });
@@ -211,12 +211,12 @@ test('reply: picks and comments become one reply, and both survive a reload', { 
 test('comments open: empty comment boxes start open and count as no comments', { skip: SKIP }, async () => {
   await load(openCommentsFile);
   const state = await evaluate(`(() => ({
-    buttons: document.querySelectorAll('.am-comment-btn').length,
-    open: [...document.querySelectorAll('.am-comment')].map((wrap) => !wrap.hidden),
-    expanded: [...document.querySelectorAll('.am-comment-btn')].map((btn) => btn.getAttribute('aria-expanded')),
-    values: [...document.querySelectorAll('.am-comment textarea')].map((box) => box.value),
-    marked: document.querySelectorAll('.am-comment-btn--on').length,
-    barHidden: document.querySelector('.am-reply-bar').hidden,
+    buttons: document.querySelectorAll('.raa-comment-btn').length,
+    open: [...document.querySelectorAll('.raa-comment')].map((wrap) => !wrap.hidden),
+    expanded: [...document.querySelectorAll('.raa-comment-btn')].map((btn) => btn.getAttribute('aria-expanded')),
+    values: [...document.querySelectorAll('.raa-comment textarea')].map((box) => box.value),
+    marked: document.querySelectorAll('.raa-comment-btn--on').length,
+    barHidden: document.querySelector('.raa-reply-bar').hidden,
   }))()`);
   assert.equal(state.buttons, 4);
   assert.deepEqual(state.open, [true, true, true, true]);
@@ -225,34 +225,34 @@ test('comments open: empty comment boxes start open and count as no comments', {
   assert.equal(state.marked, 0);
   assert.equal(state.barHidden, true);
   // The reader can still close a box and open it again; an open empty box adds no comment to the reply.
-  await evaluate('document.querySelector("#panel-C .am-comment-btn").click()');
-  assert.equal(await evaluate('document.querySelector("#panel-C .am-comment").hidden'), true);
-  await evaluate('document.querySelector("#panel-C .am-comment-btn").click()');
-  assert.equal(await evaluate('document.querySelector("#panel-C .am-comment").hidden'), false);
+  await evaluate('document.querySelector("#panel-C .raa-comment-btn").click()');
+  assert.equal(await evaluate('document.querySelector("#panel-C .raa-comment").hidden'), true);
+  await evaluate('document.querySelector("#panel-C .raa-comment-btn").click()');
+  assert.equal(await evaluate('document.querySelector("#panel-C .raa-comment").hidden'), false);
   const reply = await evaluate(`(() => {
-    document.querySelector('[data-am="reply"]').click();
-    return document.querySelector('dialog.am-reply textarea').value;
+    document.querySelector('[data-raa="reply"]').click();
+    return document.querySelector('dialog.raa-reply textarea').value;
   })()`);
   assert.doesNotMatch(reply, /^ {2}> /m);
 });
 
 test('reply: a mock ask, suggested control, real ask and panel inside a preview stay out of the reply', { skip: SKIP }, async () => {
   await load(previewFile);
-  assert.equal(await evaluate('document.querySelectorAll(".am-comment-btn").length'), 1, 'the mock panel gets no comment box');
-  assert.equal(await evaluate('document.querySelectorAll(".am-ask").length'), 3, 'the mock and the real ask render as drawings');
+  assert.equal(await evaluate('document.querySelectorAll(".raa-comment-btn").length'), 1, 'the mock panel gets no comment box');
+  assert.equal(await evaluate('document.querySelectorAll(".raa-ask").length'), 3, 'the mock and the real ask render as drawings');
   // A pick in the preview ask is part of the drawing, not the reader's answer.
   await evaluate('document.querySelector(\'input[value="Inner A"]\').click()');
-  assert.equal(await evaluate('document.querySelector(".am-reply-bar").hidden'), true, 'the preview ask does not mark an answer');
+  assert.equal(await evaluate('document.querySelector(".raa-reply-bar").hidden'), true, 'the preview ask does not mark an answer');
   await evaluate(`(() => {
     document.querySelector('input[value="Outer A"]').click();
-    document.querySelector('#panel-A .am-comment-btn').click();
-    const box = document.querySelector('#panel-A .am-comment textarea');
+    document.querySelector('#panel-A .raa-comment-btn').click();
+    const box = document.querySelector('#panel-A .raa-comment textarea');
     box.value = 'real note';
     box.dispatchEvent(new Event('input'));
   })()`);
   const text = await evaluate(`(() => {
-    document.querySelector('[data-am="reply"]').click();
-    const sheet = document.querySelector('dialog.am-reply');
+    document.querySelector('[data-raa="reply"]').click();
+    const sheet = document.querySelector('dialog.raa-reply');
     const value = sheet.querySelector('textarea').value;
     sheet.close();
     return value;
@@ -265,16 +265,16 @@ test('reply: a mock ask, suggested control, real ask and panel inside a preview 
 
 test('reply: a click on a card preview picks its option, and a control in the drawing does not', { skip: SKIP }, async () => {
   await load(cardsFile);
-  const picked = (n) => `document.querySelectorAll('.am-ask-card')[${n}].querySelector('input[type="radio"]').checked`;
+  const picked = (n) => `document.querySelectorAll('.raa-ask-card')[${n}].querySelector('input[type="radio"]').checked`;
   await evaluate('document.querySelector(".mock-field").click()');
   assert.equal(await evaluate(picked(1)), false, 'a control in the preview picks nothing');
-  assert.equal(await evaluate('document.querySelector(".am-reply-bar").hidden'), true);
-  await evaluate('document.querySelectorAll(".am-ask-preview")[1].querySelector(".pick-mark").click()');
+  assert.equal(await evaluate('document.querySelector(".raa-reply-bar").hidden'), true);
+  await evaluate('document.querySelectorAll(".raa-ask-preview")[1].querySelector(".pick-mark").click()');
   assert.equal(await evaluate(picked(1)), true, 'the preview picks its option');
-  assert.equal(await evaluate('document.querySelector(".am-reply-bar-count").textContent'), 'Answered: 1');
+  assert.equal(await evaluate('document.querySelector(".raa-reply-bar-count").textContent'), 'Answered: 1');
   const text = await evaluate(`(() => {
-    document.querySelector('[data-am="reply"]').click();
-    const sheet = document.querySelector('dialog.am-reply');
+    document.querySelector('[data-raa="reply"]').click();
+    const sheet = document.querySelector('dialog.raa-reply');
     const value = sheet.querySelector('textarea').value;
     sheet.close();
     return value;
@@ -285,7 +285,7 @@ test('reply: a click on a card preview picks its option, and a control in the dr
 test('reply: an untouched answer saved by an older page, which preselected the suggestion, comes back unselected', { skip: SKIP }, async () => {
   await load();
   await evaluate(`(() => {
-    const key = 'am-reply:' + location.pathname;
+    const key = 'raa-reply:' + location.pathname;
     localStorage.setItem(key, JSON.stringify({ asks: {
       'Which cache do we use?': { picked: ['Redis'], touched: false },
       'Do we ship it this week?': { picked: ['No'], touched: true },
@@ -293,12 +293,12 @@ test('reply: an untouched answer saved by an older page, which preselected the s
   })()`);
   await load();
   const state = await evaluate(`(() => {
-    document.querySelector('[data-am="reply"]').click();
-    const sheet = document.querySelector('dialog.am-reply');
+    document.querySelector('[data-raa="reply"]').click();
+    const sheet = document.querySelector('dialog.raa-reply');
     const result = {
       redis: document.querySelector('input[value="Redis"]').checked,
       no: document.querySelector('input[value="No"]').checked,
-      bar: document.querySelector('.am-reply-bar-count').textContent,
+      bar: document.querySelector('.raa-reply-bar-count').textContent,
       text: sheet.querySelector('textarea').value,
     };
     sheet.close();
@@ -320,8 +320,8 @@ const copyReply = async ({ clipboardFails = false } = {}) => {
     window.close = () => { window.__closed += 1; };
     navigator.clipboard.writeText = ${clipboardFails ? '() => Promise.reject(new Error("denied"))' : '() => Promise.resolve()'};
     document.querySelector('input[value="Yes"]').click();
-    document.querySelector('[data-am="reply"]').click();
-    document.querySelector('dialog.am-reply [data-act="copy"]').click();
+    document.querySelector('[data-raa="reply"]').click();
+    document.querySelector('dialog.raa-reply [data-act="copy"]').click();
   })()`);
 };
 const until = async (expression, ms = 5000) => {
@@ -331,9 +331,9 @@ const until = async (expression, ms = 5000) => {
   }
   return false;
 };
-const SHEET_OPEN = 'document.querySelector("dialog.am-reply").open';
-const NOTE_OPEN = 'document.querySelector(".am-closing")?.matches(":popover-open") ?? false';
-const NOTE_TEXT = 'document.querySelector(".am-closing span").textContent';
+const SHEET_OPEN = 'document.querySelector("dialog.raa-reply").open';
+const NOTE_OPEN = 'document.querySelector(".raa-closing")?.matches(":popover-open") ?? false';
+const NOTE_TEXT = 'document.querySelector(".raa-closing span").textContent';
 
 test('close after reply: a copied reply closes the sheet, counts down and closes the tab, then says so when the browser refuses', { skip: SKIP }, async () => {
   await copyReply();
@@ -344,14 +344,14 @@ test('close after reply: a copied reply closes the sheet, counts down and closes
   assert.equal(await until('window.__closed === 1', 5000), true, 'window.close runs after the countdown');
   assert.equal(await until(`${NOTE_TEXT} === "Reply copied. You can close this tab now."`, 2000), true, 'a tab that stays open says it can be closed');
   assert.equal(await evaluate(NOTE_OPEN), true);
-  await evaluate('document.querySelector(".am-closing button").click()');
+  await evaluate('document.querySelector(".raa-closing button").click()');
   assert.equal(await evaluate(NOTE_OPEN), false, 'the button dismisses the message');
 });
 
 test('close after reply: Keep open cancels the countdown', { skip: SKIP }, async () => {
   await copyReply();
   assert.equal(await until(NOTE_OPEN), true);
-  await evaluate('document.querySelector(".am-closing button").click()');
+  await evaluate('document.querySelector(".raa-closing button").click()');
   assert.equal(await evaluate(NOTE_OPEN), false);
   await new Promise((r) => setTimeout(r, 3600));
   assert.equal(await evaluate('window.__closed'), 0, 'window.close never runs');
@@ -368,7 +368,7 @@ test('close after reply: a clipboard that refuses starts no countdown and keeps 
 
 test('close after reply: a page made without the setting never shows the countdown', { skip: SKIP }, async () => {
   await load();
-  assert.equal(await evaluate('document.querySelector(".am-closing")'), null);
+  assert.equal(await evaluate('document.querySelector(".raa-closing")'), null);
 });
 
 // Opens Reply on the plain page with the clipboard API refused and the fallback forced, then clicks Copy. The fallback is what
@@ -379,14 +379,14 @@ const clickCopyWithFallback = async (fallbackWorks) => {
     navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));
     document.execCommand = () => ${fallbackWorks};
     document.querySelector('input[value="Memcached"]').click();
-    document.querySelector('[data-am="reply"]').click();
-    document.querySelector('dialog.am-reply [data-act="copy"]').click();
+    document.querySelector('[data-raa="reply"]').click();
+    document.querySelector('dialog.raa-reply [data-act="copy"]').click();
   })()`);
 };
-const COPY_LABEL = 'document.querySelector("dialog.am-reply [data-act=\\"copy\\"]").textContent';
+const COPY_LABEL = 'document.querySelector("dialog.raa-reply [data-act=\\"copy\\"]").textContent';
 const STUCK = `(() => {
   const tmp = [...document.querySelectorAll('textarea')].find((t) => t.style.top === '-100px');
-  const text = document.querySelector('dialog.am-reply textarea');
+  const text = document.querySelector('dialog.raa-reply textarea');
   return {
     stuck: Boolean(tmp),
     selected: Boolean(tmp) && document.activeElement === tmp && tmp.selectionStart === 0 && tmp.selectionEnd === tmp.value.length,
@@ -401,7 +401,7 @@ test('reply: a copy the fallback also refuses says so and keeps the text selecte
   assert.deepEqual(await evaluate(STUCK), { stuck: true, selected: true, same: true }, 'the reply text stays selected for Cmd/Ctrl+C');
   assert.equal(await until(`${COPY_LABEL} === 'Copy reply'`, 4500), true, 'the label returns to Copy reply');
   assert.equal((await evaluate(STUCK)).selected, true, 'the selection outlives the message');
-  await evaluate('document.querySelector("dialog.am-reply [data-act=\\"close\\"]").click()');
+  await evaluate('document.querySelector("dialog.raa-reply [data-act=\\"close\\"]").click()');
   assert.equal(await until(`${STUCK}.stuck === false`, 2000), true, 'closing the sheet drops the leftover textarea');
 });
 
@@ -433,12 +433,12 @@ const copyForReal = async (opener) => {
 };
 
 test('reply: with the clipboard API refused, the bottom bar still puts the reply on the clipboard', { skip: SKIP }, async () => {
-  const r = await copyForReal(`() => document.querySelector('.am-reply-bar .am-btn--reply')`);
+  const r = await copyForReal(`() => document.querySelector('.raa-reply-bar .raa-btn--reply')`);
   assert.deepEqual(r, { label: 'Copied ✓', clipboard: '# Re:' });
 });
 
 test('reply: with the clipboard API refused, the sheet still puts the reply on the clipboard', { skip: SKIP }, async () => {
-  const r = await copyForReal(`() => { document.querySelector('[data-am="reply"]').click(); return document.querySelector('dialog.am-reply [data-act="copy"]'); }`);
+  const r = await copyForReal(`() => { document.querySelector('[data-raa="reply"]').click(); return document.querySelector('dialog.raa-reply [data-act="copy"]'); }`);
   assert.deepEqual(r, { label: 'Copied ✓', clipboard: '# Re:' });
 });
 
@@ -447,8 +447,8 @@ test('reply: a served page keeps the answers across a server restart', { skip: S
   mkdirSync(join(home, 'pages'), { recursive: true });
   const draft = join(tmp, 'served.md');
   writeFileSync(draft, DRAFT);
-  execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', draft, '-o', join(home, 'pages', 'served.html'), '--no-open'], {
-    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: home }, stdio: 'pipe',
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', draft, '-o', join(home, 'pages', 'served.html'), '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: home }, stdio: 'pipe',
   });
   const navigate = async (url) => {
     const loaded = cdp.once('Page.loadEventFired');
@@ -468,8 +468,8 @@ test('reply: a served page keeps the answers across a server restart', { skip: S
     await navigate(pageLink(srv, 'pages', 'served.html'));
     await evaluate(`(() => {
       document.querySelector('input[value="Memcached"]').click();
-      document.querySelector('#panel-C .am-comment-btn').click();
-      const box = document.querySelector('#panel-C .am-comment textarea');
+      document.querySelector('#panel-C .raa-comment-btn').click();
+      const box = document.querySelector('#panel-C .raa-comment textarea');
       box.value = 'Survives the restart.';
       box.dispatchEvent(new Event('input'));
       return true;
@@ -485,7 +485,7 @@ test('reply: a served page keeps the answers across a server restart', { skip: S
     srv = await startServer({ home, port: 0, secretFile });
     await navigate(pageLink(srv, 'pages', 'served.html'));
     assert.equal(await evaluate('document.querySelector("input[value=Memcached]").checked'), true, 'the answer is back');
-    assert.equal(await evaluate('document.querySelector("#panel-C .am-comment textarea").value'), 'Survives the restart.');
+    assert.equal(await evaluate('document.querySelector("#panel-C .raa-comment textarea").value'), 'Survives the restart.');
   } finally {
     await srv.close();
   }
@@ -496,8 +496,8 @@ test('reply: a served page sends the answer it still holds when the tab is hidde
   mkdirSync(join(home, 'pages'), { recursive: true });
   const draft = join(tmp, 'hidden.md');
   writeFileSync(draft, DRAFT);
-  execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', draft, '-o', join(home, 'pages', 'hidden.html'), '--no-open'], {
-    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: home }, stdio: 'pipe',
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', draft, '-o', join(home, 'pages', 'hidden.html'), '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: home }, stdio: 'pipe',
   });
   const navigate = async (url) => {
     const loaded = cdp.once('Page.loadEventFired');
@@ -552,8 +552,8 @@ test('reply: a malformed saved answer does not break a served page', { skip: SKI
   mkdirSync(join(home, 'pages'), { recursive: true });
   const draft = join(tmp, 'bad-state.md');
   writeFileSync(draft, DRAFT);
-  execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', draft, '-o', join(home, 'pages', 'bad.html'), '--no-open'], {
-    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: home }, stdio: 'pipe',
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', draft, '-o', join(home, 'pages', 'bad.html'), '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: home }, stdio: 'pipe',
   });
   const srv = await startServer({ home, port: 0 });
   try {
@@ -574,7 +574,7 @@ test('reply: a malformed saved answer does not break a served page', { skip: SKI
     const loaded = cdp.once('Page.loadEventFired');
     await send('Page.navigate', { url: pageLink(srv, 'pages', 'bad.html') });
     await loaded;
-    assert.equal(await evaluate('document.querySelector(".am-reply-bar") !== null'), true, 'the reply script finished');
+    assert.equal(await evaluate('document.querySelector(".raa-reply-bar") !== null'), true, 'the reply script finished');
     assert.equal(await evaluate('document.querySelector("input[value=Retry]").checked'), true, 'the valid answer is restored');
     assert.equal(await evaluate('document.querySelector("input[value=Memcached]").checked'), false, 'the bad answer is ignored');
   } finally {

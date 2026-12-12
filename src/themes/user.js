@@ -1,4 +1,4 @@
-// User themes: one JSON file per theme in <AM_HOME>/themes/; the file name is the theme name.
+// User themes: one JSON file per theme in <RAA_HOME>/themes/; the file name is the theme name.
 // A file with problems is skipped and reported; it never stops a render that uses another theme.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';

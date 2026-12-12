@@ -13,7 +13,7 @@ import { main } from '../src/cli.js';
 let dir;
 const LINES = Array.from({ length: 41 }, (_, i) => `const line${i + 1} = ${i + 1};`);
 before(() => {
-  dir = mkdtempSync(join(tmpdir(), 'am-code-'));
+  dir = mkdtempSync(join(tmpdir(), 'raa-code-'));
   mkdirSync(join(dir, 'src'));
   writeFileSync(join(dir, 'src', 'app.ts'), `${LINES.join('\n')}\n`);
   writeFileSync(join(dir, 'src', 'tag.html'), '<div class="x">a & b</div>\n');
@@ -33,7 +33,7 @@ after(() => rmSync(dir, { recursive: true, force: true }));
 
 const draft = (fence, body = '') => `---\ntitle: Code\n---\n## A Panel\n${fence}\n${body}${body ? '\n' : ''}\`\`\`\n`;
 const render = (src) => renderDoc(src, {}, {}, { codeDir: dir });
-const uncolored = (html) => html.replaceAll(/<i data-am-syntax="[a-z]+">([^<]*)<\/i>/g, '$1');
+const uncolored = (html) => html.replaceAll(/<i data-raa-syntax="[a-z]+">([^<]*)<\/i>/g, '$1');
 const errorOf = (src) => {
   try {
     render(src);
@@ -45,27 +45,27 @@ const errorOf = (src) => {
 
 test('code: src= and lines= embed the lines of a real file, numbered from the first line', () => {
   const { html, stats } = render(draft('```ts src=src/app.ts lines=18-20'));
-  assert.match(html, /<figure class="am-codeblock" data-am-src="src\/app.ts" data-am-lines="18-20">/);
-  assert.match(html, /<span class="am-code-title">src\/app.ts:18-20<\/span><span class="am-code-lang">ts<\/span>/);
-  assert.match(uncolored(html), /<pre class="am-code am-code--num"><code data-lang="ts"><span class="am-ln" data-n="18">const line18 = 18;<\/span><span class="am-ln" data-n="19">/);
+  assert.match(html, /<figure class="raa-codeblock" data-raa-src="src\/app.ts" data-raa-lines="18-20">/);
+  assert.match(html, /<span class="raa-code-title">src\/app.ts:18-20<\/span><span class="raa-code-lang">ts<\/span>/);
+  assert.match(uncolored(html), /<pre class="raa-code raa-code--num"><code data-lang="ts"><span class="raa-ln" data-n="18">const line18 = 18;<\/span><span class="raa-ln" data-n="19">/);
   assert.ok(!html.includes('line21'));
   assert.deepEqual(stats.code, ['src/app.ts:18-20']);
 });
 
 test('code: hl= marks lines by their shown number; the language comes from the file name when the fence has none', () => {
   const { html } = render(draft('```src=src/app.ts lines=3-5 hl=4'));
-  assert.match(uncolored(html), /<span class="am-ln am-ln--hl" data-n="4">const line4 = 4;<\/span>/);
-  assert.match(uncolored(html), /<span class="am-ln" data-n="3">/);
+  assert.match(uncolored(html), /<span class="raa-ln raa-ln--hl" data-n="4">const line4 = 4;<\/span>/);
+  assert.match(uncolored(html), /<span class="raa-ln" data-n="3">/);
   assert.match(html, /<code data-lang="ts">/);
 });
 
 test('code: a typed block keeps its text escaped, has a copy button and no line numbers unless start= is set', () => {
   const { html } = render(draft('```python', 'print("<x>")'));
-  assert.match(uncolored(html), /<pre class="am-code"><code data-lang="python"><span class="am-ln">print\(&quot;&lt;x&gt;&quot;\)<\/span><\/code><\/pre>/);
-  assert.match(html, /<button class="am-code-copy" type="button" data-am="copy-code" data-done="Copied ✓" data-failed="Copy failed">Copy<\/button>/);
+  assert.match(uncolored(html), /<pre class="raa-code"><code data-lang="python"><span class="raa-ln">print\(&quot;&lt;x&gt;&quot;\)<\/span><\/code><\/pre>/);
+  assert.match(html, /<button class="raa-code-copy" type="button" data-raa="copy-code" data-done="Copied ✓" data-failed="Copy failed">Copy<\/button>/);
   const numbered = render(draft('```ts start=38 hl=39 title="limits.ts · sketch"', 'a()\nb()')).html;
-  assert.match(numbered, /<span class="am-code-title">limits.ts · sketch<\/span>/);
-  assert.match(uncolored(numbered), /<span class="am-ln am-ln--hl" data-n="39">b\(\)<\/span>/);
+  assert.match(numbered, /<span class="raa-code-title">limits.ts · sketch<\/span>/);
+  assert.match(uncolored(numbered), /<span class="raa-ln raa-ln--hl" data-n="39">b\(\)<\/span>/);
 });
 
 test('code: the copy label follows the page language', () => {
@@ -73,7 +73,7 @@ test('code: the copy label follows the page language', () => {
   assert.match(html, /data-done="已复制 ✓" data-failed="复制失败">复制<\/button>/);
 });
 
-test('code: the page keeps the path, not a copy in the draft; the embedded code reads back for am patch', () => {
+test('code: the page keeps the path, not a copy in the draft; the embedded code reads back for raa patch', () => {
   const src = draft('```ts src=src/tag.html');
   const { html } = render(src);
   assert.equal(readPage(html).source, src);
@@ -84,7 +84,7 @@ test('code: the page keeps the path, not a copy in the draft; the embedded code 
 test('code: a moved file falls back to the code the page already holds; the file wins when it exists', () => {
   const knownCode = new Map([['gone.ts#1-2', ['old()', 'kept()']], ['src/app.ts#1', ['stale()']]]);
   const { html } = renderDoc(`${draft('```ts src=gone.ts lines=1-2')}\n## B\n${draft('```ts src=src/app.ts lines=1').split('## A Panel\n')[1]}`, {}, {}, { codeDir: dir, knownCode });
-  assert.match(uncolored(html), /<span class="am-ln" data-n="1">old\(\)<\/span><span class="am-ln" data-n="2">kept\(\)<\/span>/);
+  assert.match(uncolored(html), /<span class="raa-ln" data-n="1">old\(\)<\/span><span class="raa-ln" data-n="2">kept\(\)<\/span>/);
   assert.match(uncolored(html), /const line1 = 1;/);
   assert.ok(!html.includes('stale()'));
 });
@@ -124,7 +124,7 @@ test('code: errors name the line of the fence', () => {
 
 test('code: a fence written with ``` and settings only still counts as code, not as a language', () => {
   const { html } = render(draft('```src=src/app.ts lines=1'));
-  assert.match(html, /data-am-src="src\/app.ts"/);
+  assert.match(html, /data-raa-src="src\/app.ts"/);
 });
 
 function sink() {
@@ -135,7 +135,7 @@ function sink() {
 async function run(args, stdin = '') {
   const out = sink();
   const err = sink();
-  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { AM_NO_OPEN: '1', AM_HOME: join(dir, 'home') }, cwd: dir });
+  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { RAA_NO_OPEN: '1', RAA_HOME: join(dir, 'home') }, cwd: dir });
   return { code, out: out.text, err: err.text };
 }
 
@@ -156,7 +156,7 @@ test('cli patch: a code file that has moved since the render stays on the page',
   const p = await run(['patch', 'out/moving.html', '--panel', 'B', '-'], 'New text.');
   assert.equal(p.code, 0, p.err);
   const html = readFileSync(join(dir, 'out', 'moving.html'), 'utf8');
-  assert.match(uncolored(html), /<span class="am-ln" data-n="1">export const a = 1;<\/span>/);
+  assert.match(uncolored(html), /<span class="raa-ln" data-n="1">export const a = 1;<\/span>/);
   assert.match(html, /New text\./);
 });
 
@@ -174,7 +174,7 @@ test('runtime: a code block copies its lines without the line numbers', async ()
   const document = {
     documentElement: { getAttribute: () => null, setAttribute() {} },
     querySelector: () => null,
-    querySelectorAll: (sel) => (sel === '[data-am="copy-code"]' ? [button] : []),
+    querySelectorAll: (sel) => (sel === '[data-raa="copy-code"]' ? [button] : []),
   };
   const sandbox = { document, navigator: { clipboard: { writeText: async (t) => { copied = t; } } }, setTimeout: () => {}, window: { addEventListener() {} } };
   vm.runInNewContext(code, sandbox);
@@ -184,7 +184,7 @@ test('runtime: a code block copies its lines without the line numbers', async ()
 });
 
 test('cli patch: a page whose draft quotes a file outside the folder keeps its own copy and reads nothing new', async () => {
-  const outside = mkdtempSync(join(tmpdir(), 'am-outside-'));
+  const outside = mkdtempSync(join(tmpdir(), 'raa-outside-'));
   writeFileSync(join(outside, 'private.ts'), 'export const secretPlan = 1;\n');
   const known = renderDoc(draft(`\`\`\`ts src=${join(outside, 'private.ts')}`), {}, {}, { codeDir: outside });
   rmSync(outside, { recursive: true, force: true });
@@ -218,7 +218,7 @@ test('cli render: a long code block is listed as a code warning after the summar
 
 // Symlinks: the checks run on the real file, not the name written in the draft.
 const canSymlink = (() => {
-  const probe = mkdtempSync(join(tmpdir(), 'am-code-probe-'));
+  const probe = mkdtempSync(join(tmpdir(), 'raa-code-probe-'));
   try {
     symlinkSync(probe, join(probe, 'l'));
     return true;
@@ -231,7 +231,7 @@ const canSymlink = (() => {
 const skipLinks = canSymlink ? false : 'cannot create symlinks here (Windows needs privileges)';
 
 function linkedProject() {
-  const root = mkdtempSync(join(tmpdir(), 'am-code-links-'));
+  const root = mkdtempSync(join(tmpdir(), 'raa-code-links-'));
   const project = join(root, 'project');
   mkdirSync(join(project, 'src'), { recursive: true });
   writeFileSync(join(root, 'outside.ts'), 'export const outside = 1;\n');
@@ -290,7 +290,7 @@ test('code: a symlink that stays inside the folder and points at a normal file s
     for (const codeDir of [project, linkedBase]) {
       const { html } = renderDoc(draft('```ts src=alias.ts'), {}, {}, { codeDir });
       assert.match(uncolored(html), /export const real = 1;/);
-      assert.match(html, /data-am-src="alias.ts"/);
+      assert.match(html, /data-raa-src="alias.ts"/);
     }
   } finally {
     rmSync(root, { recursive: true, force: true });

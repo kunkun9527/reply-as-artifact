@@ -20,12 +20,12 @@ const { common, light, dark } = getTheme('blueprint').tokens;
 const NOTES = {
   label: 'Notes',
   tokens: { common: { ...common, '--font-sans': '"IBM Plex Sans"' }, light: { ...light, '--paper': '#fdfcf8' }, dark },
-  css: '& .am-panel-head { letter-spacing: 0.01em; }',
+  css: '& .raa-panel-head { letter-spacing: 0.01em; }',
 };
 
 let dir;
 function setUp() {
-  dir = mkdtempSync(join(tmpdir(), 'am-inv-'));
+  dir = mkdtempSync(join(tmpdir(), 'raa-inv-'));
   for (const [name, config] of Object.entries(HOMES)) {
     mkdirSync(join(dir, name));
     if (config) writeFileSync(join(dir, name, 'config.json'), JSON.stringify(config));
@@ -41,7 +41,7 @@ async function run(args, home, stdin = '') {
   const stderr = new Writable({ write(c, _e, cb) { err += c; cb(); } });
   const code = await main(args, {
     stdout: sink(), stderr, stdin: Readable.from([stdin]),
-    env: { AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1', AM_HOME: join(dir, home) }, cwd: dir,
+    env: { RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1', RAA_HOME: join(dir, home) }, cwd: dir,
   });
   return { code, err };
 }

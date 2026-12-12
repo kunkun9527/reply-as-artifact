@@ -13,7 +13,7 @@ import { themeNames } from '../src/themes/registry.js';
 import { RUNTIME_JS } from '../src/assets.js';
 
 let dir;
-before(() => { dir = mkdtempSync(join(tmpdir(), 'am-themes-')); });
+before(() => { dir = mkdtempSync(join(tmpdir(), 'raa-themes-')); });
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 async function run(args, stdin = '') {
@@ -22,7 +22,7 @@ async function run(args, stdin = '') {
   const sink = (fn) => new Writable({ write(c, _e, cb) { fn(String(c)); cb(); } });
   const code = await main(args, {
     stdout: sink((s) => { out += s; }), stderr: sink((s) => { err += s; }), stdin: Readable.from([stdin]),
-    env: { AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1', AM_HOME: dir }, cwd: dir,
+    env: { RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1', RAA_HOME: dir }, cwd: dir,
   });
   return { code, out, err };
 }
@@ -40,7 +40,7 @@ test('themes: shared stylesheets and the page runtime name no theme', () => {
   }
 });
 
-test('themes: am list shows every theme, video-only themes marked', async () => {
+test('themes: raa list shows every theme, video-only themes marked', async () => {
   const { out } = await run(['list']);
   for (const name of themeNames('video')) assert.match(out, new RegExp(`^  ${name}\\s`, 'm'));
   assert.match(out, /^ {2}3b1b\s.*video only/m);
@@ -57,7 +57,7 @@ test('themes: an unknown theme lists the registered choices', async () => {
 });
 
 // The options of the toolbar's theme list: { value: text }.
-const labelsOf = (html) => Object.fromEntries([...html.match(/<select[^>]*data-am="theme"[^>]*>([\s\S]*?)<\/select>/)[1].matchAll(/<option value="([^"]+)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]));
+const labelsOf = (html) => Object.fromEntries([...html.match(/<select[^>]*data-raa="theme"[^>]*>([\s\S]*?)<\/select>/)[1].matchAll(/<option value="([^"]+)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]));
 
 test('themes: the theme list has an option for each page theme, in the page language', () => {
   const labels = labelsOf;
@@ -75,8 +75,8 @@ test('themes: decoration rules apply only under their own theme', async () => {
     const css = page.match(/<style>([\s\S]*?)<\/style>/)[1];
     assert.doesNotMatch(css, /(^|[\s,}])&/, 'every & is replaced with the theme selector');
   }
-  assert.match(html, /html\[data-theme="blueprint"\] \.am-frame \{/);
-  assert.match(html, /html\[data-theme="shadcn"\] \.am-panel-id \{/);
+  assert.match(html, /html\[data-theme="blueprint"\] \.raa-frame \{/);
+  assert.match(html, /html\[data-theme="shadcn"\] \.raa-panel-id \{/);
   assert.match(video, /html\[data-video\]\[data-theme="3b1b"\] \.amv-scene-head \{/);
   assert.doesNotMatch(html, /data-theme="3b1b"/, 'video-only themes stay out of pages');
 });

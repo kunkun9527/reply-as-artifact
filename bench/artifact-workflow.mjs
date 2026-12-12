@@ -10,10 +10,10 @@ if (!process.argv[2]) throw new Error('Pass the absolute path to js-tiktoken/dis
 const { getEncoding } = await import(pathToFileURL(resolve(process.argv[2])));
 const encoder = getEncoding('o200k_base');
 const root = fileURLToPath(new URL('..', import.meta.url));
-const home = mkdtempSync(join(tmpdir(), 'am-artifact-bench-'));
-const cli = join(root, 'skills/answer-me-with-html/scripts/am.mjs');
+const home = mkdtempSync(join(tmpdir(), 'raa-artifact-bench-'));
+const cli = join(root, 'skills/reply-as-artifact/scripts/raa.mjs');
 const run = (cwd, ...args) => execFileSync(process.execPath, [cli, ...args], {
-  cwd, encoding: 'utf8', env: { ...process.env, AM_HOME: home, AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1' },
+  cwd, encoding: 'utf8', env: { ...process.env, RAA_HOME: home, RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1' },
 });
 const tokens = (text) => encoder.encode(text).length;
 

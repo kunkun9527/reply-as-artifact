@@ -4,16 +4,16 @@
 // test/theme-files.test.js checks that every class in the list exists in base.css.
 export const THEME_SELECTORS = Object.freeze([
   // The page head: title, intro and the line of meta tags.
-  '.am-head', '.am-head h1', '.am-head-meta', '.am-intro',
+  '.raa-head', '.raa-head h1', '.raa-head-meta', '.raa-intro',
   // A panel: the head (ID, title, meta) and the body that holds the components.
-  '.am-panel', '.am-panel--bare', '.am-panel-head', '.am-panel-head h2', '.am-panel-id', '.am-panel-meta', '.am-panel-body',
+  '.raa-panel', '.raa-panel--bare', '.raa-panel-head', '.raa-panel-head h2', '.raa-panel-id', '.raa-panel-meta', '.raa-panel-body',
   // Prose, callouts and key-value tables.
-  '.am-md', '.am-callout', '.am-callout--ok', '.am-callout--warn', '.am-callout--err', '.am-callout-title', '.am-kv',
+  '.raa-md', '.raa-callout', '.raa-callout--ok', '.raa-callout--warn', '.raa-callout--err', '.raa-callout-title', '.raa-kv',
   // The panel comment button (inside the panel head) and its "has a comment" state, so it stays visible on a dark or coloured head.
-  '.am-comment-btn', '.am-comment-btn--on',
+  '.raa-comment-btn', '.raa-comment-btn--on',
   // Page containers, contents, code cards, scrolling tables and toolbar controls.
-  '.am-sheet', '.am-doc', '.am-toc', '.am-outline', '.am-contents', '.am-eyebrow',
-  '.am-codeblock', '.am-code', '.am-code-head', '.am-table-wrap', '.am-btn', '.am-pick',
+  '.raa-sheet', '.raa-doc', '.raa-toc', '.raa-outline', '.raa-contents', '.raa-eyebrow',
+  '.raa-codeblock', '.raa-code', '.raa-code-head', '.raa-table-wrap', '.raa-btn', '.raa-pick',
   // The drawing frame and its rulers (blueprint).
-  '.am-frame', '.am-ruler',
+  '.raa-frame', '.raa-ruler',
 ]);

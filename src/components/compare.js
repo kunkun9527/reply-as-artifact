@@ -67,12 +67,12 @@ function partsHtml(parts) {
     chunks.at(-1).items.push(part);
   }
   return chunks.map(({ kind, items }) => {
-    if (kind === 'description') return `<div class="am-compare-description">${md(items.map((item) => item.text).join('\n'), { interactive: false })}</div>`;
+    if (kind === 'description') return `<div class="raa-compare-description">${md(items.map((item) => item.text).join('\n'), { interactive: false })}</div>`;
     const list = items.map((item) => {
       const [className, icon] = POINTS[item.kind];
-      return `<li class="am-compare-${className}"><span class="am-compare-mark" aria-hidden="true">${icon}</span><span>${mdInline(item.text)}</span></li>`;
+      return `<li class="raa-compare-${className}"><span class="raa-compare-mark" aria-hidden="true">${icon}</span><span>${mdInline(item.text)}</span></li>`;
     });
-    return `<ul class="am-compare-points">${list.join('')}</ul>`;
+    return `<ul class="raa-compare-points">${list.join('')}</ul>`;
   }).join('');
 }
 
@@ -101,14 +101,14 @@ Small diff, but timers can leak.
     const options = readCompare(text);
     const cards = options.map((option) => {
       const { title, tag, preferred, parts, preview } = option;
-      const badge = preferred ? `<span class="am-compare-recommended">${esc(ui.recommended ?? 'Recommended')}</span>` : '';
-      const label = tag ? `<span class="am-compare-label">${mdInline(tag)}</span>` : '';
+      const badge = preferred ? `<span class="raa-compare-recommended">${esc(ui.recommended ?? 'Recommended')}</span>` : '';
+      const label = tag ? `<span class="raa-compare-label">${mdInline(tag)}</span>` : '';
       let detail = '';
       if (preview && render) {
-        detail = `<div class="am-compare-preview">${render([{ ...preview, type: 'fence', line: line + preview.line }])}</div>`;
+        detail = `<div class="raa-compare-preview">${render([{ ...preview, type: 'fence', line: line + preview.line }])}</div>`;
       }
-      return `<article class="am-compare-option${preferred ? ' am-compare-option--preferred' : ''}"><header><h3>${mdInline(title)}</h3>${badge}${label}</header>${partsHtml(parts)}${detail}</article>`;
+      return `<article class="raa-compare-option${preferred ? ' raa-compare-option--preferred' : ''}"><header><h3>${mdInline(title)}</h3>${badge}${label}</header>${partsHtml(parts)}${detail}</article>`;
     });
-    return `<div class="am-compare" style="--am-compare-count: ${options.length}">${cards.join('')}</div>`;
+    return `<div class="raa-compare" style="--raa-compare-count: ${options.length}">${cards.join('')}</div>`;
   },
 };

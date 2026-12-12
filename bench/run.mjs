@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A/B benchmark: same model, same topics; compares "the agent writes the HTML by hand" with "the agent uses Answer me with HTML".
+// A/B benchmark: same model, same topics; compares "the agent writes the HTML by hand" with "the agent uses Reply as Artifact".
 // Records the real output tokens, duration, cost and turns that claude -p returns. Needs Claude Code and this skill installed.
 // Usage: node bench/run.mjs [model] [output directory] [repetitions per group]
 import { spawnSync } from 'node:child_process';
@@ -23,19 +23,19 @@ const ALL_TOPICS = [
 ];
 const TOPICS = ONLY ? ALL_TOPICS.filter((t) => ONLY.includes(t.id)) : ALL_TOPICS;
 
-// BENCH_KIND=video compares a hand-written narrated explainer page with `am video` (no audio in both).
+// BENCH_KIND=video compares a hand-written narrated explainer page with `raa video` (no audio in both).
 const VIDEO = process.env.BENCH_KIND === 'video';
 // BENCH_LEAN=1 runs with a small context: only project settings, no MCP servers, and the skill from this repo
 // installed in the work folder. Without it the run uses your own Claude Code setup (plugins, rules, skills).
 const LEAN = process.env.BENCH_LEAN === '1';
-const SKILL_DIR = fileURLToPath(new URL('../skills/answer-me-with-html', import.meta.url));
+const SKILL_DIR = fileURLToPath(new URL('../skills/reply-as-artifact', import.meta.url));
 const PAGE_MODES = {
   plain: {
     prompt: (t) => `Explain ${t} as a single self-contained HTML page: inline CSS, SVG diagrams where useful, no external resources. Save it to ./out.html with the Write tool. Do not use any skills. Then reply with one short sentence.`,
     args: ['--allowedTools', 'Write', '--disallowedTools', 'Skill', 'Bash'],
   },
   skill: {
-    prompt: (t) => `Explain ${t}. Use the answer-me-with-html skill to make the page, and render it with -o ./out.html --no-open. Then reply with one short sentence.`,
+    prompt: (t) => `Explain ${t}. Use the reply-as-artifact skill to make the page, and render it with -o ./out.html --no-open. Then reply with one short sentence.`,
     args: ['--allowedTools', 'Skill', 'Bash', 'Read'],
   },
 };
@@ -46,7 +46,7 @@ const VIDEO_MODES = {
     args: ['--allowedTools', 'Write', '--disallowedTools', 'Skill', 'Bash'],
   },
   skill: {
-    prompt: (t) => `Make a 3Blue1Brown-style explainer video about ${t}. Use the answer-me-with-html skill (am video, theme 3b1b) with --voice off, and render it with -o ./out.html --no-open. Then reply with one short sentence.`,
+    prompt: (t) => `Make a 3Blue1Brown-style explainer video about ${t}. Use the reply-as-artifact skill (raa video, theme 3b1b) with --voice off, and render it with -o ./out.html --no-open. Then reply with one short sentence.`,
     args: ['--allowedTools', 'Skill', 'Bash', 'Read'],
   },
 };
@@ -83,17 +83,17 @@ const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 
 
 function runOnce(topic, cfg) {
   const work = mkdtempSync(join(tmpdir(), `bench-${topic.id}-`));
-  const home = join(work, '.am');
+  const home = join(work, '.raa');
   mkdirSync(home);
   writeFileSync(join(home, 'config.json'), JSON.stringify({ open: false }));
   const lean = LEAN ? ['--setting-sources', 'project', '--strict-mcp-config'] : [];
   if (LEAN && cfg.args.includes('Skill') && !cfg.args.includes('--disallowedTools')) {
     mkdirSync(join(work, '.claude', 'skills'), { recursive: true });
-    cpSync(SKILL_DIR, join(work, '.claude', 'skills', 'answer-me-with-html'), { recursive: true });
+    cpSync(SKILL_DIR, join(work, '.claude', 'skills', 'reply-as-artifact'), { recursive: true });
   }
   const started = Date.now();
   const r = spawnSync('claude', ['-p', '--model', MODEL, '--output-format', 'json', '--permission-mode', 'acceptEdits', ...lean, ...cfg.args, '--', cfg.prompt(topic.text) + SUFFIX], {
-    cwd: work, encoding: 'utf8', env: { ...process.env, AM_HOME: home, AM_NO_OPEN: '1' }, maxBuffer: 64 * 1024 * 1024,
+    cwd: work, encoding: 'utf8', env: { ...process.env, RAA_HOME: home, RAA_NO_OPEN: '1' }, maxBuffer: 64 * 1024 * 1024,
   });
   let result = {};
   try {

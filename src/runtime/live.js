@@ -1,4 +1,4 @@
-// am serve only: src/serve.js adds this script to the page it sends (never to the file on disk), with the page's event link and the
+// raa serve only: src/serve.js adds this script to the page it sends (never to the file on disk), with the page's event link and the
 // labels in the page language. When the page file changes, the server sends one "changed" event. A served page is sandboxed and has
 // no localStorage, so Reply answers, comments and remarks live only in this tab: a reader who has answered, commented or marked
 // anything gets a notice and reloads when ready; otherwise the page reloads by itself.
@@ -8,7 +8,7 @@
   // The page comes back where the reader was. A sandboxed page has an opaque origin, and Chrome drops its history.state on reload,
   // so the position goes in window.name, which a reload keeps, with the page path: a reload can land on another page (a 404 without
   // this script, when the file was removed), and the value must not move a page it was not saved on. It is read once and cleared.
-  const SCROLL = /^am-scroll:(.*):(\d+)$/;
+  const SCROLL = /^raa-scroll:(.*):(\d+)$/;
   const saved = SCROLL.exec(window.name);
   if (saved) window.name = '';
   if (saved && saved[1] === location.pathname) {
@@ -49,20 +49,20 @@
   }
   // Theme and mode are page settings, not the reader's input. A control inside an option preview is a picture, not an answer.
   let input = false;
-  const inPreview = (el) => Boolean(el.closest?.('.am-ask-preview'));
-  const typed = (e) => { if (!e.target.closest?.('.am-toolbar') && !inPreview(e.target)) input = true; };
+  const inPreview = (el) => Boolean(el.closest?.('.raa-ask-preview'));
+  const typed = (e) => { if (!e.target.closest?.('.raa-toolbar') && !inPreview(e.target)) input = true; };
   document.addEventListener('input', typed, true);
   document.addEventListener('change', typed, true);
   // A click on the option that is already picked confirms the suggestion (src/runtime/reply.js) without a change event.
   document.addEventListener('click', (e) => {
-    if (e.target.closest?.('.am-ask input') && !inPreview(e.target)) input = true;
+    if (e.target.closest?.('.raa-ask input') && !inPreview(e.target)) input = true;
     // In cards the preview picks its option too (src/runtime/reply.js); a control in the drawing does not.
-    else if (e.target.closest?.('.am-ask--cards .am-ask-preview') && !inPreview(e.target) && !e.target.closest('input, button, a, select, textarea, summary, label')) input = true;
+    else if (e.target.closest?.('.raa-ask--cards .raa-ask-preview') && !inPreview(e.target) && !e.target.closest('input, button, a, select, textarea, summary, label')) input = true;
   }, true);
   const hasInput = () => input || Boolean(window.__amRemarkData?.().length);
 
   const reload = () => {
-    if (!window.name || SCROLL.test(window.name)) window.name = `am-scroll:${location.pathname}:${Math.round(scrollY)}`;
+    if (!window.name || SCROLL.test(window.name)) window.name = `raa-scroll:${location.pathname}:${Math.round(scrollY)}`;
     location.reload();
   };
   let notice = null;
@@ -74,17 +74,17 @@
     notice = document.createElement('div');
     notice.setAttribute('role', 'status');
     notice.style.cssText = 'position:fixed;inset-block-end:16px;inset-inline-start:50%;translate:-50% 0;z-index:1000;display:flex;align-items:center;gap:10px;'
-      + 'padding:8px 12px;font-size:var(--am-fs-text);color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 8px 30px rgba(0,0,0,.2)';
+      + 'padding:8px 12px;font-size:var(--raa-fs-text);color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 8px 30px rgba(0,0,0,.2)';
     if (document.documentElement.dir === 'rtl') notice.style.translate = '50% 0';
     // The reply bar (src/runtime/reply.js) sits at the same place and shows under the same condition, so the notice goes above it.
     const place = () => {
-      const bar = document.querySelector('.am-reply-bar:not([hidden])');
+      const bar = document.querySelector('.raa-reply-bar:not([hidden])');
       notice.style.insetBlockEnd = bar ? `${innerHeight - bar.getBoundingClientRect().top + 8}px` : '16px';
     };
-    const bar = document.querySelector('.am-reply-bar');
+    const bar = document.querySelector('.raa-reply-bar');
     if (bar) new MutationObserver(place).observe(bar, { attributes: true, attributeFilter: ['hidden'] });
     addEventListener('resize', place);
-    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'am-btn', textContent: ui.reload });
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'raa-btn', textContent: ui.reload });
     button.addEventListener('click', reload);
     notice.append(`${ui.updated} ·`, button);
     document.body.append(notice);

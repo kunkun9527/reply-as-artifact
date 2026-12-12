@@ -123,7 +123,7 @@ const SCOPE = [
   { files: () => ['package.json'], part: 'whole' },
   { files: () => ['src', 'bin', 'scripts'].flatMap((d) => filesIn(d, JS)), part: 'strings' },
   { files: () => ['src/lint/ste.js'], part: 'lintMessages' },
-  { files: () => ['skills/answer-me-with-html/SKILL.md', ...filesIn('skills/answer-me-with-html/references', /\.md$/)], part: 'skill' },
+  { files: () => ['skills/reply-as-artifact/SKILL.md', ...filesIn('skills/reply-as-artifact/references', /\.md$/)], part: 'skill' },
   { files: () => ['CONTRIBUTING.md'], part: 'whole' },
   {
     files: () => [...['src', 'bin', 'scripts'].flatMap((d) => filesIn(d, JS_CSS)), ...['bench', 'docs/demo'].flatMap((d) => filesIn(d, JS))],

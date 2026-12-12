@@ -19,7 +19,7 @@
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ease = (x) => { const v = clamp(x); return v < 0.5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2; };
   const lerp = (a, b, p) => a + (b - a) * p;
-  const STEP_SEL = '.am-tl-item, .am-lim, .am-seg, tbody tr, .am-kv-cell, .am-md > ul > li, .am-md > ol > li, .am-md > p, .am-md > blockquote, .am-callout';
+  const STEP_SEL = '.raa-tl-item, .raa-lim, .raa-seg, tbody tr, .raa-kv-cell, .raa-md > ul > li, .raa-md > ol > li, .raa-md > p, .raa-md > blockquote, .raa-callout';
 
   // ── 1. Fit each scene's content to the frame ──
   for (const sc of scenes) {
@@ -78,8 +78,8 @@
       const count = S <= B ? 1 : Math.ceil(S / B) || 1;
       const slot = Math.min(0.45, (beat.end - beat.start) / count);
       for (const el of g) {
-        const paths = (el.matches('path.am-edge') ? [el] : [...el.querySelectorAll('path.am-edge')])
-          .filter((p) => !p.classList.contains('am-edge--dashed'))
+        const paths = (el.matches('path.raa-edge') ? [el] : [...el.querySelectorAll('path.raa-edge')])
+          .filter((p) => !p.classList.contains('raa-edge--dashed'))
           .map((p) => ({ el: p, len: p.getTotalLength() }));
         items.push({ el, scene: i, at: beat.start + rank * slot, paths });
       }
@@ -112,7 +112,7 @@
 
   function makeGhost(el) {
     const wrap = document.createElement('div');
-    const host = el.closest('.am-diagram, .am-tree, .am-timeline, .am-kv, .am-limits');
+    const host = el.closest('.raa-diagram, .raa-tree, .raa-timeline, .raa-kv, .raa-limits');
     wrap.className = `amv-ghost ${host ? host.className : ''}`;
     if (el instanceof SVGGraphicsElement) {
       const bb = el.getBBox();
@@ -137,7 +137,7 @@
     clone.removeAttribute('style');
     clone.querySelectorAll('[data-key], ul').forEach((n) => n.remove());
     const box = document.createElement(el.tagName === 'LI' ? 'ul' : 'div');
-    box.className = el.tagName === 'LI' ? 'am-tree-list' : '';
+    box.className = el.tagName === 'LI' ? 'raa-tree-list' : '';
     box.style.margin = '0';
     box.append(clone);
     wrap.append(box);

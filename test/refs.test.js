@@ -10,7 +10,7 @@ import { main } from '../src/cli.js';
 let root;
 let dir;
 before(() => {
-  root = mkdtempSync(join(tmpdir(), 'am-refs-'));
+  root = mkdtempSync(join(tmpdir(), 'raa-refs-'));
   dir = join(root, 'project');
   mkdirSync(join(dir, 'src', 'lib'), { recursive: true });
   writeFileSync(join(dir, 'src', 'app.ts'), `${Array.from({ length: 30 }, (_, i) => `const a${i + 1} = ${i + 1};`).join('\n')}\n`);
@@ -230,7 +230,7 @@ async function run(args, stdin, opened = []) {
   const err = sink();
   const code = await main(args, {
     stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]),
-    env: { AM_HOME: join(root, 'home'), AM_NO_UPDATE_CHECK: '1' }, cwd: dir, open: (f) => opened.push(f),
+    env: { RAA_HOME: join(root, 'home'), RAA_NO_UPDATE_CHECK: '1' }, cwd: dir, open: (f) => opened.push(f),
   });
   return { code, out: out.text, err: err.text };
 }

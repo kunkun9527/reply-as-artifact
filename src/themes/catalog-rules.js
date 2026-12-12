@@ -12,7 +12,7 @@ export const MAX_NAME = 40;
 const MIN_DIAGRAM_TOKENS = 8;
 const KNOWN_CLASSES = new Set(THEME_SELECTORS.flatMap((s) => s.match(/\.[a-z][a-z0-9_-]*/gi)));
 // Diagrams are styled with tokens only: a catalog theme does not reach into the SVG.
-const DIAGRAM_SELECTORS = /\.am-(diagram|node|edge|arrow|cluster|lifeline|actor|note|step|chart|ch-)|\bsvg\b|data-key/;
+const DIAGRAM_SELECTORS = /\.raa-(diagram|node|edge|arrow|cluster|lifeline|actor|note|step|chart|ch-)|\bsvg\b|data-key/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 
 const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -94,7 +94,7 @@ function diagramProblems(data) {
     }
   }
   if (typeof data.css === 'string' && DIAGRAM_SELECTORS.test(data.css)) {
-    out.push({ field: 'css', message: 'css must not style a diagram (.am-node, svg, data-key and so on); use the diagram tokens instead.' });
+    out.push({ field: 'css', message: 'css must not style a diagram (.raa-node, svg, data-key and so on); use the diagram tokens instead.' });
   }
   return out;
 }

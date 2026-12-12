@@ -23,16 +23,16 @@ export default {
       '--warn': '#f0b14a', '--warn-bg': '#3a2a10', '--head-bg': '#e6edf7', '--head-fg': '#081322',
     },
   },
-  css: `& .am-frame { border: 1px solid var(--line); padding: 30px; }
-& .am-frame::before {
+  css: `& .raa-frame { border: 1px solid var(--line); padding: 30px; }
+& .raa-frame::before {
   content: ""; position: absolute; inset: 18px; border: 1px solid var(--line); pointer-events: none;
 }
-& .am-ruler {
-  display: flex; position: absolute; font: var(--am-fs-tick)/1 var(--font-mono); color: var(--ink-3);
+& .raa-ruler {
+  display: flex; position: absolute; font: var(--raa-fs-tick)/1 var(--font-mono); color: var(--ink-3);
 }
 @media (max-width: 760px) {
-  & .am-frame { padding: 0; border: 0; }
-  & .am-frame::before, & .am-ruler { display: none; }
+  & .raa-frame { padding: 0; border: 0; }
+  & .raa-frame::before, & .raa-ruler { display: none; }
 }`,
   video: {
     // Drawing-sheet ground with a fine grid.

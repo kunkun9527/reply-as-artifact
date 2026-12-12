@@ -11,7 +11,7 @@ import { LANGUAGES } from '../src/languages/registry.js';
 import en from '../src/languages/en.js';
 
 const KINDS = ['suggestion', 'keep', 'question', 'concern'];
-const dataUi = (html, name) => JSON.parse(html.match(new RegExp(`data-am="${name}" data-ui="([^"]*)"`))[1].replace(/&quot;/g, '"'));
+const dataUi = (html, name) => JSON.parse(html.match(new RegExp(`data-raa="${name}" data-ui="([^"]*)"`))[1].replace(/&quot;/g, '"'));
 const replyUi = { ...en.ui.reply, remarks: en.ui.remark.section, kinds: en.ui.remark.kinds };
 const base = { title: 'Cache', decisions: [], comments: [], ui: replyUi };
 
@@ -70,8 +70,8 @@ test('replyText: a reply without remarks is what it was', () => {
 test('reply view: a remark line keeps its quoted block in its own direction', () => {
   const he = replyText({ ...base, ui: { ...replyUi, remarks: 'סימונים', kinds: { concern: 'חשש' } }, remarks: [{ panel: 'A', quote: 'Redis cache', kind: 'concern', note: 'בדקו' }], rtl: true });
   const html = replyViewHtml(he);
-  assert.match(html, /<div class="am-rv-c" dir="rtl"><strong><bdi dir="rtl">A · חשש<\/bdi><\/strong> &quot;<bdi dir="ltr">Redis cache<\/bdi>&quot;<\/div>/);
-  assert.match(html, /<div class="am-rv-quote" dir="rtl">בדקו<\/div>/);
+  assert.match(html, /<div class="raa-rv-c" dir="rtl"><strong><bdi dir="rtl">A · חשש<\/bdi><\/strong> &quot;<bdi dir="ltr">Redis cache<\/bdi>&quot;<\/div>/);
+  assert.match(html, /<div class="raa-rv-quote" dir="rtl">בדקו<\/div>/);
 });
 
 test('a rendered page carries the remark button, and the labels the runtime reads are where render writes them', () => {
@@ -80,7 +80,7 @@ test('a rendered page carries the remark button, and the labels the runtime read
   for (const key of ['button', 'hint', 'save', 'remove', 'clear', 'clearConfirm']) assert.equal(typeof remark[key], 'string', `data-ui lacks ${key}`);
   assert.deepEqual(Object.keys(remark.kinds), KINDS);
   // The runtime reads these names; a read of a name that render does not write is the bug this pins down.
-  const read = [...RUNTIME_JS.slice(RUNTIME_JS.indexOf("data-am=\"remark\"")).matchAll(/\bui\.(\w+)/g)].map((m) => m[1]);
+  const read = [...RUNTIME_JS.slice(RUNTIME_JS.indexOf("data-raa=\"remark\"")).matchAll(/\bui\.(\w+)/g)].map((m) => m[1]);
   for (const key of new Set(read)) assert.ok(key in remark, `remark.js reads ui.${key}, which the page does not write`);
   const reply = dataUi(html, 'reply');
   assert.equal(reply.remarks, remark.section);
@@ -100,9 +100,9 @@ test('every language file labels the remark button, the popover, clear action an
   }
 });
 
-test('a video has no remark mode, as it has no Reply; a page made after am patch has it', async () => {
+test('a video has no remark mode, as it has no Reply; a page made after raa patch has it', async () => {
   const video = await renderVideo('---\ntitle: V\ntemplate: video\nlang: en\n---\n## One\n> Say something.\n');
-  assert.doesNotMatch(video.html, /data-am="remark"|__amRemarkData/);
+  assert.doesNotMatch(video.html, /data-raa="remark"|__amRemarkData/);
   const patched = renderDoc(replacePanel('---\ntitle: T\nlang: en\n---\n## A One\nOld.\n', 'A One', '## A One\nNew.\n')).html;
-  assert.match(patched, /data-am="remark"/);
+  assert.match(patched, /data-raa="remark"/);
 });

@@ -1,10 +1,10 @@
 # Brief component help
 
-Run `am help brief stats chart` to read only the compact syntax for two components. The CLI prints the requested rows from the same catalog that supplies the route guides. It does not open a page, read a draft, or run the renderer. Names are space-separated; rows keep the request order, and repeated rows appear once. For examples and edge cases, run the existing `am help chart`. If a name has no compact row, brief help exits with code 2 instead of printing a partial table.
+Run `raa help brief stats chart` to read only the compact syntax for two components. The CLI prints the requested rows from the same catalog that supplies the route guides. It does not open a page, read a draft, or run the renderer. Names are space-separated; rows keep the request order, and repeated rows appear once. For examples and edge cases, run the existing `raa help chart`. If a name has no compact row, brief help exits with code 2 instead of printing a partial table.
 
 ## Help-output token comparison
 
-Counted stdout from the standalone CLI using `js-tiktoken` with `o200k_base`. The full column sums separate calls to `am help <component>` for the same named concepts; the brief column counts one call. These numbers measure the help text read, not entire sessions, reasoning, draft quality, or model billing. A session that never asks for help saves nothing here; a session that needs the full examples still reads them.
+Counted stdout from the standalone CLI using `js-tiktoken` with `o200k_base`. The full column sums separate calls to `raa help <component>` for the same named concepts; the brief column counts one call. These numbers measure the help text read, not entire sessions, reasoning, draft quality, or model billing. A session that never asks for help saves nothing here; a session that needs the full examples still reads them.
 
 | Use case | IDs | Full examples | Brief rows |
 | --- | --- | ---: | ---: |
@@ -21,7 +21,7 @@ To reproduce outside the repository's dependency tree, install `js-tiktoken` in 
 import { getEncoding } from 'js-tiktoken';
 import { execFileSync } from 'node:child_process';
 
-const cli = './skills/answer-me-with-html/scripts/am.mjs';
+const cli = './skills/reply-as-artifact/scripts/raa.mjs';
 const encoder = getEncoding('o200k_base');
 const count = (...ids) =>
   encoder.encode(execFileSync(process.execPath, [cli, 'help', ...ids], { encoding: 'utf8' })).length;

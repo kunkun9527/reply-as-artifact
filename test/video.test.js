@@ -17,7 +17,7 @@ import { COMPONENTS } from '../src/components/index.js';
 import { main } from '../src/cli.js';
 
 let dir;
-before(() => { dir = mkdtempSync(join(tmpdir(), 'am-video-')); });
+before(() => { dir = mkdtempSync(join(tmpdir(), 'raa-video-')); });
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 const SRC = `---
@@ -165,12 +165,12 @@ test('pickProvider: choices and errors for off / elevenlabs / system / auto', ()
   assert.equal(pickProvider('auto', {}, { platform: 'linux', which: (c) => c === 'espeak-ng' }).name, 'espeak-ng');
 });
 
-test('pickProvider: local needs AM_TTS_URL, AM_TTS_EXTRA must be a JSON object, auto never picks local', () => {
-  assert.throws(() => pickProvider('local', {}), (e) => e instanceof TtsError && /AM_TTS_URL/.test(e.message));
-  assert.throws(() => pickProvider('local', { AM_TTS_URL: 'http://x', AM_TTS_EXTRA: '[1]' }), /JSON object/);
-  assert.throws(() => pickProvider('local', { AM_TTS_URL: 'http://x', AM_TTS_EXTRA: '{bad' }), /JSON object/);
-  assert.equal(pickProvider('local', { AM_TTS_URL: 'http://x' }).name, 'local');
-  assert.equal(pickProvider('auto', { AM_TTS_URL: 'http://x' }, { platform: 'linux', which: () => false }), null);
+test('pickProvider: local needs RAA_TTS_URL, RAA_TTS_EXTRA must be a JSON object, auto never picks local', () => {
+  assert.throws(() => pickProvider('local', {}), (e) => e instanceof TtsError && /RAA_TTS_URL/.test(e.message));
+  assert.throws(() => pickProvider('local', { RAA_TTS_URL: 'http://x', RAA_TTS_EXTRA: '[1]' }), /JSON object/);
+  assert.throws(() => pickProvider('local', { RAA_TTS_URL: 'http://x', RAA_TTS_EXTRA: '{bad' }), /JSON object/);
+  assert.equal(pickProvider('local', { RAA_TTS_URL: 'http://x' }).name, 'local');
+  assert.equal(pickProvider('auto', { RAA_TTS_URL: 'http://x' }, { platform: 'linux', which: () => false }), null);
 });
 
 test('Edge TTS is opt-in and chooses Mandarin or English unless a voice is pinned', () => {
@@ -183,15 +183,15 @@ test('Edge TTS is opt-in and chooses Mandarin or English unless a voice is pinne
   assert.equal(defaults.voice, 'edge');
   assert.equal(defaults.voiceFor('zh-Hant'), 'zh-CN-XiaoxiaoNeural');
   assert.equal(defaults.voiceFor('en-GB'), 'en-US-JennyNeural');
-  assert.throws(() => defaults.voiceFor('fr-FR'), /AM_EDGE_VOICE/);
-  const pinned = pickProvider('edge', { AM_EDGE_VOICE: 'en-US-GuyNeural' }, opt);
+  assert.throws(() => defaults.voiceFor('fr-FR'), /RAA_EDGE_VOICE/);
+  const pinned = pickProvider('edge', { RAA_EDGE_VOICE: 'en-US-GuyNeural' }, opt);
   assert.equal(pinned.voiceFor('en-US'), 'en-US-GuyNeural');
   assert.notEqual(pinned.id, defaults.id);
-  assert.throws(() => pickProvider('edge', { AM_EDGE_VOICE: 'two words' }, opt), /voice name/);
+  assert.throws(() => pickProvider('edge', { RAA_EDGE_VOICE: 'two words' }, opt), /voice name/);
 });
 
 test('Edge TTS passes the selected voice and reads narration from a file without a shell', { skip: process.platform === 'win32' }, async (t) => {
-  const folder = mkdtempSync(join(tmpdir(), 'am-edge-test-'));
+  const folder = mkdtempSync(join(tmpdir(), 'raa-edge-test-'));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   const output = join(folder, 'sample.wav');
   const log = join(folder, 'args');
@@ -230,8 +230,8 @@ async function withFakeFetch(replies, fn) {
   }
 }
 
-test('local voice: the request body merges AM_TTS_EXTRA, the returned WAV decodes to samples', async () => {
-  const env = { AM_TTS_URL: 'http://127.0.0.1:8000/', AM_TTS_MODEL: 'm', AM_TTS_VOICE: 'v', AM_TTS_EXTRA: '{"repetition_penalty":1.05,"response_format":"mp3"}' };
+test('local voice: the request body merges RAA_TTS_EXTRA, the returned WAV decodes to samples', async () => {
+  const env = { RAA_TTS_URL: 'http://127.0.0.1:8000/', RAA_TTS_MODEL: 'm', RAA_TTS_VOICE: 'v', RAA_TTS_EXTRA: '{"repetition_penalty":1.05,"response_format":"mp3"}' };
   const p = pickProvider('local', env);
   const expected = estimateSeconds('一句话');
   await withFakeFetch([expected], async (calls) => {
@@ -241,11 +241,11 @@ test('local voice: the request body merges AM_TTS_EXTRA, the returned WAV decode
     assert.equal(calls[0].url, 'http://127.0.0.1:8000/v1/audio/speech');
     assert.deepEqual(calls[0].body, { repetition_penalty: 1.05, response_format: 'wav', stream: false, model: 'm', voice: 'v', input: '一句话' });
   });
-  assert.notEqual(p.id, pickProvider('local', { ...env, AM_TTS_VOICE: 'w' }).id, 'a different voice does not reuse the cache');
+  assert.notEqual(p.id, pickProvider('local', { ...env, RAA_TTS_VOICE: 'w' }).id, 'a different voice does not reuse the cache');
 });
 
 test('local voice: retries a runaway or truncated duration up to three times and keeps the attempt closest to the estimate', async () => {
-  const p = pickProvider('local', { AM_TTS_URL: 'http://x' });
+  const p = pickProvider('local', { RAA_TTS_URL: 'http://x' });
   const text = '这一句旁白大约需要几秒钟才能读完。';
   const e = estimateSeconds(text);
   await withFakeFetch([e * 8, e], async (calls) => {
@@ -261,7 +261,7 @@ test('local voice: retries a runaway or truncated duration up to three times and
 });
 
 test('local voice: a clip that fits a line outside Latin and CJK is accepted on the first attempt', async () => {
-  const p = pickProvider('local', { AM_TTS_URL: 'http://x' });
+  const p = pickProvider('local', { RAA_TTS_URL: 'http://x' });
   const text = 'Сначала клиент отправляет серверу короткое сообщение с просьбой открыть соединение, и сервер отвечает ему своим подтверждением.';
   const e = estimateSeconds(text);
   assert.ok(e > 4, `the line is not held at the floor: ${e} s`);
@@ -274,7 +274,7 @@ test('local voice: a clip that fits a line outside Latin and CJK is accepted on 
 });
 
 test('local voice: TtsError when the server returns an error or cannot be reached', async () => {
-  const p = pickProvider('local', { AM_TTS_URL: 'http://x' });
+  const p = pickProvider('local', { RAA_TTS_URL: 'http://x' });
   await withFakeFetch([{ status: 422, text: 'model required' }], async () => {
     await assert.rejects(p.synth('一句'), (e) => e instanceof TtsError && /422/.test(e.message) && /model required/.test(e.message));
   });
@@ -287,8 +287,8 @@ test('local voice: TtsError when the server returns an error or cannot be reache
   }
 });
 
-test('local voice: AM_TTS_EXTRA cannot override input / response_format / stream; a trailing /v1 in the URL is not doubled', async () => {
-  const p = pickProvider('local', { AM_TTS_URL: 'http://h:1/v1/', AM_TTS_MODEL: 'm', AM_TTS_EXTRA: '{"stream":true,"input":"x","model":"a","response_format":"mp3"}' });
+test('local voice: RAA_TTS_EXTRA cannot override input / response_format / stream; a trailing /v1 in the URL is not doubled', async () => {
+  const p = pickProvider('local', { RAA_TTS_URL: 'http://h:1/v1/', RAA_TTS_MODEL: 'm', RAA_TTS_EXTRA: '{"stream":true,"input":"x","model":"a","response_format":"mp3"}' });
   await withFakeFetch([estimateSeconds('一句')], async (calls) => {
     await p.synth('一句');
     assert.equal(calls[0].url, 'http://h:1/v1/audio/speech');
@@ -296,15 +296,15 @@ test('local voice: AM_TTS_EXTRA cannot override input / response_format / stream
   });
 });
 
-test('local voice: the cache key ignores parameter order and any input in AM_TTS_EXTRA', () => {
-  const id = (extra) => pickProvider('local', { AM_TTS_URL: 'http://x', AM_TTS_EXTRA: extra }).id;
+test('local voice: the cache key ignores parameter order and any input in RAA_TTS_EXTRA', () => {
+  const id = (extra) => pickProvider('local', { RAA_TTS_URL: 'http://x', RAA_TTS_EXTRA: extra }).id;
   assert.equal(id('{"a":1,"b":{"d":2,"c":3}}'), id('{"b":{"c":3,"d":2},"a":1}'));
   assert.equal(id('{"a":1,"input":"x"}'), id('{"a":1}'));
   assert.notEqual(id('{"a":1}'), id('{"a":2}'));
 });
 
 test('local voice: judges length after trimming silence, so truncated audio padded with silence is retried', async () => {
-  const p = pickProvider('local', { AM_TTS_URL: 'http://x' });
+  const p = pickProvider('local', { RAA_TTS_URL: 'http://x' });
   const text = '这一句旁白大约需要几秒钟才能读完。';
   const e = estimateSeconds(text);
   const padded = new Int16Array(Math.round(e * SAMPLE_RATE));
@@ -316,24 +316,24 @@ test('local voice: judges length after trimming silence, so truncated audio padd
   });
 });
 
-test('local voice: speed in AM_TTS_EXTRA adjusts the estimated duration; AM_TTS_ATTEMPTS=1 turns off retries', async () => {
+test('local voice: speed in RAA_TTS_EXTRA adjusts the estimated duration; RAA_TTS_ATTEMPTS=1 turns off retries', async () => {
   const text = '这一句旁白大约需要几秒钟才能读完。';
   const e = estimateSeconds(text);
-  const slow = pickProvider('local', { AM_TTS_URL: 'http://x', AM_TTS_EXTRA: '{"speed":0.25}' });
+  const slow = pickProvider('local', { RAA_TTS_URL: 'http://x', RAA_TTS_EXTRA: '{"speed":0.25}' });
   await withFakeFetch([e * 4], async (calls) => {
     await slow.synth(text);
     assert.equal(calls.length, 1, 'normal reading at quarter speed is not runaway');
   });
-  const once = pickProvider('local', { AM_TTS_URL: 'http://x', AM_TTS_ATTEMPTS: '1' });
+  const once = pickProvider('local', { RAA_TTS_URL: 'http://x', RAA_TTS_ATTEMPTS: '1' });
   await withFakeFetch([e * 8, e], async (calls) => {
     await once.synth(text);
     assert.equal(calls.length, 1);
   });
-  assert.throws(() => pickProvider('local', { AM_TTS_URL: 'http://x', AM_TTS_ATTEMPTS: '0' }), /positive integer/);
+  assert.throws(() => pickProvider('local', { RAA_TTS_URL: 'http://x', RAA_TTS_ATTEMPTS: '0' }), /positive integer/);
 });
 
 test('local voice: TtsError when the response body breaks off or the audio is not 16-bit PCM WAV', async () => {
-  const p = pickProvider('local', { AM_TTS_URL: 'http://x' });
+  const p = pickProvider('local', { RAA_TTS_URL: 'http://x' });
   const broken = new Response(new ReadableStream({ start(c) { c.error(new TypeError('terminated')); } }));
   await withFakeFetch([broken], async () => {
     await assert.rejects(p.synth('一句'), (e) => e instanceof TtsError && /terminated/.test(e.message));
@@ -346,7 +346,7 @@ test('local voice: TtsError when the response body breaks off or the audio is no
 });
 
 test('local voice: empty or silent audio is not a result, TtsError when all attempts are; the attempt with sound is used', async () => {
-  const p = pickProvider('local', { AM_TTS_URL: 'http://x' });
+  const p = pickProvider('local', { RAA_TTS_URL: 'http://x' });
   const e = estimateSeconds('一句');
   const silent = () => new Response(wav(new Int16Array(5 * SAMPLE_RATE)));
   await withFakeFetch([new Response(wav(new Int16Array(0))), silent(), silent()], async (calls) => {
@@ -361,12 +361,12 @@ test('local voice: empty or silent audio is not a result, TtsError when all atte
 });
 
 test('local voice: a different retry count gives a different cache key', () => {
-  const id = (n) => pickProvider('local', { AM_TTS_URL: 'http://x', AM_TTS_ATTEMPTS: n }).id;
+  const id = (n) => pickProvider('local', { RAA_TTS_URL: 'http://x', RAA_TTS_ATTEMPTS: n }).id;
   assert.notEqual(id('1'), id('3'));
 });
 
 test('local voice: keeps the HTTP status code when reading fails after the response headers', async () => {
-  const p = pickProvider('local', { AM_TTS_URL: 'http://x' });
+  const p = pickProvider('local', { RAA_TTS_URL: 'http://x' });
   const broken = new Response(new ReadableStream({ start(c) { c.error(new TypeError('terminated')); } }), { status: 500 });
   await withFakeFetch([broken], async () => {
     await assert.rejects(p.synth('一句'), (e) => e instanceof TtsError && /HTTP 500/.test(e.message) && /terminated/.test(e.message));
@@ -607,8 +607,8 @@ test('video fonts: Japanese 3b1b titles use a Japanese serif; titles in other th
   assert.doesNotMatch(generic, /--v-title-font/, 'the general rule does not change the title font');
 });
 
-test('renderDoc: template video points to am video', () => {
-  assert.throws(() => renderDoc('---\ntemplate: video\n---\n## A\n文字\n'), (e) => e instanceof ParseError && /am video/.test(e.message));
+test('renderDoc: template video points to raa video', () => {
+  assert.throws(() => renderDoc('---\ntemplate: video\n---\n## A\n文字\n'), (e) => e instanceof ParseError && /raa video/.test(e.message));
 });
 
 // ── Component step markers ──
@@ -642,13 +642,13 @@ async function run(args, opts = {}) {
     stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]),
     // Keep the CLI test isolated from user settings and provider keys, but let
     // real export tests select the same browser as the player tests.
-    env: { AM_NO_OPEN: '1', AM_HOME: dir, AM_CHROME: process.env.AM_CHROME, CHROME_PATH: process.env.CHROME_PATH, ...env },
+    env: { RAA_NO_OPEN: '1', RAA_HOME: dir, RAA_CHROME: process.env.RAA_CHROME, CHROME_PATH: process.env.CHROME_PATH, ...env },
     cwd: dir, ttsProvider, now,
   });
   return { code, out: out.text, err: err.text };
 }
 
-test('cli video: writes to AM_HOME/videos and prints scenes, narration, duration and voice', async () => {
+test('cli video: writes to RAA_HOME/videos and prints scenes, narration, duration and voice', async () => {
   const r = await run(['video', '-'], { stdin: SRC });
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, /✓ .+videos[\\/]page-.+\.html/);
@@ -657,20 +657,20 @@ test('cli video: writes to AM_HOME/videos and prints scenes, narration, duration
 });
 
 test('cli video: file: in the front matter names the video, as it names a page', async (t) => {
-  const home = mkdtempSync(join(tmpdir(), 'am-video-file-name-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-video-file-name-'));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   assert.match(SRC, /^---\n/);
-  const r = await run(['video', '-'], { stdin: SRC.replace(/^---\n/, '---\nfile: tcp handshake\n'), env: { AM_HOME: home } });
+  const r = await run(['video', '-'], { stdin: SRC.replace(/^---\n/, '---\nfile: tcp handshake\n'), env: { RAA_HOME: home } });
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, /✓ .+videos[\\/]tcp-handshake-\d{8}-\d{6}\.html/);
 });
 
 test('cli video: a second default video in the same second gets -2 and keeps both', async (t) => {
-  const home = mkdtempSync(join(tmpdir(), 'am-video-same-second-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-video-same-second-'));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   const now = new Date(2026, 0, 2, 3, 4, 5).getTime();
-  const first = await run(['video', '-', '--voice', 'off'], { stdin: SRC, env: { AM_HOME: home }, now: () => now });
-  const second = await run(['video', '-', '--voice', 'off'], { stdin: SRC, env: { AM_HOME: home }, now: () => now });
+  const first = await run(['video', '-', '--voice', 'off'], { stdin: SRC, env: { RAA_HOME: home }, now: () => now });
+  const second = await run(['video', '-', '--voice', 'off'], { stdin: SRC, env: { RAA_HOME: home }, now: () => now });
   assert.equal(first.code, 0, first.err);
   assert.equal(second.code, 0, second.err);
   const a = first.out.match(/^✓ (.+\.html)$/m)[1];
@@ -717,7 +717,7 @@ title: 补丁视频
   assert.match(after, /\sdata-video/);
   assert.match(after, /class="amv-scene/);
   assert.match(after, /新画面|新旁白/);
-  assert.doesNotMatch(after, /<main class="am-(sheet|doc)/);
+  assert.doesNotMatch(after, /<main class="raa-(sheet|doc)/);
   assert.doesNotMatch(after, /旧画面/);
 });
 
@@ -742,8 +742,8 @@ test('cli help video / config voice', async () => {
   assert.match((await run(['config', 'get', 'voice'])).out, /^off/);
 });
 
-test('findChrome: AM_CHROME wins', () => {
-  assert.equal(findChrome({ AM_CHROME: '/x/chrome' }), '/x/chrome');
+test('findChrome: RAA_CHROME wins', () => {
+  assert.equal(findChrome({ RAA_CHROME: '/x/chrome' }), '/x/chrome');
 });
 
 test('chromePaths: Windows includes the per-user Chrome install under LOCALAPPDATA', () => {
@@ -753,8 +753,8 @@ test('chromePaths: Windows includes the per-user Chrome install under LOCALAPPDA
   assert.ok(!chromePaths('darwin', { LOCALAPPDATA: local }).some((p) => p.includes('AppData')));
 });
 
-// ── End to end: real system TTS + Chrome + ffmpeg. Slow; runs only with AM_E2E=1. ──
-const E2E = process.env.AM_E2E === '1';
+// ── End to end: real system TTS + Chrome + ffmpeg. Slow; runs only with RAA_E2E=1. ──
+const E2E = process.env.RAA_E2E === '1';
 
 test('e2e: system TTS synthesizes real speech', { skip: !E2E }, async () => {
   const p = pickProvider('system', process.env);
@@ -775,7 +775,7 @@ test('e2e: --mp4 exports a 1080p30 video with an audio track', { skip: !E2E, tim
 // Node 20 has no built-in WebSocket, so the export stops at its Node check before it looks for ffmpeg.
 test('cli video: --mp4 without ffmpeg fails and points to --webm, instead of writing a WebM', { skip: typeof WebSocket === 'undefined' && 'needs Node 22+' }, async () => {
   const path = process.env.PATH;
-  process.env.PATH = mkdtempSync(join(tmpdir(), 'am-no-ffmpeg-'));
+  process.env.PATH = mkdtempSync(join(tmpdir(), 'raa-no-ffmpeg-'));
   try {
     const r = await run(['video', '-', '-o', 'no-ffmpeg.html', '--mp4'], { stdin: SRC });
     assert.equal(r.code, 1);
@@ -837,9 +837,9 @@ test('player: morphs hide elements by "collect first, then set", so the morph of
   assert.doesNotMatch(VIDEO_JS, /m\.to\.style\.visibility =/);
 });
 
-test('local voice: AM_TTS_API_KEY is sent as a Bearer token and stays out of the cache key', async () => {
-  const env = { AM_TTS_URL: 'http://x' };
-  const keyed = pickProvider('local', { ...env, AM_TTS_API_KEY: 'sk-1' });
+test('local voice: RAA_TTS_API_KEY is sent as a Bearer token and stays out of the cache key', async () => {
+  const env = { RAA_TTS_URL: 'http://x' };
+  const keyed = pickProvider('local', { ...env, RAA_TTS_API_KEY: 'sk-1' });
   await withFakeFetch([estimateSeconds('一句话')], async (calls) => {
     await keyed.synth('一句话');
     assert.equal(calls[0].headers.authorization, 'Bearer sk-1');
@@ -852,7 +852,7 @@ test('local voice: AM_TTS_API_KEY is sent as a Bearer token and stays out of the
   assert.ok(!keyed.id.includes('sk-1'));
 });
 
-test('am patch: a voiced video keeps its voice instead of switching to the configured one', async () => {
+test('raa patch: a voiced video keeps its voice instead of switching to the configured one', async () => {
   const draft = '## 第一幕\n- 画面\n> 第一句。\n';
   const local = { name: 'local', voice: 'local', id: 'fake-local', concurrency: 1, synth: async () => new Int16Array(SAMPLE_RATE).fill(1000) };
   const { html } = await renderVideo(draft, { provider: local });
@@ -861,7 +861,7 @@ test('am patch: a voiced video keeps its voice instead of switching to the confi
   const { writeFileSync } = await import('node:fs');
   writeFileSync(file, html);
   await withFakeFetch([estimateSeconds('改过的一句。')], async (calls) => {
-    const r = await run(['patch', file, '--panel', '第一幕', '--no-open'], { stdin: '- 画面\n> 改过的一句。\n', env: { AM_TTS_URL: 'http://tts' }, ttsProvider: undefined });
+    const r = await run(['patch', file, '--panel', '第一幕', '--no-open'], { stdin: '- 画面\n> 改过的一句。\n', env: { RAA_TTS_URL: 'http://tts' }, ttsProvider: undefined });
     assert.equal(r.code, 0, r.err);
     assert.equal(calls.length, 1, 're-voiced with local');
     assert.match(r.out, /voice: local/);
@@ -914,7 +914,7 @@ test(`e2e: the chapter strip of a ${name}-language video scrolls to the active c
   const r = await renderVideo(draft(14));
   const file = join(dir, `chapters-${name}.html`);
   (await import('node:fs')).writeFileSync(file, r.html);
-  const profile = mkdtempSync(join(tmpdir(), 'am-chapters-'));
+  const profile = mkdtempSync(join(tmpdir(), 'raa-chapters-'));
   const chrome = spawn(findChrome(), ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', '--force-device-scale-factor=1', '--window-size=1000,700', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   let cdp;
   try {

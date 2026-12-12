@@ -45,7 +45,7 @@ jobs:
         if: ${{ !matrix.full }}
       - name: Bundle is up to date
         if: ${{ matrix.full }}
-        run: npm run build && git diff --exit-code skills/answer-me-with-html/scripts/am.mjs
+        run: npm run build && git diff --exit-code skills/reply-as-artifact/scripts/raa.mjs
       - name: Tests with coverage thresholds (lines 85, functions 85, branches 80)
         if: ${{ matrix.full }}
         run: npm run coverage
@@ -53,13 +53,13 @@ jobs:
         if: ${{ matrix.full }}
         run: |
           set -euo pipefail
-          export AM_NO_UPDATE_CHECK=1 AM_HOME="$RUNNER_TEMP/am-home"
-          AM=skills/answer-me-with-html/scripts/am.mjs
+          export RAA_NO_UPDATE_CHECK=1 RAA_HOME="$RUNNER_TEMP/raa-home"
+          RAA=skills/reply-as-artifact/scripts/raa.mjs
           for f in examples/*.md; do
             name=$(basename "$f" .md)
             case "$name" in
-              video-*) node "$AM" video "$f" --voice off --no-open -o "out/$name.html" ;;
-              *) node "$AM" render "$f" --no-open -o "out/$name.html" ;;
+              video-*) node "$RAA" video "$f" --voice off --no-open -o "out/$name.html" ;;
+              *) node "$RAA" render "$f" --no-open -o "out/$name.html" ;;
             esac
           done
       # The project website builds: browser engine bundle, prerendered examples and both language pages.
@@ -126,14 +126,14 @@ jobs:
       - run: npm ci
       - name: End-to-end video tests
         timeout-minutes: 8
-        run: AM_E2E=1 node --test --test-timeout=300000 --test-name-pattern=e2e test/video.test.js
+        run: RAA_E2E=1 node --test --test-timeout=300000 --test-name-pattern=e2e test/video.test.js
       - name: Export a short video to MP4 with the bundled CLI
         timeout-minutes: 5
         run: |
           set -euo pipefail
-          export AM_NO_UPDATE_CHECK=1 AM_HOME="$RUNNER_TEMP/am-home"
+          export RAA_NO_UPDATE_CHECK=1 RAA_HOME="$RUNNER_TEMP/raa-home"
           printf '%s\n' '---' 'title: Export check' '---' '## Scene' '```flow' 'Client -> Server: SYN' '```' '> The client sends a SYN.' > "$RUNNER_TEMP/short.md"
-          node skills/answer-me-with-html/scripts/am.mjs video "$RUNNER_TEMP/short.md" --voice system --no-open -o out/video.html --mp4
+          node skills/reply-as-artifact/scripts/raa.mjs video "$RUNNER_TEMP/short.md" --voice system --no-open -o out/video.html --mp4
           ffprobe -v error -show_entries stream=codec_type,width,height -of csv=p=0 out/video.mp4 | tee probe.txt
           grep -q 'video,1920,1080' probe.txt
           grep -q 'audio' probe.txt
@@ -151,4 +151,4 @@ jobs:
       - run: npm ci
       - name: Browser tests in headless Chrome
         timeout-minutes: 8
-        run: AM_E2E=1 node --test --test-timeout=300000 test/*-browser.test.js test/page-export.test.js
+        run: RAA_E2E=1 node --test --test-timeout=300000 test/*-browser.test.js test/page-export.test.js

@@ -1,14 +1,14 @@
 // The outline rail of a doc page (src/templates/doc.js): the markup already works without a script, <details> opens the list and the
 // links jump. This adds the hover dwell, the open direction, the keys, the tap outside and the marking of the current section.
 (() => {
-  const nav = document.querySelector('nav.am-toc');
-  const box = nav && nav.querySelector('details.am-outline');
+  const nav = document.querySelector('nav.raa-toc');
+  const box = nav && nav.querySelector('details.raa-outline');
   if (!box) return;
   const sum = box.querySelector('summary');
-  const links = Array.from(box.querySelectorAll('.am-outline-list a'));
-  const persistentLinks = Array.from(nav.querySelectorAll('.am-contents a'));
-  const ticks = Array.from(box.querySelectorAll('.am-tick'));
-  const LIST_W = 240; // keep in step with .am-outline-list in src/themes/base.css
+  const links = Array.from(box.querySelectorAll('.raa-outline-list a'));
+  const persistentLinks = Array.from(nav.querySelectorAll('.raa-contents a'));
+  const ticks = Array.from(box.querySelectorAll('.raa-tick'));
+  const LIST_W = 240; // keep in step with .raa-outline-list in src/themes/base.css
   const EDGE = 10; // the 6px gap to the rail plus a margin to the viewport edge
   let current = '';
   let byHover = false;

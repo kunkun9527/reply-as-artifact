@@ -2,38 +2,38 @@
    mirrors by itself; this file holds only what logical properties cannot say. A left-to-right page never carries it. */
 
 /* Code, diffs and paths read left to right in every language. Inline code is isolated, so the text around it keeps its order. */
-html[dir="rtl"] .am-codeblock, html[dir="rtl"] .am-code, html[dir="rtl"] pre { direction: ltr; text-align: left; }
+html[dir="rtl"] .raa-codeblock, html[dir="rtl"] .raa-code, html[dir="rtl"] pre { direction: ltr; text-align: left; }
 html[dir="rtl"] :not(pre) > code { direction: ltr; unicode-bidi: isolate; }
 
 /* Small labels use the monospace font. No common monospace font has Hebrew or Arabic letters, so the browser borrows a fixed-width
    fallback that spaces the letters apart; letter spacing and capitals also break these scripts. Labels use the sans font instead. */
-html[dir="rtl"] .am-md th, html[dir="rtl"] .am-kv dt, html[dir="rtl"] .am-head-meta b, html[dir="rtl"] .am-panel-meta,
-html[dir="rtl"] .am-annot-meta, html[dir="rtl"] .am-tree-tag, html[dir="rtl"] .am-timeline--v .am-tl-when,
-html[dir="rtl"] .am-diagram .am-cluster-label, html[dir="rtl"] .am-delta-bar, html[dir="rtl"] .am-lim-val,
-html[dir="rtl"] .am-colophon, html[dir="rtl"] .am-reply textarea {
+html[dir="rtl"] .raa-md th, html[dir="rtl"] .raa-kv dt, html[dir="rtl"] .raa-head-meta b, html[dir="rtl"] .raa-panel-meta,
+html[dir="rtl"] .raa-annot-meta, html[dir="rtl"] .raa-tree-tag, html[dir="rtl"] .raa-timeline--v .raa-tl-when,
+html[dir="rtl"] .raa-diagram .raa-cluster-label, html[dir="rtl"] .raa-delta-bar, html[dir="rtl"] .raa-lim-val,
+html[dir="rtl"] .raa-colophon, html[dir="rtl"] .raa-reply textarea {
   font-family: var(--font-sans); letter-spacing: normal; text-transform: none;
 }
-html[dir="rtl"] .am-head h1 { letter-spacing: normal; }
+html[dir="rtl"] .raa-head h1 { letter-spacing: normal; }
 /* The annotated sentence is set in the sans font too; src/components/annot.js measures the placement of its notes in that font. */
-html[dir="rtl"] .am-annot-line { font-family: var(--font-sans); }
+html[dir="rtl"] .raa-annot-line { font-family: var(--font-sans); }
 
 /* Diagram text: the drawing is already mirrored (src/components/flow.js, sequence.js); the text inside reads right to left. */
-html[dir="rtl"] .am-diagram svg { direction: rtl; }
+html[dir="rtl"] .raa-diagram svg { direction: rtl; }
 
 /* Limits scale: the ticks are placed from the right (src/components/limits.js), so each one centres on its point from that side. */
-html[dir="rtl"] .am-lim-ticks span { transform: translateX(50%); }
-html[dir="rtl"] .am-lim-ticks span:first-child { transform: none; }
+html[dir="rtl"] .raa-lim-ticks span { transform: translateX(50%); }
+html[dir="rtl"] .raa-lim-ticks span:first-child { transform: none; }
 
 /* The limits value is written in the page language (src/languages/he.js: "420 of 1000 KB" in Hebrew words), so it reads right to left
    like the label. The label, its note and the value are isolated from each other: "Redis" at the end of a label and "70%" at the
    start of its note would otherwise run together as one left-to-right piece. */
-html[dir="rtl"] .am-lim-head > span, html[dir="rtl"] .am-lim-note, html[dir="rtl"] .am-lim-val { unicode-bidi: isolate; }
+html[dir="rtl"] .raa-lim-head > span, html[dir="rtl"] .raa-lim-note, html[dir="rtl"] .raa-lim-val { unicode-bidi: isolate; }
 
 /* Horizontal timeline: a date written the Hebrew way (15.11.2026) is wider than a year, and in a narrow panel the dates of
    neighbouring items ran into each other ("1.12.202615.11.2026"). The date shrinks to fit its column, never above its usual 15px. */
-html[dir="rtl"] .am-timeline--h .am-tl-when { font-size: min(var(--am-fs-heading), calc(100cqi / var(--n, 1) / 6.2)); white-space: nowrap; }
+html[dir="rtl"] .raa-timeline--h .raa-tl-when { font-size: min(var(--raa-fs-heading), calc(100cqi / var(--n, 1) / 6.2)); white-space: nowrap; }
 @container (max-width: 560px) {
-  html[dir="rtl"] .am-timeline--h .am-tl-when { font-size: var(--am-fs-heading); }
+  html[dir="rtl"] .raa-timeline--h .raa-tl-when { font-size: var(--raa-fs-heading); }
 }
 
 /* Video player (src/video/render.js): the scenes lay out right to left like a page, and what video.css places with left / right mirrors here.
@@ -47,6 +47,6 @@ html[dir="rtl"][data-video] .amv-titleblock div + div { border-left: 0; border-r
 html[dir="rtl"][data-video] .amv-controls { direction: ltr; }
 
 /* Remark mode: a note inside a code block reads in the page direction, not in the left-to-right direction of the code. */
-html[dir="rtl"] pre .am-mark-note { direction: rtl; }
+html[dir="rtl"] pre .raa-mark-note { direction: rtl; }
 /* A code block reads left to right, so its inline start is its left edge; the mark bar goes to the right like the other marks. */
-html[dir="rtl"] pre.am-mark { border-inline-start: 0; padding-inline-start: 0; border-inline-end: 3px solid var(--mark); }
+html[dir="rtl"] pre.raa-mark { border-inline-start: 0; padding-inline-start: 0; border-inline-end: 3px solid var(--mark); }

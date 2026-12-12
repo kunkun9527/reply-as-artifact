@@ -1,6 +1,6 @@
 // Browser seam for the page color scheme (#395): every mode block tells the browser which native UI (scrollbar, form controls)
 // to draw. The check is the one from the issue: getComputedStyle(document.documentElement).colorScheme in each mode, and under an
-// emulated dark system auto keeps "light dark" and takes the dark palette. Slow and needs Chrome, so it runs only with AM_E2E=1.
+// emulated dark system auto keeps "light dark" and takes the dark palette. Slow and needs Chrome, so it runs only with RAA_E2E=1.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -13,9 +13,9 @@ import { renderDoc } from '../src/render.js';
 import { renderVideo } from '../src/video/render.js';
 
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser color-scheme tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser color-scheme tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 const DRAFT = `---
 title: Color scheme
@@ -40,7 +40,7 @@ const evaluate = async (expression) => {
 };
 // The toolbar's Mode list is how a reader changes the mode; the runtime writes it to the root.
 const setMode = (mode) => evaluate(`(() => {
-  const select = document.querySelector('select[data-am="mode"]');
+  const select = document.querySelector('select[data-raa="mode"]');
   select.value = ${JSON.stringify(mode)};
   select.dispatchEvent(new Event('change'));
   return select.value;
@@ -51,7 +51,7 @@ const systemScheme = (value) => page('Emulation.setEmulatedMedia', { media: '', 
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-scheme-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-scheme-'));
   file = join(tmp, 'scheme.html');
   writeFileSync(file, renderDoc(DRAFT).html);
   chrome = spawn(CHROME, [
@@ -131,8 +131,8 @@ test('e2e color-scheme: links inside components take the same colour as links in
   for (const mode of ['light', 'dark']) {
     assert.equal(await setMode(mode), mode);
     const colours = await evaluate(`(() => {
-      const text = getComputedStyle(document.querySelector('#panel-A .am-md a')).color;
-      return { text, others: [...document.querySelectorAll('.am-panel a')].map((a) => [a.textContent, getComputedStyle(a).color]) };
+      const text = getComputedStyle(document.querySelector('#panel-A .raa-md a')).color;
+      return { text, others: [...document.querySelectorAll('.raa-panel a')].map((a) => [a.textContent, getComputedStyle(a).color]) };
     })()`);
     assert.equal(colours.others.length, 8, 'every link in the draft is on the page');
     for (const [name, colour] of colours.others) assert.equal(colour, colours.text, `${mode}: "${name}" has the text link colour`);

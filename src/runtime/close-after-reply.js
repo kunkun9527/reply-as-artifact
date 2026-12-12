@@ -2,14 +2,14 @@
 // the reply sheet closes and a popover counts down to closing the tab. Browsers close only a tab no link has moved on, so a tab that
 // stays open says it can be closed. A browser without native popovers does nothing.
 (() => {
-  const ui = JSON.parse(document.querySelector('[data-am="reply"]')?.dataset.ui ?? '{}');
+  const ui = JSON.parse(document.querySelector('[data-raa="reply"]')?.dataset.ui ?? '{}');
   const after = ui.closeAfter;
   if (!after || !Object.hasOwn(HTMLElement.prototype, 'popover')) return;
-  const note = Object.assign(document.createElement('div'), { className: 'am-closing' });
+  const note = Object.assign(document.createElement('div'), { className: 'raa-closing' });
   note.setAttribute('popover', 'manual');
   note.setAttribute('role', 'status');
   const text = document.createElement('span');
-  const keep = Object.assign(document.createElement('button'), { type: 'button', className: 'am-btn', textContent: after.keep });
+  const keep = Object.assign(document.createElement('button'), { type: 'button', className: 'raa-btn', textContent: after.keep });
   note.append(text, keep);
   document.body.append(note);
 
@@ -21,9 +21,9 @@
   };
   keep.addEventListener('click', stop);
 
-  document.addEventListener('am-reply-copied', () => {
+  document.addEventListener('raa-reply-copied', () => {
     stop();
-    document.querySelector('dialog.am-reply')?.close();
+    document.querySelector('dialog.raa-reply')?.close();
     let left = after.seconds;
     const show = () => { text.textContent = after.closing.replace('{n}', left); };
     keep.textContent = after.keep;

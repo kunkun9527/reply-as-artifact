@@ -30,7 +30,7 @@ function setMode(mode, lock) {
   root.dataset.mode = mode;
   if (lock) {
     root.setAttribute('data-mode-locked', '');
-    try { localStorage.setItem('am-site-mode', mode); } catch { /* storage off: the choice lasts for this page */ }
+    try { localStorage.setItem('raa-site-mode', mode); } catch { /* storage off: the choice lasts for this page */ }
   }
   dispatchEvent(new CustomEvent('site:mode', { detail: mode }));
 }
@@ -46,7 +46,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
 // ── Language switch: remember the choice so the English page stops redirecting ──
 $('.lang-switch')?.addEventListener('click', (e) => {
   track('lang-switch', { to: e.currentTarget.dataset.lang });
-  try { localStorage.setItem('am-site-lang', e.currentTarget.dataset.lang); } catch { /* no storage */ }
+  try { localStorage.setItem('raa-site-lang', e.currentTarget.dataset.lang); } catch { /* no storage */ }
   e.currentTarget.href = e.currentTarget.getAttribute('href') + location.search + location.hash;
 });
 

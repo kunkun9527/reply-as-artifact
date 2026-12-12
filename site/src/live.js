@@ -44,7 +44,7 @@ export { HIDE_CHROME } from './chrome.js';
 
 export function framed(html, { id, css = '', scroll = 0 }) {
   const body = `(function(){var id=${JSON.stringify(id)};var y=${Math.round(scroll)};` +
-    'function s(){parent.postMessage({amFrame:id,h:Math.ceil(document.documentElement.scrollHeight),y:scrollY},"*")}' +
+    'function s(){parent.postMessage({raaFrame:id,h:Math.ceil(document.documentElement.scrollHeight),y:scrollY},"*")}' +
     'addEventListener("load",function(){if(y)scrollTo(0,y);s();setTimeout(s,300)});' +
     'addEventListener("scroll",function(){clearTimeout(window.__t);window.__t=setTimeout(s,120)},{passive:true});' +
     'if(window.ResizeObserver)new ResizeObserver(s).observe(document.documentElement)})()';
@@ -57,8 +57,8 @@ export function framed(html, { id, css = '', scroll = 0 }) {
 export const frameListeners = new Map();
 addEventListener('message', (e) => {
   const data = e.data;
-  if (!data || typeof data.amFrame !== 'string') return;
-  const fn = frameListeners.get(data.amFrame);
+  if (!data || typeof data.raaFrame !== 'string') return;
+  const fn = frameListeners.get(data.raaFrame);
   if (fn) fn(data, e.source);
 });
 

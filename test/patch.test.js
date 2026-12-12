@@ -40,21 +40,21 @@ function sectionOf(source, title) {
   return lines.slice(start, end).join('\n');
 }
 
-test('extractSource: restores the escaped source from #am-source', () => {
+test('extractSource: restores the escaped source from #raa-source', () => {
   const src = '## A\n```html\n<script>x</script></textarea>\n```';
   const { html } = renderDoc(src);
   assert.equal(extractSource(html), src);
 });
 
-test('extractSource: returns null without #am-source', () => {
+test('extractSource: returns null without #raa-source', () => {
   assert.equal(extractSource('<html><body>no source</body></html>'), null);
 });
 
-test('extractSource: a fake #am-source in the body does not override the real source at the end', () => {
+test('extractSource: a fake #raa-source in the body does not override the real source at the end', () => {
   const html = `<html><body>
 <p>说明</p>
-<textarea id="am-source">FAKE</textarea>
-<textarea id="am-source" hidden readonly aria-hidden="true">## A 真源稿
+<textarea id="raa-source">FAKE</textarea>
+<textarea id="raa-source" hidden readonly aria-hidden="true">## A 真源稿
 正文
 </textarea>
 </body></html>`;
@@ -64,26 +64,26 @@ test('extractSource: a fake #am-source in the body does not override the real so
 
 test('extractSource: a textarea in markdown body is shown as text and does not override the real source', () => {
   const src = `## A 说明
-<textarea id="am-source">FAKE</textarea>
+<textarea id="raa-source">FAKE</textarea>
 `;
   const { html } = renderDoc(src);
-  assert.ok(!html.includes('<textarea id="am-source">FAKE'));
-  assert.match(html, /&lt;textarea id=&quot;am-source&quot;&gt;FAKE&lt;\/textarea&gt;/);
+  assert.ok(!html.includes('<textarea id="raa-source">FAKE'));
+  assert.match(html, /&lt;textarea id=&quot;raa-source&quot;&gt;FAKE&lt;\/textarea&gt;/);
   assert.equal(extractSource(html), src);
 });
 
 test('extractSource: a fake textarea in an html fence does not override the real source at the end', () => {
   const src = `## A 说明
 \`\`\`html
-<textarea id="am-source">FAKE</textarea>
+<textarea id="raa-source">FAKE</textarea>
 \`\`\`
 `;
   const { html } = renderDoc(src);
-  assert.match(html, /<textarea id="am-source">FAKE<\/textarea>/);
+  assert.match(html, /<textarea id="raa-source">FAKE<\/textarea>/);
   assert.equal(extractSource(html), src);
 });
 
-test('copy-source control: a fake #am-source in the body does not override the real source at the end', async () => {
+test('copy-source control: a fake #raa-source in the body does not override the real source at the end', async () => {
   const real = { value: '## A 真源稿\n正文\n' };
   const fake = { value: 'FAKE' };
   const copyBtn = {
@@ -95,10 +95,10 @@ test('copy-source control: a fake #am-source in the body does not override the r
   let copied = null;
   const document = {
     documentElement: { getAttribute: () => 'blueprint', setAttribute() {} },
-    querySelector(sel) { return sel === '[data-am="copy"]' ? copyBtn : null; },
-    getElementById(id) { return id === 'am-source' ? fake : null; },
+    querySelector(sel) { return sel === '[data-raa="copy"]' ? copyBtn : null; },
+    getElementById(id) { return id === 'raa-source' ? fake : null; },
     querySelectorAll(sel) {
-      return String(sel).includes('am-source') ? [fake, real] : [];
+      return String(sel).includes('raa-source') ? [fake, real] : [];
     },
   };
   const navigator = { clipboard: { writeText: async (t) => { copied = t; } } };
@@ -133,18 +133,18 @@ title: 图纸
   assert.equal(pageSettings(html).template, 'sheet');
 });
 
-test('pageSettings: <main class="am-doc"> in the body does not make a doc', async () => {
+test('pageSettings: <main class="raa-doc"> in the body does not make a doc', async () => {
   const src = `---
 title: 图纸
 ---
 ## A 说明
 \`\`\`html
-<main class="am-doc">假目录</main>
+<main class="raa-doc">假目录</main>
 \`\`\`
 `;
   const { html } = renderDoc(src);
-  assert.match(html, /<main class="am-doc"/, 'the body keeps this markup');
-  assert.match(html, /<main class="am-sheet"/);
+  assert.match(html, /<main class="raa-doc"/, 'the body keeps this markup');
+  assert.match(html, /<main class="raa-sheet"/);
   assert.equal(pageSettings(html).template, 'sheet');
 });
 

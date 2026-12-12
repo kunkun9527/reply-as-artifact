@@ -88,10 +88,10 @@ test('catalogProblems: a color pair with too little contrast is a problem', () =
 });
 
 test('catalogProblems: no link, font face or escape in css or a token', () => {
-  const css = edited((d) => { d.css = `${d.css ?? ''}\n& .am-head { background: url(https://example.com/a.png); }`; });
+  const css = edited((d) => { d.css = `${d.css ?? ''}\n& .raa-head { background: url(https://example.com/a.png); }`; });
   assert.ok(fields('x', css).every((f) => f === 'css'));
   assert.ok(catalogProblems('x', css).some((p) => /from outside the theme file/.test(p.message)));
-  for (const bad of ['@import "a.css";', '@font-face { font-family: A; }', '& .am-head { content: "\\41"; }']) {
+  for (const bad of ['@import "a.css";', '@font-face { font-family: A; }', '& .raa-head { content: "\\41"; }']) {
     assert.ok(catalogProblems('x', edited((d) => { d.css = bad; })).some((p) => p.field === 'css'), bad);
   }
   const token = edited((d) => { d.tokens.common['--node-shadow'] = 'drop-shadow(0 0 1px url(https://example.com/a.svg))'; });
@@ -112,11 +112,11 @@ test('catalogProblems: the metadata is complete', () => {
 });
 
 test('catalogProblems: css targets only the classes a theme may style', () => {
-  const found = catalogProblems('x', edited((d) => { d.css = '& .not-a-class, & .am-head { color: inherit; } /* .only-in-a-comment */'; }));
+  const found = catalogProblems('x', edited((d) => { d.css = '& .not-a-class, & .raa-head { color: inherit; } /* .only-in-a-comment */'; }));
   assert.deepEqual(found.map((p) => p.field), ['css']);
   assert.match(found[0].message, /\.not-a-class/);
   assert.doesNotMatch(found[0].message, /only-in-a-comment/);
-  assert.deepEqual(fields('x', edited((d) => { d.css = '& .am-head h1 { color: inherit; }'; })), []);
+  assert.deepEqual(fields('x', edited((d) => { d.css = '& .raa-head h1 { color: inherit; }'; })), []);
 });
 
 test('catalogProblems: diagrams are styled with at least 8 tokens in light and dark', () => {
@@ -129,8 +129,8 @@ test('catalogProblems: diagrams are styled with at least 8 tokens in light and d
 
 test('catalogProblems: css does not reach into a diagram', () => {
   for (const css of ['& svg { color: red; }', '& [data-key] { color: red; }']) assert.deepEqual(fields('x', edited((d) => { d.css = css; })), ['css'], css);
-  // .am-node is also not a class a theme may style, so it is two problems.
-  assert.deepEqual(fields('x', edited((d) => { d.css = '& .am-node { fill: red; }'; })), ['css', 'css']);
+  // .raa-node is also not a class a theme may style, so it is two problems.
+  assert.deepEqual(fields('x', edited((d) => { d.css = '& .raa-node { fill: red; }'; })), ['css', 'css']);
 });
 
 test('catalogProblems: the series colors of a chart do not count toward the 8 diagram tokens', () => {
@@ -143,6 +143,6 @@ test('catalogProblems: the series colors of a chart do not count toward the 8 di
 });
 
 test('catalogProblems: css does not reach into a chart', () => {
-  assert.ok(fields('x', edited((d) => { d.css = '& .am-ch-bar { fill: red; }'; })).includes('css'));
-  assert.ok(fields('x', edited((d) => { d.css = '& .am-chart { margin: 0; }'; })).includes('css'));
+  assert.ok(fields('x', edited((d) => { d.css = '& .raa-ch-bar { fill: red; }'; })).includes('css'));
+  assert.ok(fields('x', edited((d) => { d.css = '& .raa-chart { margin: 0; }'; })).includes('css'));
 });

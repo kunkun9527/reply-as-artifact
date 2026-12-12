@@ -1,5 +1,5 @@
 // Regenerate every README PNG: node scripts/readme-shots.mjs
-// Use Node 22+ and an installed Chrome (AM_CHROME selects the executable).
+// Use Node 22+ and an installed Chrome (RAA_CHROME selects the executable).
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -10,7 +10,7 @@ import { renderVideo } from '../src/video/render.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = join(root, 'docs/images');
-const work = mkdtempSync(join(tmpdir(), 'am-readme-shots-'));
+const work = mkdtempSync(join(tmpdir(), 'raa-readme-shots-'));
 const images = new Map();
 const draftPath = (file) => join(root, file);
 const source = (file) => readFileSync(draftPath(file), 'utf8');
@@ -49,11 +49,11 @@ async function pageShots(file, suffix) {
     await withPage(`${name}.html`, html, 1120, 920, async (page) => {
       // End after the complete first panel, before any part of the next heading.
       const clip = await page.evaluate(`(() => {
-        const [first, next] = document.querySelectorAll('.am-panel');
-        for (const chrome of document.querySelectorAll('nav.am-toc, .am-toolbar')) {
+        const [first, next] = document.querySelectorAll('.raa-panel');
+        for (const chrome of document.querySelectorAll('nav.raa-toc, .raa-toolbar')) {
           chrome.style.visibility = 'hidden';
         }
-        const diagram = first.querySelector('.am-diagram > svg[role="img"]');
+        const diagram = first.querySelector('.raa-diagram > svg[role="img"]');
         const box = diagram.getBoundingClientRect();
         if (box.height < 80) throw new Error("Hero diagram is not laid out");
         const firstBottom = Math.ceil(box.bottom);
@@ -63,7 +63,7 @@ async function pageShots(file, suffix) {
         const panel = first.getBoundingClientRect();
         const x = Math.max(0, Math.floor(panel.left) - 28);
         const right = Math.min(innerWidth, Math.ceil(panel.right) + 28);
-        const y = Math.max(0, Math.floor(document.querySelector(".am-head h1").getBoundingClientRect().top) - 12);
+        const y = Math.max(0, Math.floor(document.querySelector(".raa-head h1").getBoundingClientRect().top) - 12);
         const bottom = Math.min(firstBottom + 30, nextTop - 1);
         return { x, y, width: right - x, height: bottom - y, scale: 1 };
       })()`);
@@ -73,16 +73,16 @@ async function pageShots(file, suffix) {
 }
 
 const gallery = {
-  stats: ['.am-stats'],
-  tabs: ['.am-tabs'],
-  fold: ['.am-fold[open]'],
-  compare: ['.am-compare'],
-  review: ['[data-am-review]'],
-  tasks: ['ul:has(.am-task)', 'p:has(.am-tag)'],
-  chart: ['.am-chart'],
-  diagram: ['figure.am-diagram:not(.am-chart):not(.am-compare figure)'],
-  diff: ['.am-codeblock--diff'],
-  table: ['.am-table-wrap'],
+  stats: ['.raa-stats'],
+  tabs: ['.raa-tabs'],
+  fold: ['.raa-fold[open]'],
+  compare: ['.raa-compare'],
+  review: ['[data-raa-review]'],
+  tasks: ['ul:has(.raa-task)', 'p:has(.raa-tag)'],
+  chart: ['.raa-chart'],
+  diagram: ['figure.raa-diagram:not(.raa-chart):not(.raa-compare figure)'],
+  diff: ['.raa-codeblock--diff'],
+  table: ['.raa-table-wrap'],
 };
 
 async function galleryShots() {

@@ -1,6 +1,6 @@
 # Reply as Artifact
 
-> A skill for coding agents. The agent writes a short Markdown draft, and a bundled CLI (`am`) builds one HTML page from it: diagrams, tables, callouts, light and dark. Install: `npx skills add kunkun9527/reply-as-artifact`.
+> A skill for coding agents. The agent writes a short Markdown draft, and a bundled CLI (`raa`) builds one HTML page from it: diagrams, tables, callouts, light and dark. Install: `npx skills add kunkun9527/reply-as-artifact`.
 
 ## Themes
 

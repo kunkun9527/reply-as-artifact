@@ -1,5 +1,5 @@
 // The page's Content-Security-Policy (src/csp.js): present in the page and the video, pinned to the hash of every inline script,
-// and the same hash for the live-reload script that `am serve` adds. The browser seam is test/csp-browser.test.js.
+// and the same hash for the live-reload script that `raa serve` adds. The browser seam is test/csp-browser.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -65,7 +65,7 @@ test('csp: every executable inline script of a page has its hash in the policy',
   }
 });
 
-test('csp: the policy also pins the exact live-reload script am serve adds', () => {
+test('csp: the policy also pins the exact live-reload script raa serve adds', () => {
   const { html } = renderDoc(DRAFT);
   const served = withLiveReload(html, '/events/live.html');
   const live = [...served.matchAll(/<script data-live="[^"]*">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
@@ -114,9 +114,9 @@ test('csp: scripts in html and svg fences warn with their draft lines', () => {
   const { html, stats } = renderDoc('## A\n```html\n<p>one</p>\n<SCRIPT>one()</SCRIPT>\n<script src="x"></script>\n```\n```svg\n<script>two()</script>\n```\n');
   assert.ok(html.includes('<SCRIPT>one()</SCRIPT>'));
   assert.deepEqual(stats.htmlWarnings, [
-    { line: 4, message: "this script will not run: the page allows only am's own scripts" },
-    { line: 5, message: "this script will not run: the page allows only am's own scripts" },
-    { line: 8, message: "this script will not run: the page allows only am's own scripts" },
+    { line: 4, message: "this script will not run: the page allows only raa's own scripts" },
+    { line: 5, message: "this script will not run: the page allows only raa's own scripts" },
+    { line: 8, message: "this script will not run: the page allows only raa's own scripts" },
   ]);
 });
 

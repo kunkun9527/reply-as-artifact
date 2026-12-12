@@ -36,7 +36,7 @@ export function chromePaths(platform = process.platform, env = process.env) {
 }
 
 export function findChrome(env = process.env, platform = process.platform) {
-  const custom = env.AM_CHROME || env.CHROME_PATH;
+  const custom = env.RAA_CHROME || env.CHROME_PATH;
   if (custom) return custom;
   return chromePaths(platform, env).find((p) => (p.includes('/') || p.includes('\\') ? existsSync(p) : hasCommand(p))) ?? null;
 }
@@ -55,9 +55,9 @@ export async function openPage(url, {
   flags = [],
   scriptError = 'Page script error',
 } = {}) {
-  if (!chromePath) throw new ExportError('No Chrome / Chromium / Edge found. Set the browser path with the AM_CHROME environment variable');
+  if (!chromePath) throw new ExportError('No Chrome / Chromium / Edge found. Set the browser path with the RAA_CHROME environment variable');
 
-  const tmp = mkdtempSync(join(tmpdir(), 'am-chrome-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'raa-chrome-'));
   const chrome = spawn(chromePath, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profile')}`,
     '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--mute-audio',

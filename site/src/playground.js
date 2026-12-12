@@ -639,7 +639,7 @@ const playground = {
 
 /* ════════════════ Component gallery: each card renders its own tiny draft when it comes into view ════════════════ */
 const THUMB_W = 720;
-const THUMB_CSS = `${HIDE_CHROME}.am-head{display:none!important}html,body{overflow:hidden!important}.am-sheet{padding:16px!important;width:100%}body{display:grid!important;min-height:100vh;align-content:center}`;
+const THUMB_CSS = `${HIDE_CHROME}.raa-head{display:none!important}html,body{overflow:hidden!important}.raa-sheet{padding:16px!important;width:100%}body{display:grid!important;min-height:100vh;align-content:center}`;
 const gallery = {
   start() {
     const cards = $$('#cards .card[data-comp]');

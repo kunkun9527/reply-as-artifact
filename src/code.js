@@ -1,7 +1,7 @@
 // Code blocks: any fence that is not a component. ```ts src=path lines=a-b reads real code from a file, so the model does not type it.
 // The page shows a header (title, or path:lines, and the language), optional line numbers, highlighted lines and a copy button.
 // A ```diff fence is a diff block: the model pastes a unified diff and src/diff.js draws it (red and green lines, old and new numbers, a +N −N stat).
-// The page keeps the path and lines in data-am-src / data-am-lines; `am patch` reads the code back when the file has moved.
+// The page keeps the path and lines in data-raa-src / data-raa-lines; `raa patch` reads the code back when the file has moved.
 
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { basename, extname, isAbsolute, relative, resolve, sep } from 'node:path';
@@ -73,7 +73,7 @@ export function parseCodeArgs(args, diff = false) {
 }
 
 // The file under baseDir, or null when the path leaves it. Only the folder the agent works in is quoted, so a draft
-// (or a page someone sent, rendered again by am patch) cannot pull other files from the machine into a page.
+// (or a page someone sent, rendered again by raa patch) cannot pull other files from the machine into a page.
 export function localPath(ref, baseDir) {
   const path = resolve(baseDir, ref);
   const rel = relative(baseDir, path);
@@ -125,14 +125,14 @@ function readSlice(ref, range, baseDir) {
   return all.slice(from - 1, to);
 }
 
-// The code a page already embeds, for am patch: "path#lines" → lines of code.
-const EMBEDDED_BLOCK = /<figure class="am-codeblock"[^>]*?\sdata-am-src="([^"]*)"(?:\sdata-am-lines="([^"]*)")?[^>]*>([\s\S]*?)<\/figure>/g;
-const LINE_SPAN = /<span class="am-ln[^"]*"[^>]*>([\s\S]*?)<\/span>/g;
+// The code a page already embeds, for raa patch: "path#lines" → lines of code.
+const EMBEDDED_BLOCK = /<figure class="raa-codeblock"[^>]*?\sdata-raa-src="([^"]*)"(?:\sdata-raa-lines="([^"]*)")?[^>]*>([\s\S]*?)<\/figure>/g;
+const LINE_SPAN = /<span class="raa-ln[^"]*"[^>]*>([\s\S]*?)<\/span>/g;
 
 export function readEmbeddedCode(html) {
   return new Map([...String(html).matchAll(EMBEDDED_BLOCK)].map(([, src, lines = '', inner]) => [
     `${unescapeHtml(src)}#${lines}`,
-    [...inner.matchAll(LINE_SPAN)].map((m) => unescapeHtml(m[1].replace(/<i data-am-syntax="(?:comment|string|number|keyword|function)">([\s\S]*?)<\/i>/g, '$1'))),
+    [...inner.matchAll(LINE_SPAN)].map((m) => unescapeHtml(m[1].replace(/<i data-raa-syntax="(?:comment|string|number|keyword|function)">([\s\S]*?)<\/i>/g, '$1'))),
   ]));
 }
 
@@ -163,7 +163,7 @@ export function renderCode({ lang, args, text, linked = false }, { baseDir = pro
   const slice = body.join('\n');
   if (SECRET_TEXT.test(slice)) throw new CodeError(`${opts.src ? `"${opts.src}"` : 'the block'} looks like it holds a key or a token; it is not embedded. Quote other lines or write a sketch`);
 
-  const copyButton = copy ? `<button class="am-code-copy" type="button" data-am="copy-code" data-done="${esc(ui.done ?? 'Copied ✓')}" data-failed="${esc(ui.failed ?? 'Copy failed')}">${esc(ui.copyCode ?? 'Copy')}</button>` : '';
+  const copyButton = copy ? `<button class="raa-code-copy" type="button" data-raa="copy-code" data-done="${esc(ui.done ?? 'Copied ✓')}" data-failed="${esc(ui.failed ?? 'Copy failed')}">${esc(ui.copyCode ?? 'Copy')}</button>` : '';
   const long = body.length > LONG_CODE_LINES ? [{ rule: 'code-length', message: `the block has ${body.length} lines; readers skim past long code. Pick the 10 to ${LONG_CODE_LINES} lines that make the point` }] : [];
   if (isDiff) return renderDiff(text, opts, { copyButton, long, decorate });
 
@@ -181,12 +181,12 @@ export function renderCode({ lang, args, text, linked = false }, { baseDir = pro
   const formatted = syntax ? colorCode(body, shownLang) : body.map(esc);
   const lines = formatted.map((l, i) => {
     const n = first + i;
-    const row = `<span class="am-ln${hl.has(n) ? ' am-ln--hl' : ''}"${numbered ? ` data-n="${n}"` : ''}>${l}</span>`;
+    const row = `<span class="raa-ln${hl.has(n) ? ' raa-ln--hl' : ''}"${numbered ? ` data-n="${n}"` : ''}>${l}</span>`;
     return wrapRow ? wrapRow(row, n) : row;
   }).join('');
-  const source = opts.src ? ` data-am-src="${esc(opts.src)}"${opts.lines ? ` data-am-lines="${esc(opts.lines)}"` : ''}` : '';
-  const head = `<figcaption class="am-code-head"><span class="am-code-title"${opts.title && where ? ` title="${esc(where)}"` : ''}>${esc(title)}</span>${shownLang ? `<span class="am-code-lang">${esc(shownLang)}</span>` : ''}${copyButton}</figcaption>`;
-  const html = `<figure class="am-codeblock"${source}${wrapRow ? ' data-am-review' : ''}>${head}<pre class="am-code${numbered ? ' am-code--num' : ''}"><code${shownLang ? ` data-lang="${esc(shownLang)}"` : ''}>${lines}</code></pre></figure>`;
+  const source = opts.src ? ` data-raa-src="${esc(opts.src)}"${opts.lines ? ` data-raa-lines="${esc(opts.lines)}"` : ''}` : '';
+  const head = `<figcaption class="raa-code-head"><span class="raa-code-title"${opts.title && where ? ` title="${esc(where)}"` : ''}>${esc(title)}</span>${shownLang ? `<span class="raa-code-lang">${esc(shownLang)}</span>` : ''}${copyButton}</figcaption>`;
+  const html = `<figure class="raa-codeblock"${source}${wrapRow ? ' data-raa-review' : ''}>${head}<pre class="raa-code${numbered ? ' raa-code--num' : ''}"><code${shownLang ? ` data-lang="${esc(shownLang)}"` : ''}>${lines}</code></pre></figure>`;
   return { html, file: where || null, warnings: long };
 }
 
@@ -205,8 +205,8 @@ function renderDiff(text, opts, { copyButton, long, decorate }) {
   const wrapRow = decorate?.(diff.numbered ? diff.rows.filter((r) => r.n !== undefined).map((r) => r.n) : []);
   const file = opts.file ?? diff.title;
   const shownLang = extname(file).slice(1).toLowerCase() || 'diff';
-  const stat = `<span class="am-code-stat"><span class="am-code-stat-add">+${diff.add}</span> <span class="am-code-stat-del">−${diff.del}</span></span>`;
-  const head = `<figcaption class="am-code-head"><span class="am-code-title"${opts.title && file ? ` title="${esc(file)}"` : ''}>${esc(opts.title ?? file)}</span>${stat}<span class="am-code-lang">${esc(shownLang)}</span>${copyButton}</figcaption>`;
-  const html = `<figure class="am-codeblock am-codeblock--diff"${wrapRow ? ' data-am-review' : ''}>${head}<pre class="am-code am-code--diff${diff.numbered ? ' am-code--dnum' : ''}"><code data-lang="${esc(shownLang)}">${diffRowsHtml(diff, hl, wrapRow)}</code></pre></figure>`;
+  const stat = `<span class="raa-code-stat"><span class="raa-code-stat-add">+${diff.add}</span> <span class="raa-code-stat-del">−${diff.del}</span></span>`;
+  const head = `<figcaption class="raa-code-head"><span class="raa-code-title"${opts.title && file ? ` title="${esc(file)}"` : ''}>${esc(opts.title ?? file)}</span>${stat}<span class="raa-code-lang">${esc(shownLang)}</span>${copyButton}</figcaption>`;
+  const html = `<figure class="raa-codeblock raa-codeblock--diff"${wrapRow ? ' data-raa-review' : ''}>${head}<pre class="raa-code raa-code--diff${diff.numbered ? ' raa-code--dnum' : ''}"><code data-lang="${esc(shownLang)}">${diffRowsHtml(diff, hl, wrapRow)}</code></pre></figure>`;
   return { html, file: null, warnings: [...diff.warnings, ...long] };
 }

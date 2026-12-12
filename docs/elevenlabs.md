@@ -2,20 +2,20 @@
 
 [简体中文](elevenlabs.zh-CN.md)
 
-`am video` can read the narration with [ElevenLabs](https://elevenlabs.io). Without a key it uses the system voice, so this setup is optional.
+`raa video` can read the narration with [ElevenLabs](https://elevenlabs.io). Without a key it uses the system voice, so this setup is optional.
 
 ## Set up
 
-1. In the ElevenLabs dashboard, create an API key. A key limited to **Text to Speech** is enough; `am` calls nothing else.
+1. In the ElevenLabs dashboard, create an API key. A key limited to **Text to Speech** is enough; `raa` calls nothing else.
 2. Export the key, then render.
 
    ```bash
    export ELEVENLABS_API_KEY="sk_..."     # add this line to ~/.zshrc to keep it
-   am video draft.md                      # uses ElevenLabs when the key is set
-   am video draft.md --voice elevenlabs   # stops with an error if the key is missing
+   raa video draft.md                      # uses ElevenLabs when the key is set
+   raa video draft.md --voice elevenlabs   # stops with an error if the key is missing
    ```
 
-An agent only sees the key if it was set before you started the agent. To always use ElevenLabs instead of letting `am` pick, run `am config set voice elevenlabs`.
+An agent only sees the key if it was set before you started the agent. To always use ElevenLabs instead of letting `raa` pick, run `raa config set voice elevenlabs`.
 
 ## Choose a voice and a model (optional)
 
@@ -32,7 +32,7 @@ A voice from the public voice library needs a paid plan. On the free plan the AP
 
 ## Cost and cache
 
-ElevenLabs bills per character. Each narration line is generated once and cached in `~/.answer-me-with-html/cache/tts/` by voice, model and text. You pay again only for the lines you change, or when you change the voice or the model.
+ElevenLabs bills per character. Each narration line is generated once and cached in `~/.reply-as-artifact/cache/tts/` by voice, model and text. You pay again only for the lines you change, or when you change the voice or the model.
 
 ## Errors
 

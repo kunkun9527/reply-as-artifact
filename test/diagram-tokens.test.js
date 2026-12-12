@@ -22,7 +22,7 @@ const check = (data) => {
 };
 
 let home;
-before(() => { home = mkdtempSync(join(tmpdir(), 'am-diagram-tokens-')); });
+before(() => { home = mkdtempSync(join(tmpdir(), 'raa-diagram-tokens-')); });
 after(() => rmSync(home, { recursive: true, force: true }));
 
 test('DIAGRAM_TOKENS: the list is frozen, and the required color tokens did not grow', () => {
@@ -48,33 +48,33 @@ test('base.css: every diagram token is read with a fallback, so a theme that set
 });
 
 test('base.css: the radius defaults equal the attributes the components write, so the markup keeps its look', () => {
-  assert.match(BASE_CSS, /\.am-node--rect \.am-node-shape, \.am-node--er \.am-node-shape \{ rx: var\(--node-radius, 3px\); \}/);
-  assert.match(BASE_CSS, /\.am-actor \{[^}]*rx: var\(--node-radius, 2px\)/);
-  assert.match(BASE_CSS, /\.am-note \{[^}]*rx: var\(--note-radius, 2px\)/);
+  assert.match(BASE_CSS, /\.raa-node--rect \.raa-node-shape, \.raa-node--er \.raa-node-shape \{ rx: var\(--node-radius, 3px\); \}/);
+  assert.match(BASE_CSS, /\.raa-actor \{[^}]*rx: var\(--node-radius, 2px\)/);
+  assert.match(BASE_CSS, /\.raa-note \{[^}]*rx: var\(--note-radius, 2px\)/);
   const { html } = renderDoc('## A\n```flow\n[A] -> (B)\n```\n```sequence\nA -> B: x\nnote A: y\n== p ==\n```\n```er\nU\n  id PK\n```\n', { theme: 'blueprint' });
-  assert.match(html, /<rect class="am-node-shape"[^>]* rx="3"/, 'a flow rectangle keeps its rx attribute (the fallback for Safari before 17.4)');
-  assert.match(html, /<rect class="am-actor"[^>]* rx="2"/);
-  assert.match(html, /<rect class="am-note"[^>]* rx="2"/);
+  assert.match(html, /<rect class="raa-node-shape"[^>]* rx="3"/, 'a flow rectangle keeps its rx attribute (the fallback for Safari before 17.4)');
+  assert.match(html, /<rect class="raa-actor"[^>]* rx="2"/);
+  assert.match(html, /<rect class="raa-note"[^>]* rx="2"/);
 });
 
 test('base.css: tree boxes take the node tokens, the root and highlighted boxes and the highlighted timeline dot take the highlight tokens', () => {
   const rule = (selector) => BASE_CSS.match(new RegExp(`^${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`, 'm'))?.[1] ?? '';
-  const box = BASE_CSS.match(/\.am-tree-box \{([^}]*)\}/)[1];
+  const box = BASE_CSS.match(/\.raa-tree-box \{([^}]*)\}/)[1];
   for (const token of ['--node-width', '--node-stroke', '--node-fill', '--node-radius', '--node-text', '--node-shadow']) assert.match(box, new RegExp(`var\\(${token}, `), `a tree box reads ${token}`);
-  assert.match(rule('.am-tree-box--root'), /background: var\(--hi-fill, var\(--accent-bg\)\)/, 'the root box keeps its accent tint by default');
-  assert.match(rule('.am-tree-box--hi'), /background: var\(--hi-fill, var\(--node-fill, var\(--paper\)\)\)/, 'a highlighted box looks like any other by default');
-  assert.match(rule('.am-tree-box--root, .am-tree-box--hi'), /border-color: var\(--hi-stroke, .*; color: var\(--hi-text, /);
-  assert.match(rule('.am-tl-item--hi .am-tl-dot'), /background: var\(--hi-stroke, var\(--accent\)\); border-color: var\(--hi-stroke, var\(--accent\)\)/);
+  assert.match(rule('.raa-tree-box--root'), /background: var\(--hi-fill, var\(--accent-bg\)\)/, 'the root box keeps its accent tint by default');
+  assert.match(rule('.raa-tree-box--hi'), /background: var\(--hi-fill, var\(--node-fill, var\(--paper\)\)\)/, 'a highlighted box looks like any other by default');
+  assert.match(rule('.raa-tree-box--root, .raa-tree-box--hi'), /border-color: var\(--hi-stroke, .*; color: var\(--hi-text, /);
+  assert.match(rule('.raa-tl-item--hi .raa-tl-dot'), /background: var\(--hi-stroke, var\(--accent\)\); border-color: var\(--hi-stroke, var\(--accent\)\)/);
 });
 
 test('markup: node and actor labels carry their own class, so a theme never needs a structural selector', () => {
   const { html } = renderDoc('## A\n```flow\nA -> *B: go\n```\n```sequence\nA -> B: x\n== phase ==\n```\n```er\n*User\n  id PK\n  name string\n```\n', { theme: 'blueprint' });
-  assert.match(html, /<text [^>]*class="am-node-text"[^>]*>A<\/text>/);
-  assert.match(html, /<text [^>]*class="am-actor-text" font-weight="600"[^>]*>A<\/text>/);
-  assert.match(html, /<text [^>]*class="am-actor-text" style="font-size:12px"[^>]*>phase<\/text>/, 'the box of a divider is an actor, so its text is too');
-  assert.match(html, /class="am-er-head am-node-text"/);
-  assert.match(html, /class="am-er-field am-node-text"/);
-  assert.doesNotMatch(html, /<text [^>]*class="am-node-text"[^>]*>go<\/text>/, 'an edge label is not node text');
+  assert.match(html, /<text [^>]*class="raa-node-text"[^>]*>A<\/text>/);
+  assert.match(html, /<text [^>]*class="raa-actor-text" font-weight="600"[^>]*>A<\/text>/);
+  assert.match(html, /<text [^>]*class="raa-actor-text" style="font-size:12px"[^>]*>phase<\/text>/, 'the box of a divider is an actor, so its text is too');
+  assert.match(html, /class="raa-er-head raa-node-text"/);
+  assert.match(html, /class="raa-er-field raa-node-text"/);
+  assert.doesNotMatch(html, /<text [^>]*class="raa-node-text"[^>]*>go<\/text>/, 'an edge label is not node text');
 });
 
 test('tokens: a theme that sets diagram tokens emits them under its own root, and the original built-ins still use their fallbacks', () => {
@@ -195,10 +195,10 @@ test('series colors: a token value goes through the external-resource check and 
 
 test('series colors: chart.css reads each token with the fixed palette as its fallback, one set for light and one for dark', () => {
   for (let n = 1; n <= 6; n++) {
-    assert.match(CHART_CSS, new RegExp(`\\.am-ch-s${n} \\{ fill: var\\(--series-${n}, var\\(--am-ch-${n}\\)\\); \\}`));
-    assert.match(CHART_CSS, new RegExp(`th:nth-child\\(${n + 1}\\)::before \\{ background: var\\(--series-${n}, var\\(--am-ch-${n}\\)\\)`), 'the data table head carries the swatch');
+    assert.match(CHART_CSS, new RegExp(`\\.raa-ch-s${n} \\{ fill: var\\(--series-${n}, var\\(--raa-ch-${n}\\)\\); \\}`));
+    assert.match(CHART_CSS, new RegExp(`th:nth-child\\(${n + 1}\\)::before \\{ background: var\\(--series-${n}, var\\(--raa-ch-${n}\\)\\)`), 'the data table head carries the swatch');
   }
-  const set = (re) => [...CHART_CSS.match(re)[1].matchAll(/--am-ch-(\d): (#[0-9a-f]{6})/g)].map((m) => m[2]);
+  const set = (re) => [...CHART_CSS.match(re)[1].matchAll(/--raa-ch-(\d): (#[0-9a-f]{6})/g)].map((m) => m[2]);
   const light = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#b07aa1'];
   const dark = ['#7aa6d6', '#f5a55a', '#ef7f80', '#8fd0cb', '#7cc472', '#c99bbd'];
   assert.deepEqual(set(/^html \{\n([^}]*)\}/m), light);
@@ -225,7 +225,7 @@ test('links: a token value is checked like css (themeLinks, externalResourceWarn
 async function cli(args) {
   let out = '';
   const sink = new Writable({ write(c, _e, cb) { out += String(c); cb(); } });
-  const code = await main(args, { stdout: sink, stderr: sink, stdin: Readable.from(['']), env: { AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1', AM_HOME: home }, cwd: home });
+  const code = await main(args, { stdout: sink, stderr: sink, stdin: Readable.from(['']), env: { RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1', RAA_HOME: home }, cwd: home });
   return { code, out };
 }
 const write = (name, data) => {
@@ -235,7 +235,7 @@ const write = (name, data) => {
   return file;
 };
 
-test('am theme check: a link in a token value is a warning on a local file; a bad shadow and a contrast failure are errors', async () => {
+test('raa theme check: a link in a token value is a warning on a local file; a bad shadow and a contrast failure are errors', async () => {
   const linked = await cli(['theme', 'check', write('tl', themeWith({ common: { '--grain': 'url(https://a.example/x.png)' } })), '--no-open']);
   assert.equal(linked.code, 0, linked.out);
   assert.match(linked.out, /^! tokens\.common --grain: url\(https:\/\/a\.example\/x\.png\) loads or embeds something outside the theme file/m);
@@ -254,7 +254,7 @@ test('am theme check: a link in a token value is a warning on a local file; a ba
   assert.match(clean.out, /tk: 0 errors, 0 warnings$/m);
 });
 
-test('am help theme names every diagram token group and the no-fonts rule', async () => {
+test('raa help theme names every diagram token group and the no-fonts rule', async () => {
   const { out } = await cli(['help', 'theme']);
   assert.match(out, /^- Diagram tokens \(optional\)/m);
   for (const token of DIAGRAM_TOKENS) assert.ok(out.includes(token.slice(2)), `help names ${token}`);

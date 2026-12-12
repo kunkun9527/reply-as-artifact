@@ -11,11 +11,11 @@ const PKG = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 
 // Simulates npx skills add: copy only the skill directory to an isolated place and confirm the bundle needs no repository file.
 test('bundle: the skill directory still renders after it is copied out alone', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-bundle-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-bundle-'));
   try {
-    cpSync(join(ROOT, 'skills/answer-me-with-html'), join(dir, 'answer-me-with-html'), { recursive: true });
-    const cli = join(dir, 'answer-me-with-html/scripts/am.mjs');
-    const env = { ...process.env, AM_NO_OPEN: '1' };
+    cpSync(join(ROOT, 'skills/reply-as-artifact'), join(dir, 'reply-as-artifact'), { recursive: true });
+    const cli = join(dir, 'reply-as-artifact/scripts/raa.mjs');
+    const env = { ...process.env, RAA_NO_OPEN: '1' };
 
     const version = spawnSync(process.execPath, [cli, '--version'], { encoding: 'utf8', env });
     assert.equal(version.stdout.trim(), PKG.version, 'bundle version must match package.json (forgot npm run build?)');
@@ -27,7 +27,7 @@ test('bundle: the skill directory still renders after it is copied out alone', (
     assert.equal(r.status, 0, r.stderr);
     const html = readFileSync(out, 'utf8');
     assert.match(html, /<h1>打包测试<\/h1>/);
-    assert.match(html, /class="am-node /);
+    assert.match(html, /class="raa-node /);
     assert.match(html, /--font-mono/, 'CSS is inlined');
 
     const patched = spawnSync(process.execPath, [cli, 'patch', out, '--panel', 'A'], {
@@ -37,7 +37,7 @@ test('bundle: the skill directory still renders after it is copied out alone', (
     assert.match(patched.stdout, new RegExp(out.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     const after = readFileSync(out, 'utf8');
     assert.match(after, /只改这一格/);
-    assert.doesNotMatch(after, /class="am-node /);
+    assert.doesNotMatch(after, /class="raa-node /);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

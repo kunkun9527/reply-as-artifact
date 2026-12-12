@@ -64,8 +64,8 @@ function planAxis(rows, slot) {
 // the guide line, each label at the height of its dot and in its series color, pushed apart so none touches another. The column is on the
 // inline-end side of the guide, or on the inline-start side when the guide is near the end of the plot (end: which side, 'start' or 'end').
 function valueLabels(m, X, x, values, ys, { valleys, end, bottom }) {
-  const label = (k, px, py, extra) => text(`am-ch-val am-ch-s${k + 1}`, X(px), py, m.tick(values[k]), m.dir, extra);
-  if (ys.length === 1) return text('am-ch-val', X(x), valleys[0] ? ys[0] + LABEL_GAP + FS.val : ys[0] - LABEL_GAP, m.tick(values[0]), m.dir, ' text-anchor="middle"');
+  const label = (k, px, py, extra) => text(`raa-ch-val raa-ch-s${k + 1}`, X(px), py, m.tick(values[k]), m.dir, extra);
+  if (ys.length === 1) return text('raa-ch-val', X(x), valleys[0] ? ys[0] + LABEL_GAP + FS.val : ys[0] - LABEL_GAP, m.tick(values[0]), m.dir, ' text-anchor="middle"');
   const order = ys.map((y, k) => k).sort((a, b) => ys[a] - ys[b]);
   const at = order.map((k) => ys[k]);
   for (let j = 1; j < at.length; j++) at[j] = Math.max(at[j], at[j - 1] + MIN_APART);
@@ -83,7 +83,7 @@ function segment(X, [x0, y0], [x1, y1], [hi0, hi1], k) {
   const len = Math.hypot(x1 - x0, y1 - y0);
   const [dx, dy] = [(x1 - x0) / len, (y1 - y0) / len];
   const [r0, r1] = [hi0 ? DOT_HI : DOT, hi1 ? DOT_HI : DOT];
-  return `<path class="am-ch-line am-ch-s${k + 1}" d="M${f(X(x0 + dx * r0))},${f(y0 + dy * r0)} L${f(X(x1 - dx * r1))},${f(y1 - dy * r1)}"/>`;
+  return `<path class="raa-ch-line raa-ch-s${k + 1}" d="M${f(X(x0 + dx * r0))},${f(y0 + dy * r0)} L${f(X(x1 - dx * r1))},${f(y1 - dy * r1)}"/>`;
 }
 
 function lineChart(m) {
@@ -126,9 +126,9 @@ function lineChart(m) {
   for (const [i, row] of rows.entries()) {
     const parts = [];
     // The guide marks the highlighted row; it is drawn first, so the dots and lines run over it.
-    if (row.hi) parts.push(`<line class="am-ch-guide" x1="${f(X(cx(i)))}" y1="${f(plotTop)}" x2="${f(X(cx(i)))}" y2="${f(plotBottom)}"/>`);
+    if (row.hi) parts.push(`<line class="raa-ch-guide" x1="${f(X(cx(i)))}" y1="${f(plotTop)}" x2="${f(X(cx(i)))}" y2="${f(plotBottom)}"/>`);
     if (i > 0) parts.push(...row.values.map((v, k) => segment(X, [cx(i - 1), y(rows[i - 1].values[k])], [cx(i), y(v)], [rows[i - 1].hi, row.hi], k)));
-    parts.push(...row.values.map((v, k) => `<circle class="am-ch-dot am-ch-s${k + 1}" cx="${f(X(cx(i)))}" cy="${f(y(v))}" r="${row.hi ? DOT_HI : DOT}"/>`));
+    parts.push(...row.values.map((v, k) => `<circle class="raa-ch-dot raa-ch-s${k + 1}" cx="${f(X(cx(i)))}" cy="${f(y(v))}" r="${row.hi ? DOT_HI : DOT}"/>`));
     if (labelled[i]) {
       const around = (j, k) => rows[j]?.values[k];
       const valleys = row.values.map((v, k) => i > 0 && i < n - 1 && around(i - 1, k) > v && around(i + 1, k) > v);
@@ -140,7 +140,7 @@ function lineChart(m) {
       parts.push(cat.svg);
       tip = cat.tip;
     }
-    body.push(stepGroup(i, `am-ch-row${row.hi ? ' is-hi' : ''}`, tip, parts.join('')));
+    body.push(stepGroup(i, `raa-ch-row${row.hi ? ' is-hi' : ''}`, tip, parts.join('')));
   }
   return { width: W, height, body };
 }

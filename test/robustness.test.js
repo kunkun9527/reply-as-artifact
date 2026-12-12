@@ -10,7 +10,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const AM = fileURLToPath(new URL('../skills/answer-me-with-html/scripts/am.mjs', import.meta.url));
+const RAA = fileURLToPath(new URL('../skills/reply-as-artifact/scripts/raa.mjs', import.meta.url));
 const COMPONENTS = ['flow', 'state', 'er', 'sequence', 'tree', 'timeline', 'limits', 'annot', 'kv', 'callout'];
 const BODIES = ['', ' ', '|', '||||', '->', '-->', 'A ->', '-> B', ':', '0', '0 / 0', '-1 / 0', 'NaN / NaN', 'x | 1e308 / 1e-308',
   'a | 5 / -3', 'max 0', '[', '{', '[(', '((((', '*', 'group g: X', 'note A: x', '== ==', 'participants:', 'A -> A', '#',
@@ -37,11 +37,11 @@ function runCase(args, input, env) {
 }
 
 async function runBatch(cases, args) {
-  const home = mkdtempSync(join(tmpdir(), 'am-robust-'));
-  const env = { ...process.env, AM_HOME: home, AM_NO_UPDATE_CHECK: '1', AM_NO_OPEN: '1' };
+  const home = mkdtempSync(join(tmpdir(), 'raa-robust-'));
+  const env = { ...process.env, RAA_HOME: home, RAA_NO_UPDATE_CHECK: '1', RAA_NO_OPEN: '1' };
   const check = async (i) => {
     const [label, input] = cases[i];
-    const r = await runCase([AM, ...args, '-o', join(home, `out-${i}.html`)], input, env);
+    const r = await runCase([RAA, ...args, '-o', join(home, `out-${i}.html`)], input, env);
     if (r.error || r.signal) return { label, timedOut: true, message: `${label}: ${r.error?.code ?? r.signal}` };
     if (r.status > 2 || /Internal error/.test(r.stderr)) return { label, message: `${label}: ${r.stderr.split('\n')[0]}` };
     return null;

@@ -23,15 +23,15 @@ const errorOf = (src) => {
 test('ask: one choice renders radios, and the suggested option has a tag but starts unchecked', () => {
   const { html, stats } = renderDoc(draft('```ask', ASK));
   assert.equal(stats.components.ask, 1);
-  assert.match(html, /<fieldset class="am-ask" data-ask="am\d+"><legend class="am-ask-q">Which cache do we use\?<\/legend>/);
-  assert.match(html, /<input type="radio" name="am\d+" value="Redis" data-suggested><span class="am-ask-body"><span class="am-ask-label">Redis<\/span> <span class="am-ask-tag">suggested<\/span><small class="am-ask-note">keeps data after a restart<\/small><\/span><\/label>/);
-  assert.match(html, /<input type="radio" name="am\d+" value="Memcached"><span class="am-ask-body"><span class="am-ask-label">Memcached<\/span><\/span><\/label>/);
+  assert.match(html, /<fieldset class="raa-ask" data-ask="raa\d+"><legend class="raa-ask-q">Which cache do we use\?<\/legend>/);
+  assert.match(html, /<input type="radio" name="raa\d+" value="Redis" data-suggested><span class="raa-ask-body"><span class="raa-ask-label">Redis<\/span> <span class="raa-ask-tag">suggested<\/span><small class="raa-ask-note">keeps data after a restart<\/small><\/span><\/label>/);
+  assert.match(html, /<input type="radio" name="raa\d+" value="Memcached"><span class="raa-ask-body"><span class="raa-ask-label">Memcached<\/span><\/span><\/label>/);
   assert.ok(!/<input[^>]*\schecked/.test(html), 'no option starts checked');
 });
 
 test('ask: multi renders checkboxes and allows several or no suggestions', () => {
   const { html } = renderDoc(draft('```ask multi', 'What do we log?\n* Retry\n* Give up\n- Every write'));
-  assert.match(html, /<fieldset class="am-ask" data-ask="am\d+" data-multi>/);
+  assert.match(html, /<fieldset class="raa-ask" data-ask="raa\d+" data-multi>/);
   assert.equal(html.match(/type="checkbox"[^>]* data-suggested/g).length, 2);
   assert.ok(!/<input[^>]*\schecked/.test(html), 'suggested checkboxes start unchecked too');
   assert.doesNotThrow(() => renderDoc(draft('```ask multi', 'What do we log?\n- Retry\n- Give up')));
@@ -40,51 +40,51 @@ test('ask: multi renders checkboxes and allows several or no suggestions', () =>
 test('ask: an option preview is drawn in the card canvas, and cards makes a grid', () => {
   const body = 'Which cache?\n* Redis\n  :::flow\n  Client -> Cache: get\n  :::\n- Memcached';
   const { html, stats } = renderDoc(draft('```ask cards', body));
-  assert.match(html, /<fieldset class="am-ask am-ask--cards" data-ask="am\d+">/);
-  assert.match(html, /<div class="am-ask-opts"><div class="am-ask-card"><label class="am-ask-opt">/);
-  assert.match(html, /<\/label><div class="am-ask-preview"><figure class="am-diagram am-flow">/);
-  assert.match(html, /am-ask-preview[\s\S]*<\/figure><\/div><\/div>/);
+  assert.match(html, /<fieldset class="raa-ask raa-ask--cards" data-ask="raa\d+">/);
+  assert.match(html, /<div class="raa-ask-opts"><div class="raa-ask-card"><label class="raa-ask-opt">/);
+  assert.match(html, /<\/label><div class="raa-ask-preview"><figure class="raa-diagram raa-flow">/);
+  assert.match(html, /raa-ask-preview[\s\S]*<\/figure><\/div><\/div>/);
   assert.equal(stats.components.ask, 1);
   assert.equal(stats.components.flow, 1);
   // Without cards the same preview renders, and the fieldset keeps its list layout.
   const plain = renderDoc(draft('```ask', body)).html;
-  assert.match(plain, /<fieldset class="am-ask" data-ask="am\d+">/);
-  assert.match(plain, /<div class="am-ask-preview"><figure class="am-diagram am-flow">/);
+  assert.match(plain, /<fieldset class="raa-ask" data-ask="raa\d+">/);
+  assert.match(plain, /<div class="raa-ask-preview"><figure class="raa-diagram raa-flow">/);
 });
 
 test('ask: a preview can be html or svg, and an option without one has no canvas', () => {
   const body = 'Which cache?\n* Redis\n  :::html\n  <b class="preview-mark">redis</b>\n  :::\n- Memcached';
   const { html } = renderDoc(draft('```ask', body));
-  assert.match(html, /<div class="am-ask-preview"><b class="preview-mark">redis<\/b><\/div>/);
-  assert.equal(html.match(/class="am-ask-preview"/g).length, 1);
+  assert.match(html, /<div class="raa-ask-preview"><b class="preview-mark">redis<\/b><\/div>/);
+  assert.equal(html.match(/class="raa-ask-preview"/g).length, 1);
   const svgBody = 'Which shape?\n* Circle\n  :::svg\n  <svg viewBox="0 0 10 10"><circle r="5"/></svg>\n  :::\n- Square';
   const svgDoc = renderDoc(draft('```ask', svgBody)).html;
-  assert.match(svgDoc, /<div class="am-ask-preview"><svg viewBox="0 0 10 10"><circle r="5"\/><\/svg><\/div>/);
+  assert.match(svgDoc, /<div class="raa-ask-preview"><svg viewBox="0 0 10 10"><circle r="5"\/><\/svg><\/div>/);
 });
 
 test('ask: a ``` fence inside a preview hides its ::: lines, and a raw html preview stays opaque', () => {
   const body = 'Which?\n* A Code\n  :::callout\n  ```text\n  :::\n  ```\n  :::\n- B none';
   const fenced = renderDoc(draft('```ask', body)).html;
-  assert.match(fenced, /<div class="am-ask-preview">[\s\S]*:::[\s\S]*<\/div>/);
-  assert.equal(fenced.match(/class="am-ask-opt"/g).length, 2);
+  assert.match(fenced, /<div class="raa-ask-preview">[\s\S]*:::[\s\S]*<\/div>/);
+  assert.equal(fenced.match(/class="raa-ask-opt"/g).length, 2);
   const colon = renderDoc(`---\ntitle: Fence\nlang: en\n---\n## A Panel\n:::ask\n${body}\n:::\nAfter.\n`).html;
-  assert.equal(colon.match(/class="am-ask-opt"/g).length, 2, 'the :::ask form finds the same close');
+  assert.equal(colon.match(/class="raa-ask-opt"/g).length, 2, 'the :::ask form finds the same close');
   // In raw html a ``` line is text, not a fence, so the next bare ::: still ends the preview.
   const raw = renderDoc(draft('```ask', 'Which?\n* A\n  :::html\n  ```\n  <b>x</b>\n  :::\n- B')).html;
-  assert.match(raw, /<div class="am-ask-preview">```\s*<b>x<\/b><\/div>/);
+  assert.match(raw, /<div class="raa-ask-preview">```\s*<b>x<\/b><\/div>/);
 });
 
 test('ask: a :::ask block takes a preview, like its fenced form', () => {
   const body = 'Which cache?\n* Redis\n  :::html\n  <b class="preview-mark">redis</b>\n  :::\n- Memcached';
   const { html } = renderDoc(`---\ntitle: Cache\nlang: en\n---\n## A Panel\n:::ask\n${body}\n:::\n`);
-  assert.match(html, /<fieldset class="am-ask" data-ask="am\d+">/);
-  assert.match(html, /<div class="am-ask-preview"><b class="preview-mark">redis<\/b><\/div>/);
+  assert.match(html, /<fieldset class="raa-ask" data-ask="raa\d+">/);
+  assert.match(html, /<div class="raa-ask-preview"><b class="preview-mark">redis<\/b><\/div>/);
 });
 
 test('ask: a raw preview may write ::: lines without ending the ask', () => {
   const body = 'Which cache?\n* Redis\n  :::html\n  <b class="preview-mark">redis</b>\n  :::note\n  :::\n- Memcached';
   const { html } = renderDoc(`---\ntitle: Cache\nlang: en\n---\n## A Panel\n:::ask\n${body}\n:::\n`);
-  assert.match(html, /<div class="am-ask-preview"><b class="preview-mark">redis<\/b>\n:::note<\/div>/);
+  assert.match(html, /<div class="raa-ask-preview"><b class="preview-mark">redis<\/b>\n:::note<\/div>/);
   assert.match(html, /value="Memcached"/);
 });
 
@@ -120,7 +120,7 @@ test('ask: the STE check skips a whole preview, also past a ::: line inside a co
 
 test('ask: the suggested tag follows the page language', () => {
   const { html } = renderDoc(`---\ntitle: 缓存\nlang: zh\n---\n## A 面板\n\`\`\`ask\n用哪个缓存？\n* Redis\n- Memcached\n\`\`\`\n`);
-  assert.match(html, /<span class="am-ask-tag">建议<\/span>/);
+  assert.match(html, /<span class="raa-ask-tag">建议<\/span>/);
 });
 
 test('ask: errors name the line', () => {
@@ -162,7 +162,7 @@ test('ask: the STE check reads the question and the options', () => {
 
 test('reply: every page has a Reply button that carries its labels', () => {
   const { html } = renderDoc('## A\nText.\n');
-  const ui = JSON.parse(html.match(/data-am="reply" data-ui="([^"]*)"/)[1].replace(/&quot;/g, '"'));
+  const ui = JSON.parse(html.match(/data-raa="reply" data-ui="([^"]*)"/)[1].replace(/&quot;/g, '"'));
   assert.equal(ui.copy, en.ui.reply.copy);
   assert.equal(ui.done, en.ui.done);
   assert.ok(RUNTIME_JS.includes('function replyText('));
@@ -172,10 +172,10 @@ test('reply: every page has a Reply button that carries its labels', () => {
 test('reply: every page carries the drawn reply view and the bar at the bottom', () => {
   const { html } = renderDoc('## A\nText.\n');
   assert.ok(RUNTIME_JS.includes('function replyViewHtml('));
-  assert.match(html, /am-reply-bar/);
-  assert.match(html, /am-reply-view/);
-  assert.match(html, /am-reply-raw/);
-  assert.match(html, /am-remark-change/);
+  assert.match(html, /raa-reply-bar/);
+  assert.match(html, /raa-reply-view/);
+  assert.match(html, /raa-reply-raw/);
+  assert.match(html, /raa-remark-change/);
 });
 
 test('reply: every language labels the raw fold, the preview button and the bar counts', () => {

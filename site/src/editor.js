@@ -277,7 +277,7 @@ function fit() {
 function settle() {
   let doc;
   try { doc = frame.contentDocument; } catch { return; }
-  if (!doc?.getElementById('am-source')) return;
+  if (!doc?.getElementById('raa-source')) return;
   if (!doc.getElementById('site-frame-css')) {
     doc.head.append(Object.assign(doc.createElement('style'), { id: 'site-frame-css', textContent: PREVIEW_CSS }));
   }

@@ -1,4 +1,4 @@
-// Data-directory maintenance: usage stats, am clean, cleanup notice; after a render, collects the cleanup and update notices.
+// Data-directory maintenance: usage stats, raa clean, cleanup notice; after a render, collects the cleanup and update notices.
 // Notices are printed only for the Agent (one line starting with "! "), which asks the user whether to act; the CLI never deletes automatically.
 import { readdirSync, lstatSync, rmSync, readFileSync } from 'node:fs';
 import { join, basename, resolve, relative, isAbsolute, sep } from 'node:path';
@@ -6,7 +6,7 @@ import { DAY, readState, writeState } from './state.js';
 import { updateEnabled, updateHint, shouldCheckUpdate, spawnUpdateCheck } from './update.js';
 
 export const CLEAN = Object.freeze({
-  days: 30,                 // am clean deletes pages, videos and drafts older than 30 days by default
+  days: 30,                 // raa clean deletes pages, videos and drafts older than 30 days by default
   bigBytes: 200 * 2 ** 20,  // notify at once above 200 MB
   staleDays: 30,            // more than 30 days since the last cleanup…
   staleBytes: 20 * 2 ** 20, // …and above 20 MB: notify
@@ -14,7 +14,7 @@ export const CLEAN = Object.freeze({
 });
 const DIRS = ['pages', 'videos', 'cache'];
 const HOUR = DAY / 24;   // a serve-state .tmp file this old was left by a write that stopped
-// The name am render gives a page: <slug>-<stamp>.html, with -2, -3 … when a second page lands in the same second.
+// The name raa render gives a page: <slug>-<stamp>.html, with -2, -3 … when a second page lands in the same second.
 // A custom pages_dir may hold other files the user cares about, so cleanup there touches only names this tool wrote.
 const PAGE_FILE = /^[a-z0-9-]+-\d{8}-\d{6}(-\d+)?\.html$/;
 
@@ -67,7 +67,7 @@ export function usage(home, pages = join(home, 'pages')) {
   return { ...parts, total: DIRS.reduce((n, d) => n + parts[d].bytes, 0) };
 }
 
-// Files in the pages folder that cleanup may delete: only names am render writes when pages is a custom folder.
+// Files in the pages folder that cleanup may delete: only names raa render writes when pages is a custom folder.
 const pageVictims = (home, pages, cutoff, all, custom) =>
   pageFiles(home, pages).filter((f) => (all || f.mtime < cutoff) && (!custom || PAGE_FILE.test(basename(f.path))));
 
@@ -118,7 +118,7 @@ export function cleanHint(state, use, now = Date.now()) {
   const pages = `${use.pages.count} page${use.pages.count === 1 ? '' : 's'}`;
   const parts = `${pages} ${mb(use.pages.bytes)}, videos ${mb(use.videos.bytes)}, voice-over cache ${mb(use.cache.bytes)}`;
   const when = state.lastClean ? `last cleaned ${days} days ago` : 'never cleaned';
-  return `! Cleanup hint: the data directory uses ${mb(use.total)} (${parts}), ${when}. Ask the user whether to run am clean (deletes pages, videos and drafts older than ${CLEAN.days} days and empties the voice-over cache; am clean --all deletes everything).`;
+  return `! Cleanup hint: the data directory uses ${mb(use.total)} (${parts}), ${when}. Ask the user whether to run raa clean (deletes pages, videos and drafts older than ${CLEAN.days} days and empties the voice-over cache; raa clean --all deletes everything).`;
 }
 
 // Called after every render: record the first-use time, return the notices to print, and schedule the background version check when needed.

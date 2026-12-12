@@ -11,11 +11,11 @@ for (const template of ['sheet', 'doc']) {
   test(`${template}: the toolbar carries the settings written on <html>`, () => {
     const { html } = renderDoc(draft(template));
     const root = html.match(/<html([^>]*)>/)[1];
-    const toolbar = html.match(/<div class="am-toolbar"([^>]*)>/)[1];
-    for (const [attr, key] of [['lang', 'data-am-root-lang'], ['data-theme', 'data-am-root-theme'], ['data-mode', 'data-am-root-mode'], ['data-style', 'data-am-root-style']]) {
+    const toolbar = html.match(/<div class="raa-toolbar"([^>]*)>/)[1];
+    for (const [attr, key] of [['lang', 'data-raa-root-lang'], ['data-theme', 'data-raa-root-theme'], ['data-mode', 'data-raa-root-mode'], ['data-style', 'data-raa-root-style']]) {
       const value = root.match(new RegExp(`\\s${attr}="([^"]*)"`))[1];
       assert.equal(toolbar.match(new RegExp(`\\s${key}="([^"]*)"`))?.[1], value, key);
     }
-    assert.match(toolbar, /data-am-root-lang="ja"[^>]*data-am-root-theme="blueprint"[^>]*data-am-root-mode="dark"[^>]*data-am-root-style="off"/);
+    assert.match(toolbar, /data-raa-root-lang="ja"[^>]*data-raa-root-theme="blueprint"[^>]*data-raa-root-mode="dark"[^>]*data-raa-root-style="off"/);
   });
 }

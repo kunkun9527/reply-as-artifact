@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const SKILL = readFileSync(fileURLToPath(new URL('../skills/answer-me-with-html/SKILL.md', import.meta.url)), 'utf8');
-const compare = readFileSync(new URL('../skills/answer-me-with-html/references/routes/compare.md', import.meta.url), 'utf8');
+const SKILL = readFileSync(fileURLToPath(new URL('../skills/reply-as-artifact/SKILL.md', import.meta.url)), 'utf8');
+const compare = readFileSync(new URL('../skills/reply-as-artifact/references/routes/compare.md', import.meta.url), 'utf8');
 const step = SKILL.split('\n5. Before replying')[1]?.split('\n\n')[0] ?? '';
 const always = SKILL.split('**Always on:**')[1]?.split('\n\n')[0] ?? '';
 const choice = compare.split("\n").find((line) => line.includes("choice tool")) ?? '';

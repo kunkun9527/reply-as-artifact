@@ -3,7 +3,7 @@
 import { esc } from './svg/text.js';
 import { SCALE } from './themes/type-scale.js';
 
-const SOURCE_OPEN = '<textarea id="am-source"';
+const SOURCE_OPEN = '<textarea id="raa-source"';
 const SOURCE_RE = new RegExp(`^${SOURCE_OPEN}[^>]*>([\\s\\S]*?)<\\/textarea>`);
 const AUDIO_OPEN = '<audio id="amv-audio"';
 
@@ -18,7 +18,7 @@ export function rootTag({ lang, dir, theme, mode, style, scale = 1, voice, video
 // Copies of the root settings, written on the toolbar. A host that serves the page inside its own document leaves the real <html>
 // without them; the page runtime sets back whatever the root lacks from these (see the first statement of src/runtime/page.js).
 export function rootCarrierAttrs({ lang, dir, theme, mode, style }) {
-  return ` data-am-root-lang="${lang}"${dir === 'rtl' ? ' data-am-root-dir="rtl"' : ''} data-am-root-theme="${esc(theme)}" data-am-root-mode="${esc(mode)}" data-am-root-style="${esc(style)}"`;
+  return ` data-raa-root-lang="${lang}"${dir === 'rtl' ? ' data-raa-root-dir="rtl"' : ''} data-raa-root-theme="${esc(theme)}" data-raa-root-mode="${esc(mode)}" data-raa-root-style="${esc(style)}"`;
 }
 
 const dirAttr = (dir) => (dir === 'rtl' ? ' dir="rtl"' : '');
@@ -47,8 +47,8 @@ export function readPage(html) {
   return {
     source: m ? unescapeHtml(m[1]) : null,
     video,
-    // A <main class="am-doc"> in the body does not count; the template's <main> always comes before the body.
-    template: video ? 'video' : s.match(/<main class="am-(sheet|doc am-explorer|doc)\b/)?.[1]?.replace('doc am-explorer', 'explorer'),
+    // A <main class="raa-doc"> in the body does not count; the template's <main> always comes before the body.
+    template: video ? 'video' : s.match(/<main class="raa-(sheet|doc raa-explorer|doc)\b/)?.[1]?.replace('doc raa-explorer', 'explorer'),
     theme: attr('data-theme'),
     mode: attr('data-mode'),
     style: attr('data-style'),

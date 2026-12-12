@@ -49,7 +49,7 @@ Polling -> Open: reply
   render(text, { args, uid, ui, video, link, dir: pageDir = 'ltr' }) {
     const model = parseState(text);
     const dir = (args.match(/\b(TB|LR|BT|RL)\b/i)?.[1] ?? 'TB').toUpperCase();
-    const html = `<figure class="am-diagram am-state">${layout(model, DIRS.has(dir) ? dir : 'TB', uid(), ui, pageDir, video, link)}</figure>`;
+    const html = `<figure class="raa-diagram raa-state">${layout(model, DIRS.has(dir) ? dir : 'TB', uid(), ui, pageDir, video, link)}</figure>`;
     return withDelta(html, [...model.nodes.values(), ...model.edges].map((x) => x.state ?? null), { ui, video });
   },
 };
@@ -208,7 +208,7 @@ function layout(model, rankdir, id, ui, pageDir = 'ltr', video = false, link) {
   };
   const edgeSvg = drawn.map(({ e, data, points }) => {
     const head = e.state ? `${id}-arrow-${e.state}` : `${id}-arrow`;
-    const path = `<path class="am-edge" d="${smoothPath(points)}" marker-end="url(#${head})"/>`;
+    const path = `<path class="raa-edge" d="${smoothPath(points)}" marker-end="url(#${head})"/>`;
     const text = e.label ? edgeLabelSvg(e.label, data.x, data.y, pageDir) : '';
     return `<g data-step="${stepOf.get(e.line)}"${deltaAttr(e.state)}${endsOf(e)}>${path}${text}</g>`;
   });
@@ -230,7 +230,7 @@ function layout(model, rankdir, id, ui, pageDir = 'ltr', video = false, link) {
   });
   const loopsSvg = loopSpecs.map(({ e, ...spec }) => {
     const head = e.state ? `${id}-arrow-${e.state}` : `${id}-arrow`;
-    const path = `<path class="am-edge" d="${loopPath(spec)}" marker-end="url(#${head})"/>`;
+    const path = `<path class="raa-edge" d="${loopPath(spec)}" marker-end="url(#${head})"/>`;
     const text = e.label && spec.label ? edgeLabelSvg(e.label, spec.label.x, spec.label.y, pageDir) : '';
     return `<g data-step="${stepOf.get(e.line)}"${deltaAttr(e.state)}${endsOf(e)}>${path}${text}</g>`;
   });
@@ -243,12 +243,12 @@ function layout(model, rankdir, id, ui, pageDir = 'ltr', video = false, link) {
     const badge = badgeSvg(n.state, rtl ? x - box.width / 2 : x + box.width / 2, y - box.height / 2, badgeStep);
     const keyAttr = n.kind === 'state' ? ` data-key="${esc(n.label)}"` : '';
     const step = n.kind === 'state' ? link?.node(n.label) : null;
-    const open = `<g class="am-node am-node--state${n.kind === 'state' ? '' : ` am-node--${n.kind}`}"${keyAttr} data-step="${stepOf.get(n.line)}"${deltaAttr(n.state)}${step?.attrs ?? ''}>`;
+    const open = `<g class="raa-node raa-node--state${n.kind === 'state' ? '' : ` raa-node--${n.kind}`}"${keyAttr} data-step="${stepOf.get(n.line)}"${deltaAttr(n.state)}${step?.attrs ?? ''}>`;
     // The step number takes the corner opposite the change badge.
     const number = step ? stepBadgeSvg(step.n, rtl ? x + box.width / 2 : x - box.width / 2, y - box.height / 2) : '';
-    if (n.kind === 'initial') return `${open}<circle class="am-state-dot" cx="${f(x)}" cy="${f(y)}" r="${DOT_R}"/>${badge}</g>`;
-    if (n.kind === 'final') return `${open}<circle class="am-state-ring" cx="${f(x)}" cy="${f(y)}" r="${DOT_R}"/><circle class="am-state-core" cx="${f(x)}" cy="${f(y)}" r="2.8"/>${badge}</g>`;
-    return `${open}<rect class="am-node-shape" x="${f(x - box.width / 2)}" y="${f(y - box.height / 2)}" width="${f(box.width)}" height="${f(box.height)}" rx="8"/>${textLines(box.lines, x, y, LH, ' class="am-node-text"', pageDir)}${badge}${number}</g>`;
+    if (n.kind === 'initial') return `${open}<circle class="raa-state-dot" cx="${f(x)}" cy="${f(y)}" r="${DOT_R}"/>${badge}</g>`;
+    if (n.kind === 'final') return `${open}<circle class="raa-state-ring" cx="${f(x)}" cy="${f(y)}" r="${DOT_R}"/><circle class="raa-state-core" cx="${f(x)}" cy="${f(y)}" r="2.8"/>${badge}</g>`;
+    return `${open}<rect class="raa-node-shape" x="${f(x - box.width / 2)}" y="${f(y - box.height / 2)}" width="${f(box.width)}" height="${f(box.height)}" rx="8"/>${textLines(box.lines, x, y, LH, ' class="raa-node-text"', pageDir)}${badge}${number}</g>`;
   });
 
   // The drawing is as big as everything drawn on it: dagre sizes the ranks, but a loop and its label sit outside the box, so
@@ -304,7 +304,7 @@ function layout(model, rankdir, id, ui, pageDir = 'ltr', video = false, link) {
 
 function edgeLabelSvg(label, x, y, pageDir) {
   const { lines, width: w, height: h } = edgeText(label);
-  return `<g class="am-edge-label"><rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${f(w)}" height="${f(h)}" rx="3"/>${textLines(lines, x, y, LH, '', pageDir)}</g>`;
+  return `<g class="raa-edge-label"><rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${f(w)}" height="${f(h)}" rx="3"/>${textLines(lines, x, y, LH, '', pageDir)}</g>`;
 }
 
 // dagre clips an edge to the node it knows, which is larger than the drawn box when a loop reserves room: clip to the box again,

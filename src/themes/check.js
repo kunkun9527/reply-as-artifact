@@ -64,7 +64,7 @@ function diagramTokenProblem(key, value) {
   return '';
 }
 
-// Returns { theme, errors }. theme is built even when there are errors, so am theme check can go on to check colors.
+// Returns { theme, errors }. theme is built even when there are errors, so raa theme check can go on to check colors.
 export function normalizeTheme(name, data, builtinNames = []) {
   const errors = [];
   if (!NAME.test(name)) errors.push(`the name "${name}" must use lowercase letters, digits and -`);
@@ -180,7 +180,7 @@ const ESCAPE = 'escape sequence (\\)';
 // Links a theme must not carry: a page opens offline, and a link would send a request each time someone opens it. Returns what the
 // css holds, comments stripped: url() or image-set() to http:, https: or //, any @import, any @font-face (a theme names a shipped font with
 // `font`), and any backslash (an escape could hide the others).
-// A local theme file only gets a warning from this (am theme check); the catalog and am theme add reject it.
+// A local theme file only gets a warning from this (raa theme check); the catalog and raa theme add reject it.
 export function externalResources(css) {
   if (typeof css !== 'string') return [];
   const text = css.replace(/\/\*[\s\S]*?\*\//g, '');

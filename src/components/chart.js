@@ -41,7 +41,7 @@ Memcached  | 9   | 31
     const label = diagramLabel({ ...ui, chart: words.name }, 'chart', data.rows.map((r) => r.label));
     const svg = draw(options, data, { dir, label });
     // A video has no use for a collapsed table: nobody opens it.
-    return `<figure class="am-diagram am-chart">${svg}${video ? '' : dataTable(data, options, words)}</figure>`;
+    return `<figure class="raa-diagram raa-chart">${svg}${video ? '' : dataTable(data, options, words)}</figure>`;
   },
 };
 
@@ -129,5 +129,5 @@ function dataTable({ series, rows }, { type, unit }, words) {
   const names = pie ? [series?.[0] ?? words.value, ...(shares ? [words.share] : [])] : series;
   const head = names ? `<thead><tr><td></td>${names.map((s) => `<th scope="col">${esc(s)}</th>`).join('')}</tr></thead>` : '';
   const body = rows.map((r) => `<tr><th scope="row">${esc(r.label)}</th>${r.values.map((v) => cell(fmt(v) + unit)).join('')}${shares ? cell(percent(r.values[0], total)) : ''}</tr>`);
-  return `<details class="am-ch-data${pie ? ' am-ch-data--pie' : ''}"><summary>${esc(words.data)}</summary><div class="am-table-wrap"><table>${head}<tbody>${body.join('')}</tbody></table></div></details>`;
+  return `<details class="raa-ch-data${pie ? ' raa-ch-data--pie' : ''}"><summary>${esc(words.data)}</summary><div class="raa-table-wrap"><table>${head}<tbody>${body.join('')}</tbody></table></div></details>`;
 }

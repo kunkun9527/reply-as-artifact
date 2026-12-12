@@ -20,7 +20,7 @@ const canRun = Boolean(chrome) && typeof WebSocket !== 'undefined' && process.pl
 const CHROME_START_TIMEOUT_MS = 90000;
 
 test('exportMp4: throws ExportError when ffmpeg exits midway, without crashing or hanging', { skip: !canRun && 'needs Chrome and Node 22+', timeout: 150000 }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-export-fail-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-export-fail-'));
   try {
     const fake = join(dir, 'ffmpeg');
     writeFileSync(fake, '#!/bin/sh\nhead -c 200000 >/dev/null\necho "fake ffmpeg: boom" >&2\nexit 1\n');
@@ -85,7 +85,7 @@ const speech = () => ({
 // Real-time playback is not the check: a machine without a sound card stalls the media clock, and the decode
 // counters plus a seek prove what matters — the file is readable and both tracks decode.
 async function inspectInChrome(file) {
-  const dir = mkdtempSync(join(tmpdir(), 'am-play-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-play-'));
   const instance = spawn(chrome, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(dir, 'profile')}`,
     '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank',
@@ -139,7 +139,7 @@ async function inspectInChrome(file) {
 }
 
 test('exportWebm: the browser encodes a file Chrome plays back, without ffmpeg', { skip: !canRun && 'needs Chrome and Node 22+', timeout: 180000 }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-webm-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-webm-'));
   try {
     const { html } = await renderVideo('---\ntitle: WebM 导出\n---\n## 场景\n```flow\nA -> B: 握手\n```\n> A 先连到 B。\n', { provider: speech() });
     const page = join(dir, 'v.html');

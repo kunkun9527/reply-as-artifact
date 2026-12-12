@@ -1,6 +1,6 @@
 // A host sandbox may stop the CLI from writing to, or reading, the data directory (issue #269). A default-location page then goes to a
 // private folder in the system temporary folder; every other failure is one line instead of an internal error. Seam: the CLI with a
-// temporary AM_HOME whose folders lose their permissions through chmod, and TMPDIR (os.tmpdir() reads it on POSIX) in the test folder.
+// temporary RAA_HOME whose folders lose their permissions through chmod, and TMPDIR (os.tmpdir() reads it on POSIX) in the test folder.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, chmodSync, existsSync, readdirSync, readFileSync, writeFileSync, statSync, symlinkSync, utimesSync } from 'node:fs';
@@ -18,7 +18,7 @@ let home;
 let sysTmp;
 let savedTmpdir;
 beforeEach(() => {
-  tmp = mkdtempSync(join(tmpdir(), 'am-perm-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-perm-'));
   home = join(tmp, 'home');
   mkdirSync(join(home, 'themes'), { recursive: true });
   sysTmp = join(tmp, 'systmp');
@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 // The private folder the CLI falls back to when it cannot write to the data directory.
-const fallback = () => join(sysTmp, `answer-me-with-html-${process.getuid?.()}`);
+const fallback = () => join(sysTmp, `reply-as-artifact-${process.getuid?.()}`);
 
 function sink() {
   let text = '';
@@ -45,7 +45,7 @@ async function run(args, { stdin = DRAFT, now, ttsProvider = null } = {}) {
   const err = sink();
   const code = await main([...args, '--no-open'], {
     stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]),
-    env: { AM_HOME: home, AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1' }, cwd: tmp, ttsProvider, now,
+    env: { RAA_HOME: home, RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1' }, cwd: tmp, ttsProvider, now,
   });
   return { code, out: out.text, err: err.text };
 }
@@ -162,14 +162,14 @@ test('permissions: --replace still refuses a page outside the two page folders a
   assert.ok(err.includes(join(home, 'pages')) && err.includes(join(fallback(), 'pages')), err);
 });
 
-test('permissions: am clean covers the fallback pages and videos, and --dry-run deletes nothing', { skip: SKIP }, async () => {
+test('permissions: raa clean covers the fallback pages and videos, and --dry-run deletes nothing', { skip: SKIP }, async () => {
   chmodSync(home, 0o500);
   const page = (await run(['render', '-'])).out.match(/✓ (.+\.html)/)[1];
   const video = (await run(['video', '-', '--voice', 'off'], { stdin: '---\ntitle: V\n---\n## A one\n> One line.\n' })).out.match(/✓ (.+\.html)/)[1];
   chmodSync(home, 0o700);
   const dry = await run(['clean', '--all', '--dry-run']);
   assert.equal(dry.code, 0, dry.err);
-  assert.match(dry.out, /^Temporary folder: .+answer-me-with-html-\d+ \(.+ in total: 1 page, 1 video\)$/m);
+  assert.match(dry.out, /^Temporary folder: .+reply-as-artifact-\d+ \(.+ in total: 1 page, 1 video\)$/m);
   assert.match(dry.out, /Would delete 2 files/);
   assert.ok(existsSync(page) && existsSync(video));
   const real = await run(['clean', '--all']);
@@ -177,7 +177,7 @@ test('permissions: am clean covers the fallback pages and videos, and --dry-run 
   assert.ok(!existsSync(page) && !existsSync(video));
 });
 
-test('permissions: am clean without --all keeps recent fallback pages and deletes old ones', { skip: SKIP }, async () => {
+test('permissions: raa clean without --all keeps recent fallback pages and deletes old ones', { skip: SKIP }, async () => {
   chmodSync(home, 0o500);
   const recent = (await run(['render', '-'], { now: () => Date.UTC(2026, 0, 1, 10, 0, 0) })).out.match(/✓ (.+\.html)/)[1];
   const old = (await run(['render', '-'], { now: () => Date.UTC(2026, 0, 1, 10, 5, 0) })).out.match(/✓ (.+\.html)/)[1];
@@ -190,7 +190,7 @@ test('permissions: am clean without --all keeps recent fallback pages and delete
   assert.ok(existsSync(recent) && !existsSync(old));
 });
 
-test('permissions: am clean never creates or follows an unsafe temporary folder', { skip: SKIP }, async () => {
+test('permissions: raa clean never creates or follows an unsafe temporary folder', { skip: SKIP }, async () => {
   assert.equal((await run(['clean', '--all'])).code, 0);
   assert.ok(!existsSync(fallback()), 'not created');
   const elsewhere = join(tmp, 'elsewhere');
@@ -203,7 +203,7 @@ test('permissions: am clean never creates or follows an unsafe temporary folder'
   assert.ok(existsSync(join(elsewhere, 'pages', 'keep.html')));
 });
 
-test('permissions: am video without -o falls back into the temporary videos folder', { skip: SKIP }, async () => {
+test('permissions: raa video without -o falls back into the temporary videos folder', { skip: SKIP }, async () => {
   chmodSync(home, 0o500);
   const { code, out, err } = await run(['video', '-', '--voice', 'off'], { stdin: '---\ntitle: V\n---\n## A one\n> One line.\n' });
   assert.equal(code, 0, err);
@@ -211,7 +211,7 @@ test('permissions: am video without -o falls back into the temporary videos fold
   assert.match(out, /is not writable \(E[A-Z]+\): saved in the temporary folder/);
 });
 
-test('permissions: am patch never falls back; a page it may not overwrite gives the one-line error', { skip: SKIP }, async () => {
+test('permissions: raa patch never falls back; a page it may not overwrite gives the one-line error', { skip: SKIP }, async () => {
   const page = join(tmp, 'page.html');
   assert.equal((await run(['render', '-', '-o', page])).code, 0);
   chmodSync(page, 0o400);
@@ -244,7 +244,7 @@ test('permissions: an unreadable themes folder falls back to the built-in themes
   assert.match(err, /^! Cannot read the themes folder .+ \(E[A-Z]+\); using the built-in themes only$/m);
 });
 
-test('permissions: am theme list reports an unreadable themes folder instead of failing', { skip: SKIP }, async () => {
+test('permissions: raa theme list reports an unreadable themes folder instead of failing', { skip: SKIP }, async () => {
   chmodSync(join(home, 'themes'), 0o000);
   const { code, out, err } = await run(['theme', 'list']);
   assert.equal(code, 0, err);

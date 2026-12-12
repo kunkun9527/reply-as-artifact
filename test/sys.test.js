@@ -41,7 +41,7 @@ test('renameOver: other errors, and any error off Windows, are thrown at once', 
 });
 
 test('renameOver: with the real file system it replaces the target', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-sys-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-sys-'));
   try {
     writeFileSync(join(dir, 'new'), 'new');
     writeFileSync(join(dir, 'old'), 'old');

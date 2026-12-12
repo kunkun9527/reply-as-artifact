@@ -1,5 +1,5 @@
 // Browser seam for the new-version button: open a page with the button from disk and over HTTP under another host name, as an app's
-// built-in preview may load it, in headless Chrome. Needs Chrome, so it runs only with AM_E2E=1 (CI job `video`) like test/layout-browser.test.js.
+// built-in preview may load it, in headless Chrome. Needs Chrome, so it runs only with RAA_E2E=1 (CI job `video`) like test/layout-browser.test.js.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -12,9 +12,9 @@ import { connect, devtoolsUrl, findChrome } from '../src/video/export.js';
 import { renderDoc } from '../src/render.js';
 
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser update tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser update tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 // Use a distinct host name that resolves to loopback without a DNS lookup.
 const PREVIEW_HOST = 'preview.localhost';
@@ -37,13 +37,13 @@ const load = async (url) => {
   await send('Page.navigate', { url });
   await loaded;
 };
-const buttonShown = () => evaluate('!document.querySelector(\'[data-am="update"]\').hidden');
+const buttonShown = () => evaluate('!document.querySelector(\'[data-raa="update"]\').hidden');
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-update-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-update-'));
   file = join(tmp, 'page.html');
-  const update = { latest: '0.9.0', current: '0.5.0', command: 'npx skills update answer-me-with-html -y' };
+  const update = { latest: '0.9.0', current: '0.5.0', command: 'npx skills update reply-as-artifact -y' };
   writeFileSync(file, renderDoc('---\nlang: en\n---\n## A\nText.', {}, {}, { update }).html);
   server = createServer((_req, res) => res.writeHead(200, { 'Content-Type': 'text/html' }).end(readFileSync(file)));
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -77,14 +77,14 @@ test('update: from disk the button shows, opens the popover, and its copy button
   assert.equal(await buttonShown(), true);
   const r = await evaluate(`(async () => {
     navigator.clipboard.writeText = async (text) => { window.copied = text; };
-    document.querySelector('[data-am="update"]').click();
-    const open = document.querySelector('#am-update').matches(':popover-open');
-    const copy = document.querySelector('[data-am="copy-text"]');
+    document.querySelector('[data-raa="update"]').click();
+    const open = document.querySelector('#raa-update').matches(':popover-open');
+    const copy = document.querySelector('[data-raa="copy-text"]');
     copy.click();
     await new Promise((r) => setTimeout(r, 50));
     return { open, copied: window.copied, label: copy.textContent };
   })()`);
-  assert.deepEqual(r, { open: true, copied: 'npx skills update answer-me-with-html -y', label: 'Copied ✓' });
+  assert.deepEqual(r, { open: true, copied: 'npx skills update reply-as-artifact -y', label: 'Copied ✓' });
 });
 
 test('update: the page does not judge its address: the button also shows under another host name', { skip: SKIP }, async () => {

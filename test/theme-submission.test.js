@@ -13,7 +13,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SCRIPT = join(ROOT, 'scripts/theme-submission.mjs');
 const COMIC = readFileSync(join(ROOT, 'marketplace/themes/comic.json'), 'utf8');
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'am-submission-'));
+const tmp = () => mkdtempSync(join(tmpdir(), 'raa-submission-'));
 const compact = (text = COMIC) => JSON.stringify(JSON.parse(text));
 
 // The body GitHub makes from .github/ISSUE_TEMPLATE/theme.yml.
@@ -148,7 +148,7 @@ test('commentBody: a long problem list is cut', () => {
 
 test('existingNames: the file names of a folder without .json', () => {
   assert.deepEqual(existingNames().sort(), readdirSync(join(ROOT, 'marketplace/themes')).map((f) => f.replace(/\.json$/, '')).sort());
-  assert.deepEqual(existingNames(join(tmpdir(), 'am-no-such-folder')), []);
+  assert.deepEqual(existingNames(join(tmpdir(), 'raa-no-such-folder')), []);
 });
 
 test('writeSubmission: writes the catalog file for a passing submission', () => {
@@ -183,7 +183,7 @@ function run(command, body, cwd, site = '') {
   const output = join(cwd, 'output.txt');
   writeFileSync(event, JSON.stringify({ action: 'opened', issue: { number: 7, body, user: { login: 'someone' } } }));
   writeFileSync(output, '');
-  const result = spawnSync(process.execPath, [SCRIPT, command], { cwd, encoding: 'utf8', env: { ...process.env, AM_SITE_URL: site, GITHUB_EVENT_PATH: event, GITHUB_OUTPUT: output } });
+  const result = spawnSync(process.execPath, [SCRIPT, command], { cwd, encoding: 'utf8', env: { ...process.env, RAA_SITE_URL: site, GITHUB_EVENT_PATH: event, GITHUB_OUTPUT: output } });
   return { ...result, output: readFileSync(output, 'utf8') };
 }
 

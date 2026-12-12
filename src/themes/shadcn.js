@@ -23,9 +23,9 @@ export default {
       '--warn': '#fbbf24', '--warn-bg': '#451a03', '--head-bg': '#fafafa', '--head-fg': '#18181b',
     },
   },
-  css: `& .am-panel-id { border-radius: 6px; min-width: 24px; height: 24px; margin: 9px 0 9px 14px; font-size: var(--am-fs-small); }
-& .am-panel-head { border-bottom-width: 1px; }
-& .am-kv { border-color: var(--line); border-radius: var(--radius); overflow: hidden; }`,
+  css: `& .raa-panel-id { border-radius: 6px; min-width: 24px; height: 24px; margin: 9px 0 9px 14px; font-size: var(--raa-fs-small); }
+& .raa-panel-head { border-bottom-width: 1px; }
+& .raa-kv { border-color: var(--line); border-radius: var(--radius); overflow: hidden; }`,
   video: {
     css: `& .amv-scene-n { margin: 12px 0 12px 14px; min-width: 40px; border-radius: 8px; font-size: 22px; }
 & .amv-scene-head { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }`,

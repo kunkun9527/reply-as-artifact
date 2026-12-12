@@ -1,9 +1,9 @@
-// am theme add / list / update / remove: the commands around the theme catalog (src/themes/catalog.js does the work).
-// Output follows am theme check and am config: ✓ done, ✗ failed (stderr), ! a note. Exit 0 = ok, 1 = a step failed, 2 = bad usage.
+// raa theme add / list / update / remove: the commands around the theme catalog (src/themes/catalog.js does the work).
+// Output follows raa theme check and raa config: ✓ done, ✗ failed (stderr), ! a note. Exit 0 = ok, 1 = a step failed, 2 = bad usage.
 // Remote text never reaches the output: only theme names (a-z, 0-9, -) and x.y.z versions from the catalog are printed.
 import { join } from 'node:path';
 import { VERSION } from './assets.js';
-import { amHome, readConfig, setConfig, resetConfig, ConfigError } from './config.js';
+import { raaHome, readConfig, setConfig, resetConfig, ConfigError } from './config.js';
 import { newer } from './version.js';
 import { NAME } from './themes/check.js';
 import { BUILTIN, BUILTIN_NAMES, loadThemes } from './themes/registry.js';
@@ -12,7 +12,7 @@ import {
   CatalogError, fetchIndex, fetchTheme, install, needsNewer, readInstalled, readInstalledFile, isUnchanged, remove, themeFile, themesDir,
 } from './themes/catalog.js';
 
-export const THEME_MARKET_USAGE = 'am theme add <name> [--use] [--force] | list [--remote] | update [name] | remove <name>';
+export const THEME_MARKET_USAGE = 'raa theme add <name> [--use] [--force] | list [--remote] | update [name] | remove <name>';
 
 export async function cmdThemeMarket(action, target, opts, ctx) {
   const net = { timeoutMs: ctx.io?.catalogTimeoutMs };
@@ -27,12 +27,12 @@ const usage = (fail, text) => (fail(`✗ Usage: ${text}`), 2);
 const names = (index) => index.themes.map((t) => t.name).join(' | ') || '(none)';
 
 async function add(name, opts, { print, fail, env }, net) {
-  if (!name) return usage(fail, 'am theme add <name> [--use] [--force]');
+  if (!name) return usage(fail, 'raa theme add <name> [--use] [--force]');
   if (!NAME.test(name)) {
-    fail(`✗ "${name}" is not a catalog theme name (lowercase letters, digits and -). am theme add takes names from the catalog only, not URLs or paths`);
+    fail(`✗ "${name}" is not a catalog theme name (lowercase letters, digits and -). raa theme add takes names from the catalog only, not URLs or paths`);
     return 2;
   }
-  const home = amHome(env);
+  const home = raaHome(env);
   let index;
   try {
     index = await fetchIndex(env, net);
@@ -62,7 +62,7 @@ async function add(name, opts, { print, fail, env }, net) {
   const path = themeFile(home, name);
   const { status, previous } = install(home, entry, bytes, { force: opts.force });
   if (status === 'conflict') {
-    fail(`✗ ${path} already exists and differs from the catalog version of ${name}; it may be your own theme. Nothing was changed. To replace it: am theme add ${name} --force`);
+    fail(`✗ ${path} already exists and differs from the catalog version of ${name}; it may be your own theme. Nothing was changed. To replace it: raa theme add ${name} --force`);
     return 1;
   }
   const done = {
@@ -81,7 +81,7 @@ async function add(name, opts, { print, fail, env }, net) {
       return 1;
     }
   } else if (status !== 'same') {
-    print(`  It now appears in every new page's theme picker. Make it the default: am theme add ${name} --use, or am config set theme ${name}`);
+    print(`  It now appears in every new page's theme picker. Make it the default: raa theme add ${name} --use, or raa config set theme ${name}`);
   }
   return 0;
 }
@@ -100,7 +100,7 @@ function sourceOf(home, name, installed) {
 }
 
 async function list(opts, { print, fail, env }, net) {
-  const home = amHome(env);
+  const home = raaHome(env);
   print('Built-in themes:');
   for (const t of BUILTIN.list('page')) print(`  ${t.name.padEnd(11)}${t.summary}`);
 
@@ -109,7 +109,7 @@ async function list(opts, { print, fail, env }, net) {
   const installed = readInstalled(home);
   const rows = [...usable.map((t) => t.name), ...broken.keys()].sort();
   print(`\nInstalled themes (${themesDir(home)}):`);
-  if (!rows.length) print('  none. Install one with: am theme add <name>   (list the catalog: am theme list --remote)');
+  if (!rows.length) print('  none. Install one with: raa theme add <name>   (list the catalog: raa theme list --remote)');
   for (const name of rows) {
     const { source, version } = sourceOf(home, name, installed);
     const bad = broken.get(name);
@@ -129,9 +129,9 @@ async function list(opts, { print, fail, env }, net) {
     const here = readInstalledFile(home, t.name) !== null;
     let state;
     if (needsNewer(t)) state = `needs Reply as Artifact ${t.requires} or newer`;
-    else if (!here) state = `not installed: am theme add ${t.name}`;
-    else if (!mine) state = `a file of this name is installed that is not from the catalog; to replace it: am theme add ${t.name} --force`;
-    else if (mine.sha256 !== t.sha256 && !newer(mine.version, t.version)) state = `update available (installed ${mine.version}): am theme update ${t.name}`;
+    else if (!here) state = `not installed: raa theme add ${t.name}`;
+    else if (!mine) state = `a file of this name is installed that is not from the catalog; to replace it: raa theme add ${t.name} --force`;
+    else if (mine.sha256 !== t.sha256 && !newer(mine.version, t.version)) state = `update available (installed ${mine.version}): raa theme update ${t.name}`;
     else state = 'installed';
     print(`  ${t.name.padEnd(11)}${t.version.padEnd(8)}${state}`);
   }
@@ -139,17 +139,17 @@ async function list(opts, { print, fail, env }, net) {
 }
 
 async function update(target, { print, fail, env }, net) {
-  const home = amHome(env);
+  const home = raaHome(env);
   const installed = readInstalled(home);
-  if (target !== undefined && !NAME.test(target)) return usage(fail, 'am theme update [name]');
+  if (target !== undefined && !NAME.test(target)) return usage(fail, 'raa theme update [name]');
   if (target !== undefined && !installed[target]) {
-    if (readInstalledFile(home, target)) fail(`✗ ${target} was not installed from the catalog. To replace it with the catalog version: am theme add ${target} --force`);
+    if (readInstalledFile(home, target)) fail(`✗ ${target} was not installed from the catalog. To replace it with the catalog version: raa theme add ${target} --force`);
     else fail(`✗ No theme named "${target}" is installed from the catalog`);
     return 2;
   }
   const todo = Object.keys(installed).filter((n) => target === undefined || n === target).sort();
   if (!todo.length) {
-    print('No themes installed from the catalog. Install one with: am theme add <name>');
+    print('No themes installed from the catalog. Install one with: raa theme add <name>');
     return 0;
   }
   let index;
@@ -162,9 +162,9 @@ async function update(target, { print, fail, env }, net) {
   for (const name of todo) {
     const mine = installed[name];
     if (readInstalledFile(home, name) === null) {
-      print(`! ${name}: the file is gone from ${themesDir(home)}; reinstall it with: am theme add ${name}`);
+      print(`! ${name}: the file is gone from ${themesDir(home)}; reinstall it with: raa theme add ${name}`);
     } else if (!isUnchanged(home, name, installed)) {
-      print(`! ${name} skipped: the file changed since it was installed. To replace it with the catalog version: am theme add ${name} --force`);
+      print(`! ${name} skipped: the file changed since it was installed. To replace it with the catalog version: raa theme add ${name} --force`);
     } else {
       const entry = index.themes.find((t) => t.name === name);
       if (!entry) print(`! ${name}: no longer in the catalog; kept ${mine.version}`);
@@ -186,12 +186,12 @@ async function update(target, { print, fail, env }, net) {
 }
 
 function removeTheme(name, { print, fail, env }) {
-  if (!name) return usage(fail, 'am theme remove <name>');
+  if (!name) return usage(fail, 'raa theme remove <name>');
   if (BUILTIN_NAMES.includes(name)) {
     fail(`✗ "${name}" is a built-in theme and cannot be removed`);
     return 2;
   }
-  const home = amHome(env);
+  const home = raaHome(env);
   if (!NAME.test(name) || readInstalledFile(home, name) === null) {
     fail(`✗ No theme named "${name}" in ${themesDir(home)}`);
     return 2;

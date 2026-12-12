@@ -1,5 +1,5 @@
 // The image viewer in a real browser: click, Enter / Space, Esc, the close button and the backdrop.
-// Needs Chrome, so it runs only with AM_E2E=1, like test/layout-browser.test.js.
+// Needs Chrome, so it runs only with RAA_E2E=1, like test/layout-browser.test.js.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -11,9 +11,9 @@ import { connect, devtoolsUrl, findChrome } from '../src/video/export.js';
 import { renderDoc } from '../src/render.js';
 
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser image tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser image tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 const IMAGE = fileURLToPath(new URL('../docs/images/text-vs-page.png', import.meta.url));
 
 let tmp;
@@ -38,7 +38,7 @@ const load = async (url) => {
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-image-lightbox-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-image-lightbox-'));
   file = join(tmp, 'page.html');
   writeFileSync(file, renderDoc(`---\nlang: en\n---\n## A Image\n![Text and page](${IMAGE})\n`).html);
   cardsFile = join(tmp, 'cards.html');
@@ -87,9 +87,9 @@ after(async () => {
 test('image lightbox: click, Enter / Space, Esc, close button, backdrop and focus return', { skip: SKIP }, async () => {
   await load(pathToFileURL(file).href);
   const result = await evaluate(`(() => {
-    const image = document.querySelector('.am-figure img');
-    const box = document.querySelector('.am-image-lightbox');
-    const close = box.querySelector('.am-image-lightbox-close');
+    const image = document.querySelector('.raa-figure img');
+    const box = document.querySelector('.raa-image-lightbox');
+    const close = box.querySelector('.raa-image-lightbox-close');
     const isOpen = () => box.hidden === false;
     const isClosed = () => box.hidden === true;
     const closeHasFocus = () => document.activeElement === close;
@@ -135,13 +135,13 @@ test('image lightbox: a preview image opens without picking the card', { skip: S
   await load(pathToFileURL(cardsFile).href);
   const result = await evaluate(`(() => {
     const image = document.querySelector('.preview-image');
-    const input = image.closest('.am-ask-card').querySelector('input[type="radio"]');
+    const input = image.closest('.raa-ask-card').querySelector('input[type="radio"]');
     image.click();
     return {
-      open: document.querySelector('.am-image-lightbox')?.hidden === false,
+      open: document.querySelector('.raa-image-lightbox')?.hidden === false,
       picked: input.checked,
-      replyHidden: document.querySelector('.am-reply-bar')?.hidden,
-      closeFocused: document.activeElement === document.querySelector('.am-image-lightbox-close'),
+      replyHidden: document.querySelector('.raa-reply-bar')?.hidden,
+      closeFocused: document.activeElement === document.querySelector('.raa-image-lightbox-close'),
     };
   })()`);
   assert.deepEqual(result, { open: true, picked: false, replyHidden: true, closeFocused: true });
@@ -151,7 +151,7 @@ test('image lightbox: a linked image keeps its link', { skip: SKIP }, async () =
   await load(pathToFileURL(linkedFile).href);
   const result = await evaluate(`(async () => {
     const image = document.querySelector('a[href="#panel-A"] img');
-    const before = { viewer: Boolean(document.querySelector('.am-image-lightbox')), role: image.getAttribute('role') };
+    const before = { viewer: Boolean(document.querySelector('.raa-image-lightbox')), role: image.getAttribute('role') };
     image.click();
     await new Promise((r) => setTimeout(r, 50));
     return { before, hash: location.hash, role: image.getAttribute('role') };

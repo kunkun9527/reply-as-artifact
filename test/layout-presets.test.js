@@ -26,14 +26,14 @@ test('review pairs neighboring code and observations without moving or copying c
   const draft = base + 'layout: review\n---\n' + fixture;
   const { html, stats } = renderDoc(draft);
   const tags = sections(html);
-  assert.match(html, /<main class="am-doc" data-layout="review">/);
+  assert.match(html, /<main class="raa-doc" data-layout="review">/);
   assert.equal(readPage(html).template, 'doc');
   assert.equal(readPage(html).source, draft);
   assert.match(tags[1], /data-review-side="code"/);
   assert.match(tags[2], /data-review-side="notes"/);
   assert.ok(tags.filter((tag) => tag.includes('data-review-side')).length === 2);
   assert.deepEqual(tags.map((tag) => tag.match(/panel-([A-Z])/)[1]), ['A', 'B', 'C', 'D', 'E', 'F', 'G']);
-  assert.match(body(html), /data-am-review/);
+  assert.match(body(html), /data-raa-review/);
   assert.equal((body(html).match(/Check the jitter\./g) ?? []).length, 1);
 
   const bare = renderDoc(draft.replace('## C Findings', '## C Findings {bare}')).html;
@@ -52,7 +52,7 @@ test('report spotlights only the first metrics and the main chart in the real dr
   const report = renderDoc(focused, {}, {}, { baseDir: fileURLToPath(new URL('.', path)) });
   assert.equal(readPage(report.html).source, focused);
   assert.deepEqual(report.stats, original.stats);
-  assert.match(report.html, /<main class="am-doc" data-layout="report">/);
+  assert.match(report.html, /<main class="raa-doc" data-layout="report">/);
   assert.deepEqual(sections(report.html).map((tag) => tag.match(/data-report-focus="([^"]+)"/)?.[1]), ['metrics', 'chart', undefined, undefined, undefined, undefined]);
   // Presentation attributes are the only main markup difference, so words and outline anchors remain identical.
   assert.equal(body(report.html).replace(/ data-(?:layout|report-focus)="[^"]+"/g, ''), body(original.html));
@@ -69,22 +69,22 @@ test('both report emphasis roles may apply to one panel; later matching panels r
 test('a preset opts in to doc automatically, accepts an otherwise empty page, and rejects incompatible choices', () => {
   const minimal = '---\nlayout: report\n---\nOnly the intro.\n';
   const { html, meta } = renderDoc(minimal);
-  assert.match(html, /<main class="am-doc" data-layout="report">/);
+  assert.match(html, /<main class="raa-doc" data-layout="report">/);
   assert.equal(meta.template, 'doc');
   assert.equal(sections(html).length, 0);
   assert.throws(() => renderDoc(minimal.replace('report', 'unexpected')), { line: 2, message: /Invalid layout.*review \| report/ });
   for (const template of ['sheet', 'explorer', 'video']) {
     assert.throws(() => renderDoc(minimal.replace('layout: report', `layout: report\ntemplate: ${template}`)), { line: 2, message: /need template: doc/ });
   }
-  assert.throws(() => parseVideo(minimal), { line: 2, message: /document pages; use am render/ });
+  assert.throws(() => parseVideo(minimal), { line: 2, message: /document pages; use raa render/ });
   assert.throws(() => renderDoc(minimal, { template: 'sheet' }), { line: 2, message: /need template: doc/ });
 });
 
-const browserSkip = process.env.AM_E2E !== '1' ? 'set AM_E2E=1 to test the rendered layouts in Chrome'
-  : !findChrome() ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const browserSkip = process.env.RAA_E2E !== '1' ? 'set RAA_E2E=1 to test the rendered layouts in Chrome'
+  : !findChrome() ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 test('review uses two columns on wide screens and preserves reading order on mobile and in print', { skip: browserSkip, timeout: 60000 }, async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-layout-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-layout-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const draft = base + 'layout: review\n---\n## A Context\n\nRead the candidate.\n\n## B Candidate\n\n```js\nconst delay = 300;\n```\n\n## C Findings\n\nCheck the jitter.\n';
   const file = join(dir, 'review.html');

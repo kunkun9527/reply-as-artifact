@@ -4,7 +4,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const SKILL = 'skills/answer-me-with-html';
+const SKILL = 'skills/reply-as-artifact';
 const read = (p) => readFileSync(`${ROOT}/${p}`, 'utf8');
 const skillFiles = () => [
   `${SKILL}/SKILL.md`,
@@ -28,14 +28,14 @@ test('skill dir: no file defines a path variable that has to outlive one call', 
 });
 
 test('skill dir: every command spells out the host variable instead of a relative path', () => {
-  const alias = skill.split('\n').find((line) => line.startsWith('`am` means '));
-  assert.ok(alias?.includes('node "${CLAUDE_SKILL_DIR}/scripts/am.mjs"'), 'the command definition uses the full skill path');
+  const alias = skill.split('\n').find((line) => line.startsWith('`raa` means '));
+  assert.ok(alias?.includes('node "${CLAUDE_SKILL_DIR}/scripts/raa.mjs"'), 'the command definition uses the full skill path');
   let commands = 1; // The main command is now defined inline, not in a code fence.
   for (const file of skillFiles()) {
     for (const line of read(file).split('\n')) {
       if (!/^\s*node\s/.test(line)) continue;
       commands += 1;
-      assert.ok(line.includes('${CLAUDE_SKILL_DIR}/scripts/am.mjs'),
+      assert.ok(line.includes('${CLAUDE_SKILL_DIR}/scripts/raa.mjs'),
         `${file} runs node on a path that is not the host variable: ${line.trim()}`);
     }
   }
@@ -45,7 +45,7 @@ test('skill dir: every command spells out the host variable instead of a relativ
 test('skill dir: the other-host rule is firm, comes before the first command, and is checked once', () => {
   const rule = skill.indexOf('On other hosts, before the first command');
   assert.ok(rule > 0, 'the rule for hosts that do not substitute the token is missing');
-  assert.match(skill, /test -f "<that directory>\/scripts\/am\.mjs"/,
+  assert.match(skill, /test -f "<that directory>\/scripts\/raa\.mjs"/,
     'the rule has to give the one check that proves the directory is this skill\'s, quoted so a path with a space works');
   assert.match(skill, /Do not put the path in a shell variable/);
   assert.match(skill, /later Bash calls and file reads do not share it/,

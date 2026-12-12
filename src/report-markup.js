@@ -16,7 +16,7 @@ const TASK_MARKER = /^\[[ xX]\](?:\s+|$)/;
 export function reportTag(enabled, invalid) {
   return {
     extensions: [{
-      name: 'amReportTag',
+      name: 'raaReportTag',
       level: 'inline',
       start(src) { if (enabled()) return src.indexOf('[['); },
       tokenizer(src) {
@@ -26,16 +26,16 @@ export function reportTag(enabled, invalid) {
         const parts = match[1].split('|').map((s) => s.trim());
         const [label, tone] = parts;
         if (!label || parts.length > 2 || (parts.length === 2 && !TAG_TONES.has(tone))) {
-          return { type: 'amReportTag', raw: match[0], label: match[0], invalid: true };
+          return { type: 'raaReportTag', raw: match[0], label: match[0], invalid: true };
         }
-        return { type: 'amReportTag', raw: match[0], label, tone };
+        return { type: 'raaReportTag', raw: match[0], label, tone };
       },
       renderer({ label, tone, invalid: bad }) {
         if (bad) {
           invalid(label, 'tag', 'a tag needs text and can use only ok, warn, err, or accent as a color');
           return esc(label);
         }
-        return `<span class="am-tag${tone ? ` am-tag--${tone}` : ''}">${esc(label)}</span>`;
+        return `<span class="raa-tag${tone ? ` raa-tag--${tone}` : ''}">${esc(label)}</span>`;
       },
     }],
   };
@@ -86,8 +86,8 @@ export function taskItem(item, parser, options, mdInline, invalid) {
     return false;
   }
   const text = fields ? mdInline(fields[0]) : parser.parseInline(body.tokens.filter(({ type }) => type !== 'checkbox'));
-  const metadata = fields ? `<span class="am-task-meta">${fields.slice(1).map((value, i) => `<span class="am-task-${i ? 'due' : 'owner'}">${mdInline(value)}</span>`).join('')}</span>` : '';
-  return `<li class="am-task"><div class="am-task-row"><input class="am-task-check" type="checkbox" aria-label="${esc(fields?.[0] ?? desc)}"${item.checked ? ' checked' : ''}><span class="am-task-text">${text}</span>${metadata}</div>${parser.parse(blocks.slice(1))}</li>\n`;
+  const metadata = fields ? `<span class="raa-task-meta">${fields.slice(1).map((value, i) => `<span class="raa-task-${i ? 'due' : 'owner'}">${mdInline(value)}</span>`).join('')}</span>` : '';
+  return `<li class="raa-task"><div class="raa-task-row"><input class="raa-task-check" type="checkbox" aria-label="${esc(fields?.[0] ?? desc)}"${item.checked ? ' checked' : ''}><span class="raa-task-text">${text}</span>${metadata}</div>${parser.parse(blocks.slice(1))}</li>\n`;
 }
 
 export function riskCell(cell, mdInline, tableUi, invalid) {
@@ -100,5 +100,5 @@ export function riskCell(cell, mdInline, tableUi, invalid) {
   const [, level, detail] = match;
   const label = esc(tableUi?.risk?.[level] ?? RISK_LEVELS[level]);
   const align = cell.align ? ` align="${cell.align}"` : '';
-  return `<td${align}><span class="am-risk am-risk--${level}"><span class="am-risk-dot" aria-hidden="true"></span><span>${label}</span></span>${detail ? ` ${mdInline(detail)}` : ''}</td>\n`;
+  return `<td${align}><span class="raa-risk raa-risk--${level}"><span class="raa-risk-dot" aria-hidden="true"></span><span>${label}</span></span>${detail ? ` ${mdInline(detail)}` : ''}</td>\n`;
 }

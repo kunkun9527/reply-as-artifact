@@ -20,9 +20,9 @@ time | title | note (optional)
     });
     if (!items.length) throw new ComponentError('timeline needs at least one item', 1);
     const vertical = /\bv(ertical)?\b/.test(args) || (!/\bh(orizontal)?\b/.test(args) && items.length > 6);
-    const lis = items.map((it) => `<li class="am-tl-item${it.hi ? ' am-tl-item--hi' : ''}"><span class="am-tl-when">${esc(it.when)}</span><span class="am-tl-dot"></span><span class="am-tl-title">${mdInline(it.title)}</span>${it.detail ? `<span class="am-tl-text">${mdInline(it.detail)}</span>` : ''}</li>`);
+    const lis = items.map((it) => `<li class="raa-tl-item${it.hi ? ' raa-tl-item--hi' : ''}"><span class="raa-tl-when">${esc(it.when)}</span><span class="raa-tl-dot"></span><span class="raa-tl-title">${mdInline(it.title)}</span>${it.detail ? `<span class="raa-tl-text">${mdInline(it.detail)}</span>` : ''}</li>`);
     return vertical
-      ? `<ol class="am-timeline am-timeline--v">${lis.join('')}</ol>`
-      : `<div class="am-tl-wrap"><ol class="am-timeline am-timeline--h" style="--n: ${items.length}">${lis.join('')}</ol></div>`;
+      ? `<ol class="raa-timeline raa-timeline--v">${lis.join('')}</ol>`
+      : `<div class="raa-tl-wrap"><ol class="raa-timeline raa-timeline--h" style="--n: ${items.length}">${lis.join('')}</ol></div>`;
   },
 };

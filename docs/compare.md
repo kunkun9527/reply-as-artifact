@@ -13,7 +13,7 @@ Other tools also turn agent output into something visual. Two come up most: [Arc
 | The result | A single `.html` file, no CDN or web fonts, opens offline | A single `.html` file | Shown in the chat; finished blocks export to HTML |
 | Interaction | Comments and decisions on the page; one Reply message to paste back | Focus, route tracing, search, presentation mode, PNG / SVG / WebM export | Buttons, forms and quizzes send events back to the model; renders while the model writes |
 | Checks | Draft errors come back with the line and a fix; ASD-STE100 writing check | Schema, layout and route checks before delivery | A spec guard drops bad nodes |
-| Video | `am video`: narrated, 3Blue1Brown style | Animated diagram export | No |
+| Video | `raa video`: narrated, 3Blue1Brown style | Animated diagram export | No |
 
 ## Pick by the job
 

@@ -1,5 +1,5 @@
 // Browser seam for the photo-wall layout (spec #50, ticket #52): render sheet pages with the CLI, open them in headless Chrome
-// and check what a reader sees. Slow and needs Chrome, so it runs only with AM_E2E=1 (CI job `video`) and skips without Chrome.
+// and check what a reader sees. Slow and needs Chrome, so it runs only with RAA_E2E=1 (CI job `video`) and skips without Chrome.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -12,9 +12,9 @@ import { renderDoc } from '../src/render.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser layout tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser layout tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 const DESKTOP = 1440;
 const TABLET = 1000;
@@ -252,7 +252,7 @@ ${fillerEn('B', 2)}
 \`\`\`html
 <img alt="dot" width="20" height="20" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect width='20' height='20'/%3E%3C/svg%3E">
 \`\`\``,
-  // Issue #474: a <style> fires load each time it is moved, and the layout moves panel G into a column (.am-col) at 1700 px.
+  // Issue #474: a <style> fires load each time it is moved, and the layout moves panel G into a column (.raa-col) at 1700 px.
   'style-in-column.en': `---
 title: Style in a stacked panel
 lang: en
@@ -327,7 +327,7 @@ epsilon | 3 | 2 | 4
 };
 
 // A status note that is one long word with no spaces, in a box narrower than the word. A table cell would grow to the word's width
-// (the table wrapper then scrolls), so the box is a raw HTML block; the rule under test is on .am-status-text.
+// (the table wrapper then scrolls), so the box is a raw HTML block; the rule under test is on .raa-status-text.
 const LONG_STATUS = `---
 title: Long status note
 cols: 3
@@ -335,7 +335,7 @@ lang: en
 ---
 ## A Badge
 \`\`\`html
-<div id="narrow" style="width: 160px"><span class="am-status am-status--no"><span class="am-status-icon" aria-hidden="true">x</span><span class="am-status-text">https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</span></span></div>
+<div id="narrow" style="width: 160px"><span class="raa-status raa-status--no"><span class="raa-status-icon" aria-hidden="true">x</span><span class="raa-status-text">https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</span></span></div>
 \`\`\`
 
 ${fillerEn('B', 1)}
@@ -404,7 +404,7 @@ ${fillerEn('C', 3)}`,
 
 // Everything the checks need, read in the page in one call. A "row" is the set of grid children with the same top edge.
 const MEASURE = `(() => {
-  const grid = document.querySelector('.am-grid');
+  const grid = document.querySelector('.raa-grid');
   const box = (e) => e.getBoundingClientRect();
   const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
   const rows = [];
@@ -415,19 +415,19 @@ const MEASURE = `(() => {
     row.items.push({ width: r.width, bottom: r.bottom });
   }
   const clipped = [];
-  for (const p of grid.querySelectorAll('.am-panel')) {
+  for (const p of grid.querySelectorAll('.raa-panel')) {
     if (p.scrollWidth > p.clientWidth + 1) clipped.push(p.id + ' (panel, wide)');
     if (p.scrollHeight > p.clientHeight + 1) clipped.push(p.id + ' (panel, tall)');
-    for (const e of p.querySelectorAll('.am-table-wrap, .am-diagram, pre')) {
+    for (const e of p.querySelectorAll('.raa-table-wrap, .raa-diagram, pre')) {
       if (e.scrollWidth > e.clientWidth + 1) clipped.push(p.id + ' (' + e.className + ' scrolls sideways)');
     }
   }
-  const panels = [...grid.querySelectorAll('.am-panel')];
+  const panels = [...grid.querySelectorAll('.raa-panel')];
   const gridBox = box(grid);
   // Rendered scale of every panel that holds only a diagram (the planner controls those): rendered width / natural width.
   const diagramScales = panels.map((p) => {
-    const body = p.querySelector(':scope > .am-panel-body');
-    const svg = body && body.children.length === 1 ? body.querySelector(':scope > .am-diagram > svg') : null;
+    const body = p.querySelector(':scope > .raa-panel-body');
+    const svg = body && body.children.length === 1 ? body.querySelector(':scope > .raa-diagram > svg') : null;
     return svg ? { id: p.id, scale: box(svg).width / Number(svg.getAttribute('width')) } : null;
   }).filter(Boolean);
   return {
@@ -437,7 +437,7 @@ const MEASURE = `(() => {
     rows,
     clipped,
     order: panels.map((p) => p.id),
-    wrappers: [...grid.children].filter((e) => !e.classList.contains('am-panel')).length,
+    wrappers: [...grid.children].filter((e) => !e.classList.contains('raa-panel')).length,
     panelWidths: panels.map((p) => box(p).width),
     pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
     gridLeft: gridBox.left,
@@ -483,14 +483,14 @@ const measure = () => evaluate(MEASURE);
 
 before(() => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-layout-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-layout-'));
   const render = (src, name) => {
     const out = join(tmp, `${name}.html`);
-    execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', src, '-o', out, '--no-open'], {
-      env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: join(tmp, 'home') }, stdio: 'pipe',
+    execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', src, '-o', out, '--no-open'], {
+      env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: join(tmp, 'home') }, stdio: 'pipe',
     });
     const html = readFileSync(out, 'utf8');
-    return { name, file: out, ids: [...html.matchAll(/<section class="am-panel[^"]*" id="(panel-[^"]+)"/g)].map((m) => m[1]) };
+    return { name, file: out, ids: [...html.matchAll(/<section class="raa-panel[^"]*" id="(panel-[^"]+)"/g)].map((m) => m[1]) };
   };
   const examples = readdirSync(join(ROOT, 'examples'))
     .filter((f) => f.endsWith('.md') && !f.startsWith('video-') && !/^template: (doc|explorer)/m.test(readFileSync(join(ROOT, 'examples', f), 'utf8')))
@@ -600,7 +600,7 @@ test('e2e: sheet pages lay out as justified rows at 1440 px, and a re-layout aft
     const nextWidth = (await evaluate("document.documentElement.dataset.theme")) === 'claude' ? 1160 : DESKTOP - 120;
     const t0 = Date.now();
     await setWidth(nextWidth);
-    await waitFor(`document.querySelector('.am-grid').clientWidth !== ${m.width} && ${SETTLED}`, `${p.name} to re-lay out`);
+    await waitFor(`document.querySelector('.raa-grid').clientWidth !== ${m.width} && ${SETTLED}`, `${p.name} to re-lay out`);
     const took = Date.now() - t0 - RESIZE_DELAY_MS;
     assertJustified(p.name, nextWidth, await measure(), p.ids);
     assert.ok(took < BUDGET_MS, `${p.name}: re-layout took about ${took} ms (budget ${BUDGET_MS} ms)`);
@@ -618,7 +618,7 @@ test('e2e: panels padded by the server share rows: four short panels, a short pa
   for (const [name, width] of cases) {
     const p = pages.find((x) => x.name === name);
     await open(p.file, width);
-    await waitFor("document.querySelector('.am-grid').style.display === 'flex'", `${name} to lay out`);
+    await waitFor("document.querySelector('.raa-grid').style.display === 'flex'", `${name} to lay out`);
     const m = await measure();
     assertJustified(name, width, m, p.ids);
     if (!itemsPerRow(m).every((n) => n >= 2)) alone.push(`${name} @${width}px: panels per row ${itemsPerRow(m).join(', ')} (widths ${m.panelWidths.map(Math.round).join(', ')})`);
@@ -637,12 +637,12 @@ test('e2e: resizing re-lays out the page, and a phone width restores one column'
     assertJustified(name, DESKTOP, wide, p.ids);
 
     await setWidth(TABLET);
-    await waitFor(`document.querySelector('.am-grid').clientWidth !== ${wide.width} && ${SETTLED}`, `${name} to re-lay out at ${TABLET}px`);
+    await waitFor(`document.querySelector('.raa-grid').clientWidth !== ${wide.width} && ${SETTLED}`, `${name} to re-lay out at ${TABLET}px`);
     const tablet = await measure();
     assertJustified(name, TABLET, tablet, p.ids);
 
     await setWidth(PHONE);
-    await waitFor("getComputedStyle(document.querySelector('.am-grid')).display === 'grid'", `${name} to restore the grid at ${PHONE}px`);
+    await waitFor("getComputedStyle(document.querySelector('.raa-grid')).display === 'grid'", `${name} to restore the grid at ${PHONE}px`);
     const phone = await measure();
     assert.equal(phone.wrappers, 0, `${name}: no column wrappers on a phone`);
     assert.deepEqual(phone.order, p.ids);
@@ -651,7 +651,7 @@ test('e2e: resizing re-lays out the page, and a phone width restores one column'
     assert.ok(phone.pageOverflow <= 0, `${name}: the phone page does not scroll sideways`);
 
     await setWidth(DESKTOP);
-    await waitFor("document.querySelector('.am-grid').style.display === 'flex'", `${name} to lay out again at ${DESKTOP}px`);
+    await waitFor("document.querySelector('.raa-grid').style.display === 'flex'", `${name} to lay out again at ${DESKTOP}px`);
     assertJustified(name, DESKTOP, await measure(), p.ids);
   }
 });
@@ -666,14 +666,14 @@ test('e2e: scale 1.25 grows page text, keeps the toolbar fixed, and no panel ove
     const m = await measure();
     const fonts = await evaluate(`(() => ({
       body: getComputedStyle(document.body).fontSize,
-      th: getComputedStyle(document.querySelector('.am-md th')).fontSize,
-      toolbar: getComputedStyle(document.querySelector('.am-toolbar .am-btn')).fontSize,
+      th: getComputedStyle(document.querySelector('.raa-md th')).fontSize,
+      toolbar: getComputedStyle(document.querySelector('.raa-toolbar .raa-btn')).fontSize,
     }))()`);
     assert.equal(fonts.body, '18.75px', `body text at ${width}px`);
     assert.equal(fonts.th, '13.75px', `th at ${width}px`);
     assert.equal(fonts.toolbar, '12px', `toolbar button at ${width}px`);
     const diagram = await evaluate(`(() => {
-      const svg = document.querySelector('.am-diagram > svg[role="img"]'); // the drawing, not the expand button's icon
+      const svg = document.querySelector('.raa-diagram > svg[role="img"]'); // the drawing, not the expand button's icon
       const { width: w, height: h } = svg.viewBox.baseVal; // not a regex: in this template string a regex escape would lose its backslash
       return { width: Number(svg.getAttribute('width')), height: Number(svg.getAttribute('height')), w, h };
     })()`);
@@ -706,14 +706,14 @@ test('e2e: printing restores the plain grid with complete panels, and screen lay
 
     await page('Emulation.setEmulatedMedia', { media: 'print' });
     await setWidth(A4_PORTRAIT);
-    await waitFor("getComputedStyle(document.querySelector('.am-grid')).display === 'grid'", `${p.name} to switch to the print layout`);
+    await waitFor("getComputedStyle(document.querySelector('.raa-grid')).display === 'grid'", `${p.name} to switch to the print layout`);
     assertPrintLayout(`${p.name} (print, ${A4_PORTRAIT}px)`, await measure(), p.ids);
 
     await page('Emulation.setEmulatedMedia', { media: '' });
     await setWidth(DESKTOP);
     // Not just display: flex: a re-layout still pending from the print width can run once the media is screen again but before the
     // viewport is back, and leave flex rows planned for the A4 width until the resize lays the page out again.
-    await waitFor(`document.querySelector('.am-grid').clientWidth === ${wide.width} && ${SETTLED}`, `${p.name} to lay out again after print`);
+    await waitFor(`document.querySelector('.raa-grid').clientWidth === ${wide.width} && ${SETTLED}`, `${p.name} to lay out again after print`);
     assertJustified(p.name, DESKTOP, await measure(), p.ids);
   }
 
@@ -723,17 +723,17 @@ test('e2e: printing restores the plain grid with complete panels, and screen lay
     await open(p.file, DESKTOP);
     await waitFor(SETTLED, `${name} to lay out`);
     // This listener is added after the page script's own, so it runs after it: it records what the script left for the printer.
-    await evaluate("window.__gridAtBeforePrint = []; addEventListener('beforeprint', () => window.__gridAtBeforePrint.push(getComputedStyle(document.querySelector('.am-grid')).display))");
+    await evaluate("window.__gridAtBeforePrint = []; addEventListener('beforeprint', () => window.__gridAtBeforePrint.push(getComputedStyle(document.querySelector('.raa-grid')).display))");
     const { data } = await page('Page.printToPDF', { paperWidth: 8.27, paperHeight: 11.69, marginTop: 0.4, marginBottom: 0.4, marginLeft: 0.4, marginRight: 0.4, printBackground: true });
     assert.equal(Buffer.from(data, 'base64').subarray(0, 5).toString(), '%PDF-', `${name}: Chrome produced a PDF`);
     assert.deepEqual(await evaluate('window.__gridAtBeforePrint'), ['grid'], `${name}: the page script had restored the grid when printing began`);
-    await waitFor("document.querySelector('.am-grid').style.display === 'flex'", `${name} to lay out again after printing`);
+    await waitFor("document.querySelector('.raa-grid').style.display === 'flex'", `${name} to lay out again after printing`);
     assertJustified(name, DESKTOP, await measure(), p.ids);
   }
 });
 
 // A cell of two or more words shown one word per line is the defect: a table panel needs the width its columns read well at.
-const STACKED_CELLS = `[...document.querySelectorAll('.am-md td')].filter((td) => {
+const STACKED_CELLS = `[...document.querySelectorAll('.raa-md td')].filter((td) => {
   const words = td.textContent.trim().split(/\\s+/).length;
   // Lines of text only: a box in the cell (the status badge is an inline flex box) starts above the text on its line,
   // and a glyph from a fallback font (the badge icon) may sit a pixel or two off the text beside it.
@@ -763,9 +763,9 @@ test('e2e: a table with short cells keeps its words together on wide screens, an
   await waitFor(SETTLED, 'short-table.en to lay out');
   await page('Emulation.setEmulatedMedia', { media: 'print' });
   await setWidth(A4_PORTRAIT);
-  await waitFor("getComputedStyle(document.querySelector('.am-grid')).display === 'grid'", 'the print layout');
-  const widths = await evaluate("[...document.querySelectorAll('.am-grid > .am-panel')].map((el) => Math.round(el.getBoundingClientRect().width))");
-  const grid = await evaluate("Math.round(document.querySelector('.am-grid').getBoundingClientRect().width)");
+  await waitFor("getComputedStyle(document.querySelector('.raa-grid')).display === 'grid'", 'the print layout');
+  const widths = await evaluate("[...document.querySelectorAll('.raa-grid > .raa-panel')].map((el) => Math.round(el.getBoundingClientRect().width))");
+  const grid = await evaluate("Math.round(document.querySelector('.raa-grid').getBoundingClientRect().width)");
   assert.ok(widths.every((w) => Math.abs(w - grid) <= 1), `print: every panel takes the full row, got ${widths.join(', ')} of ${grid}`);
   await page('Emulation.setEmulatedMedia', { media: '' });
 });
@@ -778,7 +778,7 @@ test('e2e: one long unbroken status note wraps inside its badge instead of stick
     if (width > 760) await waitFor(SETTLED, `long-status.en to lay out at ${width}px`);
     const box = await evaluate(`(() => {
       const narrow = document.getElementById('narrow').getBoundingClientRect();
-      const text = document.querySelector('.am-status-text').getBoundingClientRect();
+      const text = document.querySelector('.raa-status-text').getBoundingClientRect();
       return { right: text.right - narrow.right, lines: Math.round(text.height / parseFloat(getComputedStyle(document.body).lineHeight)) };
     })()`);
     assert.ok(box.right <= 1, `@${width}px: the note ends inside its box, ${box.right}px past it`);
@@ -793,8 +793,8 @@ test('e2e: a long API target wraps inside its panel instead of sticking out', { 
     await open(p.file, width);
     if (width > 760) await waitFor(SETTLED, `long-api.en to lay out at ${width}px`);
     const box = await evaluate(`(() => {
-      const panel = document.querySelector('.am-api-endpoint').closest('.am-panel');
-      const target = document.querySelector('.am-api-endpoint > code').getBoundingClientRect();
+      const panel = document.querySelector('.raa-api-endpoint').closest('.raa-panel');
+      const target = document.querySelector('.raa-api-endpoint > code').getBoundingClientRect();
       return { right: target.right - panel.getBoundingClientRect().right, overflow: panel.scrollWidth - panel.clientWidth };
     })()`);
     assert.ok(box.right <= 1, `@${width}px: the target ends inside its panel, ${box.right}px past it`);
@@ -811,16 +811,16 @@ test('e2e: long words in a tree wrap inside their box and column instead of runn
     // The text of every box, list item and note, measured as the text itself: a box's own rectangle does not grow with text that sticks out.
     const out = await evaluate(`(() => {
       const out = [];
-      const walker = document.createTreeWalker(document.querySelector('.am-tree'), NodeFilter.SHOW_TEXT);
+      const walker = document.createTreeWalker(document.querySelector('.raa-tree'), NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         if (!node.textContent.trim()) continue;
-        const holder = node.parentElement.closest('.am-tree-box, .am-tree-list li');
+        const holder = node.parentElement.closest('.raa-tree-box, .raa-tree-list li');
         const range = document.createRange();
         range.selectNodeContents(node);
         const past = Math.max(...[...range.getClientRects()].map((r) => r.right)) - holder.getBoundingClientRect().right;
         if (past > 1) out.push(node.textContent.trim() + ' (' + Math.round(past) + 'px)');
       }
-      const panel = document.querySelector('.am-tree').closest('.am-panel');
+      const panel = document.querySelector('.raa-tree').closest('.raa-panel');
       return { out, panelOverflow: panel.scrollWidth - panel.clientWidth };
     })()`);
     assert.deepEqual(out.out, [], `@${width}px: text ends inside its box or list item`);
@@ -829,7 +829,7 @@ test('e2e: long words in a tree wrap inside their box and column instead of runn
 });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const nColumns = "getComputedStyle(document.querySelector('.am-grid')).gridTemplateColumns.split(' ').length";
+const nColumns = "getComputedStyle(document.querySelector('.raa-grid')).gridTemplateColumns.split(' ').length";
 const plainGrid = (where, m, columns) => {
   assert.equal(m.display, 'grid', `${where}: the grid is the plain CSS grid`);
   assert.equal(m.wrappers, 0, `${where}: no column wrappers`);
@@ -848,7 +848,7 @@ test('e2e: with JavaScript off the sheet keeps its CSS grid', { skip: SKIP, time
       plainGrid(`${name} (no JavaScript)`, m, await evaluate(nColumns));
       // The server's row filling is what shows: the fourth short panel is padded to a full row.
       if (name === 'padded-text.zh') assert.deepEqual(itemsPerRow(m), [3, 1], `${name}: the server's rows`);
-      assert.equal(await evaluate('document.querySelectorAll(".am-panel[style*=width], .am-panel[style*=flex]").length'), 0, `${name}: no widths from the layout script`);
+      assert.equal(await evaluate('document.querySelectorAll(".raa-panel[style*=width], .raa-panel[style*=flex]").length'), 0, `${name}: no widths from the layout script`);
       assert.deepEqual(m.order, p.ids, `${name}: panel order`);
     }
   } finally {
@@ -891,7 +891,7 @@ test('e2e: a late resize or media change cannot lay the page out again between b
   const during = await measure();
   assert.equal(during.display, 'grid', 'the grid is still plain after the late resize');
   assert.equal(during.wrappers, 0, 'no column wrappers appeared');
-  assert.equal(await evaluate('document.querySelectorAll(".am-panel[style*=width]").length'), 0, 'no flex widths were applied');
+  assert.equal(await evaluate('document.querySelectorAll(".raa-panel[style*=width]").length'), 0, 'no flex widths were applied');
   await evaluate("window.dispatchEvent(new Event('afterprint'))");
   await waitFor(`${SETTLED}`, 'the screen layout to come back after afterprint');
   assertJustified('tcp', DESKTOP - 140, await measure(), p.ids);
@@ -906,14 +906,14 @@ test('e2e: when the width keeps changing under the layout, the page falls back t
     let reads = 0;
     Element.prototype.getBoundingClientRect = function () {
       const r = rect.call(this);
-      return this.classList.contains('am-grid') ? new DOMRect(r.x, r.y, r.width - 10 * ++reads, r.height) : r;
+      return this.classList.contains('raa-grid') ? new DOMRect(r.x, r.y, r.width - 10 * ++reads, r.height) : r;
     };
   }` });
   try {
     await open(p.file, DESKTOP);
     await sleep(RESIZE_DELAY_MS * 2);
     plainGrid('unstable.en', await measure(), await evaluate(nColumns));
-    assert.equal(await evaluate('document.querySelectorAll(".am-panel[style*=width], .am-panel[style*=flex]").length'), 0, 'no widths from the layout script');
+    assert.equal(await evaluate('document.querySelectorAll(".raa-panel[style*=width], .raa-panel[style*=flex]").length'), 0, 'no widths from the layout script');
   } finally {
     await page('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   }
@@ -922,7 +922,7 @@ test('e2e: when the width keeps changing under the layout, the page falls back t
 // Counts changes to the grid's attributes and children, which is what a layout pass does (it restores the markup first).
 const WATCH = `(() => {
   window.__layoutPasses = 0;
-  new MutationObserver((records) => { window.__layoutPasses += records.length; }).observe(document.querySelector('.am-grid'), { attributes: true, childList: true });
+  new MutationObserver((records) => { window.__layoutPasses += records.length; }).observe(document.querySelector('.raa-grid'), { attributes: true, childList: true });
 })()`;
 
 test('e2e: a late image load or a late font load lays the page out again', { skip: SKIP, timeout: 60000 }, async () => {
@@ -932,7 +932,7 @@ test('e2e: a late image load or a late font load lays the page out again', { ski
   await open(p.file, DESKTOP);
   await waitFor(SETTLED, 'image.en to lay out');
   await evaluate(WATCH);
-  await evaluate("document.querySelector('.am-grid img').dispatchEvent(new Event('load'))");
+  await evaluate("document.querySelector('.raa-grid img').dispatchEvent(new Event('load'))");
   await sleep(RESIZE_DELAY_MS * 3);
   assert.ok(await evaluate('window.__layoutPasses') > 0, 'an image load inside the grid scheduled a layout');
   assert.ok(await evaluate(SETTLED), 'and the page is laid out again');
@@ -961,7 +961,7 @@ test('e2e: a <style> in a panel that the layout moves into a column does not lay
 
   await open(p.file, 1700);
   await waitFor(SETTLED, 'style-in-column.en to lay out');
-  assert.ok(await evaluate("!!document.querySelector('.am-col style')"), 'the panel with the <style> sits in a column, as in the issue');
+  assert.ok(await evaluate("!!document.querySelector('.raa-col style')"), 'the panel with the <style> sits in a column, as in the issue');
   await sleep(RESIZE_DELAY_MS * 3);
   await evaluate(WATCH);
   await evaluate('window.scrollTo(0, 300)');
@@ -974,12 +974,12 @@ test('e2e: doc pages have no sheet grid and stay untouched', { skip: SKIP, timeo
   if (!cdp) await launch();
   const src = join(tmp, 'drafts', 'doc.md');
   writeFileSync(src, '---\ntemplate: doc\ntitle: Doc\n---\n## A One\nText.\n\n## B Two\nMore text.\n');
-  execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', src, '-o', join(tmp, 'doc.html'), '--no-open'], {
-    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: join(tmp, 'home') }, stdio: 'pipe',
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', src, '-o', join(tmp, 'doc.html'), '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: join(tmp, 'home') }, stdio: 'pipe',
   });
   await open(join(tmp, 'doc.html'), DESKTOP);
-  assert.equal(await evaluate('document.querySelector(".am-grid")'), null);
-  assert.equal(await evaluate('document.querySelectorAll(".am-panel[style*=width]").length'), 0);
+  assert.equal(await evaluate('document.querySelector(".raa-grid")'), null);
+  assert.equal(await evaluate('document.querySelectorAll(".raa-panel[style*=width]").length'), 0);
 });
 
 test('e2e: diagram expand button opens lightbox and Escape closes it', { skip: SKIP, timeout: 60000 }, async () => {
@@ -989,18 +989,18 @@ test('e2e: diagram expand button opens lightbox and Escape closes it', { skip: S
   await open(tcp.file, DESKTOP);
   await waitFor(SETTLED, 'tcp to lay out');
 
-  const diagramCount = await evaluate('document.querySelectorAll(".am-grid .am-diagram, .am-doc .am-diagram").length');
-  assert.equal(await evaluate('document.querySelectorAll(".am-diagram-expand").length'), diagramCount, 'exactly one expand button per diagram');
-  assert.equal(await evaluate('document.querySelector(".am-lightbox-canvas .am-diagram-expand")'), null, 'canvas has no expand button');
-  assert.equal(await evaluate('document.querySelector(".am-lightbox").hasAttribute("hidden")'), true, 'lightbox starts hidden');
+  const diagramCount = await evaluate('document.querySelectorAll(".raa-grid .raa-diagram, .raa-doc .raa-diagram").length');
+  assert.equal(await evaluate('document.querySelectorAll(".raa-diagram-expand").length'), diagramCount, 'exactly one expand button per diagram');
+  assert.equal(await evaluate('document.querySelector(".raa-lightbox-canvas .raa-diagram-expand")'), null, 'canvas has no expand button');
+  assert.equal(await evaluate('document.querySelector(".raa-lightbox").hasAttribute("hidden")'), true, 'lightbox starts hidden');
 
-  await evaluate('document.querySelector(".am-diagram-expand").click()');
-  assert.equal(await evaluate('document.querySelector(".am-lightbox").hasAttribute("hidden")'), false, 'lightbox opens after clicking expand');
-  assert.equal(await evaluate('document.activeElement.classList.contains("am-lightbox-close")'), true, 'close button is focused');
-  assert.equal(await evaluate('document.querySelector(".am-lightbox-canvas svg").getAttribute("viewBox") === document.querySelector(".am-diagram > svg").getAttribute("viewBox")'), true, 'lightbox shows the diagram, not the button icon');
+  await evaluate('document.querySelector(".raa-diagram-expand").click()');
+  assert.equal(await evaluate('document.querySelector(".raa-lightbox").hasAttribute("hidden")'), false, 'lightbox opens after clicking expand');
+  assert.equal(await evaluate('document.activeElement.classList.contains("raa-lightbox-close")'), true, 'close button is focused');
+  assert.equal(await evaluate('document.querySelector(".raa-lightbox-canvas svg").getAttribute("viewBox") === document.querySelector(".raa-diagram > svg").getAttribute("viewBox")'), true, 'lightbox shows the diagram, not the button icon');
 
   await evaluate("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
-  assert.equal(await evaluate('document.querySelector(".am-lightbox").hasAttribute("hidden")'), true, 'lightbox closes on Escape');
+  assert.equal(await evaluate('document.querySelector(".raa-lightbox").hasAttribute("hidden")'), true, 'lightbox closes on Escape');
 });
 
 test('e2e: the lightbox diagram is drawn sharp at the zoom the reader chose (#430)', { skip: SKIP, timeout: 60000 }, async () => {
@@ -1009,10 +1009,10 @@ test('e2e: the lightbox diagram is drawn sharp at the zoom the reader chose (#43
   assert.ok(tcp, 'tcp page with diagram');
   await open(tcp.file, DESKTOP);
   await waitFor(SETTLED, 'tcp to lay out');
-  await evaluate('document.querySelector(".am-diagram-expand").click()');
+  await evaluate('document.querySelector(".raa-diagram-expand").click()');
   // Zoom in to the maximum the way a wheel does, then let the compositor settle.
   await evaluate(`(async () => {
-    const stage = document.querySelector('.am-lightbox-stage');
+    const stage = document.querySelector('.raa-lightbox-stage');
     const r = stage.getBoundingClientRect();
     for (let i = 0; i < 40; i++) {
       stage.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true }));
@@ -1020,11 +1020,11 @@ test('e2e: the lightbox diagram is drawn sharp at the zoom the reader chose (#43
     }
     await new Promise((res) => setTimeout(res, 500));
   })()`);
-  assert.ok(await evaluate('new DOMMatrix(getComputedStyle(document.querySelector(".am-lightbox-canvas")).transform).a') > 4, 'the viewer is zoomed in');
+  assert.ok(await evaluate('new DOMMatrix(getComputedStyle(document.querySelector(".raa-lightbox-canvas")).transform).a') > 4, 'the viewer is zoomed in');
   const shot = async () => (await page('Page.captureScreenshot', { format: 'png' })).data;
   const asShown = await shot();
   // A will-change layer keeps the bitmap it drew at the first scale and stretches it; "auto" makes Chrome draw the SVG again at the current scale.
-  await evaluate(`document.querySelector('.am-lightbox-canvas').style.willChange = 'auto'; new Promise((res) => setTimeout(res, 500))`);
+  await evaluate(`document.querySelector('.raa-lightbox-canvas').style.willChange = 'auto'; new Promise((res) => setTimeout(res, 500))`);
   const redrawn = await shot();
   const meanDiff = await evaluate(`(async () => {
     const pixels = async (b64) => {
@@ -1051,13 +1051,13 @@ test('e2e: the expand button stays in view when a wide diagram scrolls sideways'
   const tcp = pages.find((x) => x.name === 'tcp');
   assert.ok(tcp, 'tcp page with diagram');
   await open(tcp.file, PHONE);
-  await waitFor("getComputedStyle(document.querySelector('.am-grid')).display === 'grid'", `tcp to use the grid at ${PHONE}px`);
+  await waitFor("getComputedStyle(document.querySelector('.raa-grid')).display === 'grid'", `tcp to use the grid at ${PHONE}px`);
 
   const inView = `(() => {
-    const d = [...document.querySelectorAll('.am-diagram')].find((el) => el.scrollWidth > el.clientWidth);
+    const d = [...document.querySelectorAll('.raa-diagram')].find((el) => el.scrollWidth > el.clientWidth);
     if (!d) return null;
     d.scrollLeft = d.scrollWidth;
-    const b = d.querySelector('.am-diagram-expand').getBoundingClientRect();
+    const b = d.querySelector('.raa-diagram-expand').getBoundingClientRect();
     const r = d.getBoundingClientRect();
     return b.left >= r.left && b.right <= r.right;
   })()`;
@@ -1075,9 +1075,9 @@ test('e2e: long ids in a table break inside their cells, so a prose column is no
   await open(file, 1000);
   await waitFor(SETTLED, 'the table page to lay out');
   const state = await evaluate(`(() => {
-    const wrap = document.querySelector('.am-table-wrap');
+    const wrap = document.querySelector('.raa-table-wrap');
     const change = wrap.querySelector('tbody tr td');
-    return { scrolls: wrap.scrollWidth > wrap.clientWidth + 1, fit: wrap.querySelector('table').classList.contains('am-table-fit'), changeWide: change.getBoundingClientRect().width >= 100 };
+    return { scrolls: wrap.scrollWidth > wrap.clientWidth + 1, fit: wrap.querySelector('table').classList.contains('raa-table-fit'), changeWide: change.getBoundingClientRect().width >= 100 };
   })()`);
   assert.deepEqual(state, { scrolls: false, fit: true, changeWide: true });
 });
@@ -1097,7 +1097,7 @@ test('e2e: a table whose unbroken words do not fit breaks them, also when its ca
   for (const width of [DESKTOP, TABLET, 1485, 1500, 1520, 1535, 1550, 1600]) {
     await open(file, width);
     await waitFor(SETTLED, `the table page to lay out at ${width}px`);
-    const scrolls = await evaluate(`[...document.querySelectorAll('.am-table-wrap')].map((w) => [w.closest('.am-panel').id, w.scrollWidth - w.clientWidth])`);
+    const scrolls = await evaluate(`[...document.querySelectorAll('.raa-table-wrap')].map((w) => [w.closest('.raa-panel').id, w.scrollWidth - w.clientWidth])`);
     for (const [panel, px] of scrolls) assert.ok(px <= 1, `@${width}px: the table in ${panel} fits its panel, it scrolls ${px}px`);
   }
 });
@@ -1108,12 +1108,12 @@ test('e2e: the data table of a chart breaks a long label when it is short of roo
     .map((id, i) => `${id} | ${10 + i} | ${20 + i} | ${30 + i} | ${40 + i} | ${50 + i}`).join('\n');
   // The data table opens on a click; render it open, so the layout measures it at load and the check does not depend on timing.
   const html = renderDoc(`---\ntitle: Chart ids\nlang: en\ncols: 3\n---\n## A Chart {span=2}\n\`\`\`chart bar\n | p50 | p75 | p90 | p95 | p99\n${rows}\n\`\`\`\n\n## B Neighbour\nShort text.\n`).html
-    .replace('<details class="am-ch-data"', '<details open class="am-ch-data"');
+    .replace('<details class="raa-ch-data"', '<details open class="raa-ch-data"');
   const file = join(tmp, 'chart-ids.html');
   writeFileSync(file, html);
   await open(file, 900);
   await waitFor(SETTLED, 'the chart page to lay out');
-  const state = await evaluate(`(() => { const w = document.querySelector('.am-ch-data .am-table-wrap'); return { scrolls: w.scrollWidth - w.clientWidth, fit: w.querySelector('table').classList.contains('am-table-fit') }; })()`);
+  const state = await evaluate(`(() => { const w = document.querySelector('.raa-ch-data .raa-table-wrap'); return { scrolls: w.scrollWidth - w.clientWidth, fit: w.querySelector('table').classList.contains('raa-table-fit') }; })()`);
   assert.equal(state.fit, true, 'the chart data table is short of room');
   assert.ok(state.scrolls <= 1, `the chart data table fits its panel, it scrolls ${state.scrolls}px`);
 });
@@ -1125,13 +1125,13 @@ test('e2e: the data table of a chart with shorter ids fits its panel at the widt
   const rows = ['job_1051223399_log_ends_at_plugin_install_and_keeps_going', 'key_field_missing_in_check_27030090071_of_the_nightly_run', 'async_tier_1051211796_web_command_1051211795_only_in_job_5']
     .map((id, i) => `${id} | ${10 + i} | ${20 + i} | ${30 + i} | ${40 + i} | ${50 + i}`).join('\n');
   const html = renderDoc(`---\ntitle: Chart ids\nlang: en\ncols: 3\n---\n## A Chart {span=2}\n\`\`\`chart bar\n | p50 | p75 | p90 | p95 | p99\n${rows}\n\`\`\`\n\n## B Neighbour\nShort text.\n`).html
-    .replace('<details class="am-ch-data"', '<details open class="am-ch-data"');
+    .replace('<details class="raa-ch-data"', '<details open class="raa-ch-data"');
   const file = join(tmp, 'chart-short-ids.html');
   writeFileSync(file, html);
   for (const width of [840, 860, 880, 900]) {
     await open(file, width);
     await waitFor(SETTLED, `the chart page to lay out at ${width}px`);
-    const scrolls = await evaluate(`(() => { const w = document.querySelector('.am-ch-data .am-table-wrap'); return w.scrollWidth - w.clientWidth; })()`);
+    const scrolls = await evaluate(`(() => { const w = document.querySelector('.raa-ch-data .raa-table-wrap'); return w.scrollWidth - w.clientWidth; })()`);
     assert.ok(scrolls <= 1, `@${width}px: the chart data table fits its panel, it scrolls ${scrolls}px`);
   }
 });
@@ -1143,8 +1143,8 @@ test('e2e: the expand button does not cover a node at the right edge of the draw
   writeFileSync(file, html);
   await open(file, PHONE);
   const clear = `(() => {
-    const d = document.querySelector('.am-diagram');
-    const b = d.querySelector('.am-diagram-expand').getBoundingClientRect();
+    const d = document.querySelector('.raa-diagram');
+    const b = d.querySelector('.raa-diagram-expand').getBoundingClientRect();
     const s = d.querySelector(':scope > svg').getBoundingClientRect();
     return b.bottom <= s.top;
   })()`;
@@ -1159,11 +1159,11 @@ test('e2e: a horizontal timeline turns vertical on a phone and stays horizontal 
   const file = join(tmp, 'timeline.html');
   writeFileSync(file, html);
   const shape = `(() => {
-    const items = [...document.querySelector('.am-timeline--h').children].map((li) => ({
+    const items = [...document.querySelector('.raa-timeline--h').children].map((li) => ({
       top: li.getBoundingClientRect().top,
-      dotLeftOfTitle: li.querySelector('.am-tl-dot').getBoundingClientRect().right <= li.querySelector('.am-tl-title').getBoundingClientRect().left,
+      dotLeftOfTitle: li.querySelector('.raa-tl-dot').getBoundingClientRect().right <= li.querySelector('.raa-tl-title').getBoundingClientRect().left,
       // The axis is drawn from each dot to both edges of its item (base.css), and the first and last items leave out their outer half.
-      lineAcross: ['::before', '::after'].some((p) => getComputedStyle(li.querySelector('.am-tl-dot'), p).content !== 'none'),
+      lineAcross: ['::before', '::after'].some((p) => getComputedStyle(li.querySelector('.raa-tl-dot'), p).content !== 'none'),
     }));
     return {
       stacked: items.every((it, i) => i === 0 || it.top > items[i - 1].top),
@@ -1195,7 +1195,7 @@ test('e2e: a horizontal timeline turns vertical in a narrow panel and stays hori
   const { html } = renderDoc(`---\ntitle: Narrow timeline\nlang: en\n---\n## A Release plan\n${tl}\n## B History\n${tl}`);
   const file = join(tmp, 'timeline-narrow.html');
   writeFileSync(file, html);
-  const rows = `(() => [...document.querySelectorAll('.am-timeline--h')].map((ol) => {
+  const rows = `(() => [...document.querySelectorAll('.raa-timeline--h')].map((ol) => {
     const tops = [...ol.children].map((li) => li.getBoundingClientRect().top);
     return { oneRow: tops.every((t) => t === tops[0]), panelWidth: Math.round(ol.getBoundingClientRect().width) };
   }))()`;
@@ -1222,8 +1222,8 @@ test('e2e: a page inside a host document gets its theme, mode, style and languag
   writeFileSync(bare, inHost(html));
   await open(bare, DESKTOP);
   assert.deepEqual(await evaluate(ROOT_ATTRS), ['ja', 'blueprint', 'dark', 'off']);
-  assert.equal(await evaluate("document.querySelector('select[data-am=theme]').value"), 'blueprint');
-  assert.equal(await evaluate("document.querySelector('select[data-am=mode]').value"), 'dark');
+  assert.equal(await evaluate("document.querySelector('select[data-raa=theme]').value"), 'blueprint');
+  assert.equal(await evaluate("document.querySelector('select[data-raa=mode]').value"), 'dark');
   assert.notEqual(await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()"), '', 'theme variables resolve');
   // A value the host root already has, even an empty one, is not replaced.
   const own = join(tmp, 'host-own.html');
@@ -1237,7 +1237,7 @@ test('e2e: a page inside a host document gets its theme, mode, style and languag
 test('e2e: a host root theme or mode that no toolbar option names gives way to the page setting', { skip: SKIP, timeout: 60000 }, async () => {
   if (!cdp) await launch();
   const { html } = renderDoc('---\nlang: en\ntheme: shadcn\nmode: dark\n---\n## A Note\nText.\n');
-  const selects = "['theme','mode'].map((n) => document.querySelector(`select[data-am=${n}]`).value)";
+  const selects = "['theme','mode'].map((n) => document.querySelector(`select[data-raa=${n}]`).value)";
   const foreign = join(tmp, 'host-foreign.html');
   writeFileSync(foreign, inHost(html, ' data-theme="dark" data-mode="night"'));
   await open(foreign, DESKTOP);
@@ -1253,12 +1253,12 @@ test('e2e: a host root theme or mode that no toolbar option names gives way to t
 // An annot block on a right-to-left page: the sentence reads from the right, each note starts at the right edge of its span, and notes that
 // share a row do not run into each other (the rows are chosen from widths estimated for the sans font the sentence is set in).
 const ANNOT_DRAFT = (lang, sentences, head) => `---\nlang: ${lang}\n---\n## A Annot\n\`\`\`annot\n${head}\n${sentences.join('\n')}\n\`\`\`\n`;
-const ANNOT_ROWS = `(() => [...document.querySelectorAll('.am-annot-line')].map((line) => {
+const ANNOT_ROWS = `(() => [...document.querySelectorAll('.raa-annot-line')].map((line) => {
   const edge = (r) => ({ left: Math.round(r.left * 10) / 10, right: Math.round(r.right * 10) / 10 });
-  const notes = [...line.querySelectorAll('.am-seg-n')].map((n) => ({
+  const notes = [...line.querySelectorAll('.raa-seg-n')].map((n) => ({
     row: n.style.getPropertyValue('--row'), note: edge(n.getBoundingClientRect()), seg: edge(n.parentElement.getBoundingClientRect()),
   }));
-  const head = line.closest('.am-annot').querySelector('.am-annot-head');
+  const head = line.closest('.raa-annot').querySelector('.raa-annot-head');
   return {
     font: getComputedStyle(line).fontFamily, body: getComputedStyle(document.body).fontFamily, notes,
     title: edge(head.firstElementChild.getBoundingClientRect()), meta: head.children[1] ? edge(head.children[1].getBoundingClientRect()) : null,
@@ -1306,14 +1306,14 @@ for (const [lang, sentences, head] of [
 // The toolbar is fixed at the top corner and as wide as its controls (about 540 px, wider with the new-version button). The first line of the
 // header (the colophon, or the title when there is no colophon) must stay clear of it at every width, while a title below the toolbar keeps the
 // full header width. The first line is measured as text (a Range), since its element spans the whole header.
-const BAR_UPDATE = { latest: '0.9.0', current: '0.5.0', command: 'npx skills update answer-me-with-html -y' };
+const BAR_UPDATE = { latest: '0.9.0', current: '0.5.0', command: 'npx skills update reply-as-artifact -y' };
 const LONG_TITLE = 'Account tiers and the load on every exit across the whole fleet this week, what changed since last week, and what to do next about it';
 const FIRST_LINE = `(() => {
-  const bar = document.querySelector('.am-toolbar').getBoundingClientRect();
+  const bar = document.querySelector('.raa-toolbar').getBoundingClientRect();
   const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter((x) => x.width > 0); };
-  const first = document.querySelector('.am-colophon') ?? document.querySelector('.am-head h1');
-  const title = lines(document.querySelector('.am-head h1'));
-  const head = document.querySelector('.am-head').getBoundingClientRect();
+  const first = document.querySelector('.raa-colophon') ?? document.querySelector('.raa-head h1');
+  const title = lines(document.querySelector('.raa-head h1'));
+  const head = document.querySelector('.raa-head').getBoundingClientRect();
   return {
     hits: lines(first).filter((r) => r.left < bar.right && r.right > bar.left && r.top < bar.bottom && r.bottom > bar.top).map((r) => [r.left, r.right, r.top, r.bottom].map(Math.round)),
     bar: [bar.left, bar.right, bar.top, bar.bottom].map(Math.round),
@@ -1339,7 +1339,7 @@ for (const [name, front, options] of [
     writeFileSync(file, html);
     for (const width of [390, 760, 761, 800, 900, 1000, 1100, 1440]) {
       await open(file, width);
-      if (options.update) await waitFor("!document.querySelector('[data-am=update]').hidden", 'the update button');
+      if (options.update) await waitFor("!document.querySelector('[data-raa=update]').hidden", 'the update button');
       await nextFrames();
       const m = await evaluate(FIRST_LINE);
       assert.deepEqual(m.hits, [], `@${width}px: the first line meets the toolbar ${m.bar}`);

@@ -18,9 +18,9 @@ const profiles = [
 ];
 
 const tokens = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|0[xX][\da-fA-F]+|(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?|[$\p{L}_][$\p{L}\p{N}_]*/gu;
-const marked = (raw, kind) => `<i data-am-syntax="${kind}">${esc(raw)}</i>`;
+const marked = (raw, kind) => `<i data-raa-syntax="${kind}">${esc(raw)}</i>`;
 
-// A row remains one .am-ln span, so selection, copy and line links still use the same text and line numbers.
+// A row remains one .raa-ln span, so selection, copy and line links still use the same text and line numbers.
 export function colorCode(lines, lang) {
   const profile = profiles.find(([name]) => name.test(lang));
   if (!profile) return lines.map(esc);

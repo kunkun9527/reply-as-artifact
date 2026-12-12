@@ -140,7 +140,7 @@ test('raw html: code, comments, autolinks, Markdown and fences are left alone', 
   const fences = renderDoc('## A\n```html\n<host onclick="x()"><script>1</script></host>\n```\n```svg\n<svg onload="y()"><host/></svg>\n```\n');
   assert.ok(fences.html.includes('<host onclick="x()"><script>1</script></host>'));
   assert.ok(fences.html.includes('<svg onload="y()"><host/></svg>'));
-  assert.deepEqual(fences.stats.htmlWarnings, [{ line: 3, message: "this script will not run: the page allows only am's own scripts" }]);
+  assert.deepEqual(fences.stats.htmlWarnings, [{ line: 3, message: "this script will not run: the page allows only raa's own scripts" }]);
 });
 
 test('raw html: a script warning skips <style> text in an html fence but not in an svg fence', () => {
@@ -280,7 +280,7 @@ test('video: a scene with a placeholder lists the warning too', async () => {
 
 // ── cli ──
 let dir;
-before(() => { dir = mkdtempSync(join(tmpdir(), 'am-rawhtml-')); });
+before(() => { dir = mkdtempSync(join(tmpdir(), 'raa-rawhtml-')); });
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 function sink() {
@@ -291,7 +291,7 @@ function sink() {
 async function run(args, stdin = '') {
   const out = sink();
   const err = sink();
-  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { AM_NO_OPEN: '1', AM_HOME: dir }, cwd: dir });
+  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { RAA_NO_OPEN: '1', RAA_HOME: dir }, cwd: dir });
   return { code, out: out.text, err: err.text };
 }
 
@@ -322,5 +322,5 @@ test('cli render: lists at most 20 html warnings; patch and a clean draft print 
 test('cli render: a script in an html fence is embedded but warns that CSP blocks it', async () => {
   const r = await run(['render', '-', '-o', 'script.html'], '## A\n```html\n<p>raw</p>\n<script>window.x = 1</script>\n```\n');
   assert.equal(r.code, 0, r.err);
-  assert.match(r.out, /^  L4 \[html\] this script will not run: the page allows only am's own scripts$/m);
+  assert.match(r.out, /^  L4 \[html\] this script will not run: the page allows only raa's own scripts$/m);
 });

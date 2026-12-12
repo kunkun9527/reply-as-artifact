@@ -2,7 +2,7 @@
 
 [English](reference.md)
 
-命令示例里的 `am` 是[自带 Node.js CLI 入口](../INSTALL.md#run-the-bundled-cli)的简写。安装 skill 不会往终端里加全局命令。
+命令示例里的 `raa` 是[自带 Node.js CLI 入口](../INSTALL.md#run-the-bundled-cli)的简写。安装 skill 不会往终端里加全局命令。
 
 ## 稿件格式
 
@@ -30,15 +30,15 @@ A -> B: 标签
 
 - 每个 `## ` 开头的标题是一个面板。面板编号可以不写，会自动补上：前 26 个是 A 到 Z，再往后是 `P27`、`P28` 这样。自己写的编号必须唯一，而且和自动序列给的是同一套编号：`## P27 标题` 声明的就是 `P27`，后面的面板不会再自动拿到 `P27`。
 - `span=2` 让面板占两列，`rows=2` 让面板占两行，`bare` 会去掉面板的标题栏。`span` 和 `rows` 必须是整数，写成 `span=2.5` 这样的小数会报错。`span` 只是提示：页面会按内容调整每个面板的大小，宽表格和宽图不需要写 `span`。只有想让某个面板更突出时才写 `span`。`rows` 只对普通网格生效（关闭 JavaScript、打印和窄屏时）；浏览器里的对齐排版会忽略它。
-- 组件也可以写成 VitePress、Docusaurus 那样的 `:::名称 参数` … `:::` 块，效果和围栏代码块完全一样，只认组件名称；`:::note` 和单独的 `:::` 仍按普通文字处理（`:::名称` 块的名称不是组件时，`am render` 会给出警告），块在冒号数不少于开头的那一行结束。
+- 组件也可以写成 VitePress、Docusaurus 那样的 `:::名称 参数` … `:::` 块，效果和围栏代码块完全一样，只认组件名称；`:::note` 和单独的 `:::` 仍按普通文字处理（`:::名称` 块的名称不是组件时，`raa render` 会给出警告），块在冒号数不少于开头的那一行结束。
 - 在 Markdown 表格后紧接着写 `{table sort}`，读者就能点击表头排序，再点一次反向排序。右对齐的列，以及每个单元格都是数字或有效 ISO 日期的列，按值排序；其他列按文字排序。数字可以用逗号作千位分隔符，也可以带 `$` 前缀或 `%` 后缀，例如 `1,200`、`$900` 和 `12%`。按值排序的列里，可解析的值排在其他文字之前，数字按数值排序（包括大于 2^53 的整数），相同值保持原有行顺序；`2024-02-31` 这样不存在的日期按文字处理。`{table filter}` 增加一个不区分大小写的全文筛选框，`{table sort filter}` 同时开启两项。控件支持键盘操作，在打印和 PNG/PDF 导出时隐藏；没有 JavaScript 时不显示控件，但完整表格仍会渲染。不写属性的表格保持静态。
-- 组件覆盖不到的情况，可以用 ```` ```html ```` 或 ```` ```svg ```` 直接嵌入原始代码。页面带有内容安全策略（Content-Security-Policy），代码块里的脚本和内联事件处理器不会运行，也不会从网络加载任何内容。`html` 或 `svg` 块里有 `<script>` 时，`am render` 还会给出带稿件行号的警告。
-- `flow` 图里的某条边会穿过别的节点，或穿过另一条边的标签时，`am render` 也会给出带稿件行号的警告和改法（通常是换个方向，如 ```` ```flow TB ````，或把图拆开）；页面仍会写出。
-- `flow` 节点可以带副标题，即名称下面更小的第二行：`Storefront | web app`。分隔符是一个空格、一个竖线和一个空格；它前面的文字是名称，后面的行、`group` 和 `steps` 只写名称。之后再出现这个节点时可以省略副标题；同一个节点出现第二个不同的副标题时，`am render` 给出带稿件行号的警告，保留第一个。要写字面的竖线，写 `\|`。`A <-> B` 画一条两端都有箭头的边，和 `->` 一样可以带标签、变更标记、链式写法和一对多；排版时按 `A -> B` 处理。
+- 组件覆盖不到的情况，可以用 ```` ```html ```` 或 ```` ```svg ```` 直接嵌入原始代码。页面带有内容安全策略（Content-Security-Policy），代码块里的脚本和内联事件处理器不会运行，也不会从网络加载任何内容。`html` 或 `svg` 块里有 `<script>` 时，`raa render` 还会给出带稿件行号的警告。
+- `flow` 图里的某条边会穿过别的节点，或穿过另一条边的标签时，`raa render` 也会给出带稿件行号的警告和改法（通常是换个方向，如 ```` ```flow TB ````，或把图拆开）；页面仍会写出。
+- `flow` 节点可以带副标题，即名称下面更小的第二行：`Storefront | web app`。分隔符是一个空格、一个竖线和一个空格；它前面的文字是名称，后面的行、`group` 和 `steps` 只写名称。之后再出现这个节点时可以省略副标题；同一个节点出现第二个不同的副标题时，`raa render` 给出带稿件行号的警告，保留第一个。要写字面的竖线，写 `\|`。`A <-> B` 画一条两端都有箭头的边，和 `->` 一样可以带标签、变更标记、链式写法和一对多；排版时按 `A -> B` 处理。
 - `<host>` 这样的占位符会按文字显示。句子里只保留行内标签（`b`、`kbd`、`sup`、`a`、`span`、`br`、`img` 等），会破坏页面的标签（`script`、`style`、`iframe` 等）也按文字显示。原始标记请放进 `html` 或 `svg` 代码块，代码请放进反引号。渲染时会列出被改动的每个标签。
 - 有 3 个及以上面板的 `doc` 页面带一条大纲条：每个章节一小段刻度，在正文一侧，侧边由 `outline:` 指定（`left` 或 `right`；Claude 默认在左、宽屏显示固定目录，其他主题默认在右；从右到左的页面里左右镜像）。悬停或聚焦刻度显示该章节标题；在大纲条上停留片刻，或点击、轻点它，展开完整列表；滚动时标出当前章节。方向键在列表中移动，Esc 关闭。没有 JavaScript 时列表仍能展开、链接仍能跳转。打印时隐藏大纲条。
 
-每个组件的完整写法：`am help <组件名>`。
+每个组件的完整写法：`raa help <组件名>`。
 
 ## 报告与阅读组件
 
@@ -50,7 +50,7 @@ A -> B: 标签
 - `compare`：写 2–4 个方案标题，推荐方案用 `*`，可选 `| 徽标`；`+ 优点`、`- 缺点`、`~ 中性说明`，也可缩进一个 `:::flow` 或 `:::js` 预览。若说明容易被误读为方案标题，缩进说明行。
 - `review`：紧跟同一面板的代码块或 diff。写 `12-13 blocking: 修复竞态` 或用单个行号。其他级别：`nit`、`nice`、`question`。diff 使用新文件一侧的行号。
 
-参见[完整示例](fork/samples/all-components.md)，或运行 `am help <组件名>`。
+参见[完整示例](fork/samples/all-components.md)，或运行 `raa help <组件名>`。
 
 ## 类图与接口定义
 
@@ -128,13 +128,13 @@ response 200 User
 
 一个「改前 / 变更 / 改后」开关控制块内所有接口。改前隐藏新增接口、分区和字段；改后隐藏已删除的内容。未变更内容在两个视图中都保留。隐藏内容不占空白。新增或删除父项时，子项继承标记，冲突标记会报错。`~` 只标记当前项，不传给子项。计数包含继承的标记。要展示准确旧值和新值，请用 `-` 写旧定义，用 `+` 写新定义；单独的 `~` 无法还原旧值。路径、类型、必填状态和响应状态码都使用同一规则。
 
-完整语法：`am help class`、`am help er`、`am help api`。
+完整语法：`raa help class`、`raa help er`、`raa help api`。
 
 ## 在页面上回复
 
 每个页面都有**回复**按钮。读者可以在任意面板上写评论（面板标题栏里的气泡按钮），然后把一段 Markdown 回复复制给 Agent。刷新页面后，选择和评论都还在。读者作答、评论或标注后，页面底部会出现一条栏，显示各项数量，一键复制回复；回复面板默认显示渲染后的回复，将被复制的 Markdown 折叠在下方。
 
-工具栏还有一个**导出**按钮，点开是一个小菜单。**复制为图片**把整页画成 PNG 放进系统剪贴板；**下载 PNG** 保存同一张 PNG，文件名取自页面标题；**保存为 PDF** 打开浏览器的打印对话框（工具栏和菜单不会被打印）。Chromium（包括嵌在应用里的 Chromium：Electron、WebView2）和 Firefox 能画出页面；在 Safari 等浏览器里，两个图片项仍可用，但会提示效果不保证。某一项做不到时，会在菜单里那一项的第二行写明原因：复制为图片需要安全上下文（本地文件、`localhost` 或 HTTPS）、剪贴板 API，以及允许写剪贴板的预览环境；下载 PNG 和保存为 PDF 不依赖剪贴板。复制被拒绝时会提示失败，不会改为下载。在终端里可以用 `am export --png` 和 `am export --pdf` 做同样的事。
+工具栏还有一个**导出**按钮，点开是一个小菜单。**复制为图片**把整页画成 PNG 放进系统剪贴板；**下载 PNG** 保存同一张 PNG，文件名取自页面标题；**保存为 PDF** 打开浏览器的打印对话框（工具栏和菜单不会被打印）。Chromium（包括嵌在应用里的 Chromium：Electron、WebView2）和 Firefox 能画出页面；在 Safari 等浏览器里，两个图片项仍可用，但会提示效果不保证。某一项做不到时，会在菜单里那一项的第二行写明原因：复制为图片需要安全上下文（本地文件、`localhost` 或 HTTPS）、剪贴板 API，以及允许写剪贴板的预览环境；下载 PNG 和保存为 PDF 不依赖剪贴板。复制被拒绝时会提示失败，不会改为下载。在终端里可以用 `raa export --png` 和 `raa export --pdf` 做同样的事。
 
 **标注**按钮打开后，读者可以点击段落、列表项、引用、代码块、表格或 $$ 公式块，选一个类型（建议、保留、疑问、关注），也可以写一句批注。标注显示在该块上，刷新后仍在，并在回复的“标注”一节里带上该块开头的引文返回。页面标题和面板标题不能标注，请用面板评论。
 
@@ -155,7 +155,7 @@ response 200 User
 - 选项可以带一个预览：在选项下缩进写一个 `:::` 块。块里可以是除 `steps` 以外的任何组件，也可以是 `html` 或 `svg`；只有图片能帮上忙时才加。`ask cards` 把选项排成网格，每个预览成为卡片的画布。
 - 回复会写明每个决定是读者改过的、确认了建议，还是没有作答。评论和标注的批注原文以 `>` 引用的形式返回。
 
-完整写法：`am help ask`。
+完整写法：`raa help ask`。
 
 ## 代码块
 
@@ -170,7 +170,7 @@ response 200 User
 - `src=` 读取文件，`lines=18-30` 选出要显示的行，行号与文件一致。代码块里不写内容。路径从当前目录读取，只引用当前目录里的文件。
 - `hl=22` 或 `hl=20-22,25` 高亮指定行。手写的代码用 `title="limits.ts · sketch"` 命名，用 `start=38` 让行号从 38 开始。
 - 代码块超过 40 行会收到提醒，超过 200 行会报错。按惯例存放密钥的文件（`.env`、`*.pem`、`id_rsa`、`.ssh/`、`.git/` 等），以及任何位置含有疑似密钥或 token 的文件，都会被拒绝。规则与 html-plan 一致。
-- 渲染结果会列出嵌入了哪些文件。页面会记住路径；`am patch` 会重新读取文件，文件已经移动时，就用页面里已有的那份。
+- 渲染结果会列出嵌入了哪些文件。页面会记住路径；`raa patch` 会重新读取文件，文件已经移动时，就用页面里已有的那份。
 - 正文里只写路径和行号的行内代码，如 `` `src/cli.js:42` `` 或 `` `src/cli.js:18-30` ``，表示引用该文件。正文、表格、callout、`tree` 的标签和说明、`timeline` 的标题和说明、`kv` 的值、`ask` 的问题和选项都算；图表里的文字（`flow`、`sequence`、`state` 等）会原样显示反引号，不检查。渲染时会在同一个目录里核对：文件不存在、行号超出文件末尾、或范围前大后小时，打印带稿件行号的 `refs` 警告（`L12 [ref] ...`）。有这类警告的页面和有代码警告的一样，不会自动打开。路径不存在时，只有它的第一级目录在当前目录里存在才算警告（例如 `src/` 存在而写了 `src/clii.js:4`）；其他项目的路径（`other-repo/x.py:3`）、当前目录之外的文件、密钥文件、`localhost:3000`、URL、绝对路径以及代码块里的内容都不检查。
 
 要展示一处改动，在 `diff` fence 里贴上 unified diff，CLI 负责绘制：
@@ -219,7 +219,7 @@ Service 3-4: 服务执行，再把结果返回。
 - 打印、PNG、PDF 和没有脚本时，没有栏也没有框。每一步的编号标在它的图项目上和它的第一行旁，图和代码下方有一张编号的步骤列表。
 - 不写图时，这个块就是对代码的逐步讲解：项目只是步骤的名字。
 - 面板里有图、没有代码块时，进入讲解模式，见下文。
-- `am render` 会带稿件行号报告：项目不在图里或对应多个、同一个项目出现在两步里、项目以 `-` 结尾或图里的条目含冒号、范围超出代码或两个范围重叠、面板既没有代码块也没有图、或有多个代码块或图、出现第二个 `steps` 块、`steps` 块放在 `ask` 选项里、使用了 `diff` 块、以及暂不支持连接的图类型（第一版只连接 `flow`、`state` 和 `tree`）。
+- `raa render` 会带稿件行号报告：项目不在图里或对应多个、同一个项目出现在两步里、项目以 `-` 结尾或图里的条目含冒号、范围超出代码或两个范围重叠、面板既没有代码块也没有图、或有多个代码块或图、出现第二个 `steps` 块、`steps` 块放在 `ask` 选项里、使用了 `diff` 块、以及暂不支持连接的图类型（第一版只连接 `flow`、`state` 和 `tree`）。
 
 要不带代码，只用图来逐步讲解，就不写代码块，把每一步写成 `<项目>: <讲解>`：
 
@@ -241,7 +241,7 @@ Ship: 仓库发货。
 - 打印、PNG、PDF 和没有脚本时，每一步的编号标在图的项目上，编号列表在图旁边或下方，没有栏。
 - 报错与上面的图相同。带行号写的步骤（`Item 3-4: ...`）会被当作项目 `Item 3-4`，于是提示它不是图里的项目，并说明这时步骤不带行号。面板既没有代码块也没有图会报错。
 
-完整写法：`am help code`、`am help steps`。
+完整写法：`raa help code`、`raa help steps`。
 
 ## 图片
 
@@ -255,10 +255,10 @@ Ship: 仓库发货。
 - 请用绝对路径。相对路径从稿件文件所在的目录读取；稿件来自 stdin 时，从当前目录读取。路径里有空格也可以。
 - 支持 PNG、JPG、GIF、WebP、AVIF 和 SVG，单个文件不超过 5 MB。图片会嵌入页面，页面仍是一个能离线打开的文件。宽图会缩小到面板的宽度。点击图片，或让图片获得焦点后按 Enter / Space，可以打开大图。按 Esc 或点击即可关闭。带链接的图片点击后仍然打开链接。
 - 远程图片不会加载：页面会拦截所有远程请求，`http(s)` 或 `//` 链接只会显示空白，渲染时也会给出警告。请先把图片存成文件，再写它的本地路径。`data:` URI 可以用。
-- 页面会记住每张图片的路径。`am patch` 会重新从文件嵌入图片；文件已经移动时，就用页面里已有的那份。
+- 页面会记住每张图片的路径。`raa patch` 会重新从文件嵌入图片；文件已经移动时，就用页面里已有的那份。
 - 本工具不生成图片。
 
-完整写法：`am help image`。
+完整写法：`raa help image`。
 
 ## 公式
 
@@ -277,13 +277,13 @@ $$
 - 在从右到左的页面上，公式仍然从左到右排。
 - 比面板宽的独立公式会在面板内横向滚动。行内公式在 Chrome 和 Firefox 里会在关系符或运算符（`=`、`+`）之后换行；Safari 不会换行。长公式请写成 `$$` 块。
 - 不是公式的美元符号保持原样。开头的 `$` 后面是非空格；结尾的 `$` 前面是非空格、后面不是数字，所以 `$5 and $10` 和 `$5-$10` 保持原样。结尾的 `$` 后面是字母（A-Z、a-z）或 `_` 时也不算结尾，所以 `$PATH:$HOME` 保持原样；请写 `$n$-th`，不要写 `$n$th`。要写美元符号，用 `\$`。行内公式必须在一行内。
-- 公式可用于段落、列表、表格、引用、标题、`callout`、`kv`、`ask`、`timeline` 和 `tree` 的文字。行内代码、代码块、图示（`flow`、`er`、`sequence` 等）和 `am video` 不支持公式。表格单元格里请写 `\vert x \vert`，不要写 `|x|`。
+- 公式可用于段落、列表、表格、引用、标题、`callout`、`kv`、`ask`、`timeline` 和 `tree` 的文字。行内代码、代码块、图示（`flow`、`er`、`sequence` 等）和 `raa video` 不支持公式。表格单元格里请写 `\vert x \vert`，不要写 `|x|`。
 - Temml 读不懂的 TeX 不会让渲染失败：页面照常写出，公式以红色等宽的原始 TeX 显示（提示文字里有错误信息），渲染时会打印带稿件行号的警告，例如 `L12 [math] $\foo$ is shown as raw TeX: ...`。有公式警告的页面不会自动打开；改好 TeX 后用 `--replace` 重新渲染。
 - `\ref`、`\eqref` 和 `\label` 需要页面里没有的脚本，会给出警告，且不显示内容。`\tag{1}` 可以在 `$$` 块里使用。
 - 标注和回复引用公式时，写的是你稿件里的 TeX，连同 `$` 或 `$$`，例如 `Energy $E = mc^2$ holds`。
 - 写作检查会跳过 TeX。
 
-命令行里的写法：`am help format`。
+命令行里的写法：`raa help format`。
 
 ## 图表
 
@@ -309,10 +309,10 @@ Postgres    | 28  | 95
 - 图表下面有一张默认折叠的表格，放着所有数字；`pie` 的表格还有一列占比。读屏软件可以读它，读者也可以从里面复制。它的标题跟随页面语言。
 - 从右到左的页面会镜像图表：第一行在右边，水平柱子向左长，饼图逆时针排列、列表在左边。数字仍然从左到右。
 - 系列颜色是主题变量（`--series-1` 到 `--series-6`，见[图表变量](#图表变量)）。没有图表的页面不带图表样式。
-- 在 `am video` 的场景里，图表像 `limits` 一样逐行出现：`line` 每次加上各系列的一个点，`pie` 每次加上一块。
+- 在 `raa video` 的场景里，图表像 `limits` 一样逐行出现：`line` 每次加上各系列的一个点，`pie` 每次加上一块。
 - 单元格个数不对、值不是数字、饼图里有负数或全是 0、超出上限，都会报错，并带上行号和正确的例子。
 
-完整写法：`am help chart`。
+完整写法：`raa help chart`。
 
 ## 架构浏览页
 
@@ -402,66 +402,66 @@ group 核心: 结账 API, 支付, 订单库
 - 宽度低于 760 px 时，画布在侧栏上方，标签可以横向滚动。从右到左的页面里，侧栏在左边，页头镜像。开启“减少动态效果”时，平移和变暗没有动画。
 - 每个节点、标签、侧栏控件和缩放控件都能用 Tab 到达，用 Enter 或空格操作。节点按名称朗读。
 
-**文档视图**是一栏，像 `doc` 页面，包含所有层级、全宽的每张图和每个细节。打印、**导出**（复制为图片、下载 PNG、保存为 PDF）、`am export` 以及没有 JavaScript 的浏览器都显示它，所以不会丢失任何细节。有 3 个及以上层级时它带大纲条（`outline:` 指定哪一侧）。**回复**和**标注**在文档视图里可用；`ask` 块在两种视图里都能用，答案会进入回复。浏览视图里没有回复和标注。
+**文档视图**是一栏，像 `doc` 页面，包含所有层级、全宽的每张图和每个细节。打印、**导出**（复制为图片、下载 PNG、保存为 PDF）、`raa export` 以及没有 JavaScript 的浏览器都显示它，所以不会丢失任何细节。有 3 个及以上层级时它带大纲条（`outline:` 指定哪一侧）。**回复**和**标注**在文档视图里可用；`ask` 块在两种视图里都能用，答案会进入回复。浏览视图里没有回复和标注。
 
-`am render` 会带稿件行号报告这些错误：
+`raa render` 会带稿件行号报告这些错误：
 
 - 层级没有 `flow`，或在 `###` 小节之外有第二个 `flow`；层级没有 `steps` 块，或有第二个（写在 `###` 行之下也算）。层级唯一的 `flow` 或 `steps` 块写在 `###` 行之下时，报错会提示这一行让它成了某一步的细节。层级已有自己的 `flow` 时，细节里的 `flow` 不报错。
 - `### <项目>` 小节的项目不是该层级的步骤，或同一个项目有第二个小节。
 - 两个层级标题相同，因为节点是按标题打开层级的。
 - 步骤写了行号，如 `Pick 3-4: ...`：冒号前的全部文字都是项目名，所以它按“项目不在图里”报错，并提示浏览页的步骤没有行号。图里有名为 `Pick 3-4` 的节点时，这一步没有问题。
 - 稿件里没有 `##` 层级。
-- 把浏览页稿件交给 `am video`。
+- 把浏览页稿件交给 `raa video`。
 - 上文 `steps` 的各项错误，例如项目不在图里。
 
-`cols`、`span`、`rows` 和 `bare` 在浏览页稿件里不起作用，`am render` 会带稿件行号给出警告。同一个 `flow` 节点出现第二个不同的副标题，在所有模板里都是警告，保留第一个。
+`cols`、`span`、`rows` 和 `bare` 在浏览页稿件里不起作用，`raa render` 会带稿件行号给出警告。同一个 `flow` 节点出现第二个不同的副标题，在所有模板里都是警告，保留第一个。
 
-浏览页只使用现有的主题变量，主题不需要改动。它的界面文字（播放、文档视图、打开等）在每个语言文件里都有，其他语言回退到英文。完整写法：`am help explorer`。
+浏览页只使用现有的主题变量，主题不需要改动。它的界面文字（播放、文档视图、打开等）在每个语言文件里都有，其他语言回退到英文。完整写法：`raa help explorer`。
 
 ## 不经过 Agent，直接用命令行
 
-CLI 就是 skill 目录里的 `scripts/am.mjs`：
+CLI 就是 skill 目录里的 `scripts/raa.mjs`：
 
 ````bash
-AM=skills/answer-me-with-html/scripts/am.mjs
+RAA=skills/reply-as-artifact/scripts/raa.mjs
 
-node $AM render examples/tcp.md                  # 渲染并用浏览器打开
-node $AM render notes.md -o out.html --no-open   # 指定输出位置，不自动打开
-node $AM render notes.md --theme shadcn          # 这一次换主题
-node $AM patch page.html --panel "为什么是三次" < panel.md   # 只换一个 ## 面板，覆盖原 HTML
-node $AM lint notes.md                           # 只做写作检查
-node $AM list                                    # 列出所有组件
-node $AM config                                  # 查看配置
+node $RAA render examples/tcp.md                  # 渲染并用浏览器打开
+node $RAA render notes.md -o out.html --no-open   # 指定输出位置，不自动打开
+node $RAA render notes.md --theme shadcn          # 这一次换主题
+node $RAA patch page.html --panel "为什么是三次" < panel.md   # 只换一个 ## 面板，覆盖原 HTML
+node $RAA lint notes.md                           # 只做写作检查
+node $RAA list                                    # 列出所有组件
+node $RAA config                                  # 查看配置
 
 # 从 stdin 读取，Agent 就是这样调用的
-node $AM render - <<'AM_EOF'
+node $RAA render - <<'RAA_EOF'
 ## A 一个面板
 ```flow
 A -> B: 你好
 ```
-AM_EOF
+RAA_EOF
 ````
 
-`am patch --panel` 按标题、字母 ID 或「ID 标题」找面板。稳定的定位键是显式字母 ID（`## B 标题`）：改了标题它也不变。没写显式 ID 的面板会分到下一个空闲字母，所以在它前面加减面板时，它的 ID 会变。要给面板改名，就 patch 这个面板，新草稿用新标题行开头，比如 `## B 新标题`；不需要 `--replace`。
+`raa patch --panel` 按标题、字母 ID 或「ID 标题」找面板。稳定的定位键是显式字母 ID（`## B 标题`）：改了标题它也不变。没写显式 ID 的面板会分到下一个空闲字母，所以在它前面加减面板时，它的 ID 会变。要给面板改名，就 patch 这个面板，新草稿用新标题行开头，比如 `## B 新标题`；不需要 `--replace`。
 
 页面重新渲染后，自动 ID 可能已经指向另一个面板。这时按字母 patch 会改错面板，而且没有警告：工具分不清这是改错了还是改名。要按字母 patch，先在草稿里给面板写显式字母。
 
-页面默认保存在 `~/.answer-me-with-html/pages/`。环境变量 `AM_HOME` 可以改位置。会话不能写入该位置时（宿主沙箱只允许写工作区），不带 `-o` 的 `am render` 和 `am video` 会改为把页面存到系统临时目录里的私有文件夹（`answer-me-with-html-<uid>/pages/`，权限 0700；不是当前用户私有的文件夹会被拒绝使用），并给出提示；系统可能会清理该文件夹。`am clean` 和 `--replace` 同样覆盖这个文件夹，`am serve` 不覆盖。`am patch` 不会改位置。不带 `-o` 的页面和视频按与保存草稿相同的规则命名（见下文）：`<名称>-<时间>.html`，所以标题全是中文的草稿可以用 `file: tcp-handshake` 得到可读的文件名。`-o` 指定的是文件，不是文件夹；建议写成 `page.html`。明确指定不带扩展名的文件名仍可使用，CLI 会提示建议加上 `.html`。带 STE、代码或引用（refs）警告的页面不会自动在浏览器里打开（加 `--open` 仍可打开）。渲染失败时会一次列出草稿里的全部错误（按行号排序），不写页面。草稿来自 stdin（`am render -`）且有错误或警告时，会存成数据目录下的 `drafts/<名称>-<时间>.md`（名称取自草稿的 `file:` 字段；没有该字段、或其中没有 ASCII 字母和数字时取自标题：只保留小写 ASCII 字母和数字，其他字符连续出现时合成一个 `-`，最多 24 个字符，没有可用字符时用 `page`），输出里有 `draft: <路径>`；行号与该文件一致，只改被标出的行，再运行 `am render <路径>`。`drafts/` 里的草稿在无警告渲染后自动删除；以文件参数给出的草稿不会被复制。改好草稿后再渲染，运行 `am render … --replace <页面>`：新页面写好后会删掉上一版，所以每个回答在 `pages/` 里只留一份。默认文件夹只有你自己的用户能进入（权限 0700），共用主机上的其他用户读不到你的页面；已经存在的 `AM_HOME` 文件夹保持原有权限。
+页面默认保存在 `~/.reply-as-artifact/pages/`。环境变量 `RAA_HOME` 可以改位置。会话不能写入该位置时（宿主沙箱只允许写工作区），不带 `-o` 的 `raa render` 和 `raa video` 会改为把页面存到系统临时目录里的私有文件夹（`reply-as-artifact-<uid>/pages/`，权限 0700；不是当前用户私有的文件夹会被拒绝使用），并给出提示；系统可能会清理该文件夹。`raa clean` 和 `--replace` 同样覆盖这个文件夹，`raa serve` 不覆盖。`raa patch` 不会改位置。不带 `-o` 的页面和视频按与保存草稿相同的规则命名（见下文）：`<名称>-<时间>.html`，所以标题全是中文的草稿可以用 `file: tcp-handshake` 得到可读的文件名。`-o` 指定的是文件，不是文件夹；建议写成 `page.html`。明确指定不带扩展名的文件名仍可使用，CLI 会提示建议加上 `.html`。带 STE、代码或引用（refs）警告的页面不会自动在浏览器里打开（加 `--open` 仍可打开）。渲染失败时会一次列出草稿里的全部错误（按行号排序），不写页面。草稿来自 stdin（`raa render -`）且有错误或警告时，会存成数据目录下的 `drafts/<名称>-<时间>.md`（名称取自草稿的 `file:` 字段；没有该字段、或其中没有 ASCII 字母和数字时取自标题：只保留小写 ASCII 字母和数字，其他字符连续出现时合成一个 `-`，最多 24 个字符，没有可用字符时用 `page`），输出里有 `draft: <路径>`；行号与该文件一致，只改被标出的行，再运行 `raa render <路径>`。`drafts/` 里的草稿在无警告渲染后自动删除；以文件参数给出的草稿不会被复制。改好草稿后再渲染，运行 `raa render … --replace <页面>`：新页面写好后会删掉上一版，所以每个回答在 `pages/` 里只留一份。默认文件夹只有你自己的用户能进入（权限 0700），共用主机上的其他用户读不到你的页面；已经存在的 `RAA_HOME` 文件夹保持原有权限。
 
 ## 导出页面
 
-`am export` 把渲染好的页面导出成 A4 PDF、PNG 切片，或者两者都要。发到聊天工具时，`.html` 文件只会显示成源码，图片和 PDF 才能直接看。
+`raa export` 把渲染好的页面导出成 A4 PDF、PNG 切片，或者两者都要。发到聊天工具时，`.html` 文件只会显示成源码，图片和 PDF 才能直接看。
 
 ```bash
-am export page.html --pdf page.pdf
-am export page.html --png out/      # out/page-1.png、out/page-2.png……
-am export page.html --pdf page.pdf --png out/
+raa export page.html --pdf page.pdf
+raa export page.html --png out/      # out/page-1.png、out/page-2.png……
+raa export page.html --pdf page.pdf --png out/
 ```
 
 - `--pdf`：按页面自己的 `@media print` 规则印成 A4，保留背景色，不加页眉页脚。
 - `--png`：用屏幕媒体、1200 CSS px 宽、2 倍像素（2400 px）渲染，隐藏工具栏、回复和批注按钮、新版本提示等交互部件，再切成每张不超过 1800 CSS px 高的切片。切口落在面板之间的空隙里；高过 1800 CSS px 的面板会按上限切开，文字可能分到两张 PNG 里。目录不存在时会创建。再次导出到同一目录时，会删掉这次没有重新写出的 `<页面名>-<n>.png`，页面变短后不会留下旧切片。其他文件、其他名字和其他扩展名都保留。切片本身就是输入页面，或者删不掉时，文件留在原地，命令会报告。同一页面不要同时往一个目录导出两次，否则一次的清理可能删掉另一次刚写出的切片。
 - 两个参数至少要给一个。页面必须是已存在的 `.html` 文件。
-- 需要 Chrome / Chromium / Edge 和 Node.js 22 或更新版本（内置 `WebSocket`），和 `am video --mp4` / `--webm` 一样；不在常见位置时用 `AM_CHROME` 指定。
+- 需要 Chrome / Chromium / Edge 和 Node.js 22 或更新版本（内置 `WebSocket`），和 `raa video --mp4` / `--webm` 一样；不在常见位置时用 `RAA_CHROME` 指定。
 - PDF 或 PNG 是图片：页面上的回复、批注、主题切换和 Before/After 切换在图片里都不能用。
 
 ## 语言
@@ -479,7 +479,7 @@ am export page.html --pdf page.pdf --png out/
 
 标签按你写的原样输出：`zh-tw` 和 `zh_TW` 都会写成 `zh-TW`。空值、`und` 或无效的值会被忽略，由正文决定。
 
-从右到左书写的语言（`he`、`ar`、`fa`、`ur`、`yi`）还会得到 `<html dir="rtl">`。页面整体镜像：正文、面板、表格、大纲条（`left` 和 `right` 随之镜像）和工具栏都从右侧开始；`flow`、`state`、`er` 和 `sequence` 图按镜像绘制，第一个节点或参与者在右边，箭头指向左边；时间线、树和限制条也从右侧开始。代码块、diff 和行内代码保持从左到右；不含从右到左字母的文字片段（如路径 `src/`、标签开头的键 `lint:`、域名、带符号的数字）也保持从左到右，标点留在原来写的位置。希伯来文有自己的界面文案、常用稿头键（`author`、`date`、`source`、`version` 等）的希伯来文名称，以及“日.月.年”格式的生成日期；其他从右到左的语言使用英文文案。视频页（`am video`）遵循同一规则：标题块、各场景、字幕、和章节条都从右侧开始，整个控制栏（播放键、时钟、进度条、倍速和导出）则像常见播放器那样保持从左到右。导出的 MP4 和 WebM 带有镜像后的画面。
+从右到左书写的语言（`he`、`ar`、`fa`、`ur`、`yi`）还会得到 `<html dir="rtl">`。页面整体镜像：正文、面板、表格、大纲条（`left` 和 `right` 随之镜像）和工具栏都从右侧开始；`flow`、`state`、`er` 和 `sequence` 图按镜像绘制，第一个节点或参与者在右边，箭头指向左边；时间线、树和限制条也从右侧开始。代码块、diff 和行内代码保持从左到右；不含从右到左字母的文字片段（如路径 `src/`、标签开头的键 `lint:`、域名、带符号的数字）也保持从左到右，标点留在原来写的位置。希伯来文有自己的界面文案、常用稿头键（`author`、`date`、`source`、`version` 等）的希伯来文名称，以及“日.月.年”格式的生成日期；其他从右到左的语言使用英文文案。视频页（`raa video`）遵循同一规则：标题块、各场景、字幕、和章节条都从右侧开始，整个控制栏（播放键、时钟、进度条、倍速和导出）则像常见播放器那样保持从左到右。导出的 MP4 和 WebM 带有镜像后的画面。
 
 | 正文的文字 | 识别为 |
 | :--- | :--- |
@@ -491,7 +491,7 @@ am export page.html --pdf page.pdf --png out/
 
 写英文以外的拉丁字母语言时，请显式声明语言。中文太短或太平淡、看不出繁体字时（两种写法共用的字什么都说明不了，会按简体处理），也请声明。需要精确语言时同样要声明：阿拉伯文字也用来写波斯语，西里尔文字也用来写乌克兰语。
 
-打补丁（`am patch`）的页面会保留原来的语言，除非稿件里声明了语言。
+打补丁（`raa patch`）的页面会保留原来的语言，除非稿件里声明了语言。
 
 图表里的文字按各自文字系统的单位换行：汉字、假名和全角字符一字一单位；用空格分词的文字按词换行；不用空格分词的文字（泰文、老文、高棉文、缅甸文）按词典分词，长句不会把节点撑宽。整行放不下的词会退回到按字形簇（grapheme）拆分，组合符号不会和基字符分开。在 `flow` 或 `state` 的节点或边标签里写字面量 `\n` 可以强制换行；强制换行后的每一行仍按宽度换行。分组标题保持原样，不参与换行。
 
@@ -499,7 +499,7 @@ am export page.html --pdf page.pdf --png out/
 
 ## 自定义主题
 
-在 `~/.answer-me-with-html/themes/` 里放 JSON 文件，一个文件就是一个主题，文件名就是主题名：`themes/notes.json` 对应主题 `notes`。选择方式和内置主题相同：在稿件里写 `theme: notes`，或者用 `--theme notes`、`am config set theme notes`。Agent 写的稿件不变，所以自定义主题不会给每次回答增加成本。
+在 `~/.reply-as-artifact/themes/` 里放 JSON 文件，一个文件就是一个主题，文件名就是主题名：`themes/notes.json` 对应主题 `notes`。选择方式和内置主题相同：在稿件里写 `theme: notes`，或者用 `--theme notes`、`raa config set theme notes`。Agent 写的稿件不变，所以自定义主题不会给每次回答增加成本。
 
 ```json
 {
@@ -509,30 +509,30 @@ am export page.html --pdf page.pdf --png out/
     "light": { "--bg": "#f7f5ef", "--paper": "#fffdf8", "--ink": "#1f1d1a" },
     "dark": { "--bg": "#14130f", "--paper": "#1c1b17", "--ink": "#eeeae0" }
   },
-  "css": "& .am-panel-head { letter-spacing: 0.01em; }"
+  "css": "& .raa-panel-head { letter-spacing: 0.01em; }"
 }
 ```
 
-- 亮色和暗色都要写全所有颜色变量。`am help theme` 会列出这些变量，并给出完整格式。
+- 亮色和暗色都要写全所有颜色变量。`raa help theme` 会列出这些变量，并给出完整格式。
 - 字体只能写本机已安装的字体。系统会自动加上默认字体作为回退，没装这些字体的读者也能正常阅读。
 - `css` 里每条选择器都以 `&` 开头。`&` 代表主题的根节点，这样这些规则只在这个主题下生效。
-- 页面字号跟随读者的 `scale` 设置。用 `var(--am-fs-*)`（页面文字尺寸）或 `calc(Npx * var(--am-scale, 1))`；工具栏保持自己的大小。
-- `font`（可选）写本工具自带的字体名。每个带上这个主题的页面都会内嵌该字体，读者在工具栏切换过去就能看到，不需要联网；没有带这类主题的页面不会变大。目前只有 `bangers`（[Bangers](https://github.com/googlefonts/bangers)，SIL OFL 1.1）；在 `css` 里使用它的字体族，例如 `& .am-head h1 { font-family: "Bangers", Impact, sans-serif; }`。不认识这个字段的旧版本会忽略它，显示回退字体。视频页面不内嵌这个字体。
+- 页面字号跟随读者的 `scale` 设置。用 `var(--raa-fs-*)`（页面文字尺寸）或 `calc(Npx * var(--raa-scale, 1))`；工具栏保持自己的大小。
+- `font`（可选）写本工具自带的字体名。每个带上这个主题的页面都会内嵌该字体，读者在工具栏切换过去就能看到，不需要联网；没有带这类主题的页面不会变大。目前只有 `bangers`（[Bangers](https://github.com/googlefonts/bangers)，SIL OFL 1.1）；在 `css` 里使用它的字体族，例如 `& .raa-head h1 { font-family: "Bangers", Impact, sans-serif; }`。不认识这个字段的旧版本会忽略它，显示回退字体。视频页面不内嵌这个字体。
 - `requires`（可选）写主题支持的最低版本，格式 `x.y.z`。版本更低时，这个主题会被跳过，并提示 `needs Reply as Artifact x.y.z or newer`；不认识这个字段的旧版本会忽略它。
-- 文件要自成一体：不要写指向 `http:`、`https:` 或 `//` 的 `url()` 或 `image-set()`，不要 `@import`，不要 `@font-face`，也不要用反斜杠转义（转义可以绕过检查）。外链会在每次打开页面时发出请求，而页面要能离线使用。`am theme check` 会对这些情况给出警告，已有的主题仍然可用；主题库和 `am theme add` 会拒收它们。
+- 文件要自成一体：不要写指向 `http:`、`https:` 或 `//` 的 `url()` 或 `image-set()`，不要 `@import`，不要 `@font-face`，也不要用反斜杠转义（转义可以绕过检查）。外链会在每次打开页面时发出请求，而页面要能离线使用。`raa theme check` 会对这些情况给出警告，已有的主题仍然可用；主题库和 `raa theme add` 会拒收它们。
 - 每个页面都内嵌了内置主题和所有已安装的用户主题，工具栏的选择器里都能选到，所以换一台电脑也能打开。
-- `am theme check notes` 会检查亮暗两套配色里缺少的变量、无效的颜色值和过低的对比度，对外部资源给出警告，并生成两页包含全部组件的样张。
+- `raa theme check notes` 会检查亮暗两套配色里缺少的变量、无效的颜色值和过低的对比度，对外部资源给出警告，并生成两页包含全部组件的样张。
 
 `css` 可以选中的类名保持稳定：以后的版本会保留其中每一个，也不会再新增必填的颜色变量。
 
 | 部分 | 类名 |
 | :--- | :--- |
-| 页面头部 | `.am-head`、`.am-head h1`、`.am-head-meta`、`.am-intro` |
-| 面板 | `.am-panel`、`.am-panel--bare`、`.am-panel-head`、`.am-panel-head h2`、`.am-panel-id`、`.am-panel-meta`、`.am-panel-body` |
-| 内容 | `.am-md`、`.am-callout`、`.am-callout--ok`、`.am-callout--warn`、`.am-callout--err`、`.am-callout-title`、`.am-kv` |
-| 绘图框 | `.am-frame`、`.am-ruler` |
-| 页面布局与控件 | `.am-sheet`, `.am-doc`, `.am-toc`, `.am-outline`, `.am-contents`, `.am-eyebrow`, `.am-codeblock`, `.am-code`, `.am-code-head`, `.am-table-wrap`, `.am-btn`, `.am-pick` |
-| 评论按钮 | `.am-comment-btn`、`.am-comment-btn--on` |
+| 页面头部 | `.raa-head`、`.raa-head h1`、`.raa-head-meta`、`.raa-intro` |
+| 面板 | `.raa-panel`、`.raa-panel--bare`、`.raa-panel-head`、`.raa-panel-head h2`、`.raa-panel-id`、`.raa-panel-meta`、`.raa-panel-body` |
+| 内容 | `.raa-md`、`.raa-callout`、`.raa-callout--ok`、`.raa-callout--warn`、`.raa-callout--err`、`.raa-callout-title`、`.raa-kv` |
+| 绘图框 | `.raa-frame`、`.raa-ruler` |
+| 页面布局与控件 | `.raa-sheet`, `.raa-doc`, `.raa-toc`, `.raa-outline`, `.raa-contents`, `.raa-eyebrow`, `.raa-codeblock`, `.raa-code`, `.raa-code-head`, `.raa-table-wrap`, `.raa-btn`, `.raa-pick` |
+| 评论按钮 | `.raa-comment-btn`、`.raa-comment-btn--on` |
 
 ### 图表变量
 
@@ -550,86 +550,86 @@ am export page.html --pdf page.pdf --png out/
 | 图表系列（`chart`） | `--series-1`、`--series-2`、`--series-3`、`--series-4`、`--series-5`、`--series-6` | 亮色：`#4e79a7`、`#f28e2b`、`#e15759`、`#76b7b2`、`#59a14f`、`#b07aa1`；暗色：`#7aa6d6`、`#f5a55a`、`#ef7f80`、`#8fd0cb`、`#7cc472`、`#c99bbd` |
 
 - `--node-width`、`--edge-width`、`--node-radius`、`--note-width`、`--note-radius` 写数字或 `px`、`em` 值（单独的数字按 px 算）。`--node-radius` 也会圆角化参与者，不改变胶囊形和菱形。`--node-shadow` 写 `none` 或一个以上的 `drop-shadow(...)`，例如 `drop-shadow(3px 3px 0 #111111)`，参与者也会带这个阴影。其他写法算错误，主题会被跳过。
-- 颜色可以是任何 CSS 颜色。亮色和暗色下，`am theme check` 会读下面这些配对，要求 4.5:1，而且只在主题设置了其中一边时才检查：`--node-fill` 上的 `--node-text`、`--hi-fill` 上的 `--hi-text`、`--actor-fill` 上的 `--actor-text`、`--note-fill` 上的 `--ink`、`--paper` 上的 `--edge-label`。暗色模式里没写的变量沿用亮色的值，所以两边都写。
-- 系列颜色按图形读取，不按文字读取。当某个 `--series-N` 与 `--paper` 之间不到 3:1（亮色或暗色），`am theme check` 会给出警告，而且只在主题设置了这个变量时才检查。这是警告而不是错误，因为柱子上有数值，图例和数据表也写明了每个系列。一个都不写的主题用默认配色；其中有几种颜色（橙色和青色）在白色的 `--paper` 上低于 3:1。
-- 变量的值和 `css` 一样要过外部资源检查：不要指向 `http:`、`https:` 或 `//` 的 `url()`、`image-set()`，也不要反斜杠。`am theme check` 会警告；主题库和 `am theme add` 会拒收。
+- 颜色可以是任何 CSS 颜色。亮色和暗色下，`raa theme check` 会读下面这些配对，要求 4.5:1，而且只在主题设置了其中一边时才检查：`--node-fill` 上的 `--node-text`、`--hi-fill` 上的 `--hi-text`、`--actor-fill` 上的 `--actor-text`、`--note-fill` 上的 `--ink`、`--paper` 上的 `--edge-label`。暗色模式里没写的变量沿用亮色的值，所以两边都写。
+- 系列颜色按图形读取，不按文字读取。当某个 `--series-N` 与 `--paper` 之间不到 3:1（亮色或暗色），`raa theme check` 会给出警告，而且只在主题设置了这个变量时才检查。这是警告而不是错误，因为柱子上有数值，图例和数据表也写明了每个系列。一个都不写的主题用默认配色；其中有几种颜色（橙色和青色）在白色的 `--paper` 上低于 3:1。
+- 变量的值和 `css` 一样要过外部资源检查：不要指向 `http:`、`https:` 或 `//` 的 `url()`、`image-set()`，也不要反斜杠。`raa theme check` 会警告；主题库和 `raa theme add` 会拒收。
 - 图表里的字体族、字号、字重和字距没有变量。CLI 按无衬线字体测量图表文字，换字体会让文字溢出方框。
 - 圆角需要 Safari 17.4 或更新版本；更旧的 Safari 画默认圆角。
 
 ### 主题库
 
-[随附主题库](../marketplace/themes)收录了现成主题。用 `am theme list --remote` 列出主题；配了镜像时，同一命令显示镜像中的主题。安装后，新的页面可从工具栏里选用。制作或提交主题请参阅[主题指南](../site/make.md)及[贡献说明](../CONTRIBUTING.md#theme-catalog)。
+[随附主题库](../marketplace/themes)收录了现成主题。用 `raa theme list --remote` 列出主题；配了镜像时，同一命令显示镜像中的主题。安装后，新的页面可从工具栏里选用。制作或提交主题请参阅[主题指南](../site/make.md)及[贡献说明](../CONTRIBUTING.md#theme-catalog)。
 
-#### 安装主题：`am theme add`
+#### 安装主题：`raa theme add`
 
 ```bash
-am theme add comic --use       # 下载、检查并保存主题，同时设为默认主题
-am theme list [--remote]       # 内置主题，以及你的主题（带版本和来源）
-am theme update [name]         # 更新来自主题库的主题
-am theme remove <name>         # 删除一个主题文件
+raa theme add comic --use       # 下载、检查并保存主题，同时设为默认主题
+raa theme list [--remote]       # 内置主题，以及你的主题（带版本和来源）
+raa theme update [name]         # 更新来自主题库的主题
+raa theme remove <name>         # 删除一个主题文件
 ```
 
-- `am theme add <name>` 离线检查并安装随附主题。若需使用镜像，把 `AM_CATALOG_URL` 设为其 HTTPS 索引地址（本机可用 HTTP，重定向也必须满足相同规则）。CLI 从索引所在目录下载主题，核对大小和 SHA-256，并执行相同的主题、对比度和外部资源检查。文件原子写入 `~/.answer-me-with-html/themes/`。参数是名称，不是 URL 或路径；主题要求更高版本时会拒绝安装。远程请求 8 秒超时。
-- `--use` 同时设为默认主题，等同 `am config set theme <name>`，不会再问别的。不加时，装好的主题也已经出现在每个新页面的主题选择器里；之后可以用 `am config set theme <name>` 设为默认。
+- `raa theme add <name>` 离线检查并安装随附主题。若需使用镜像，把 `RAA_CATALOG_URL` 设为其 HTTPS 索引地址（本机可用 HTTP，重定向也必须满足相同规则）。CLI 从索引所在目录下载主题，核对大小和 SHA-256，并执行相同的主题、对比度和外部资源检查。文件原子写入 `~/.reply-as-artifact/themes/`。参数是名称，不是 URL 或路径；主题要求更高版本时会拒绝安装。远程请求 8 秒超时。
+- `--use` 同时设为默认主题，等同 `raa config set theme <name>`，不会再问别的。不加时，装好的主题也已经出现在每个新页面的主题选择器里；之后可以用 `raa config set theme <name>` 设为默认。
 - 同名文件如果不是主题库给的那份，永远不会被覆盖，因为它可能是你自己的主题：命令会停下并提示 `--force`。完全相同的文件会提示已经安装。如果文件仍然和主题库给的一模一样，新版本会直接替换，不需要 `--force`。
 - 每个主题的来源记在数据目录的 `state.json` 里（`catalogThemes`：名字、已安装文件的版本和 sha256）。主题文件夹里只放主题文件。没有记录的文件算你自己的（`local`）。
-- `am theme list` 不联网。安装后被你改过的文件显示为 `catalog, edited`。加 `--remote` 会再读取主题库，标出有更新的主题和你还没有的主题。
-- `am theme update` 更新每个来自主题库且安装后没改过的主题；你改过的文件会被跳过并给出提示（`am theme add <name> --force` 可替换）。`am theme update <name>` 只更新一个。
-- `am theme remove <name>` 删除文件和它的记录（内置主题不能删）。如果它是默认主题，默认值会回到 `auto`。已经生成的页面外观不变，因为页面内嵌了生成时带的主题。
+- `raa theme list` 不联网。安装后被你改过的文件显示为 `catalog, edited`。加 `--remote` 会再读取主题库，标出有更新的主题和你还没有的主题。
+- `raa theme update` 更新每个来自主题库且安装后没改过的主题；你改过的文件会被跳过并给出提示（`raa theme add <name> --force` 可替换）。`raa theme update <name>` 只更新一个。
+- `raa theme remove <name>` 删除文件和它的记录（内置主题不能删）。如果它是默认主题，默认值会回到 `auto`。已经生成的页面外观不变，因为页面内嵌了生成时带的主题。
 - 输出里只有主题名和版本号。主题库里的标签和描述是给网站看的，命令不会打印，所以主题库里的文字进不了 agent 的上下文。
-- 0.5.3 之前的版本没有 `am theme add`：按主题库页面上的方式手动保存文件（`curl` 或 PowerShell）。
+- 0.5.3 之前的版本没有 `raa theme add`：按主题库页面上的方式手动保存文件（`curl` 或 PowerShell）。
 
 ## Skill 路线指南与渲染输出
 
-安装后的 skill 先读核心 `SKILL.md`，再按回答选一条路线：原理解释、方案对比、审查诊断、数据汇报、计划重构或代码库。回答横跨两类时最多读两份。路线没有列出的组件写法用 `am help <组件>` 查。读者贴回页面回复时，skill 按 `references/reply.md` 处理。
+安装后的 skill 先读核心 `SKILL.md`，再按回答选一条路线：原理解释、方案对比、审查诊断、数据汇报、计划重构或代码库。回答横跨两类时最多读两份。路线没有列出的组件写法用 `raa help <组件>` 查。读者贴回页面回复时，skill 按 `references/reply.md` 处理。
 
-`am render` 会自动修正只有一种正确写法的问题，每处打印 `fixed: L<行号> <原文> → <新文>`。页面保存修正后的草稿。完整清单见 `am help format`。需要判断的错误和警告仍会给出修改建议。
+`raa render` 会自动修正只有一种正确写法的问题，每处打印 `fixed: L<行号> <原文> → <新文>`。页面保存修正后的草稿。完整清单见 `raa help format`。需要判断的错误和警告仍会给出修改建议。
 
 写入页面后，CLI 打印 `✓` 和 `reply:`。把 `reply:` 上的 Markdown 链接原样放到回答最后一行。正在运行的服务优先用服务链接，其次 DeepSeek Harness 用预览路径，其余用本地 `file://` 链接。若有 `next:`，且宿主提供所需工具，先按提示操作，再回复。
 
 ## 在远程机器上打开页面
 
-如果 Agent 跑在远程机器或无界面的机器上，可以用 `am serve` 让你在自己的浏览器里通过 `http://` 打开它生成的页面。在那台机器的终端里运行，并保持运行：
+如果 Agent 跑在远程机器或无界面的机器上，可以用 `raa serve` 让你在自己的浏览器里通过 `http://` 打开它生成的页面。在那台机器的终端里运行，并保持运行：
 
 ````bash
-am serve              # http://127.0.0.1:8765，Ctrl-C 停止；--port N 改端口（0 表示自动选一个空闲端口）
+raa serve              # http://127.0.0.1:8765，Ctrl-C 停止；--port N 改端口（0 表示自动选一个空闲端口）
 ssh -L 8765:127.0.0.1:8765 user@host   # 在你自己的电脑上运行，然后在浏览器里打开链接
-am serve --lan        # 同时监听局域网（0.0.0.0），只在可信网络里使用
-am serve --public-url https://pages.example.com   # 链接使用这个地址，用于已加上 TLS 的反向代理或隧道
-am serve --tailscale  # 只监听 Tailscale 地址；tailnet 内的任何设备都能打开链接
+raa serve --lan        # 同时监听局域网（0.0.0.0），只在可信网络里使用
+raa serve --public-url https://pages.example.com   # 链接使用这个地址，用于已加上 TLS 的反向代理或隧道
+raa serve --tailscale  # 只监听 Tailscale 地址；tailnet 内的任何设备都能打开链接
 ````
 
-- 运行期间，`am render`、`am patch` 和 `am video` 写入 `~/.answer-me-with-html/pages/` 或 `videos/` 的页面会多打印一行 `link:`，Agent 会把这个链接交给你，而不是 `file://` 链接。渲染时 `reply:` 行也会给出这个链接。
+- 运行期间，`raa render`、`raa patch` 和 `raa video` 写入 `~/.reply-as-artifact/pages/` 或 `videos/` 的页面会多打印一行 `link:`，Agent 会把这个链接交给你，而不是 `file://` 链接。渲染时 `reply:` 行也会给出这个链接。
 - 在 Codex 中，有服务链接且 `open` 未设为 `off` 时，渲染命令会打印 `next:`，提示用应用内浏览器打开。
-- Claude 桌面应用的文件面板会把 `file://` 链接或文件卡片显示成 HTML 源码，它的浏览器面板也打不开 `file://` 页面。想看渲染后的页面，请用网页浏览器打开，或者运行 `am serve`，再在浏览器里打开 `link:` 链接。Agent 跑在远程机器上时，用上文的 SSH 隧道连到这个服务。
+- Claude 桌面应用的文件面板会把 `file://` 链接或文件卡片显示成 HTML 源码，它的浏览器面板也打不开 `file://` 页面。想看渲染后的页面，请用网页浏览器打开，或者运行 `raa serve`，再在浏览器里打开 `link:` 链接。Agent 跑在远程机器上时，用上文的 SSH 隧道连到这个服务。
 - 默认服务只监听 `127.0.0.1`，推荐通过 SSH 隧道访问。没有密码，也没有 TLS。
 - `--lan` 让服务监听 `0.0.0.0`，也就是全部 IPv4 网卡，而不只是链接里的地址，同一网络里的其他电脑就能打开链接。它会打印所有局域网地址并给出警告，链接使用第一个地址：192.168.x.x 优先，其次 10.x.x.x，再其次 172.16-31.x.x。连接是明文 HTTP，链接里的令牌就是持有者凭证，同一网络里能看到流量或链接的人都能打开页面，所以只在有防火墙保护的可信网络里使用。
-- `--public-url https://host` 用于你自己放在 `am serve` 前面、并已加上 TLS 的反向代理或隧道。它决定 `link:` 行开头的地址，以及服务接受的 `Host` 名称；它不会创建 TLS，也不会自己开放任何端口。只能给出 origin，不能带路径。不加 `--lan` 时服务仍只监听 `127.0.0.1`，所以代理必须和它在同一台机器上，并且要保留原始的 `Host` 头。
-- `--tailscale` 只监听这台机器的 Tailscale IPv4 地址（不是 `0.0.0.0`，也不是 `127.0.0.1`），所以只有你 tailnet 里的设备能连上。链接以 MagicDNS 名称开头（`http://<机器名>.<tailnet>.ts.net:<端口>`），MagicDNS 关闭时用 Tailscale 地址。连接是明文 `http://`，但 tailnet 内的流量由 WireGuard 加密。它读取 `tailscale status --json`，不会改动任何 Tailscale 配置。需要 `tailscale` CLI 在 `PATH` 里（macOS 上也可以用 App 自带的 CLI），并且 Tailscale 已登录、正在运行。不能与 `--lan` 或 `--public-url` 同用。链接在重启后仍然有效：密钥保存在 `~/.answer-me-with-html/serve-secret`，所以手机上的书签不会失效；要让所有链接失效，先停掉服务，删除该文件，再重新启动。如果监听时报 "cannot assign requested address"（Tailscale 的 userspace-networking 模式没有网卡），tailnet 设备请用下面的 HTTPS 做法；`--lan` 只能让同一局域网的设备访问。
-- `--secret-file <路径>` 把链接密钥存在文件里，而不是每次启动都新生成，所以链接在重启后仍然有效。文件内容是 64 个小写十六进制字符，只有你自己能读（权限 0600）；文件不存在时会自动创建。组或其他用户可读的文件会被 `am serve` 拒绝。
-- 已开启 HTTPS 证书的 tailnet 上用 HTTPS：运行 `tailscale serve --bg 8765`，再运行 `am serve --public-url https://<机器名>.<tailnet>.ts.net`。`tailscale serve` 会原样传递 `.ts.net` 的 `Host`，这正是 `--public-url` 接受的名称。开启 HTTPS 会把你的机器名公布到证书透明度（Certificate Transparency）日志里（[详情](https://tailscale.com/kb/1153/enabling-https)）。`tailscale serve --https=443 off` 可以撤销。
-- 在手机上，`http(s)` 链接里的 Reply 作答、评论和批注会边输入边存到服务端，所以浏览器丢弃的标签页再打开同一条链接时仍然能看到它们。只有服务端保留密钥（`--secret-file` 或 `--tailscale`）时，重启过的 `am serve` 才能找回它们：链接不变，而新的密钥会生成一条找不到旧记录的新链接。它们存在 `~/.answer-me-with-html/serve-state/`（每页一个文件，以页面 token 的哈希命名，只能通过该 token 读到）；页面重新渲染后不再恢复它们，旧记录会一直留到 `am clean` 把它删除。从 `file://` 打开的页面仍像以前一样存在浏览器的本地存储里。
+- `--public-url https://host` 用于你自己放在 `raa serve` 前面、并已加上 TLS 的反向代理或隧道。它决定 `link:` 行开头的地址，以及服务接受的 `Host` 名称；它不会创建 TLS，也不会自己开放任何端口。只能给出 origin，不能带路径。不加 `--lan` 时服务仍只监听 `127.0.0.1`，所以代理必须和它在同一台机器上，并且要保留原始的 `Host` 头。
+- `--tailscale` 只监听这台机器的 Tailscale IPv4 地址（不是 `0.0.0.0`，也不是 `127.0.0.1`），所以只有你 tailnet 里的设备能连上。链接以 MagicDNS 名称开头（`http://<机器名>.<tailnet>.ts.net:<端口>`），MagicDNS 关闭时用 Tailscale 地址。连接是明文 `http://`，但 tailnet 内的流量由 WireGuard 加密。它读取 `tailscale status --json`，不会改动任何 Tailscale 配置。需要 `tailscale` CLI 在 `PATH` 里（macOS 上也可以用 App 自带的 CLI），并且 Tailscale 已登录、正在运行。不能与 `--lan` 或 `--public-url` 同用。链接在重启后仍然有效：密钥保存在 `~/.reply-as-artifact/serve-secret`，所以手机上的书签不会失效；要让所有链接失效，先停掉服务，删除该文件，再重新启动。如果监听时报 "cannot assign requested address"（Tailscale 的 userspace-networking 模式没有网卡），tailnet 设备请用下面的 HTTPS 做法；`--lan` 只能让同一局域网的设备访问。
+- `--secret-file <路径>` 把链接密钥存在文件里，而不是每次启动都新生成，所以链接在重启后仍然有效。文件内容是 64 个小写十六进制字符，只有你自己能读（权限 0600）；文件不存在时会自动创建。组或其他用户可读的文件会被 `raa serve` 拒绝。
+- 已开启 HTTPS 证书的 tailnet 上用 HTTPS：运行 `tailscale serve --bg 8765`，再运行 `raa serve --public-url https://<机器名>.<tailnet>.ts.net`。`tailscale serve` 会原样传递 `.ts.net` 的 `Host`，这正是 `--public-url` 接受的名称。开启 HTTPS 会把你的机器名公布到证书透明度（Certificate Transparency）日志里（[详情](https://tailscale.com/kb/1153/enabling-https)）。`tailscale serve --https=443 off` 可以撤销。
+- 在手机上，`http(s)` 链接里的 Reply 作答、评论和批注会边输入边存到服务端，所以浏览器丢弃的标签页再打开同一条链接时仍然能看到它们。只有服务端保留密钥（`--secret-file` 或 `--tailscale`）时，重启过的 `raa serve` 才能找回它们：链接不变，而新的密钥会生成一条找不到旧记录的新链接。它们存在 `~/.reply-as-artifact/serve-state/`（每页一个文件，以页面 token 的哈希命名，只能通过该 token 读到）；页面重新渲染后不再恢复它们，旧记录会一直留到 `raa clean` 把它删除。从 `file://` 打开的页面仍像以前一样存在浏览器的本地存储里。
 - 不加这些参数时，服务只响应 `localhost`、`127.0.0.1` 和 `[::1]`，请求其他主机名或 IP 一律返回 404。不要把这个端口暴露到公网。
 - 链接按页面区分：每个链接只带这一页的令牌，打不开别的页面；服务重启后所有旧链接失效，除非密钥存在文件里（`--tailscale`、`--secret-file`）。服务不列目录，只提供 `.html` 文件。
 - 把链接当作这一页的密码：能连到这个端口、又拿到链接的人都能打开页面，包括同一台机器上的其他用户。不要把链接发给别人。
 - 给隧道单独用一个本地端口。不要复用曾经打开过其他服务或其他主机页面的端口：那些页面可能在浏览器里为这个地址留下了 service worker，之后在这个端口上打开的页面它都能看到。
-- 每个页面在浏览器里各自隔离，一个页面的脚本读不到其他页面。因此通过 `http://` 链接打开时，Reply 里的选择、评论和批注会边输入边存到服务端，关掉页面再打开同一条链接就能看到（见下面的 `am serve`）。
-- 页面文件变了（比如 `am patch` 之后，或重新渲染到同一个文件），打开着的页面会自动刷新，并停在原来的滚动位置。如果你已经在页面上做了选择、写了批注或做了标注，页面不会自动刷新，而是显示「页面已更新 · 刷新」，让你先复制回复。这是服务在发送页面时加上的，文件本身不变：用 `file://` 打开的页面不会自动刷新。页面用自己链接里的令牌监听 `/e/<令牌>/<文件>`，这个连接只传「已变化」，不传页面内容。
+- 每个页面在浏览器里各自隔离，一个页面的脚本读不到其他页面。因此通过 `http://` 链接打开时，Reply 里的选择、评论和批注会边输入边存到服务端，关掉页面再打开同一条链接就能看到（见下面的 `raa serve`）。
+- 页面文件变了（比如 `raa patch` 之后，或重新渲染到同一个文件），打开着的页面会自动刷新，并停在原来的滚动位置。如果你已经在页面上做了选择、写了批注或做了标注，页面不会自动刷新，而是显示「页面已更新 · 刷新」，让你先复制回复。这是服务在发送页面时加上的，文件本身不变：用 `file://` 打开的页面不会自动刷新。页面用自己链接里的令牌监听 `/e/<令牌>/<文件>`，这个连接只传「已变化」，不传页面内容。
 
 ## 更新与清理
 
-**更新**：需要手动更新，但有新版本时会提醒你。工具每天在后台向 GitHub 查询一次最新版本号和这个版本的亮点，不上传任何内容，也不会拖慢你要的页面。有新版本时，下一次出页面会附一行提示，Agent 会问你要不要更新。过时期间生成的每个页面，工具栏最前面还会多一个「新版本」按钮，点开能看到新版本最多 3 条亮点（跟页面同一种语言）、更新命令和复制按钮。用 `am serve --lan` 或 `--public-url` 分享给别的设备时，`am serve` 会把按钮去掉；页面本身也不联网。关掉提醒：`am config set update_check off`。
+**更新**：需要手动更新，但有新版本时会提醒你。工具每天在后台向 GitHub 查询一次最新版本号和这个版本的亮点，不上传任何内容，也不会拖慢你要的页面。有新版本时，下一次出页面会附一行提示，Agent 会问你要不要更新。过时期间生成的每个页面，工具栏最前面还会多一个「新版本」按钮，点开能看到新版本最多 3 条亮点（跟页面同一种语言）、更新命令和复制按钮。用 `raa serve --lan` 或 `--public-url` 分享给别的设备时，`raa serve` 会把按钮去掉；页面本身也不联网。关掉提醒：`raa config set update_check off`。
 
 | 安装方式 | 更新方法 |
 | :--- | :--- |
-| `npx skills add` | `npx skills update answer-me-with-html -y`，或直接对 Agent 说"更新一下 answer-me-with-html" |
+| `npx skills add` | `npx skills update reply-as-artifact -y`，或直接对 Agent 说"更新一下 reply-as-artifact" |
 | `git clone` + `npm link` | 在仓库目录运行 `git pull && npm install` |
 | DeepSeek Harness 插件 | `dsh plugin --profile <profile> up <package>`；更新提示会自动填好 profile 和包名 |
 
-**清理**：页面、视频和配音缓存都存在 `~/.answer-me-with-html/`。目录超过 200 MB，或超过 20 MB 且 30 天没清理过，Agent 会问你要不要清理，每周最多问一次。没有你的同意，什么都不会删。
+**清理**：页面、视频和配音缓存都存在 `~/.reply-as-artifact/`。目录超过 200 MB，或超过 20 MB 且 30 天没清理过，Agent 会问你要不要清理，每周最多问一次。没有你的同意，什么都不会删。
 
 - 直接说"清理一下页面"：先预演，再问你。
-- `am clean`：删除 30 天前的页面、视频和存下的草稿，清空配音缓存。`--days N` 改天数，`--all` 删除全部页面、视频和草稿，`--dry-run` 只看不删。配置和主题始终保留。如果 `pages`、`videos` 或 `cache` 本身是软链接，会被跳过：`am clean` 不会碰链接指向的文件，用量统计和清理提示也不再计入。如果这些目录无法遍历（比如没有读权限），同样会被跳过：其中的文件不计入用量统计和清理提示，显示的大小可能低于实际占用，清理也不会删除它们。使用自定义 `pages_dir` 时，只会删除其中名为 `<slug>-<stamp>.html` 的页面文件，你的其他文件不会被删除。
+- `raa clean`：删除 30 天前的页面、视频和存下的草稿，清空配音缓存。`--days N` 改天数，`--all` 删除全部页面、视频和草稿，`--dry-run` 只看不删。配置和主题始终保留。如果 `pages`、`videos` 或 `cache` 本身是软链接，会被跳过：`raa clean` 不会碰链接指向的文件，用量统计和清理提示也不再计入。如果这些目录无法遍历（比如没有读权限），同样会被跳过：其中的文件不计入用量统计和清理提示，显示的大小可能低于实际占用，清理也不会删除它们。使用自定义 `pages_dir` 时，只会删除其中名为 `<slug>-<stamp>.html` 的页面文件，你的其他文件不会被删除。
 
 ## 配置
 
@@ -639,17 +639,17 @@ am serve --tailscale  # 只监听 Tailscale 地址；tailnet 内的任何设备�
 | `theme` | `auto` | 默认主题：`auto`（页面和视频都用 Claude）、`claude`、`blueprint`、`shadcn`、`paper`，或你自己的主题 |
 | `mode` | `auto` | 默认明暗：`auto`、`light` 或 `dark` |
 | `style` | `80` | 写作检查：`off`、`80`（只提醒）或 `strict`（不达标不生成） |
-| `scale` | `1` | 页面文字大小：0.8–1.5，步长 0.05。1.2 表示放大 20%；图表跟着变大。工具栏的 A− / A+ 也能调整；选择会记在这个浏览器里，并优先于这个设置，但在 `am serve` 下只在当前标签页内有效 |
-| `pages_dir` | 空 | 生成页面的输出目录。留空表示数据目录下的 `pages/`；开头的 `~` 表示你的主目录，相对路径按数据目录解析。`am render`、`am theme check`、`--replace` 和 `am serve` 都会跟随它。`am clean` 只删除它生成的 `<slug>-<stamp>.html` 文件，你放在该目录里的其他文件不会被删 |
+| `scale` | `1` | 页面文字大小：0.8–1.5，步长 0.05。1.2 表示放大 20%；图表跟着变大。工具栏的 A− / A+ 也能调整；选择会记在这个浏览器里，并优先于这个设置，但在 `raa serve` 下只在当前标签页内有效 |
+| `pages_dir` | 空 | 生成页面的输出目录。留空表示数据目录下的 `pages/`；开头的 `~` 表示你的主目录，相对路径按数据目录解析。`raa render`、`raa theme check`、`--replace` 和 `raa serve` 都会跟随它。`raa clean` 只删除它生成的 `<slug>-<stamp>.html` 文件，你放在该目录里的其他文件不会被删 |
 | `update_check` | `on` | 每天向 GitHub 查一次新版本并提醒你，不会自己更新 |
 | `close_after_reply` | `off` | 复制回复后 3 秒关闭页面标签页，带倒计时和「保持打开」按钮。见下方说明 |
-| `comments_open` | `off` | 新生成的页面默认展开每个面板的评论框，包括空评论框。读者仍可收起；空评论框不计为已填写评论。`am render` 和 `am patch` 采用执行时的设置 |
+| `comments_open` | `off` | 新生成的页面默认展开每个面板的评论框，包括空评论框。读者仍可收起；空评论框不计为已填写评论。`raa render` 和 `raa patch` 采用执行时的设置 |
 | `colophon` | `on` | 在标题上方显示「Generated by Reply as Artifact · 时间 · ★ Star on GitHub」这一行。设为 `off` 后，之后生成或 patch 的页面不再带这一行；`generator` meta 标签保留 |
-| `voice` | `auto` | 视频配音：`auto`（有 `ELEVENLABS_API_KEY` 用 ElevenLabs，否则用系统语音）、`elevenlabs`、`local`、`cmd`（`AM_TTS_CMD` 里的命令行 TTS，见[命令行配音](video.zh-CN.md)）、`system` 或 `off` |
+| `voice` | `auto` | 视频配音：`auto`（有 `ELEVENLABS_API_KEY` 用 ElevenLabs，否则用系统语音）、`elevenlabs`、`local`、`cmd`（`RAA_TTS_CMD` 里的命令行 TTS，见[命令行配音](video.zh-CN.md)）、`system` 或 `off` |
 
-配置保存在 `~/.answer-me-with-html/config.json`。稿件里写明的主题优先于默认值。`--open` 和 `--no-open` 只影响这一次。
+配置保存在 `~/.reply-as-artifact/config.json`。稿件里写明的主题优先于默认值。`--open` 和 `--no-open` 只影响这一次。
 
-`close_after_reply` 只对开启期间生成的页面生效。`am serve` 提供的页面会把作答存在服务端，所以开启后作答不会随标签页一起消失，剪贴板里仍有回复。页面里的链接（比如目录链接）跳转过之后，浏览器会拒绝关闭标签页，这时页面会提示你自己关闭。
+`close_after_reply` 只对开启期间生成的页面生效。`raa serve` 提供的页面会把作答存在服务端，所以开启后作答不会随标签页一起消失，剪贴板里仍有回复。页面里的链接（比如目录链接）跳转过之后，浏览器会拒绝关闭标签页，这时页面会提示你自己关闭。
 
 ## 少一点主动
 
@@ -657,11 +657,11 @@ am serve --tailscale  # 只监听 Tailscale 地址；tailnet 内的任何设备�
 
 **只在你用话要求时出。** 把这条规则加到你的规则文件里，例如 `~/.claude/CLAUDE.md` 或 `AGENTS.md`：
 
-> 除非我要求生成页面、图示或可视化讲解，或者说我没看懂，否则不要使用 answer-me-with-html skill。
+> 除非我要求生成页面、图示或可视化讲解，或者说我没看懂，否则不要使用 reply-as-artifact skill。
 
 这条规则在更新后还在。agent 仍然看得到这个 skill，所以靠自己的判断遵守规则。
 
-**只用斜杠命令触发（Claude Code）。** 在已安装的 `SKILL.md` 的 frontmatter 里加一行 `disable-model-invocation: true`，例如 `~/.claude/skills/answer-me-with-html/SKILL.md`。之后 agent 完全看不到这个 skill，只有你输入 `/answer-me-with-html` 才会出页面。更新会替换这个文件，更新后要重新加这一行。见 [Claude Code skills 文档](https://code.claude.com/docs/en/skills)。
+**只用斜杠命令触发（Claude Code）。** 在已安装的 `SKILL.md` 的 frontmatter 里加一行 `disable-model-invocation: true`，例如 `~/.claude/skills/reply-as-artifact/SKILL.md`。之后 agent 完全看不到这个 skill，只有你输入 `/reply-as-artifact` 才会出页面。更新会替换这个文件，更新后要重新加这一行。见 [Claude Code skills 文档](https://code.claude.com/docs/en/skills)。
 
 ## 写作检查
 
@@ -674,4 +674,4 @@ Reply as Artifact 把其中容易用机器检查的部分做成了中英双语�
 - **日文:** 含假名的稿件按日文处理：页面按钮用日文，页面带 `lang="ja"`。只检查句长和段长，字数上限同中文。要强制指定，在稿件里写 `lang: ja`。
 - **其他语言:** 其他语言只检查长度：句子按词数计（中日文按字数计），段落按句数计。英文和中文的词表、被动语态规则都不会作用在它身上。
 
-用 `am config set style strict` 调整严格程度，或者在单篇稿件里写 `style:`。
+用 `raa config set style strict` 调整严格程度，或者在单篇稿件里写 `style:`。

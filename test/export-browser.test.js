@@ -3,7 +3,7 @@
 // image writes a real PNG to the clipboard; Download PNG saves the same PNG through <a download> with no clipboard at all; Save as
 // PDF calls window.print(). An item that cannot run is aria-disabled and carries the reason as its second line, never as the toolbar
 // button's text. Safari and unknown browsers keep both image items with an "effect not guaranteed" note, and a refused clipboard
-// reports a failure without downloading anything. It needs a Chromium-family browser, so it runs only with AM_E2E=1 (and AM_CHROME
+// reports a failure without downloading anything. It needs a Chromium-family browser, so it runs only with RAA_E2E=1 (and RAA_CHROME
 // when the binary is not auto-detected, e.g. Edge).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,9 +17,9 @@ import { renderDoc } from '../src/render.js';
 import { loadMath } from '../src/math-load.js';
 
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser export test'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser export test'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 let tmp;
 let file;
@@ -42,7 +42,7 @@ const evaluate = async (expression) => {
 before(async () => {
   if (SKIP) return;
   await loadMath('$x$');
-  tmp = mkdtempSync(join(tmpdir(), 'am-export-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-export-'));
   file = join(tmp, 'page.html');
   const preLines = Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join('\n');
   const src = `---\nlang: en\n---\n## A\nThe value is 42.\n\n## B\nA paragraph with **bold** and a table.\n\n| k | v |\n|---|---|\n| a | 1 |\n\n\`\`\`flow\n[A] -> [B]\n\`\`\`\n\n$$\nx = 1\n$$\n\n## C\n\`\`\`html\n<pre id="constrained-pre" style="max-height: 40px; overflow: auto">${preLines}</pre>\n\`\`\`\n\nA paragraph following constrained pre.\n`;
@@ -71,8 +71,8 @@ after(async () => {
 });
 
 // Handles every script below starts from: the toolbar button, the menu and its three items.
-const UI = `const toggle = document.querySelector('[data-am="export"]');
-const menu = document.getElementById('am-export');
+const UI = `const toggle = document.querySelector('[data-raa="export"]');
+const menu = document.getElementById('raa-export');
 const copy = menu.querySelector('[data-export="copy"]');
 const download = menu.querySelector('[data-export="download"]');
 const pdf = menu.querySelector('[data-export="pdf"]');
@@ -183,7 +183,7 @@ test('export: a preview whose feature policy forbids clipboard-write disables on
     assert.equal(s.hidden, false, 'the button is still shown');
     assert.equal(s.copy.disabled, true, 'Copy is disabled');
     assert.equal(s.copy.note, s.text_.unavailablePolicy, `Copy explains the policy on its second line (${JSON.stringify(s.copy)})`);
-    assert.equal(s.copy.described, 'am-export-copy-note', 'and the reason is its accessible description');
+    assert.equal(s.copy.described, 'raa-export-copy-note', 'and the reason is its accessible description');
     assert.deepEqual([s.download.disabled, s.pdf.disabled], [false, false], 'Download PNG and Save as PDF still work');
     assert.equal(s.text, 'Export', 'the toolbar button text does not carry the reason');
   });
@@ -351,10 +351,10 @@ test('export: a very long page draws to a canvas within the browser limit', { sk
 test('export: a browser without popovers gets the same menu from a class toggle, closed by Esc and an outside click', { skip: SKIP }, async () => {
   await withOverrides('delete HTMLElement.prototype.popover;', async () => {
     assert.equal(await evaluate(`(() => { ${UI} return toggle.hidden; })()`), false, 'the button is still shown');
-    assert.equal(await evaluate(`getComputedStyle(document.getElementById('am-export')).display`), 'none', 'the menu is hidden until opened');
+    assert.equal(await evaluate(`getComputedStyle(document.getElementById('raa-export')).display`), 'none', 'the menu is hidden until opened');
     await openMenu();
     assert.deepEqual(await evaluate(STATE), { open: true, expanded: 'true', active: 'copy' });
-    assert.equal(await evaluate(`getComputedStyle(document.getElementById('am-export')).display`), 'flex', 'and drawn once open');
+    assert.equal(await evaluate(`getComputedStyle(document.getElementById('raa-export')).display`), 'flex', 'and drawn once open');
     await key('Escape', 'Escape', 27);
     await wait(SETTLED, 'Esc to close the menu');
     assert.equal((await evaluate(STATE)).active, 'toggle', 'focus returns to the button');
@@ -445,7 +445,7 @@ const CLICK_FAILURE = `(async () => {
   for (let i = 0; i < 200 && toggle.textContent === menu.dataset.working; i++) await sleep(50);
   await sleep(100);
   HTMLAnchorElement.prototype.click = orig;
-  return { revealed, wrote, clicked, label: toggle.textContent, failed: menu.dataset.failed, status: document.querySelector('[data-am="export-status"]')?.textContent ?? null };
+  return { revealed, wrote, clicked, label: toggle.textContent, failed: menu.dataset.failed, status: document.querySelector('[data-raa="export-status"]')?.textContent ?? null };
 })()`;
 
 test('export: a refused clipboard reports the failure and downloads nothing', { skip: SKIP }, async () => {
@@ -576,9 +576,9 @@ const CAPTURE_SVG = `(async () => {
   Object.defineProperty(Image.prototype, 'src', origSrc);
   if (!svgSrc) return { error: 'svg not captured' };
   const doc = new DOMParser().parseFromString(svgSrc, 'image/svg+xml');
-  const tableWrap = doc.querySelector('.am-table-wrap');
-  const diagram = doc.querySelector('.am-diagram');
-  const mathBlock = doc.querySelector('.am-math-block');
+  const tableWrap = doc.querySelector('.raa-table-wrap');
+  const diagram = doc.querySelector('.raa-diagram');
+  const mathBlock = doc.querySelector('.raa-math-block');
   return {
     found: !!tableWrap && !!diagram && !!mathBlock,
     tableWrap: {
@@ -642,7 +642,7 @@ const CAPTURE_CONSTRAINED = `(async () => {
   document.body.appendChild(container);
 
   const pre = container.querySelector('#constrained-pre');
-  const panel = pre ? pre.closest('.am-panel') : null;
+  const panel = pre ? pre.closest('.raa-panel') : null;
   const p = panel ? panel.querySelector('p') : null;
   const panelRect = panel ? panel.getBoundingClientRect() : null;
   const pRect = p ? p.getBoundingClientRect() : null;
@@ -698,22 +698,22 @@ const EXPORT_WITH_COMMENT = `(async () => {
     for (let i = 0; i < 400 && !(svgSrc && canvasSize); i++) await sleep(25);
     for (let i = 0; i < 200 && toggle.getAttribute('aria-busy') === 'true'; i++) await sleep(25);
     const doc = new DOMParser().parseFromString(svgSrc, 'image/svg+xml');
-    const panel = doc.querySelector('.am-panel');
+    const panel = doc.querySelector('.raa-panel');
     return {
       svgWidth: doc.documentElement.getAttribute('width'),
       svgHeight: doc.documentElement.getAttribute('height'),
       canvasSize,
       panelHeight: panel.style.height,
-      boxes: doc.querySelectorAll('.am-comment').length,
-      buttons: doc.querySelectorAll('.am-comment-btn').length,
+      boxes: doc.querySelectorAll('.raa-comment').length,
+      buttons: doc.querySelectorAll('.raa-comment-btn').length,
       textareas: doc.querySelectorAll('textarea').length,
     };
   };
   try {
     const closed = await exportPng();
-    const commentBtn = document.querySelector('.am-panel .am-comment-btn');
+    const commentBtn = document.querySelector('.raa-panel .raa-comment-btn');
     commentBtn.click();
-    const textarea = document.querySelector('.am-panel .am-comment textarea');
+    const textarea = document.querySelector('.raa-panel .raa-comment textarea');
     textarea.value = 'Please check the value of 42.';
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
     const open = await exportPng();
@@ -721,8 +721,8 @@ const EXPORT_WITH_COMMENT = `(async () => {
       closed,
       open,
       live: {
-        boxHidden: document.querySelector('.am-panel .am-comment').hidden,
-        boxDisplayed: getComputedStyle(document.querySelector('.am-panel .am-comment')).display !== 'none',
+        boxHidden: document.querySelector('.raa-panel .raa-comment').hidden,
+        boxDisplayed: getComputedStyle(document.querySelector('.raa-panel .raa-comment')).display !== 'none',
         buttonDisplayed: getComputedStyle(commentBtn).display !== 'none',
         expanded: commentBtn.getAttribute('aria-expanded'),
         value: textarea.value,
@@ -754,7 +754,7 @@ const OPEN_SCROLL_EXPORT = (exportToo) => `(async () => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await document.fonts.ready;
   await sleep(600);
-  const button = document.querySelector('.am-panel .am-comment-btn');
+  const button = document.querySelector('.raa-panel .raa-comment-btn');
   const closed = document.documentElement.scrollHeight;
   button.click();
   await sleep(50);

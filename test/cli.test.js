@@ -10,7 +10,7 @@ import { main, oldNodeHint } from '../src/cli.js';
 import { tempHome } from '../src/home.js';
 
 let dir;
-before(() => { dir = mkdtempSync(join(tmpdir(), 'am-test-')); });
+before(() => { dir = mkdtempSync(join(tmpdir(), 'raa-test-')); });
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 function sink() {
@@ -24,7 +24,7 @@ async function run(args, { stdin = '', env = {}, now } = {}) {
   const err = sink();
   const code = await main(args, {
     stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]),
-    env: { AM_NO_OPEN: '1', AM_HOME: dir, ...env }, cwd: dir, now,
+    env: { RAA_NO_OPEN: '1', RAA_HOME: dir, ...env }, cwd: dir, now,
   });
   return { code, out: out.text, err: err.text };
 }
@@ -42,7 +42,7 @@ test('cli: oldNodeHint names the Node version below 20 and is empty from 20 on',
   assert.equal(oldNodeHint('v24.1.0'), '');
 });
 
-test('cli render: reads stdin, writes to AM_HOME/pages, prints the path and stats', async () => {
+test('cli render: reads stdin, writes to RAA_HOME/pages, prints the path and stats', async () => {
   const r = await run(['render', '-'], { stdin: GOOD });
   assert.equal(r.code, 0, r.err);
   const file = r.out.match(/✓ (.+\.html)/)[1];
@@ -108,7 +108,7 @@ test('cli render: the injected clock sets the default file name; the injected op
   const now = new Date(2026, 0, 2, 3, 4, 5).getTime();
   const call = (args) => main(args, {
     stdout: sink().stream, stderr: sink().stream, stdin: Readable.from([GOOD]),
-    env: { AM_HOME: dir, AM_NO_UPDATE_CHECK: '1' }, cwd: dir, now: () => now, open: (f) => opened.push(f),
+    env: { RAA_HOME: dir, RAA_NO_UPDATE_CHECK: '1' }, cwd: dir, now: () => now, open: (f) => opened.push(f),
   });
   assert.equal(await call(['render', '-']), 0);
   assert.deepEqual(opened, [join(dir, 'pages', 'cli-20260102-030405.html')]);
@@ -123,7 +123,7 @@ test('cli render: default page names are ASCII and at most 24 characters from th
     const code = await main(['render', '-', '--no-open'], {
       stdout: out.stream, stderr: sink().stream,
       stdin: Readable.from([`---\ntitle: ${title}\n---\n## A one\nText.\n`]),
-      env: { AM_HOME: dir, AM_NO_UPDATE_CHECK: '1' }, cwd: dir, now: () => now,
+      env: { RAA_HOME: dir, RAA_NO_UPDATE_CHECK: '1' }, cwd: dir, now: () => now,
     });
     assert.equal(code, 0);
     return basename(out.text.match(/^✓ (.+\.html)$/m)[1]);
@@ -131,10 +131,10 @@ test('cli render: default page names are ASCII and at most 24 characters from th
 
   assert.equal(await render('更新评估'), 'page-20260102-030405.html');
 
-  const mixed = (await render('answer-me-with-html 0.5.3 → 0.5.10 更新评估')).replace(/-\d{8}-\d{6}\.html$/, '');
+  const mixed = (await render('reply-as-artifact 0.5.3 → 0.5.10 更新评估')).replace(/-\d{8}-\d{6}\.html$/, '');
   assert.match(mixed, /^[a-z0-9-]+$/, mixed);
   assert.ok(mixed.length <= 24, mixed);
-  assert.equal(mixed, 'answer-me-with-html-0-5');
+  assert.equal(mixed, 'reply-as-artifact-0-5-3');
 
   assert.equal(await render('TCP Three-Way Handshake'), 'tcp-three-way-handshake-20260102-030405.html');
 });
@@ -165,7 +165,7 @@ test('cli render: a second default page in the same second gets -2 and keeps bot
     const code = await main(['render', '-', '--no-open'], {
       stdout: out.stream, stderr: sink().stream,
       stdin: Readable.from([`---\ntitle: 更新评估\n---\n## A one\n${body}\n`]),
-      env: { AM_HOME: home, AM_NO_UPDATE_CHECK: '1' }, cwd: home, now: () => now,
+      env: { RAA_HOME: home, RAA_NO_UPDATE_CHECK: '1' }, cwd: home, now: () => now,
     });
     assert.equal(code, 0);
     return out.text.match(/^✓ (.+\.html)$/m)[1];
@@ -203,10 +203,10 @@ test('cli render: -o rejects an existing folder with one actionable error', asyn
 
 test('cli executable: a folder output exits without an internal stack', () => {
   mkdirSync(join(dir, 'bundle-folder'));
-  const cli = fileURLToPath(new URL('../skills/answer-me-with-html/scripts/am.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../skills/reply-as-artifact/scripts/raa.mjs', import.meta.url));
   const r = spawnSync(process.execPath, [cli, 'render', '-', '-o', 'bundle-folder'], {
     cwd: dir, input: GOOD, encoding: 'utf8',
-    env: { ...process.env, AM_HOME: dir, AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1' },
+    env: { ...process.env, RAA_HOME: dir, RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1' },
   });
   assert.equal(r.status, 2, r.stderr);
   assert.equal(r.stderr, '✗ -o names a folder; give a file path, for example -o page.html\n');
@@ -255,7 +255,7 @@ test('cli video: a folder output is rejected before narration starts', async () 
   const code = await main(['video', '-', '-o', folder, '--no-open'], {
     stdout: out.stream, stderr: err.stream,
     stdin: Readable.from(['## A\n> Narration.\n']),
-    env: { AM_HOME: home, AM_NO_UPDATE_CHECK: '1' }, cwd: dir, ttsProvider: provider,
+    env: { RAA_HOME: home, RAA_NO_UPDATE_CHECK: '1' }, cwd: dir, ttsProvider: provider,
   });
   assert.equal(code, 2, err.text);
   assert.equal(calls, 0, 'an invalid destination must not synthesize narration');
@@ -267,7 +267,7 @@ test('cli video: a folder output is rejected before narration starts', async () 
 test('cli render: limits 0 / 0 renders a page and does not hang', { timeout: 5000 }, async () => {
   const r = await run(['render', '-', '-o', 'zero.html'], { stdin: '## A\n```limits\nx | 0 / 0\n```\n' });
   assert.equal(r.code, 0, r.err);
-  assert.match(readFileSync(join(dir, 'zero.html'), 'utf8'), /am-lim/);
+  assert.match(readFileSync(join(dir, 'zero.html'), 'utf8'), /raa-lim/);
 });
 
 test('cli render: a component syntax error gives the absolute line, component name and a correct example, exit code 1', async () => {
@@ -275,7 +275,7 @@ test('cli render: a component syntax error gives the absolute line, component na
   assert.equal(r.code, 1);
   assert.match(r.err, /✗ L5 \[flow\] flow: unclosed shape bracket/);
   assert.match(r.err, /Correct example:\n {4}```flow/);
-  assert.match(r.err, /am help flow/);
+  assert.match(r.err, /raa help flow/);
 });
 
 test('cli render: a callout body that starts with "type: <kind>" fails and shows the type on the fence line', async () => {
@@ -283,7 +283,7 @@ test('cli render: a callout body that starts with "type: <kind>" fails and shows
   assert.equal(r.code, 1);
   assert.match(r.err, /✗ L4 \[callout\] callout: put the type on the fence line, not in the body: ```callout info/);
   assert.match(r.err, /Correct example:\n {4}```callout warn Caution/);
-  assert.match(r.err, /am help callout/);
+  assert.match(r.err, /raa help callout/);
 });
 
 test('cli render: a first body line "type: warning|error|note", with or without a # comment, fails and names the right fence type', async () => {
@@ -340,7 +340,7 @@ test('cli render: style 80 prints warnings and still renders; strict refuses to 
 
 // Render in a fresh data directory with an injected clock and opener; each call is one second later, so every page gets its own name.
 function retrying(t) {
-  const home = mkdtempSync(join(tmpdir(), 'am-replace-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-replace-'));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   const opened = [];
   let now = new Date(2026, 0, 2, 3, 4, 5).getTime();
@@ -350,7 +350,7 @@ function retrying(t) {
     now += 1000;
     const code = await main(args, {
       stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]),
-      env: { AM_HOME: home, AM_NO_UPDATE_CHECK: '1' }, cwd: home, now: () => now, open: (f) => opened.push(f),
+      env: { RAA_HOME: home, RAA_NO_UPDATE_CHECK: '1' }, cwd: home, now: () => now, open: (f) => opened.push(f),
     });
     return { code, out: out.text, err: err.text, file: out.text.match(/^✓ (.+\.html)$/m)?.[1] };
   };
@@ -397,7 +397,7 @@ test('cli render: --replace takes only a page in pages/, and a failed render kee
   writeFileSync(outside, 'x');
   const refused = await call(['render', '-', '--replace', outside], FIXED);
   assert.equal(refused.code, 2);
-  assert.match(refused.err, /--replace takes a page that am render wrote/);
+  assert.match(refused.err, /--replace takes a page that raa render wrote/);
   assert.ok(existsSync(outside), 'a file outside pages/ is never deleted');
   assert.deepEqual(readdirSync(join(home, 'pages')), [basename(page)], 'a refused --replace renders nothing');
 
@@ -433,7 +433,7 @@ test('cli list / help', async () => {
   const h = await run(['help', 'sequence']);
   assert.match(h.out, /sequence — Sequence diagram[\s\S]*Example:\n```sequence/);
   assert.match((await run(['help', 'format'])).out, /template: sheet/);
-  assert.match((await run(['help', 'patch'])).out, /#am-source/);
+  assert.match((await run(['help', 'patch'])).out, /#raa-source/);
   assert.equal((await run(['help', 'nope'])).code, 2);
 });
 
@@ -442,7 +442,7 @@ test('cli: usage, list, config and help use English except the literal Chinese a
   const topics = [...COMPONENTS.keys(), 'html', 'svg', 'format', 'image', 'video', 'export', 'patch'];
   const runs = [[], ['list'], ['config'], ...topics.map((t) => ['help', t])];
   for (const args of runs) {
-    const r = await run(args, { env: { AM_NO_OPEN: '1' } });
+    const r = await run(args, { env: { RAA_NO_OPEN: '1' } });
     assert.equal(r.code, 0, r.err);
     let output = r.out + r.err;
     if (args[0] === 'help' && args[1] === 'format') {
@@ -450,7 +450,7 @@ test('cli: usage, list, config and help use English except the literal Chinese a
       assert.match(output, /进行优化 → 优化 \(Chinese\)/);
       output = output.replace('进行优化 → 优化 (Chinese)', '');
     }
-    assert.doesNotMatch(output, /[\p{Script=Han}，。：；（）]/u, `am ${args.join(' ')}`);
+    assert.doesNotMatch(output, /[\p{Script=Han}，。：；（）]/u, `raa ${args.join(' ')}`);
   }
 });
 
@@ -501,7 +501,7 @@ test('cli patch: keeps the page scale even when the config scale changed', async
   assert.equal((await run(['config', 'set', 'scale', '1.25'])).code, 0);
   assert.equal((await run(['patch', 'plain-scale.html', '--panel', 'B'], { stdin: 'z\n' })).code, 0);
   const plain = readFileSync(join(dir, 'plain-scale.html'), 'utf8');
-  assert.doesNotMatch(plain, /data-scale=|--am-scale:/);
+  assert.doesNotMatch(plain, /data-scale=|--raa-scale:/);
 
   assert.equal((await run(['render', '-', '-o', 'scaled.html'], { stdin: '## A\nx\n\n## B\ny\n' })).code, 0);
   assert.match(readFileSync(join(dir, 'scaled.html'), 'utf8'), /data-scale="1\.25"/);
@@ -510,7 +510,7 @@ test('cli patch: keeps the page scale even when the config scale changed', async
   assert.equal(r.code, 0, r.err);
   const html = readFileSync(join(dir, 'scaled.html'), 'utf8');
   assert.match(html, /data-scale="1\.25"/);
-  assert.match(html, /html \{ --am-scale: 1\.25; \}/);
+  assert.match(html, /html \{ --raa-scale: 1\.25; \}/);
 });
 
 test('cli video: never takes the config scale', async (t) => {
@@ -519,13 +519,13 @@ test('cli video: never takes the config scale', async (t) => {
   const r = await run(['video', '-', '--voice', 'off', '-o', 'scaled-video.html'], { stdin: '## A\n> Narration.\n' });
   assert.equal(r.code, 0, r.err);
   const html = readFileSync(join(dir, 'scaled-video.html'), 'utf8');
-  assert.doesNotMatch(html, /data-scale=|--am-scale:/);
+  assert.doesNotMatch(html, /data-scale=|--raa-scale:/);
 });
 
 test('cli config: close_after_reply decides whether a rendered or patched page closes its tab after the reply is copied', async () => {
   const off = await run(['render', '-', '-o', 'off.html'], { stdin: '## A\nx' });
   assert.equal(off.code, 0, off.err);
-  assert.doesNotMatch(readFileSync(join(dir, 'off.html'), 'utf8'), /closeAfter|am-closing/);
+  assert.doesNotMatch(readFileSync(join(dir, 'off.html'), 'utf8'), /closeAfter|raa-closing/);
   assert.equal((await run(['config', 'set', 'close_after_reply', 'on'])).code, 0);
   const on = await run(['render', '-', '-o', 'on.html'], { stdin: '## A\nx' });
   assert.equal(on.code, 0, on.err);
@@ -553,19 +553,19 @@ test('cli config: comments_open decides whether a rendered or patched page opens
 test('cli config: colophon off drops the Generated by line from a rendered or patched page', async () => {
   const on = await run(['render', '-', '-o', 'colophon-on.html'], { stdin: '## A\nx' });
   assert.equal(on.code, 0, on.err);
-  assert.match(readFileSync(join(dir, 'colophon-on.html'), 'utf8'), /<p class="am-colophon">/);
+  assert.match(readFileSync(join(dir, 'colophon-on.html'), 'utf8'), /<p class="raa-colophon">/);
   // With the setting on (the default), a patch keeps the line.
   assert.equal((await run(['patch', 'colophon-on.html', '--panel', 'A'], { stdin: '## A\nz' })).code, 0);
-  assert.match(readFileSync(join(dir, 'colophon-on.html'), 'utf8'), /<p class="am-colophon">/);
+  assert.match(readFileSync(join(dir, 'colophon-on.html'), 'utf8'), /<p class="raa-colophon">/);
   assert.equal((await run(['config', 'set', 'colophon', 'off'])).code, 0);
   const off = await run(['render', '-', '-o', 'colophon-off.html'], { stdin: '## A\nx' });
   assert.equal(off.code, 0, off.err);
   const page = readFileSync(join(dir, 'colophon-off.html'), 'utf8');
-  assert.doesNotMatch(page, /<p class="am-colophon">|★ Star on GitHub/);
+  assert.doesNotMatch(page, /<p class="raa-colophon">|★ Star on GitHub/);
   assert.match(page, /<meta name="generator" content="Reply as Artifact /, 'the generator meta tag stays');
   // A patch follows the setting at the time of the patch, like close_after_reply.
   assert.equal((await run(['patch', 'colophon-on.html', '--panel', 'A'], { stdin: '## A\ny' })).code, 0);
-  assert.doesNotMatch(readFileSync(join(dir, 'colophon-on.html'), 'utf8'), /<p class="am-colophon">/);
+  assert.doesNotMatch(readFileSync(join(dir, 'colophon-on.html'), 'utf8'), /<p class="raa-colophon">/);
   await run(['config', 'reset']);
 });
 
@@ -581,7 +581,7 @@ test('cli config: booleans print as on/off; an unknown key or invalid value retu
 });
 
 function panelSection(html, id) {
-  const m = html.match(new RegExp(`<section class="am-panel[^"]*" id="panel-${id}"[\\s\\S]*?</section>`));
+  const m = html.match(new RegExp(`<section class="raa-panel[^"]*" id="panel-${id}"[\\s\\S]*?</section>`));
   return m && m[0];
 }
 
@@ -619,7 +619,7 @@ test('cli patch: changing one panel after render keeps the other panels and writ
   assert.equal(panelSection(after, 'C'), beforeC, 'panel C, not named, stays unchanged');
 });
 
-test('cli patch: --from reads a file; a missing panel or missing #am-source leaves the file unchanged', async () => {
+test('cli patch: --from reads a file; a missing panel or missing #raa-source leaves the file unchanged', async () => {
   const rendered = await run(['render', '-', '-o', 'keep.html'], { stdin: THREE });
   const file = rendered.out.match(/✓ (.+\.html)/)[1];
   const original = readFileSync(file, 'utf8');
@@ -639,7 +639,7 @@ test('cli patch: --from reads a file; a missing panel or missing #am-source leav
   const beforePlain = readFileSync(join(dir, 'plain.html'), 'utf8');
   const noSource = await run(['patch', 'plain.html', '--panel', '甲'], { stdin: 'x\n' });
   assert.equal(noSource.code, 1);
-  assert.match(noSource.err, /#am-source/);
+  assert.match(noSource.err, /#raa-source/);
   assert.equal(readFileSync(join(dir, 'plain.html'), 'utf8'), beforePlain);
 
   const noPanelFlag = await run(['patch', 'keep.html'], { stdin: 'x\n' });
@@ -648,32 +648,32 @@ test('cli patch: --from reads a file; a missing panel or missing #am-source leav
   assert.notEqual(original, readFileSync(file, 'utf8'));
 });
 
-test('shouldOpen: --no-open > AM_NO_OPEN > config open; --open forces opening', async () => {
+test('shouldOpen: --no-open > RAA_NO_OPEN > config open; --open forces opening', async () => {
   const { shouldOpen } = await import('../src/cli.js');
   assert.equal(shouldOpen({}, {}, { open: true }), true);
   assert.equal(shouldOpen({}, {}, { open: false }), false);
   assert.equal(shouldOpen({ 'no-open': true }, {}, { open: true }), false);
-  assert.equal(shouldOpen({}, { AM_NO_OPEN: '1' }, { open: true }), false);
-  assert.equal(shouldOpen({}, { AM_NO_OPEN: '0' }, { open: true }), true, 'AM_NO_OPEN=0 does not count as off');
+  assert.equal(shouldOpen({}, { RAA_NO_OPEN: '1' }, { open: true }), false);
+  assert.equal(shouldOpen({}, { RAA_NO_OPEN: '0' }, { open: true }), true, 'RAA_NO_OPEN=0 does not count as off');
   assert.equal(shouldOpen({}, { CI: 'true' }, { open: true }), false);
-  assert.equal(shouldOpen({ open: true }, { AM_NO_OPEN: '1' }, { open: false }), true);
+  assert.equal(shouldOpen({ open: true }, { RAA_NO_OPEN: '1' }, { open: false }), true);
 });
 
-test('cli patch: a fake #am-source in the body must not overwrite the page', async () => {
+test('cli patch: a fake #raa-source in the body must not overwrite the page', async () => {
   const src = `---
 title: 假源
 ---
 ## A 真面板
 真内容。
 \`\`\`html
-<textarea id="am-source">FAKE</textarea>
+<textarea id="raa-source">FAKE</textarea>
 \`\`\`
 ## B 另一格
 保留。
 `;
   assert.equal((await run(['render', '-', '-o', 'fake-src.html'], { stdin: src })).code, 0);
   const patched = await run(['patch', 'fake-src.html', '--panel', '真面板'], {
-    stdin: '## A 真面板\n已更新。\n```html\n<textarea id="am-source">FAKE</textarea>\n```\n',
+    stdin: '## A 真面板\n已更新。\n```html\n<textarea id="raa-source">FAKE</textarea>\n```\n',
   });
   assert.equal(patched.code, 0, patched.err);
   const after = readFileSync(join(dir, 'fake-src.html'), 'utf8');
@@ -689,7 +689,7 @@ test('cli patch: keeps the theme and template of the page; --theme on this run w
   assert.equal(r.code, 0, r.err);
   const html = readFileSync(join(dir, 'keep.html'), 'utf8');
   assert.match(html, /data-theme="shadcn"/);
-  assert.match(html, /<main class="am-doc/);
+  assert.match(html, /<main class="raa-doc/);
   assert.match(html, /新内容/);
   await run(['patch', 'keep.html', '--panel', 'A', '--theme', 'blueprint'], { stdin: '改主题\n' });
   assert.match(readFileSync(join(dir, 'keep.html'), 'utf8'), /data-theme="blueprint"/);
@@ -772,18 +772,18 @@ title: 假视频
   const html = readFileSync(join(dir, 'fake-video.html'), 'utf8');
   const root = html.match(/<html\b[^>]*>/)[0];
   assert.doesNotMatch(root, /data-video/);
-  assert.match(html, /<main class="am-sheet/);
+  assert.match(html, /<main class="raa-sheet/);
   assert.match(html, /新文/);
 });
 
-test('cli patch: a fake am-doc in the body must not re-render a sheet page as doc', async () => {
+test('cli patch: a fake raa-doc in the body must not re-render a sheet page as doc', async () => {
   const src = `---
 title: 假文档
 ---
 ## A 说明
 旧文。
 \`\`\`html
-<main class="am-doc">假目录</main>
+<main class="raa-doc">假目录</main>
 \`\`\`
 ## B 保留
 保留。
@@ -794,7 +794,7 @@ title: 假文档
   assert.match(r.out, /sheet ·/);
   assert.doesNotMatch(r.out, /doc ·/);
   const html = readFileSync(join(dir, 'fake-doc.html'), 'utf8');
-  assert.equal(html.match(/<main class="am-(doc|sheet)\b/)[1], 'sheet');
+  assert.equal(html.match(/<main class="raa-(doc|sheet)\b/)[1], 'sheet');
   assert.match(html, /新文/);
 });
 
@@ -854,16 +854,16 @@ test('cli patch: on a video page, --style on this run wins over the style stored
   assert.equal(readFileSync(join(dir, 'vstyle-cli.html'), 'utf8'), before, 'a strict failure must not change the file');
 });
 
-test('render / patch: a newer version in state.json puts the new-version button on the page; AM_NO_UPDATE_CHECK turns it off', async () => {
+test('render / patch: a newer version in state.json puts the new-version button on the page; RAA_NO_UPDATE_CHECK turns it off', async () => {
   writeFileSync(join(dir, 'state.json'), JSON.stringify({ latestVersion: '99.0.0', lastUpdateCheck: Date.now() }));
   try {
     const page = join(dir, 'update.html');
     assert.equal((await run(['render', '-', '-o', page, '--no-open'], { stdin: GOOD })).code, 0);
-    assert.match(readFileSync(page, 'utf8'), /data-am="update"[^>]*>● <span class="am-update-text">[^<]*<bdi>99\.0\.0<\/bdi>/);
-    assert.equal((await run(['patch', page, '--panel', 'A', '--no-open'], { stdin: '## A 流程\n改过的正文\n', env: { AM_NO_UPDATE_CHECK: '1' } })).code, 0);
-    assert.doesNotMatch(readFileSync(page, 'utf8'), /am-update/);
-    assert.equal((await run(['render', '-', '-o', page, '--no-open'], { stdin: GOOD, env: { AM_NO_UPDATE_CHECK: '1' } })).code, 0);
-    assert.doesNotMatch(readFileSync(page, 'utf8'), /am-update/);
+    assert.match(readFileSync(page, 'utf8'), /data-raa="update"[^>]*>● <span class="raa-update-text">[^<]*<bdi>99\.0\.0<\/bdi>/);
+    assert.equal((await run(['patch', page, '--panel', 'A', '--no-open'], { stdin: '## A 流程\n改过的正文\n', env: { RAA_NO_UPDATE_CHECK: '1' } })).code, 0);
+    assert.doesNotMatch(readFileSync(page, 'utf8'), /raa-update/);
+    assert.equal((await run(['render', '-', '-o', page, '--no-open'], { stdin: GOOD, env: { RAA_NO_UPDATE_CHECK: '1' } })).code, 0);
+    assert.doesNotMatch(readFileSync(page, 'utf8'), /raa-update/);
   } finally {
     rmSync(join(dir, 'state.json'), { force: true });
   }
@@ -879,7 +879,7 @@ const THREE_ERRORS = [
 
 function freshHome() {
   const home = mkdtempSync(join(dir, 'home-'));
-  return { home, env: { AM_HOME: home } };
+  return { home, env: { RAA_HOME: home } };
 }
 
 test('cli render: every draft error is listed in line order, with a summary, and no page is written', async () => {
@@ -888,7 +888,7 @@ test('cli render: every draft error is listed in line order, with a summary, and
   assert.equal(r.code, 1);
   const lines = [...r.err.matchAll(/^✗ L(\d+) /gm)].map((m) => Number(m[1]));
   assert.deepEqual(lines, [3, 7, 12]);
-  assert.match(r.err, /\[flow\].*\n {2}Correct example:[^]*Full syntax: am help flow[^]*✗ L7 Cannot parse the draft: table has no delimiter row[^]*✗ L12 \[flow\]/);
+  assert.match(r.err, /\[flow\].*\n {2}Correct example:[^]*Full syntax: raa help flow[^]*✗ L7 Cannot parse the draft: table has no delimiter row[^]*✗ L12 \[flow\]/);
   assert.match(r.err, /✗ 3 errors in the draft; no page was written/);
   assert.ok(!existsSync(join(home, 'pages')), 'no page');
 });

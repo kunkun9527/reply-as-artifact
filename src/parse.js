@@ -53,7 +53,7 @@ export function applyOverrides(meta, overrides, choices = CHOICES) {
   return { ...meta, ...Object.fromEntries(set) };
 }
 
-// Allowed voice-over values for video narration (shared by config voice and am video --voice).
+// Allowed voice-over values for video narration (shared by config voice and raa video --voice).
 export const VOICES = Object.freeze(['auto', 'elevenlabs', 'edge', 'local', 'cmd', 'system', 'off']);
 
 const DEFAULT_META = Object.freeze({

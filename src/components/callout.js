@@ -26,8 +26,8 @@ Body (Markdown)
       const wrongKind = KINDS.has(word) ? word : ALIASES[word] ?? '<info|ok|warn|err>';
       throw new ComponentError(`callout: put the type on the fence line, not in the body: \`\`\`callout ${wrongKind} [title]. The line "${firstLine.text}" would show as body text`, firstLine.line);
     }
-    const head = title ? `<div class="am-callout-title">${esc(title)}</div>` : '';
-    const body = text.trim() ? `<div class="am-callout-body am-md">${md(text, { ui, interactive: !video })}</div>` : '';
-    return `<div class="am-callout am-callout--${kind}" role="note">${head}${body}</div>`;
+    const head = title ? `<div class="raa-callout-title">${esc(title)}</div>` : '';
+    const body = text.trim() ? `<div class="raa-callout-body raa-md">${md(text, { ui, interactive: !video })}</div>` : '';
+    return `<div class="raa-callout raa-callout--${kind}" role="note">${head}${body}</div>`;
   },
 };

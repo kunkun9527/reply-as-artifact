@@ -16,7 +16,7 @@ const read = (file) => readFileSync(file, 'utf8');
 // The footer names the minute the page was made; two renders can fall in different minutes.
 // The colophon reads "… VERSION · YYYY-MM-DD HH:MM · ★ Star on GitHub", so the time is followed by " · " (or ends the line in older pages).
 const fixClock = (html) => html.replace(/ · \d{4}-\d\d-\d\d \d\d:\d\d(?= · |<\/p>)/, ' · CLOCK');
-const isPage = (html) => html.startsWith('<!doctype html>') && html.includes('<p class="am-colophon">') && html.includes('id="am-source"');
+const isPage = (html) => html.startsWith('<!doctype html>') && html.includes('<p class="raa-colophon">') && html.includes('id="raa-source"');
 
 function listFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listFiles(join(dir, e.name)) : [join(dir, e.name)]));
@@ -26,7 +26,7 @@ let dir;
 let engine;
 
 before(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'am-site-'));
+  dir = mkdtempSync(join(tmpdir(), 'raa-site-'));
   const { file } = await bundleEngine(join(dir, 'engine.js'));
   engine = await import(pathToFileURL(file).href);
 });
@@ -121,7 +121,7 @@ test('site base is opt-in and preserves the configured HTTPS deployment path', (
   assert.equal(siteUrl(''), '');
   assert.equal(siteUrl('https://preview.example.test/project'), 'https://preview.example.test/project/');
   for (const origin of ['http://example.test/', 'https://a:b@example.test/', 'https://example.test/?q', 'https://example.test/#q']) {
-    assert.throws(() => siteUrl(origin), /AM_SITE_URL/);
+    assert.throws(() => siteUrl(origin), /RAA_SITE_URL/);
   }
 });
 
@@ -211,7 +211,7 @@ test('site build: the wall has one link card per catalog theme, with a pre-rende
   }
   assert.match(read(join(ROOT, 'site/dist/index.html')), /href="\.\/?themes\/"|href="themes\/"/, 'the home page links the wall');
   assert.match(read(join(ROOT, 'site/dist/zh/index.html')), /href="\.\.\/themes\/"/, 'the Chinese home page links the wall');
-  assert.doesNotMatch(read(join(ROOT, 'site/dist/index.html')), /am theme add needs/, 'the home page keeps its own component notes');
+  assert.doesNotMatch(read(join(ROOT, 'site/dist/index.html')), /raa theme add needs/, 'the home page keeps its own component notes');
 });
 
 test('site build: every theme has a page in both languages with its install actions', BUILT, () => {
@@ -231,14 +231,14 @@ test('site build: every theme has a page in both languages with its install acti
       assert.ok(!html.includes('engine.js'), `${page}: the engine loads only on request`);
       assert.equal(html.match(/class="btn btn-primary tinstall-agent"/g)?.length, 1, `${page}: one primary button`);
       assert.match(html, /data-method="agent"[^>]*>(Copy for your agent|复制给你的 agent)</);
-      assert.ok(html.includes(`<pre id="t-cmd">am theme add ${name} --use</pre>`), `${page}: command`);
+      assert.ok(html.includes(`<pre id="t-cmd">raa theme add ${name} --use</pre>`), `${page}: command`);
       assert.match(html, /Command \(0\.5\.3\+\)|命令（0\.5\.3\+）/);
-      assert.ok(html.includes(`run am theme add ${name} --use. On a version before 0.5.3, save ${url} as ~/.answer-me-with-html/themes/${name}.json instead.`)
-        || html.includes(`运行 am theme add ${name} --use。如果版本低于 0.5.3，改为把 ${url} 保存为 ~/.answer-me-with-html/themes/${name}.json。`), `${page}: agent text`);
+      assert.ok(html.includes(`run raa theme add ${name} --use. On a version before 0.5.3, save ${url} as ~/.reply-as-artifact/themes/${name}.json instead.`)
+        || html.includes(`运行 raa theme add ${name} --use。如果版本低于 0.5.3，改为把 ${url} 保存为 ~/.reply-as-artifact/themes/${name}.json。`), `${page}: agent text`);
       const details = html.match(/<details\b[^>]*>[\s\S]*?<\/details>/g) ?? [];
       assert.equal(details.length, 1, `${page}: one <details>`);
       assert.ok(!/<details\b[^>]*\bopen\b/.test(details[0]), `${page}: closed by default`);
-      assert.ok(details[0].includes(`curl -fsSL ${url} -o ~/.answer-me-with-html/themes/${name}.json --create-dirs`), `${page}: curl inside`);
+      assert.ok(details[0].includes(`curl -fsSL ${url} -o ~/.reply-as-artifact/themes/${name}.json --create-dirs`), `${page}: curl inside`);
       assert.ok(details[0].includes(`Invoke-WebRequest ${url} -OutFile`), `${page}: PowerShell inside`);
       assert.match(details[0], /Older versions \(manual install\)|旧版本（手动安装）/);
       assert.ok(!html.slice(0, html.indexOf('<details')).includes('curl -fsSL'), `${page}: curl only in the details`);

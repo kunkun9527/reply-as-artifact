@@ -24,14 +24,14 @@ test('every component provides name / summary / syntax / example, and the exampl
 // ── callout ──
 test('callout: type + title + markdown body', () => {
   const html = render('callout', '先 **关闭** 阀门。', 'warn 注意');
-  assert.match(html, /am-callout am-callout--warn/);
-  assert.match(html, /am-callout-title">注意/);
+  assert.match(html, /raa-callout raa-callout--warn/);
+  assert.match(html, /raa-callout-title">注意/);
   assert.match(html, /<strong>关闭<\/strong>/);
 });
 
 test('callout: when the first argument is not a type, it is all title and the type defaults to info', () => {
   const html = render('callout', '正文', '核心结论');
-  assert.match(html, /am-callout--info/);
+  assert.match(html, /raa-callout--info/);
   assert.match(html, /核心结论/);
 });
 
@@ -43,12 +43,12 @@ test('callout: error when both title and body are empty', () => {
 test('kv: key-value pairs, split at the first colon, fullwidth colon, * wide cell, cols argument', () => {
   const html = render('kv', '* Title: STE: overview\nOwner：ASD\nSheet: 1 of 1', 'cols=3');
   assert.match(html, /--kv-cols: 3/);
-  assert.match(html, /am-kv-cell--wide"><dt>Title<\/dt><dd>STE: overview<\/dd>/);
+  assert.match(html, /raa-kv-cell--wide"><dt>Title<\/dt><dd>STE: overview<\/dd>/);
   assert.match(html, /<dt>Owner<\/dt><dd>ASD<\/dd>/);
 });
 
 test('kv: the last cell of a row cut short by a wide cell or by the end takes the rest of the row, so the grid has no empty corner', () => {
-  const spans = (html) => [...html.matchAll(/<div class="am-kv-cell[^"]*"(?: style="grid-column: span (\d+)")?>/g)].map((m) => Number(m[1] ?? 1));
+  const spans = (html) => [...html.matchAll(/<div class="raa-kv-cell[^"]*"(?: style="grid-column: span (\d+)")?>/g)].map((m) => Number(m[1] ?? 1));
   assert.deepEqual(spans(render('kv', 'a: 1\nb: 2\n* c: 3\nd: 4\ne: 5', 'cols=3')), [1, 2, 1, 1, 2]);
   assert.deepEqual(spans(render('kv', 'a: 1\nb: 2\nc: 3\nd: 4', 'cols=2')), [1, 1, 1, 1]);
   assert.deepEqual(spans(render('kv', 'a: 1\nb: 2\nc: 3', 'cols=1')), [1, 1, 1]);
@@ -77,51 +77,51 @@ test('kv: cols values that already had a fallback keep it', () => {
 // ── timeline ──
 test('timeline: horizontal by default; * marks a highlight; the third column is the description', () => {
   const html = render('timeline', '1979 | 启动 | AECMA 开始研究\n*Now | 免费下载');
-  assert.match(html, /am-timeline--h" style="--n: 2"/);
-  assert.match(html, /am-tl-item--hi/);
-  assert.match(html, /am-tl-when">Now/);
-  assert.match(html, /am-tl-text">AECMA 开始研究/);
+  assert.match(html, /raa-timeline--h" style="--n: 2"/);
+  assert.match(html, /raa-tl-item--hi/);
+  assert.match(html, /raa-tl-when">Now/);
+  assert.match(html, /raa-tl-text">AECMA 开始研究/);
 });
 
 test('timeline: vertical with more than 6 items or the v argument', () => {
   const many = Array.from({ length: 7 }, (_, i) => `${2000 + i} | 事件${i}`).join('\n');
-  assert.match(render('timeline', many), /am-timeline--v/);
-  assert.match(render('timeline', 'a | b', 'v'), /am-timeline--v/);
+  assert.match(render('timeline', many), /raa-timeline--v/);
+  assert.match(render('timeline', 'a | b', 'v'), /raa-timeline--v/);
 });
 
 test('tree: a forest (several top-level items) draws no column connectors, since nothing sits above its columns', () => {
-  assert.match(render('tree', 'a/\n  one\nb/\n  two'), /am-tree-cols--free/);
+  assert.match(render('tree', 'a/\n  one\nb/\n  two'), /raa-tree-cols--free/);
   const css = readFileSync(new URL('../src/themes/base.css', import.meta.url), 'utf8');
-  assert.match(css, /\.am-tree-cols--free > \.am-tree-col::before, \.am-tree-cols--free > \.am-tree-col::after \{ content: none; \}/);
+  assert.match(css, /\.raa-tree-cols--free > \.raa-tree-col::before, \.raa-tree-cols--free > \.raa-tree-col::after \{ content: none; \}/);
 });
 
 test('timeline: a horizontal one sits in a container that base.css queries, so a narrow panel makes it vertical', () => {
-  assert.match(render('timeline', '1979 | a\n1986 | b'), /^<div class="am-tl-wrap"><ol class="am-timeline am-timeline--h" style="--n: 2">.*<\/ol><\/div>$/s);
-  assert.doesNotMatch(render('timeline', 'a | b', 'v'), /am-tl-wrap/);
+  assert.match(render('timeline', '1979 | a\n1986 | b'), /^<div class="raa-tl-wrap"><ol class="raa-timeline raa-timeline--h" style="--n: 2">.*<\/ol><\/div>$/s);
+  assert.doesNotMatch(render('timeline', 'a | b', 'v'), /raa-tl-wrap/);
   const css = readFileSync(new URL('../src/themes/base.css', import.meta.url), 'utf8');
-  assert.match(css, /\.am-tl-wrap \{ container-type: inline-size; \}/);
-  assert.match(css, /@container \(max-width: \d+px\) \{[^@]*\.am-timeline--h li \{/);
+  assert.match(css, /\.raa-tl-wrap \{ container-type: inline-size; \}/);
+  assert.match(css, /@container \(max-width: \d+px\) \{[^@]*\.raa-timeline--h li \{/);
   // The video stage shrink-wraps its content, which a size container would collapse to nothing.
-  assert.match(readFileSync(new URL('../src/themes/video.css', import.meta.url), 'utf8'), /\.amv-fit \.am-tl-wrap \{ container-type: normal; \}/);
-  assert.doesNotMatch(css.match(/@media \(max-width: 760px\) \{[\s\S]*?\n\}/)[0], /am-timeline/, 'the phone media query leaves the timeline to its container');
+  assert.match(readFileSync(new URL('../src/themes/video.css', import.meta.url), 'utf8'), /\.amv-fit \.raa-tl-wrap \{ container-type: normal; \}/);
+  assert.doesNotMatch(css.match(/@media \(max-width: 760px\) \{[\s\S]*?\n\}/)[0], /raa-timeline/, 'the phone media query leaves the timeline to its container');
 });
 
 test('timeline: long words wrap inside their step, and every step shares the date, dot, title and text rows', () => {
   const css = readFileSync(new URL('../src/themes/base.css', import.meta.url), 'utf8');
-  for (const sel of [/\.am-md :not\(pre\) > code \{/, /\.am-tl-title \{/, /\.am-tl-text \{/]) {
+  for (const sel of [/\.raa-md :not\(pre\) > code \{/, /\.raa-tl-title \{/, /\.raa-tl-text \{/]) {
     assert.match(css, new RegExp(`${sel.source}[^}]*overflow-wrap: break-word`), sel.source);
   }
-  assert.match(css, /\.am-timeline--h li \{[^}]*grid-row: span 4; grid-template-rows: subgrid;/);
+  assert.match(css, /\.raa-timeline--h li \{[^}]*grid-row: span 4; grid-template-rows: subgrid;/);
   // A size container on the item makes Chrome drop the subgrid rows.
-  assert.doesNotMatch(css, /\.am-timeline--h li \{[^}]*container/);
+  assert.doesNotMatch(css, /\.raa-timeline--h li \{[^}]*container/);
   // The axis uses logical sides, so a right-to-left page mirrors it.
-  assert.match(css, /\.am-timeline--h \.am-tl-dot::before \{ inset-inline-end:/);
-  assert.match(css, /\.am-timeline--h \.am-tl-dot::after \{ inset-inline-start:/);
+  assert.match(css, /\.raa-timeline--h \.raa-tl-dot::before \{ inset-inline-end:/);
+  assert.match(css, /\.raa-timeline--h \.raa-tl-dot::after \{ inset-inline-start:/);
 });
 
 test('api: a long endpoint target can shrink in its flex row, so the break-word of inline code wraps it inside the panel', () => {
   const css = readFileSync(new URL('../src/themes/base.css', import.meta.url), 'utf8');
-  assert.match(css, /\.am-api-endpoint > code \{[^}]*min-width: 0/);
+  assert.match(css, /\.raa-api-endpoint > code \{[^}]*min-width: 0/);
 });
 
 test('timeline: error when | is missing', () => {
@@ -131,10 +131,10 @@ test('timeline: error when | is missing', () => {
 // ── annot ──
 test('annot: [text]{note} renders as an underlined span + note, the ! prefix gives the error style', () => {
   const html = render('annot', '# 1 程序性句子 | 13 words\nMake sure [the pump]{Technical name} is [on]{!Not "activated"}.\n> 说明');
-  assert.match(html, /am-annot-head"><span>1 程序性句子<\/span><span class="am-annot-meta">13 words/);
-  assert.match(html, /<span class="am-seg"><span class="am-seg-t">the pump<\/span><span class="am-seg-n" style="--row: 0">Technical name<\/span><\/span>/);
-  assert.match(html, /am-seg am-seg--err/);
-  assert.match(html, /am-annot-caption">说明/);
+  assert.match(html, /raa-annot-head"><span>1 程序性句子<\/span><span class="raa-annot-meta">13 words/);
+  assert.match(html, /<span class="raa-seg"><span class="raa-seg-t">the pump<\/span><span class="raa-seg-n" style="--row: 0">Technical name<\/span><\/span>/);
+  assert.match(html, /raa-seg raa-seg--err/);
+  assert.match(html, /raa-annot-caption">说明/);
 });
 
 test('annot: overlapping notes move to separate rows', () => {
@@ -154,5 +154,5 @@ test('annot: error on an unclosed annotation', () => {
 
 test('annot: a sentence with only {!} and no note text may wrap', () => {
   const html = render('annot', 'It is [imperative]{!} that you [ensure]{!} it.');
-  assert.match(html, /am-annot-line am-annot-line--wrap" style="--rows: 0"/);
+  assert.match(html, /raa-annot-line raa-annot-line--wrap" style="--rows: 0"/);
 });

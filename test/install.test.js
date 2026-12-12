@@ -27,24 +27,24 @@ test('install: every package in package-lock.json resolves from registry.npmjs.o
 });
 
 test('install: script paths referenced by SKILL.md exist', () => {
-  const skill = readFileSync(join(ROOT, 'skills/answer-me-with-html/SKILL.md'), 'utf8');
+  const skill = readFileSync(join(ROOT, 'skills/reply-as-artifact/SKILL.md'), 'utf8');
   for (const [, rel] of skill.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/([\w./-]+)/g)) {
-    assert.ok(existsSync(join(ROOT, 'skills/answer-me-with-html', rel)), rel);
+    assert.ok(existsSync(join(ROOT, 'skills/reply-as-artifact', rel)), rel);
   }
 });
 
 test('install: the skill directory copied elsewhere renders a page without node_modules', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-install-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-install-'));
   try {
-    cpSync(join(ROOT, 'skills/answer-me-with-html'), join(dir, 'skill'), { recursive: true });
-    const out = execFileSync(process.execPath, [join(dir, 'skill/scripts/am.mjs'), 'render', '-', '--no-open', '-o', join(dir, 'p.html')], {
+    cpSync(join(ROOT, 'skills/reply-as-artifact'), join(dir, 'skill'), { recursive: true });
+    const out = execFileSync(process.execPath, [join(dir, 'skill/scripts/raa.mjs'), 'render', '-', '--no-open', '-o', join(dir, 'p.html')], {
       input: '## A 标题\n```flow\nA -> B\n```\n',
-      env: { ...process.env, AM_HOME: join(dir, 'home'), AM_NO_UPDATE_CHECK: '1' },
+      env: { ...process.env, RAA_HOME: join(dir, 'home'), RAA_NO_UPDATE_CHECK: '1' },
       encoding: 'utf8',
     });
     assert.match(out, /✓ .*p\.html/);
     assert.match(readFileSync(join(dir, 'p.html'), 'utf8'), /<svg/);
-    assert.match(execFileSync(process.execPath, [join(dir, 'skill/scripts/am.mjs'), '--version'], { encoding: 'utf8' }), new RegExp(VERSION.replace(/\./g, '\\.')));
+    assert.match(execFileSync(process.execPath, [join(dir, 'skill/scripts/raa.mjs'), '--version'], { encoding: 'utf8' }), new RegExp(VERSION.replace(/\./g, '\\.')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -61,7 +61,7 @@ test('install: package.json declares the DSH bundle patch, and the patch ships i
 // dsh-plugin-hub 1.6.6 and older resolve the entry as exports["."], then main, then index.js, and block a git install that lacks it (#218).
 test('install: the package entry ships in the package and has no side effects on import', async () => {
   const pkg = json('package.json');
-  assert.equal(pkg.exports?.['.'], undefined, 'exports would hide answer-me-with-html/package.json from cordis.patch.yml');
+  assert.equal(pkg.exports?.['.'], undefined, 'exports would hide reply-as-artifact/package.json from cordis.patch.yml');
   const entry = (pkg.main ?? 'index.js').replace(/^\.\//, '');
   assert.equal(entry, 'index.js');
   assert.ok(existsSync(join(ROOT, entry)), `missing ${entry}`);
@@ -90,14 +90,14 @@ const skipSymlink = process.platform === 'win32' ? 'creating directory symlinks 
 test('install: the DSH patch resolves bundledSkillDir to the skills directory of the installed package', { skip: skipSymlink }, () => {
   const expr = readFileSync(join(ROOT, 'cordis.patch.yml'), 'utf8').match(/bundledSkillDir:\s*!!js\s*(.+)$/m)?.[1];
   assert.ok(expr, 'cordis.patch.yml has no `bundledSkillDir: !!js <expr>` line');
-  const profile = mkdtempSync(join(tmpdir(), 'am-dsh-'));
+  const profile = mkdtempSync(join(tmpdir(), 'raa-dsh-'));
   try {
     mkdirSync(join(profile, 'node_modules'));
     symlinkSync(ROOT, join(profile, 'node_modules', json('package.json').name), 'dir');
     const dir = new Function('baseUrl', `return ${expr}`)(`${profile}/`);
     assert.equal(realpathSync(dir), realpathSync(join(ROOT, 'skills')));
-    assert.ok(existsSync(join(dir, 'answer-me-with-html/SKILL.md')));
-    assert.ok(existsSync(join(dir, 'answer-me-with-html/scripts/am.mjs')));
+    assert.ok(existsSync(join(dir, 'reply-as-artifact/SKILL.md')));
+    assert.ok(existsSync(join(dir, 'reply-as-artifact/scripts/raa.mjs')));
   } finally {
     rmSync(profile, { recursive: true, force: true });
   }

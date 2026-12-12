@@ -10,7 +10,7 @@ import { hasCommand } from '../src/sys.js';
 import { main } from '../src/cli.js';
 
 let dir;
-before(() => { dir = mkdtempSync(join(tmpdir(), 'am-audio-map-')); });
+before(() => { dir = mkdtempSync(join(tmpdir(), 'raa-audio-map-')); });
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 function tone(seconds, amplitude = 8000) {
@@ -75,7 +75,7 @@ async function run(args, stdin = '') {
     stdout: out.stream,
     stderr: err.stream,
     stdin: Readable.from([stdin]),
-    env: { AM_HOME: join(dir, 'home'), AM_NO_OPEN: '1' },
+    env: { RAA_HOME: join(dir, 'home'), RAA_NO_OPEN: '1' },
     cwd: dir,
     ttsProvider: null,
   });

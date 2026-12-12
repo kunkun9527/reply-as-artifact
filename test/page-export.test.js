@@ -1,5 +1,5 @@
-// `am export`: the slice-point calculation without Chrome, the CLI usage and missing-Chrome paths, and one end-to-end
-// export of a rendered page guarded by AM_E2E=1 (Chrome, like the other browser tests).
+// `raa export`: the slice-point calculation without Chrome, the CLI usage and missing-Chrome paths, and one end-to-end
+// export of a rendered page guarded by RAA_E2E=1 (Chrome, like the other browser tests).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable, Writable } from 'node:stream';
@@ -13,7 +13,7 @@ import { renderDoc } from '../src/render.js';
 import { findChrome } from '../src/video/export.js';
 
 let dir;
-before(() => { dir = mkdtempSync(join(tmpdir(), 'am-page-export-')); });
+before(() => { dir = mkdtempSync(join(tmpdir(), 'raa-page-export-')); });
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 function sink() {
@@ -27,14 +27,14 @@ async function run(args, { env = {} } = {}) {
   const err = sink();
   const code = await main(args, {
     stdout: out.stream, stderr: err.stream, stdin: Readable.from(['']),
-    env: { AM_NO_OPEN: '1', AM_HOME: dir, ...env }, cwd: dir,
+    env: { RAA_NO_OPEN: '1', RAA_HOME: dir, ...env }, cwd: dir,
   });
   return { code, out: out.text, err: err.text };
 }
 
 test('export: the image viewer is hidden from PNG and PDF', () => {
   const source = readFileSync(new URL('../src/export.js', import.meta.url), 'utf8');
-  assert.match(source, /CHROME_CSS = `[^]*\.am-image-lightbox/);
+  assert.match(source, /CHROME_CSS = `[^]*\.raa-image-lightbox/);
 });
 
 test('slicePoints: no blocks cuts at the limit', () => {
@@ -112,9 +112,9 @@ test('cli export: a page removed after validation reports an export error', { sk
   const code = await main(['export', html, '--pdf', pdf], {
     stdout: out.stream, stderr: err.stream, cwd: dir,
     env: {
-      AM_HOME: dir,
+      RAA_HOME: dir,
       // Browser discovery runs after the CLI has validated the page, but before export saves its identity.
-      get AM_CHROME() { rmSync(html); return process.execPath; },
+      get RAA_CHROME() { rmSync(html); return process.execPath; },
     },
   });
   assert.equal(code, 1);
@@ -146,7 +146,7 @@ test('cli export: a PDF named like one of the PNG slices is refused', { skip: ty
   assert.match(r.err, /has the name of a PNG slice/);
   assert.ok(!existsSync(join(dir, 'shots')), 'nothing is written');
   for (const name of ['clash-0.png', 'clash-01.png', 'clash-1.pdf', 'other-1.png']) {
-    const ok = await run(['export', 'clash.html', '--pdf', `shots/${name}`, '--png', 'shots'], { env: { AM_CHROME: join(dir, 'no-such-chrome') } });
+    const ok = await run(['export', 'clash.html', '--pdf', `shots/${name}`, '--png', 'shots'], { env: { RAA_CHROME: join(dir, 'no-such-chrome') } });
     assert.doesNotMatch(ok.err, /has the name of a PNG slice/, `${name} is not a slice name`);
   }
 });
@@ -161,11 +161,11 @@ test('cli export: a slice-named PDF reached through a symlink to the PNG folder 
   mkdirSync(real);
   symlinkSync(real, join(dir, 'alias-link'));
   writeFileSync(join(real, 'alias-9.png'), '%PDF-1.4 already');
-  const r = await run(['export', 'alias.html', '--pdf', 'alias-link/alias-9.png', '--png', 'alias-real'], { env: { AM_CHROME: join(dir, 'no-such-chrome') } });
+  const r = await run(['export', 'alias.html', '--pdf', 'alias-link/alias-9.png', '--png', 'alias-real'], { env: { RAA_CHROME: join(dir, 'no-such-chrome') } });
   assert.equal(r.code, 1);
   assert.match(r.err, /has the name of a PNG slice/);
   assert.equal(readFileSync(join(real, 'alias-9.png'), 'utf8'), '%PDF-1.4 already', 'the PDF is not removed');
-  const pdf = await run(['export', 'alias.html', '--pdf', 'alias-link/alias.pdf', '--png', 'alias-real'], { env: { AM_CHROME: join(dir, 'no-such-chrome') } });
+  const pdf = await run(['export', 'alias.html', '--pdf', 'alias-link/alias.pdf', '--png', 'alias-real'], { env: { RAA_CHROME: join(dir, 'no-such-chrome') } });
   assert.equal(pdf.code, 1);
   assert.match(pdf.err, /No browser at/);
   assert.doesNotMatch(pdf.err, /has the name of a PNG slice/);
@@ -182,7 +182,7 @@ test('cli export: a slice-named PDF in a missing folder under a symlink is refus
   for (const [pdfParent, pngParent] of [[alias, real], [real, alias]]) {
     const folder = join(pngParent, 'new', 'nested');
     const r = await run(['export', 'missing-alias.html', '--pdf', join(pdfParent, 'new', 'nested', 'missing-alias-9.png'), '--png', folder], {
-      env: { AM_CHROME: join(dir, 'no-such-chrome') },
+      env: { RAA_CHROME: join(dir, 'no-such-chrome') },
     });
     assert.equal(r.code, 1);
     assert.match(r.err, /has the name of a PNG slice/);
@@ -199,7 +199,7 @@ test('cli export: a dangling PDF symlink to a PNG slice name is refused', {
   mkdirSync(folder);
   const target = join(folder, 'dangling-1.png');
   symlinkSync(target, join(dir, 'dangling-report.pdf'));
-  const r = await run(['export', 'dangling.html', '--pdf', 'dangling-report.pdf', '--png', 'dangling-shots'], { env: { AM_CHROME: join(dir, 'no-such-chrome') } });
+  const r = await run(['export', 'dangling.html', '--pdf', 'dangling-report.pdf', '--png', 'dangling-shots'], { env: { RAA_CHROME: join(dir, 'no-such-chrome') } });
   assert.equal(r.code, 1);
   assert.match(r.err, /has the name of a PNG slice/);
   assert.equal(r.out, '');
@@ -392,20 +392,20 @@ test('cli export: a missing or non-HTML input exits 2', async () => {
 });
 
 // Node 20 has no built-in WebSocket, so exportPage stops at its Node check before it looks for Chrome.
-test('cli export: a missing Chrome exits 1 with the path and AM_CHROME', { skip: typeof WebSocket === 'undefined' && 'needs Node 22 (built-in WebSocket)' }, async () => {
+test('cli export: a missing Chrome exits 1 with the path and RAA_CHROME', { skip: typeof WebSocket === 'undefined' && 'needs Node 22 (built-in WebSocket)' }, async () => {
   const page = join(dir, 'chrome-missing.html');
   writeFileSync(page, '<html><body></body></html>');
-  const r = await run(['export', 'chrome-missing.html', '--pdf', 'out.pdf'], { env: { AM_CHROME: join(dir, 'no-such-chrome') } });
+  const r = await run(['export', 'chrome-missing.html', '--pdf', 'out.pdf'], { env: { RAA_CHROME: join(dir, 'no-such-chrome') } });
   assert.equal(r.code, 1);
-  assert.match(r.err, /No browser at .*no-such-chrome \(from AM_CHROME\)/);
-  assert.match(r.err, /Set AM_CHROME/);
+  assert.match(r.err, /No browser at .*no-such-chrome \(from RAA_CHROME\)/);
+  assert.match(r.err, /Set RAA_CHROME/);
   assert.equal(r.out, '');
 });
 
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser export test'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser export test'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 const DRAFT = `---
 title: Export test
@@ -442,7 +442,7 @@ test('e2e: the source disappears during Chrome loading and its last hard link su
     const linked = join(folder, 'vanished-9.png');
     linkSync(html, linked);
     writeFileSync(join(folder, 'vanished-8.png'), 'stale');
-    const r = await run(['export', html, '--png', folder], { env: { AM_CHROME: CHROME } });
+    const r = await run(['export', html, '--png', folder], { env: { RAA_CHROME: CHROME } });
     assert.equal(r.code, 0, r.err);
     assert.equal(removed, true, 'Chrome loaded the page and requested its image');
     assert.equal(existsSync(html), false);
@@ -475,7 +475,7 @@ for (const variant of ['folder', 'extension', 'prefix']) test(`e2e: PDF and PNG 
     pdf = join(real, variant === 'extension' ? `${name}-1.PNG` : `${name.toUpperCase()}-1.png`);
     png = real;
   }
-  const r = await run(['export', html, '--pdf', pdf, '--png', png], { env: { AM_CHROME: CHROME } });
+  const r = await run(['export', html, '--pdf', pdf, '--png', png], { env: { RAA_CHROME: CHROME } });
   assert.equal(r.code, insensitive ? 1 : 0, r.err);
   if (insensitive) {
     assert.match(r.err, /has the name of a PNG slice/);
@@ -497,7 +497,7 @@ test('e2e: an inaccessible PNG ancestor reports an export error and preserves th
   writeFileSync(html, '<!doctype html><html><body>Readable error test</body></html>');
   chmodSync(locked, 0o000);
   try {
-    const r = await run(['export', html, '--pdf', pdf, '--png', join(locked, 'nested')], { env: { AM_CHROME: CHROME } });
+    const r = await run(['export', html, '--pdf', pdf, '--png', join(locked, 'nested')], { env: { RAA_CHROME: CHROME } });
     assert.equal(r.code, 1);
     assert.match(r.err, /Cannot check the PNG folder.*EACCES/);
     assert.doesNotMatch(r.err, /Internal error/);
@@ -520,7 +520,7 @@ for (const kind of ['hard', 'symbolic']) for (const index of ['1', '9']) test(`e
   const original = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aG1cAAAAASUVORK5CYII=', 'base64');
   writeFileSync(target, original);
   (kind === 'hard' ? linkSync : symlinkSync)(target, pdf);
-  const r = await run(['export', html, '--pdf', pdf, '--png', folder], { env: { AM_CHROME: CHROME } });
+  const r = await run(['export', html, '--pdf', pdf, '--png', folder], { env: { RAA_CHROME: CHROME } });
   assert.equal(r.code, 1, r.err);
   assert.match(r.err, /has the name of a PNG slice/);
   assert.equal(r.out, '');
@@ -534,16 +534,16 @@ test('e2e: a PNG slice path that links to the page is refused, and the page is k
   writeFileSync(join(dir, 'linked.html'), html);
   mkdirSync(join(dir, 'linked-png'), { recursive: true });
   symlinkSync(join(dir, 'linked.html'), join(dir, 'linked-png', 'linked-1.png'));
-  const r = await run(['export', 'linked.html', '--png', 'linked-png'], { env: { AM_CHROME: CHROME } });
+  const r = await run(['export', 'linked.html', '--png', 'linked-png'], { env: { RAA_CHROME: CHROME } });
   assert.equal(r.code, 1, r.err);
   assert.match(r.err, /is the input page/);
   assert.equal(readFileSync(join(dir, 'linked.html'), 'utf8'), html, 'the page is not overwritten');
 });
 
-test('e2e: am export writes an A4 PDF and PNG slices at 2400 px wide', { skip: SKIP, timeout: 120000 }, async () => {
+test('e2e: raa export writes an A4 PDF and PNG slices at 2400 px wide', { skip: SKIP, timeout: 120000 }, async () => {
   const { html } = renderDoc(DRAFT);
   writeFileSync(join(dir, 'export-test.html'), html);
-  const r = await run(['export', 'export-test.html', '--pdf', 'out/export-test.pdf', '--png', 'png'], { env: { AM_CHROME: CHROME } });
+  const r = await run(['export', 'export-test.html', '--pdf', 'out/export-test.pdf', '--png', 'png'], { env: { RAA_CHROME: CHROME } });
   assert.equal(r.code, 0, r.err);
 
   const pdf = readFileSync(join(dir, 'out/export-test.pdf'));
@@ -570,7 +570,7 @@ test('e2e: am export writes an A4 PDF and PNG slices at 2400 px wide', { skip: S
   writeFileSync(join(dir, 'png', 'export-test-9.png'), 'stale');
   writeFileSync(join(dir, 'png', 'other-1.png'), 'keep');
   writeFileSync(join(dir, 'png', 'export-test-2.txt'), 'keep');
-  const again = await run(['export', 'export-test.html', '--png', 'png'], { env: { AM_CHROME: CHROME } });
+  const again = await run(['export', 'export-test.html', '--png', 'png'], { env: { RAA_CHROME: CHROME } });
   assert.equal(again.code, 0, again.err);
   assert.equal(existsSync(join(dir, 'png', 'export-test-9.png')), false, 'a higher slice from before is removed');
   assert.equal(readFileSync(join(dir, 'png', 'other-1.png'), 'utf8'), 'keep');
@@ -581,7 +581,7 @@ test('e2e: am export writes an A4 PDF and PNG slices at 2400 px wide', { skip: S
   assert.deepEqual(againPngs, pngs);
 
   writeFileSync(join(dir, 'empty.html'), '<!doctype html><html><body></body></html>');
-  const empty = await run(['export', 'empty.html', '--png', 'empty-png'], { env: { AM_CHROME: CHROME } });
+  const empty = await run(['export', 'empty.html', '--png', 'empty-png'], { env: { RAA_CHROME: CHROME } });
   assert.equal(empty.code, 1);
   assert.match(empty.err, /The page is empty/);
   assert.equal(existsSync(join(dir, 'empty-png')), false, 'no PNG folder for an empty page');

@@ -157,10 +157,10 @@ function copyPresets(dist) {
   return drafts.length;
 }
 
-// Pages drawn by the bundled CLI, the way a visitor's agent would draw them. The catalog themes are installed in a throwaway AM_HOME, never in the real one.
+// Pages drawn by the bundled CLI, the way a visitor's agent would draw them. The catalog themes are installed in a throwaway RAA_HOME, never in the real one.
 function prerender(dist, catalog) {
-  const home = mkdtempSync(join(tmpdir(), 'am-site-'));
-  const am = join(ROOT, 'skills/answer-me-with-html/scripts/am.mjs');
+  const home = mkdtempSync(join(tmpdir(), 'raa-site-'));
+  const raa = join(ROOT, 'skills/reply-as-artifact/scripts/raa.mjs');
   const jobs = PRERENDER.map(([cmd, draft, name]) => [cmd, join(ROOT, draft), join(dist, 'prerender', name), ...(cmd === 'video' ? ['--voice', 'off'] : [])]);
   for (const { name } of catalog) {
     for (const [, draft, dir] of THEME_SAMPLES) jobs.push(['render', join(ROOT, draft), join(dist, dir, name, 'preview.html'), '--theme', name, '--mode', 'light']);
@@ -169,8 +169,8 @@ function prerender(dist, catalog) {
     mkdirSync(join(home, 'themes'));
     for (const { file } of catalog) copyFileSync(join(CATALOG_DIR, file), join(home, 'themes', file));
     for (const [cmd, draft, out, ...flags] of jobs) {
-      const run = spawnSync(process.execPath, [am, cmd, draft, '--no-open', '-o', out, ...flags], { encoding: 'utf8', env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: home } });
-      if (run.status !== 0) throw new Error(`am ${cmd} ${relative(ROOT, draft)} ${flags.join(' ')} failed:\n${run.stderr || run.stdout}`);
+      const run = spawnSync(process.execPath, [raa, cmd, draft, '--no-open', '-o', out, ...flags], { encoding: 'utf8', env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: home } });
+      if (run.status !== 0) throw new Error(`raa ${cmd} ${relative(ROOT, draft)} ${flags.join(' ')} failed:\n${run.stderr || run.stdout}`);
     }
   } finally {
     rmSync(home, { recursive: true, force: true });

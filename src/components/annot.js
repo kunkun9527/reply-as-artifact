@@ -45,11 +45,11 @@ function pushGroup(groups, { title = '', meta = '' }) {
 
 function groupHtml(g) {
   const head = g.title || g.meta
-    ? `<div class="am-annot-head"><span>${esc(g.title)}</span>${g.meta ? `<span class="am-annot-meta">${esc(g.meta)}</span>` : ''}</div>`
+    ? `<div class="raa-annot-head"><span>${esc(g.title)}</span>${g.meta ? `<span class="raa-annot-meta">${esc(g.meta)}</span>` : ''}</div>`
     : '';
-  const lines = g.lines.map((l) => `<div class="am-annot-scroll">${l}</div>`).join('');
-  const caps = g.captions.map((c) => `<div class="am-annot-caption">${esc(c)}</div>`).join('');
-  return `<div class="am-annot">${head}${lines}${caps}</div>`;
+  const lines = g.lines.map((l) => `<div class="raa-annot-scroll">${l}</div>`).join('');
+  const caps = g.captions.map((c) => `<div class="raa-annot-caption">${esc(c)}</div>`).join('');
+  return `<div class="raa-annot">${head}${lines}${caps}</div>`;
 }
 
 // On a right-to-left page the sentence is set in the sans font (src/themes/rtl.css), so its widths are measured as sans text. The notes start
@@ -70,15 +70,15 @@ function sentenceHtml(sentence, line, rtl) {
     const [, seg, bang, note] = m;
     const x = measure(plain, TEXT_SIZE, { mono: !rtl });
     const noteHtml = note.trim()
-      ? `<span class="am-seg-n" style="--row: ${placeNote(rows, x, x + measure(note, NOTE_SIZE) + NOTE_GAP)}">${esc(note.trim())}</span>`
+      ? `<span class="raa-seg-n" style="--row: ${placeNote(rows, x, x + measure(note, NOTE_SIZE) + NOTE_GAP)}">${esc(note.trim())}</span>`
       : '';
-    out += `<span class="am-seg${bang ? ' am-seg--err' : ''}"><span class="am-seg-t">${esc(seg)}</span>${noteHtml}</span>`;
+    out += `<span class="raa-seg${bang ? ' raa-seg--err' : ''}"><span class="raa-seg-t">${esc(seg)}</span>${noteHtml}</span>`;
     plain += seg;
     last = m.index + m[0].length;
   }
   out += esc(sentence.slice(last));
-  const wrapCls = rows.length ? '' : ' am-annot-line--wrap';
-  return `<div class="am-annot-line${wrapCls}" style="--rows: ${rows.length}">${out}</div>`;
+  const wrapCls = rows.length ? '' : ' raa-annot-line--wrap';
+  return `<div class="raa-annot-line${wrapCls}" style="--rows: ${rows.length}">${out}</div>`;
 }
 
 // Greedy placement: take the first row that does not overlap an existing note.

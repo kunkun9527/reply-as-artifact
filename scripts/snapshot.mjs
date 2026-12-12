@@ -29,7 +29,7 @@ async function runMatrix(repo, out) {
   const sink = () => new Writable({ write(_c, _e, cb) { cb(); } });
   const run = (args, home, stdin = '') => main(args, {
     stdout: sink(), stderr: sink(), stdin: Readable.from([stdin]),
-    env: { AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1', AM_HOME: home }, cwd: out,
+    env: { RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1', RAA_HOME: home }, cwd: out,
   });
   const homes = { none: null, cfg: { theme: 'shadcn', mode: 'dark', style: 'off' } };
   const result = {};
@@ -89,12 +89,12 @@ function firstPanel(source) {
 function snapshot(repo, work) {
   const out = join(work, repo === ROOT ? 'current' : 'ref');
   mkdirSync(out, { recursive: true });
-  execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--run', repo, out], { stdio: 'inherit' });
+  execFileSync(process.execPath, [join(repo, 'scripts/snapshot.mjs'), '--run', repo, out], { stdio: 'inherit' });
   return JSON.parse(readFileSync(join(out, 'result.json'), 'utf8'));
 }
 
 const ref = process.argv[2] ?? 'origin/main';
-const work = mkdtempSync(join(tmpdir(), 'am-snapshot-'));
+const work = mkdtempSync(join(tmpdir(), 'raa-snapshot-'));
 const refDir = join(work, 'src-ref');
 try {
   execFileSync('git', ['-C', ROOT, 'worktree', 'add', '--detach', refDir, ref], { stdio: 'ignore' });

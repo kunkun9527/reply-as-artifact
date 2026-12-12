@@ -17,7 +17,7 @@ const DATA_URI = `data:image/png;base64,${PNG.toString('base64')}`;
 
 let dir;
 before(() => {
-  dir = mkdtempSync(join(tmpdir(), 'am-images-'));
+  dir = mkdtempSync(join(tmpdir(), 'raa-images-'));
   mkdirSync(join(dir, 'shots'));
   writeFileSync(join(dir, 'shots', 'ui.png'), PNG);
   writeFileSync(join(dir, 'notes.txt'), 'not an image');
@@ -28,11 +28,11 @@ const draft = (line) => `---\ntitle: Images\n---\n## Screen\n${line}\n`;
 
 test('image: an image alone on a line becomes a captioned figure with the file embedded', () => {
   const { html } = renderDoc(draft(`![The login screen](${join(dir, 'shots', 'ui.png')})`));
-  assert.ok(/<figure class="am-figure"><img data-am-src="[^"]+" src="data:image\/png;base64,[^"]+" alt="The login screen"><figcaption>The login screen<\/figcaption><\/figure>/.test(html));
+  assert.ok(/<figure class="raa-figure"><img data-raa-src="[^"]+" src="data:image\/png;base64,[^"]+" alt="The login screen"><figcaption>The login screen<\/figcaption><\/figure>/.test(html));
   assert.ok(!html.includes('<p><img'));
 });
 
-test('image: the page stays one file; the draft in #am-source keeps the path, not the bytes', () => {
+test('image: the page stays one file; the draft in #raa-source keeps the path, not the bytes', () => {
   const abs = join(dir, 'shots', 'ui.png');
   const { html } = renderDoc(draft(`![The login screen](${abs})`));
   assert.equal(readPage(html).source, draft(`![The login screen](${abs})`));
@@ -49,7 +49,7 @@ test('image: http(s) URLs and data URIs are left alone', () => {
   const { html } = renderDoc(src);
   assert.ok(html.includes('<img src="https://example.com/a.png"'));
   assert.ok(html.includes('<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="'));
-  assert.ok(!html.includes('data-am-src'));
+  assert.ok(!html.includes('data-raa-src'));
 });
 
 test('image: an image inside a callout is embedded too', () => {
@@ -76,7 +76,7 @@ test('image: a space in the path still makes a figure, alone on a line or in a c
   for (const src of [draft(`![The spectator screen](${abs})`), `## A\n\`\`\`callout info Note\n![The spectator screen](${abs})\n\`\`\`\n`]) {
     const { html } = renderDoc(src);
     assert.ok(html.includes(DATA_URI));
-    assert.ok(html.includes('<figure class="am-figure">'));
+    assert.ok(html.includes('<figure class="raa-figure">'));
     assert.ok(!html.includes('<p>![The spectator screen]'));
   }
 });
@@ -164,7 +164,7 @@ function sink() {
 async function run(args, stdin = '') {
   const out = sink();
   const err = sink();
-  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { AM_NO_OPEN: '1', AM_HOME: join(dir, 'home') }, cwd: dir });
+  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { RAA_NO_OPEN: '1', RAA_HOME: join(dir, 'home') }, cwd: dir });
   return { code, out: out.text, err: err.text };
 }
 
@@ -182,7 +182,7 @@ test('cli render: a missing image prints the line and a correct example', async 
   assert.equal(r.code, 1);
   assert.match(r.err, /✗ L5 \[image\] Image not found/);
   assert.match(r.err, /Correct example:/);
-  assert.match(r.err, /am help image/);
+  assert.match(r.err, /raa help image/);
 });
 
 test('cli patch: another panel changes and the image stays, even after the file is gone', async () => {
@@ -206,7 +206,7 @@ test('cli help image: prints the syntax', async () => {
 
 // The file is checked, not only its name: link target, folder, and the first bytes against the extension.
 const canSymlink = (() => {
-  const probe = mkdtempSync(join(tmpdir(), 'am-images-probe-'));
+  const probe = mkdtempSync(join(tmpdir(), 'raa-images-probe-'));
   try {
     symlinkSync(probe, join(probe, 'l'));
     return true;
@@ -239,7 +239,7 @@ const imageError = (path, base = dir) => {
 };
 
 test('image: every supported type is accepted when its first bytes match', () => {
-  const folder = mkdtempSync(join(tmpdir(), 'am-images-types-'));
+  const folder = mkdtempSync(join(tmpdir(), 'raa-images-types-'));
   try {
     for (const [ext, bytes] of Object.entries(HEADERS)) {
       writeFileSync(join(folder, `a.${ext}`), bytes);
@@ -255,7 +255,7 @@ test('image: every supported type is accepted when its first bytes match', () =>
 });
 
 test('image: an SVG may start with a BOM, an XML declaration, comments, whitespace and a doctype', () => {
-  const folder = mkdtempSync(join(tmpdir(), 'am-images-svg-'));
+  const folder = mkdtempSync(join(tmpdir(), 'raa-images-svg-'));
   try {
     const prefix = '﻿<?xml version="1.0"?>\n<!-- made by hand -->\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n  ';
     writeFileSync(join(folder, 'a.svg'), `${prefix}<svg viewBox="0 0 1 1"></svg>`);
@@ -266,7 +266,7 @@ test('image: an SVG may start with a BOM, an XML declaration, comments, whitespa
 });
 
 test('image: a file whose content is not what its extension says is refused', () => {
-  const folder = mkdtempSync(join(tmpdir(), 'am-images-fake-'));
+  const folder = mkdtempSync(join(tmpdir(), 'raa-images-fake-'));
   try {
     writeFileSync(join(folder, 'text.png'), 'API_KEY=abc\n');
     writeFileSync(join(folder, 'gif-as.png'), HEADERS.gif);
@@ -284,7 +284,7 @@ test('image: a file whose content is not what its extension says is refused', ()
 });
 
 test('image: an SVG that holds a key is refused', () => {
-  const folder = mkdtempSync(join(tmpdir(), 'am-images-svgkey-'));
+  const folder = mkdtempSync(join(tmpdir(), 'raa-images-svgkey-'));
   try {
     writeFileSync(join(folder, 'k.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><text>AKIAABCDEFGHIJKLMNOP</text></svg>');
     assert.match(imageError('k.svg', folder).message, /"k\.svg" looks like it holds a key or a token/);
@@ -294,7 +294,7 @@ test('image: an SVG that holds a key is refused', () => {
 });
 
 test('image: a real PNG inside a folder that holds keys is refused', () => {
-  const folder = mkdtempSync(join(tmpdir(), 'am-images-dir-'));
+  const folder = mkdtempSync(join(tmpdir(), 'raa-images-dir-'));
   try {
     mkdirSync(join(folder, '.ssh'));
     writeFileSync(join(folder, '.ssh', 'shot.png'), PNG);
@@ -311,7 +311,7 @@ test('image: a real PNG inside a folder that holds keys is refused', () => {
 });
 
 test('image: a symlink to a file that is not an image is refused, and one to a real image works', { skip: skipLinks }, () => {
-  const folder = mkdtempSync(join(tmpdir(), 'am-images-links-'));
+  const folder = mkdtempSync(join(tmpdir(), 'raa-images-links-'));
   try {
     writeFileSync(join(folder, 'key.txt'), '-----BEGIN OPENSSH PRIVATE KEY-----\n');
     symlinkSync('key.txt', join(folder, 'shot.png'));
@@ -326,7 +326,7 @@ test('image: a symlink to a file that is not an image is refused, and one to a r
 });
 
 test('image: a link into a folder that holds keys is refused, even when the link itself sits in a normal folder', { skip: skipLinks }, () => {
-  const folder = mkdtempSync(join(tmpdir(), 'am-images-dirlink-'));
+  const folder = mkdtempSync(join(tmpdir(), 'raa-images-dirlink-'));
   try {
     mkdirSync(join(folder, '.aws'));
     writeFileSync(join(folder, '.aws', 'shot.png'), PNG);
@@ -341,7 +341,7 @@ test('image: a link into a folder that holds keys is refused, even when the link
 });
 
 test('image: an absolute path outside the project stays allowed', () => {
-  const folder = mkdtempSync(join(tmpdir(), 'am-images-abs-'));
+  const folder = mkdtempSync(join(tmpdir(), 'raa-images-abs-'));
   try {
     writeFileSync(join(folder, 'shot.png'), PNG);
     assert.ok(embedded(join(folder, 'shot.png'), dir).includes(DATA_URI));
@@ -351,7 +351,7 @@ test('image: an absolute path outside the project stays allowed', () => {
 });
 
 test('image: a dangling symlink is "not found"', { skip: skipLinks }, () => {
-  const folder = mkdtempSync(join(tmpdir(), 'am-images-dangling-'));
+  const folder = mkdtempSync(join(tmpdir(), 'raa-images-dangling-'));
   try {
     symlinkSync('nowhere.png', join(folder, 'gone.png'));
     assert.match(imageError('gone.png', folder).message, /Image not found/);

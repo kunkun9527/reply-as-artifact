@@ -14,7 +14,7 @@ const WIDE_FLOW = [
 
 // The grid-column span of panel id; no style means it takes 1 column.
 const spanOf = (html, id) => {
-  const m = html.match(new RegExp(`<section class="am-panel[^"]*" id="panel-${id}"([^>]*)>`));
+  const m = html.match(new RegExp(`<section class="raa-panel[^"]*" id="panel-${id}"([^>]*)>`));
   assert.ok(m, `panel ${id} must exist`);
   return Number(m[1].match(/grid-column: span (\d+)/)?.[1] ?? 1);
 };
@@ -63,13 +63,13 @@ test('base.css: at 760px or less, table cells have a minimum width and diagrams 
   const { BASE_CSS } = await import('../src/assets.js');
   const narrow = BASE_CSS.slice(BASE_CSS.indexOf('@media (max-width: 760px)'));
   const block = narrow.slice(0, narrow.indexOf('\n}') + 2);
-  assert.match(block, /\.am-md th,\s*\.am-md td\s*\{[^}]*min-width:\s*8em/);
-  assert.match(block, /\.am-diagram svg\s*\{[^}]*max-width:\s*none/);
+  assert.match(block, /\.raa-md th,\s*\.raa-md td\s*\{[^}]*min-width:\s*8em/);
+  assert.match(block, /\.raa-diagram svg\s*\{[^}]*max-width:\s*none/);
 });
 
 // The layout script reads the author's width hint from data-span. The inline grid-column written by the
 // server (automatic spans, row filling) is only the no-JavaScript fallback and must not be mistaken for a hint.
-const panelTag = (html, id) => html.match(new RegExp(`<section class="am-panel[^"]*" id="panel-${id}"[^>]*>`))[0];
+const panelTag = (html, id) => html.match(new RegExp(`<section class="raa-panel[^"]*" id="panel-${id}"[^>]*>`))[0];
 
 test('sheet: data-span carries only what the author wrote; rows stays a plain-grid style', () => {
   const html = renderDoc('---\ncols: 4\n---\n## A 宽 {span=2 rows=3}\n文字\n\n## B 默认\n文字\n\n## C 一列 {span=1}\n文字').html;
@@ -96,20 +96,20 @@ test('sheet: an author span larger than cols is rendered clamped to cols', () =>
 
 // Narrow tables: the sheet layout gives a table panel the width its columns read well at and keeps each column at its share; a phone
 // keeps cells about two words wide and scrolls; print on paper narrower than three columns puts one panel per row, so no hole is left
-// beside a full-width panel. The browser behaviour itself is checked in test/layout-browser.test.js (AM_E2E=1).
+// beside a full-width panel. The browser behaviour itself is checked in test/layout-browser.test.js (RAA_E2E=1).
 test('sheet: table panels get readable column widths, phones keep cells two words wide, narrow print uses one column', () => {
   const { html } = renderDoc(`---\ncols: 3\nlang: en\n---\n## A Runs\n${table(4)}\n\n## B Note\nText.\n`);
   assert.match(html, /function comfortableWidth\(table, scale\)/);
   assert.match(html, /function fitTables\(\)/);
   assert.match(html, /capDiagrams\(plan\.maxScale\);\s*fitTables\(\);/);
-  assert.match(html, /@media print and \(max-width: 1100px\) \{\s*\.am-grid \{ grid-template-columns: minmax\(0, 1fr\); \}\s*\.am-grid > \.am-panel \{ grid-column: auto !important; \}/);
+  assert.match(html, /@media print and \(max-width: 1100px\) \{\s*\.raa-grid \{ grid-template-columns: minmax\(0, 1fr\); \}\s*\.raa-grid > \.raa-panel \{ grid-column: auto !important; \}/);
 });
 
 // Below 1100px the CSS grid drops to two columns; a cols: 1 sheet is marked so that rule keeps it at one column.
-// The browser behaviour itself is checked in test/layout-browser.test.js (AM_E2E=1).
+// The browser behaviour itself is checked in test/layout-browser.test.js (RAA_E2E=1).
 test('sheet: a cols: 1 grid is marked single so the tablet breakpoint keeps one column', () => {
-  const grid = (head) => renderDoc(`---\n${head}\n---\n## A 一\n文字`).html.match(/<div class="(am-grid[^"]*)"/)[1];
-  assert.equal(grid('cols: 1'), 'am-grid am-grid--single');
-  for (const head of ['cols: 2', 'cols: 3', 'title: 默认']) assert.equal(grid(head), 'am-grid', head);
-  assert.match(renderDoc('---\ncols: 1\n---\n## A 一\n文字').html, /@media \(max-width: 1100px\) \{[^@]*\.am-grid\.am-grid--single \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  const grid = (head) => renderDoc(`---\n${head}\n---\n## A 一\n文字`).html.match(/<div class="(raa-grid[^"]*)"/)[1];
+  assert.equal(grid('cols: 1'), 'raa-grid raa-grid--single');
+  for (const head of ['cols: 2', 'cols: 3', 'title: 默认']) assert.equal(grid(head), 'raa-grid', head);
+  assert.match(renderDoc('---\ncols: 1\n---\n## A 一\n文字').html, /@media \(max-width: 1100px\) \{[^@]*\.raa-grid\.raa-grid--single \{ grid-template-columns: minmax\(0, 1fr\); \}/);
 });

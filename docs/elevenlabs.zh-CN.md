@@ -2,20 +2,20 @@
 
 [English](elevenlabs.md)
 
-`am video` 可以用 [ElevenLabs](https://elevenlabs.io) 朗读旁白。没有 key 时用系统语音，所以这一步是可选的。
+`raa video` 可以用 [ElevenLabs](https://elevenlabs.io) 朗读旁白。没有 key 时用系统语音，所以这一步是可选的。
 
 ## 配置
 
-1. 在 ElevenLabs 后台创建 API key。只勾选 **Text to Speech**（语音合成）权限就够了，`am` 不调用别的接口。
+1. 在 ElevenLabs 后台创建 API key。只勾选 **Text to Speech**（语音合成）权限就够了，`raa` 不调用别的接口。
 2. 设置环境变量，再渲染。
 
    ```bash
    export ELEVENLABS_API_KEY="sk_..."     # 想长期生效，就把这行写进 ~/.zshrc
-   am video draft.md                      # 有 key 就自动用 ElevenLabs
-   am video draft.md --voice elevenlabs   # 没有 key 时直接报错
+   raa video draft.md                      # 有 key 就自动用 ElevenLabs
+   raa video draft.md --voice elevenlabs   # 没有 key 时直接报错
    ```
 
-Agent 只能读到启动它之前已经设好的变量。想把 ElevenLabs 固定为默认配音，运行 `am config set voice elevenlabs`。
+Agent 只能读到启动它之前已经设好的变量。想把 ElevenLabs 固定为默认配音，运行 `raa config set voice elevenlabs`。
 
 ## 选声音和模型（可选）
 
@@ -32,7 +32,7 @@ Agent 只能读到启动它之前已经设好的变量。想把 ElevenLabs 固�
 
 ## 费用与缓存
 
-ElevenLabs 按字符计费。每句旁白只合成一次，按声音、模型和文本缓存在 `~/.answer-me-with-html/cache/tts/`。只有改过的句子，或换了声音、模型，才会重新计费。
+ElevenLabs 按字符计费。每句旁白只合成一次，按声音、模型和文本缓存在 `~/.reply-as-artifact/cache/tts/`。只有改过的句子，或换了声音、模型，才会重新计费。
 
 ## 报错
 

@@ -66,8 +66,8 @@ export function reviewRows(notes, numbers, { report, labels, counts, dir }) {
   return (row, n) => {
     const tone = BY_PRIORITY.find((t) => byLine.get(n)?.has(t));
     const notes = (atStart.get(n) ?? []).map((note) =>
-      `<span class="am-review-note" data-review-tone="${note.tone}" role="note"><span class="am-review-label">${esc(labels[note.tone] ?? note.tone)} <bdi>${lineName(note)}</bdi></span>${esc(note.text)}</span>`).join('');
-    return `<span class="am-review-row"${tone ? ` data-review-tone="${tone}"` : ''}>${row}${notes ? `<span class="am-review-notes" dir="${dir ?? 'ltr'}">${notes}</span>` : ''}</span>`;
+      `<span class="raa-review-note" data-review-tone="${note.tone}" role="note"><span class="raa-review-label">${esc(labels[note.tone] ?? note.tone)} <bdi>${lineName(note)}</bdi></span>${esc(note.text)}</span>`).join('');
+    return `<span class="raa-review-row"${tone ? ` data-review-tone="${tone}"` : ''}>${row}${notes ? `<span class="raa-review-notes" dir="${dir ?? 'ltr'}">${notes}</span>` : ''}</span>`;
   };
 }
 

@@ -15,7 +15,7 @@ import { FONT_NAMES } from '../src/themes/font-css.js';
 import { VERSION } from '../src/assets.js';
 
 let home;
-before(() => { home = mkdtempSync(join(tmpdir(), 'am-theme-files-')); });
+before(() => { home = mkdtempSync(join(tmpdir(), 'raa-theme-files-')); });
 after(() => rmSync(home, { recursive: true, force: true }));
 
 const DRAFT = '## A 流程\n客户端先发送请求，服务端再返回结果。\n```flow\nA -> B\n```\n';
@@ -39,13 +39,13 @@ async function run(args) {
   const sink = (fn) => new Writable({ write(c, _e, cb) { fn(String(c)); cb(); } });
   const code = await main(args, {
     stdout: sink((s) => { out += s; }), stderr: sink((s) => { err += s; }), stdin: Readable.from(['']),
-    env: { AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1', AM_HOME: home }, cwd: home,
+    env: { RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1', RAA_HOME: home }, cwd: home,
   });
   return { code, out, err };
 }
 
 test('font: a user theme with font bangers embeds the Bangers face once on every page that carries it', () => {
-  install('stripe', themeFile({ font: 'bangers', css: '& .am-head h1 { font-family: "Bangers", Impact, sans-serif; }' }));
+  install('stripe', themeFile({ font: 'bangers', css: '& .raa-head h1 { font-family: "Bangers", Impact, sans-serif; }' }));
   const themes = loadThemes(home);
   assert.deepEqual(themes.warnings, []);
   const { html } = renderDoc(DRAFT, { theme: 'stripe' }, {}, { themes });
@@ -108,51 +108,51 @@ test('theme files: fields this version does not know are ignored', () => {
 });
 
 test('externalResources: finds http and protocol-relative urls, @import and @font-face', () => {
-  assert.deepEqual(externalResources('& .am-head { background: url(http://a.example/x.png); }'), ['url(http://a.example/x.png)']);
-  assert.deepEqual(externalResources('& .am-head { background: url("https://a.example/x.png") }'), ['url(https://a.example/x.png)']);
-  assert.deepEqual(externalResources("& .am-head { background: url( '//cdn.example/x.png' ) }"), ['url(//cdn.example/x.png)']);
-  assert.deepEqual(externalResources('@import url(a.css); & .am-head { color: red }'), ['@import']);
+  assert.deepEqual(externalResources('& .raa-head { background: url(http://a.example/x.png); }'), ['url(http://a.example/x.png)']);
+  assert.deepEqual(externalResources('& .raa-head { background: url("https://a.example/x.png") }'), ['url(https://a.example/x.png)']);
+  assert.deepEqual(externalResources("& .raa-head { background: url( '//cdn.example/x.png' ) }"), ['url(//cdn.example/x.png)']);
+  assert.deepEqual(externalResources('@import url(a.css); & .raa-head { color: red }'), ['@import']);
   assert.deepEqual(externalResources('@IMPORT "a.css";'), ['@import']);
   assert.deepEqual(externalResources('@font-face { font-family: X; src: local(X) }'), ['@font-face']);
 });
 
 test('externalResources: finds a link inside image-set() and -webkit-image-set(), which needs no url()', () => {
-  assert.deepEqual(externalResources('& .am-head { background: image-set("https://x.example/a.png" 1x) }'), ['image-set(https://x.example/a.png)']);
-  assert.deepEqual(externalResources("& .am-head { background: -webkit-image-set('//x.example/a.png' 1x, 'b.png' 2x) }"), ['image-set(//x.example/a.png)']);
-  assert.deepEqual(externalResources('& .am-head { background: IMAGE-SET( "http://x.example/a.png" 1x ) }'), ['image-set(http://x.example/a.png)']);
-  assert.deepEqual(externalResources('& .am-head { background: image-set("a.png" 1x, "b.png" 2x) }'), []);
+  assert.deepEqual(externalResources('& .raa-head { background: image-set("https://x.example/a.png" 1x) }'), ['image-set(https://x.example/a.png)']);
+  assert.deepEqual(externalResources("& .raa-head { background: -webkit-image-set('//x.example/a.png' 1x, 'b.png' 2x) }"), ['image-set(//x.example/a.png)']);
+  assert.deepEqual(externalResources('& .raa-head { background: IMAGE-SET( "http://x.example/a.png" 1x ) }'), ['image-set(http://x.example/a.png)']);
+  assert.deepEqual(externalResources('& .raa-head { background: image-set("a.png" 1x, "b.png" 2x) }'), []);
 });
 
 test('externalResources: reports any backslash, because an escape can spell url( where no check reads it', () => {
   const escape = 'escape sequence (\\)';
-  assert.deepEqual(externalResources('& .am-head { background: u\\72 l(https://x.example/a.png) }'), [escape]);
-  assert.deepEqual(externalResources('& .am-head { background: \\75 rl(https://x.example/a.png) }'), [escape]);
+  assert.deepEqual(externalResources('& .raa-head { background: u\\72 l(https://x.example/a.png) }'), [escape]);
+  assert.deepEqual(externalResources('& .raa-head { background: \\75 rl(https://x.example/a.png) }'), [escape]);
   assert.deepEqual(externalResources('@\\69 mport "a.css";'), [escape]);
-  assert.deepEqual(externalResources('/* a \\ in a comment */ & .am-head { color: red }'), []);
+  assert.deepEqual(externalResources('/* a \\ in a comment */ & .raa-head { color: red }'), []);
 });
 
 test('externalResources: a relative url() and a data url are still allowed', () => {
-  assert.deepEqual(externalResources('& .am-head { background: url(img.png) }'), []);
-  assert.deepEqual(externalResources('& .am-head { background: url("./img.png") }'), []);
-  assert.deepEqual(externalResources('& .am-head { background: url(data:image/svg+xml;utf8,<svg/>) }'), []);
+  assert.deepEqual(externalResources('& .raa-head { background: url(img.png) }'), []);
+  assert.deepEqual(externalResources('& .raa-head { background: url("./img.png") }'), []);
+  assert.deepEqual(externalResources('& .raa-head { background: url(data:image/svg+xml;utf8,<svg/>) }'), []);
 });
 
 test('externalResources: ignores data urls, local references, comments and non-strings', () => {
-  assert.deepEqual(externalResources('& .am-head { background: url(data:image/png;base64,AAAA); }'), []);
-  assert.deepEqual(externalResources('& .am-head { background: url(#frag); mask: url(x.svg) }'), []);
-  assert.deepEqual(externalResources('/* url(https://a.example/x.png) @import "a"; @font-face {} */ & .am-head { color: red }'), []);
+  assert.deepEqual(externalResources('& .raa-head { background: url(data:image/png;base64,AAAA); }'), []);
+  assert.deepEqual(externalResources('& .raa-head { background: url(#frag); mask: url(x.svg) }'), []);
+  assert.deepEqual(externalResources('/* url(https://a.example/x.png) @import "a"; @font-face {} */ & .raa-head { color: red }'), []);
   assert.deepEqual(externalResources(undefined), []);
 });
 
 test('externalResources: normalizeTheme does not turn them into errors, so existing themes keep working', () => {
-  const css = '@import "a.css"; @font-face { font-family: X } & .am-head { background: url(https://a.example/x.png) }';
+  const css = '@import "a.css"; @font-face { font-family: X } & .raa-head { background: url(https://a.example/x.png) }';
   const { errors } = normalizeTheme('x', themeFile({ css, video: { css: '& .amv-title { background: url(//a.example/x.png) }' } }));
   assert.ok(!errors.some((e) => /@import|@font-face|url|external/i.test(e)), errors.join('; '));
 });
 
-test('am theme check: warns about external resources in css and video.css and still passes', async () => {
+test('raa theme check: warns about external resources in css and video.css and still passes', async () => {
   const file = install('linked', themeFile({
-    css: '& .am-head { background: url(https://a.example/x.png); }\n/* url(https://b.example/ignored.png) */',
+    css: '& .raa-head { background: url(https://a.example/x.png); }\n/* url(https://b.example/ignored.png) */',
     video: { css: '@import "v.css"; & .amv-title { font-weight: 500; }' },
   }));
   const { code, out } = await run(['theme', 'check', file, '--no-open']);
@@ -163,14 +163,14 @@ test('am theme check: warns about external resources in css and video.css and st
   assert.match(out, /linked: 0 errors, 2 warnings/);
 });
 
-test('am theme check: a theme without external resources has no such warning', async () => {
-  const file = install('clean', themeFile({ font: 'bangers', css: '& .am-head h1 { font-family: "Bangers", Impact, sans-serif; }' }));
+test('raa theme check: a theme without external resources has no such warning', async () => {
+  const file = install('clean', themeFile({ font: 'bangers', css: '& .raa-head h1 { font-family: "Bangers", Impact, sans-serif; }' }));
   const { code, out } = await run(['theme', 'check', file, '--no-open']);
   assert.equal(code, 0, out);
   assert.match(out, /clean: 0 errors, 0 warnings/);
 });
 
-test('am help theme: describes font, requires, the selector list and the external-resource rule', async () => {
+test('raa help theme: describes font, requires, the selector list and the external-resource rule', async () => {
   const { out } = await run(['help', 'theme']);
   assert.match(out, /^- font \(optional\)/m);
   assert.match(out, /^- requires \(optional\)/m);
@@ -196,7 +196,7 @@ test('selectors: the built-in themes only target classes in THEME_SELECTORS', as
   const { themes } = await import('../src/themes/registry.js');
   const known = new Set(THEME_SELECTORS.flatMap((s) => s.match(/\.[a-z][a-z0-9_-]*/gi)));
   for (const t of themes('page')) {
-    for (const cls of (t.css ?? '').match(/\.am-[a-z0-9_-]+/gi) ?? []) assert.ok(known.has(cls), `${t.name} targets ${cls}, which THEME_SELECTORS does not list`);
+    for (const cls of (t.css ?? '').match(/\.raa-[a-z0-9_-]+/gi) ?? []) assert.ok(known.has(cls), `${t.name} targets ${cls}, which THEME_SELECTORS does not list`);
   }
 });
 

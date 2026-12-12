@@ -1,5 +1,5 @@
-// User themes (#64): theme files in AM_HOME/themes/, picked like built-in themes, checked with am theme check.
-// Seam: the CLI with a temporary AM_HOME.
+// User themes (#64): theme files in RAA_HOME/themes/, picked like built-in themes, checked with raa theme check.
+// Seam: the CLI with a temporary RAA_HOME.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable, Writable } from 'node:stream';
@@ -10,7 +10,7 @@ import { main } from '../src/cli.js';
 import { themeNames, getTheme } from '../src/themes/registry.js';
 
 let home;
-beforeEach(() => { home = mkdtempSync(join(tmpdir(), 'am-user-themes-')); });
+beforeEach(() => { home = mkdtempSync(join(tmpdir(), 'raa-user-themes-')); });
 afterEach(() => rmSync(home, { recursive: true, force: true }));
 
 async function run(args, stdin = '') {
@@ -19,7 +19,7 @@ async function run(args, stdin = '') {
   const sink = (fn) => new Writable({ write(c, _e, cb) { fn(String(c)); cb(); } });
   const code = await main(args, {
     stdout: sink((s) => { out += s; }), stderr: sink((s) => { err += s; }), stdin: Readable.from([stdin]),
-    env: { AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1', AM_HOME: home }, cwd: home,
+    env: { RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1', RAA_HOME: home }, cwd: home,
   });
   return { code, out, err };
 }
@@ -31,7 +31,7 @@ function notesTheme(change = (t) => t) {
   return change({
     label: { zh: '笔记', en: 'Notes', ja: 'ノート' }, // lang-ok: fixture labels
     tokens: { common: { ...plain, '--font-sans': '"IBM Plex Sans", "Noto Sans CJK SC"' }, light: { ...light, '--paper': '#fdfcf8' }, dark: { ...dark } },
-    css: '& .am-panel-head { letter-spacing: 0.01em; }',
+    css: '& .raa-panel-head { letter-spacing: 0.01em; }',
   });
 }
 const install = (name, theme) => {
@@ -40,7 +40,7 @@ const install = (name, theme) => {
 };
 const pageOf = (r) => readFileSync(r.out.match(/✓ (.+\.html)/)[1], 'utf8');
 // The options of the toolbar's theme list: { value: text }.
-const labels = (html) => Object.fromEntries([...html.match(/<select[^>]*data-am="theme"[^>]*>([\s\S]*?)<\/select>/)[1].matchAll(/<option value="([^"]+)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]));
+const labels = (html) => Object.fromEntries([...html.match(/<select[^>]*data-raa="theme"[^>]*>([\s\S]*?)<\/select>/)[1].matchAll(/<option value="([^"]+)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]));
 const DRAFT = '## A 流程\n客户端先发送请求，服务端再返回结果。\n';
 const VIDEO = '## A\n- 画面\n> 客户端先发送请求。\n';
 
@@ -52,7 +52,7 @@ test('user theme: picked by --theme, theme: and config; the page embeds it next 
     const html = pageOf(r);
     assert.match(html, /data-theme="notes"/);
     assert.match(html, /html\[data-theme="notes"\], html\[data-theme="notes"\]\[data-mode="light"\] \{[^}]*--paper: #fdfcf8;/);
-    assert.match(html, /html\[data-theme="notes"\] \.am-panel-head \{ letter-spacing/);
+    assert.match(html, /html\[data-theme="notes"\] \.raa-panel-head \{ letter-spacing/);
     assert.deepEqual(Object.keys(labels(html)), [...themeNames('page'), 'notes']);
     assert.equal(labels(html).notes, '笔记'); // lang-ok: expected Chinese UI label
     assert.match(html, /<option value="notes" selected>/);
@@ -67,7 +67,7 @@ test('user theme: every page carries all installed user themes, with their CSS a
     ...t,
     label: { en: 'Zine' }, // lang-ok: fixture labels
     font: 'bangers',
-    css: '& .am-head h1 { font-family: "Bangers", Impact, sans-serif; }',
+    css: '& .raa-head h1 { font-family: "Bangers", Impact, sans-serif; }',
   })));
   install('notes', notesTheme());
   const html = pageOf(await run(['render', '-', '--no-open'], DRAFT));
@@ -77,9 +77,9 @@ test('user theme: every page carries all installed user themes, with their CSS a
   assert.equal(labels(html).zine, 'Zine');
   // A non-current theme applies only when it is selected: its tokens and its decoration are scoped to its own root.
   assert.match(html, /html\[data-theme="notes"\], html\[data-theme="notes"\]\[data-mode="light"\] \{[^}]*--paper: #fdfcf8;/);
-  assert.match(html, /html\[data-theme="notes"\] \.am-panel-head \{ letter-spacing/);
+  assert.match(html, /html\[data-theme="notes"\] \.raa-panel-head \{ letter-spacing/);
   assert.match(html, /html\[data-theme="zine"\], html\[data-theme="zine"\]\[data-mode="light"\] \{[^}]*--paper: #fdfcf8;/);
-  assert.match(html, /html\[data-theme="zine"\] \.am-head h1 \{ font-family: "Bangers"/);
+  assert.match(html, /html\[data-theme="zine"\] \.raa-head h1 \{ font-family: "Bangers"/);
   // The runtime switches the root's data-theme, so the font of a user theme must be in the page even when another theme is current.
   assert.match(html, /@font-face \{\s+font-family: "Bangers";/);
   assert.equal(html.match(/@font-face/g)?.length, 1, 'Bangers is embedded once');
@@ -90,14 +90,14 @@ test('user theme: --theme notes keeps notes selected and still lists zine with i
     ...t,
     label: { en: 'Zine' }, // lang-ok: fixture labels
     font: 'bangers',
-    css: '& .am-head h1 { font-family: "Bangers", Impact, sans-serif; }',
+    css: '& .raa-head h1 { font-family: "Bangers", Impact, sans-serif; }',
   })));
   install('notes', notesTheme());
   const html = pageOf(await run(['render', '-', '--no-open', '--theme', 'notes'], DRAFT));
   assert.match(html, /data-theme="notes"/);
   assert.deepEqual(Object.keys(labels(html)), [...themeNames('page'), 'notes', 'zine']);
   assert.match(html, /<option value="notes" selected>/);
-  assert.match(html, /html\[data-theme="zine"\] \.am-head h1 \{ font-family: "Bangers", Impact, sans-serif; \}/);
+  assert.match(html, /html\[data-theme="zine"\] \.raa-head h1 \{ font-family: "Bangers", Impact, sans-serif; \}/);
 });
 
 test('user theme: fonts get the default fallback stack', async () => {
@@ -147,7 +147,7 @@ test('user theme: a broken file is skipped with a warning and does not block oth
 test('user theme: rejected when it shadows a built-in theme, misses a dark token or leaks CSS', async () => {
   install('blueprint', notesTheme());
   install('nodark', notesTheme((t) => ({ ...t, tokens: { ...t.tokens, dark: { ...t.tokens.dark, '--ink': undefined } } })));
-  install('leaky', notesTheme((t) => ({ ...t, css: '.am-panel-head { color: red; }' })));
+  install('leaky', notesTheme((t) => ({ ...t, css: '.raa-panel-head { color: red; }' })));
   install('Bad_Name', notesTheme());
   const { err } = await run(['list']);
   assert.match(err, /themes\/blueprint\.json skipped: .*built-in/);
@@ -167,12 +167,12 @@ test('user theme: a missing default theme in config falls back to blueprint with
   assert.notEqual((await run(['config', 'set', 'theme', 'nope'])).code, 0);
 });
 
-test('am list marks user themes', async () => {
+test('raa list marks user themes', async () => {
   install('notes', notesTheme());
   assert.match((await run(['list'])).out, /^ {2}notes\s+Notes \(yours\)$/m);
 });
 
-test('am theme check: a complete theme passes and gets a specimen page per mode', async () => {
+test('raa theme check: a complete theme passes and gets a specimen page per mode', async () => {
   install('notes', notesTheme());
   const r = await run(['theme', 'check', 'notes', '--no-open']);
   assert.equal(r.code, 0, r.err);
@@ -181,24 +181,24 @@ test('am theme check: a complete theme passes and gets a specimen page per mode'
   const [light, dark] = files.map((f) => readFileSync(f, 'utf8'));
   assert.match(light, /data-theme="notes" data-mode="light"/);
   assert.match(dark, /data-theme="notes" data-mode="dark"/);
-  for (const cls of ['am-annot', 'am-callout', 'am-node-shape', 'am-kv', 'am-lim', 'am-actor', 'am-timeline', 'am-tree', '<table']) {
+  for (const cls of ['raa-annot', 'raa-callout', 'raa-node-shape', 'raa-kv', 'raa-lim', 'raa-actor', 'raa-timeline', 'raa-tree', '<table']) {
     assert.ok(light.includes(cls), `the specimen shows ${cls}`);
   }
 });
 
-test('am theme check: the specimen pages follow the colophon setting', async () => {
+test('raa theme check: the specimen pages follow the colophon setting', async () => {
   install('notes', notesTheme());
   assert.equal((await run(['config', 'set', 'colophon', 'off'])).code, 0);
   try {
     const r = await run(['theme', 'check', 'notes', '--no-open']);
     assert.equal(r.code, 0, r.err);
-    for (const [, f] of r.out.matchAll(/✓ (.+\.html)/g)) assert.doesNotMatch(readFileSync(f, 'utf8'), /<p class="am-colophon">/, f);
+    for (const [, f] of r.out.matchAll(/✓ (.+\.html)/g)) assert.doesNotMatch(readFileSync(f, 'utf8'), /<p class="raa-colophon">/, f);
   } finally {
     await run(['config', 'reset']);
   }
 });
 
-test('am theme check: reports invalid colors, missing tokens and low contrast; checks a file path', async () => {
+test('raa theme check: reports invalid colors, missing tokens and low contrast; checks a file path', async () => {
   const file = join(home, 'draft-theme.json');
   writeFileSync(file, JSON.stringify(notesTheme((t) => ({
     ...t,
@@ -212,7 +212,7 @@ test('am theme check: reports invalid colors, missing tokens and low contrast; c
   assert.doesNotMatch(r.out, /✓ .+\.html/);
 });
 
-test('am theme check: every built-in page theme passes', async () => {
+test('raa theme check: every built-in page theme passes', async () => {
   for (const name of themeNames('page')) {
     const r = await run(['theme', 'check', name, '--no-open']);
     assert.equal(r.code, 0, `${name}: ${r.out}${r.err}`);

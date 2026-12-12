@@ -11,16 +11,16 @@ const PDI = String.fromCharCode(0x2069);
 const render = (text, args = '', extra = {}) => COMPONENTS.get('flow').render(text, { args, uid: () => 'u1', ...extra });
 const doc = (flow, extra = '') => `---\ntitle: T\nlang: en\n---\n## A Panel\n\`\`\`flow\n${flow}\n\`\`\`\n${extra}`;
 const warnings = (src) => renderDoc(src).stats.componentWarnings.filter((w) => w.component === 'flow');
-const nodes = (svg) => svg.split('<g class="am-node ').slice(1);
+const nodes = (svg) => svg.split('<g class="raa-node ').slice(1);
 const nodeOf = (svg, name) => nodes(svg).find((n) => n.includes(`data-key="${name}"`));
-const subOf = (node) => [...node.matchAll(/<text [^>]*class="am-node-sub"[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
-const nameOf = (node) => [...node.matchAll(/<text [^>]*class="am-node-text"[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+const subOf = (node) => [...node.matchAll(/<text [^>]*class="raa-node-sub"[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+const nameOf = (node) => [...node.matchAll(/<text [^>]*class="raa-node-text"[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
 const y = (text) => Number(text.match(/ y="([\d.-]+)"/)[1]);
 const shapeBox = (node) => {
-  const m = node.match(/<rect class="am-node-shape" x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"/);
+  const m = node.match(/<rect class="raa-node-shape" x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"/);
   return { x: Number(m[1]), y: Number(m[2]), w: Number(m[3]), h: Number(m[4]) };
 };
-const heads = (svg) => [...svg.matchAll(/<path class="am-edge[^"]*" d="[^"]*"([^>]*)\/>/g)].map((m) => m[1]);
+const heads = (svg) => [...svg.matchAll(/<path class="raa-edge[^"]*" d="[^"]*"([^>]*)\/>/g)].map((m) => m[1]);
 const withoutStart = (svg) => svg.replace(/ marker-start="[^"]*"/g, '');
 
 // ── Name | subtitle ──
@@ -29,8 +29,8 @@ test('subtitle: a node with a subtitle draws it as a second line under the name,
   const node = nodeOf(svg, 'Storefront');
   assert.deepEqual(nameOf(node), ['Storefront']);
   assert.deepEqual(subOf(node), ['web app']);
-  const [name] = node.match(/<text [^>]*class="am-node-text"[^>]*>/);
-  const [sub] = node.match(/<text [^>]*class="am-node-sub"[^>]*>/);
+  const [name] = node.match(/<text [^>]*class="raa-node-text"[^>]*>/);
+  const [sub] = node.match(/<text [^>]*class="raa-node-sub"[^>]*>/);
   assert.ok(y(sub) > y(name), 'the subtitle sits below the name');
   assert.deepEqual(subOf(nodeOf(svg, 'Checkout')), []);
   assert.match(svg, /aria-label="Flowchart: Storefront, Checkout"/);
@@ -104,7 +104,7 @@ test('subtitle: group and steps items use the name', () => {
     '```steps\nStorefront: The shopper pays.\nCheckout API: Prices the order.\n```\n',
   );
   const { html } = renderDoc(src);
-  assert.match(html, /<rect class="am-cluster"/);
+  assert.match(html, /<rect class="raa-cluster"/);
   const node = nodeOf(html, 'Storefront');
   assert.match(node, /data-link="0"/);
   assert.deepEqual(subOf(node), ['web app']);
@@ -113,7 +113,7 @@ test('subtitle: group and steps items use the name', () => {
 
 test('subtitle: \\| in a group line names the node the same way as on a node line', () => {
   const svg = render('Pipe\\|Name -> B\ngroup Edge: Pipe\\|Name, B');
-  assert.match(svg, /<rect class="am-cluster"/);
+  assert.match(svg, /<rect class="raa-cluster"/);
   assert.ok(nodeOf(svg, 'Pipe|Name'));
 });
 
@@ -152,11 +152,11 @@ test('subtitle: it works with every shape and with the highlight', () => {
   const svg = render('(Round | r) -> {Diamond | d} -> [(Base | b)] -> [Box | x] -> *Hot | h -> *[Hot box | hb]');
   const expected = { Round: 'r', Diamond: 'd', Base: 'b', Box: 'x', Hot: 'h', 'Hot box': 'hb' };
   for (const [name, sub] of Object.entries(expected)) assert.deepEqual(subOf(nodeOf(svg, name)), [sub], name);
-  assert.match(nodeOf(svg, 'Round'), /am-node--round/);
-  assert.match(nodeOf(svg, 'Diamond'), /am-node--diamond/);
-  assert.match(nodeOf(svg, 'Base'), /am-node--db/);
-  assert.match(nodeOf(svg, 'Hot'), /am-node--hi/);
-  assert.match(nodeOf(svg, 'Hot box'), /am-node--hi/);
+  assert.match(nodeOf(svg, 'Round'), /raa-node--round/);
+  assert.match(nodeOf(svg, 'Diamond'), /raa-node--diamond/);
+  assert.match(nodeOf(svg, 'Base'), /raa-node--db/);
+  assert.match(nodeOf(svg, 'Hot'), /raa-node--hi/);
+  assert.match(nodeOf(svg, 'Hot box'), /raa-node--hi/);
 });
 
 test('subtitle: a colon inside brackets stays in the subtitle', () => {
@@ -178,9 +178,9 @@ test('subtitle: the edge checks still see the taller nodes', () => {
 
 test('subtitle: a page that uses it carries its style, and one that does not stays as it was', () => {
   const css = (src) => renderDoc(src).html.match(/<style[^>]*>([\s\S]*?)<\/style>/g).join('');
-  assert.match(css(doc('A | one -> B')), /\.am-node-sub/);
-  assert.doesNotMatch(css(doc('A -> B')), /am-node-sub/);
-  assert.doesNotMatch(renderDoc(doc('A -> B')).html, /am-node-sub/);
+  assert.match(css(doc('A | one -> B')), /\.raa-node-sub/);
+  assert.doesNotMatch(css(doc('A -> B')), /raa-node-sub/);
+  assert.doesNotMatch(renderDoc(doc('A -> B')).html, /raa-node-sub/);
 });
 
 // ── A <-> B ──
@@ -203,7 +203,7 @@ test('two-way: it takes a label, the dashed form stays one-way, and no spaces ar
   assert.match(heads(svg)[0], /marker-start/);
   assert.equal(nodes(render('A<->B')).length, 2);
   assert.deepEqual(nodes(render('A<->B')).map((n) => n.match(/data-key="([^"]*)"/)[1]), ['A', 'B']);
-  assert.match(render('A --> B'), /am-edge am-edge--dashed/);
+  assert.match(render('A --> B'), /raa-edge raa-edge--dashed/);
   assert.equal(heads(render('A --> B'))[0].includes('marker-start'), false);
 });
 
@@ -247,6 +247,6 @@ test('two-way: the crossing warning names the edge as it was written', () => {
 
 test('two-way: a draft without the new forms draws what it drew before', () => {
   const svg = render('A -> B\nB --> C: x\n(D) -> {E}');
-  assert.doesNotMatch(svg, /marker-start|am-node-sub/);
-  assert.match(svg, /<path class="am-edge" d="[^"]*" marker-end="url\(#u1-arrow\)"\/>/);
+  assert.doesNotMatch(svg, /marker-start|raa-node-sub/);
+  assert.match(svg, /<path class="raa-edge" d="[^"]*" marker-end="url\(#u1-arrow\)"\/>/);
 });

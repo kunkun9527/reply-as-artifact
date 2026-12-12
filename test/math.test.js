@@ -37,7 +37,7 @@ test('math: inline formulas render as MathML with dir="ltr"', () => {
   for (const src of ['$x$', '($x$)', '$x$-axis', '$w(v)=\\prod_{u\\prec v}N_u^{-1}$。']) { // lang-ok: Chinese input under test
     const html = md(src);
     assert.equal(formulas(html), 1, src);
-    assert.match(html, /<math dir="ltr" data-am-tex="[^"]*">/);
+    assert.match(html, /<math dir="ltr" data-raa-tex="[^"]*">/);
   }
   assert.equal(texts('($x$)'), '<p>([M])</p>');
   assert.equal(texts('$x$-axis'), '<p>[M]-axis</p>');
@@ -64,7 +64,7 @@ test('math: the content is on one line', () => {
 });
 
 test('math: inline formulas use wrap: "tex" so a long one can break after a relation', () => {
-  assert.match(md('$a=b+c$'), /<math dir="ltr" data-am-tex="[^"]*"><mrow><mi>a<\/mi><mo>=<\/mo><\/mrow><mrow><mi>b<\/mi><mo>\+<\/mo><\/mrow>/);
+  assert.match(md('$a=b+c$'), /<math dir="ltr" data-raa-tex="[^"]*"><mrow><mi>a<\/mi><mo>=<\/mo><\/mrow><mrow><mi>b<\/mi><mo>\+<\/mo><\/mrow>/);
 });
 
 test('math: \\$ is a dollar sign in text and inside a formula', () => {
@@ -102,7 +102,7 @@ test('math: mdInline reads formulas too', () => {
 // ── display blocks ──
 test('math: a $$ line, the TeX and a closing $$ line make a display block', () => {
   const html = md('before\n\n$$\n\\frac{a}{b}\n$$\n\nafter');
-  assert.match(html, /<div class="am-math-block" dir="ltr"><math dir="ltr" data-am-tex="[^"]*" display="block"/);
+  assert.match(html, /<div class="raa-math-block" dir="ltr"><math dir="ltr" data-raa-tex="[^"]*" display="block"/);
   assert.equal(formulas(html), 1);
   assert.match(html, /<p>before<\/p>/);
   assert.match(html, /<p>after<\/p>/);
@@ -118,13 +118,13 @@ test('math: a display block takes several lines, a closing $$ at the end of the 
 
 test('math: a one-line $$ … $$ paragraph is a display block', () => {
   const html = md('$$ E = mc^2 $$');
-  assert.match(html, /^<div class="am-math-block" dir="ltr"><math dir="ltr" data-am-tex="[^"]*" display="block"/);
+  assert.match(html, /^<div class="raa-math-block" dir="ltr"><math dir="ltr" data-raa-tex="[^"]*" display="block"/);
   assert.equal(formulas(md('$$E=mc^2$$')), 1);
 });
 
 test('math: $$ inside a sentence is display math too', () => {
   const html = md('so $$x^2$$ holds');
-  assert.match(html, /<p>so <span class="am-math-block" dir="ltr"><math dir="ltr" data-am-tex="[^"]*" display="block"/);
+  assert.match(html, /<p>so <span class="raa-math-block" dir="ltr"><math dir="ltr" data-raa-tex="[^"]*" display="block"/);
   assert.match(html, /<\/span> holds<\/p>/);
 });
 
@@ -140,7 +140,7 @@ test('math: display blocks work inside a list item and a quote', () => {
 });
 
 test('math: formulas in a table cell, a heading and a list item', () => {
-  assert.match(md('| a |\n|---|\n| $x^2$ |'), /<td><math dir="ltr" data-am-tex="[^"]*">/);
+  assert.match(md('| a |\n|---|\n| $x^2$ |'), /<td><math dir="ltr" data-raa-tex="[^"]*">/);
   assert.match(md('### Energy $E$'), /<h3[^>]*>Energy <math/);
   assert.match(md('- one $x$'), /<li>one <math/);
 });
@@ -165,10 +165,10 @@ test('math: without Temml loaded, $ stays text', async () => {
 // ── bad TeX ──
 test('math: bad TeX is shown as raw TeX in an error style with the message in a title', () => {
   const html = md('see $\\foo{x}$ here');
-  assert.match(html, /<span class="am-math-error" title="Unsupported function name: \\foo at position 1">\$\\foo\{x\}\$<\/span>/);
+  assert.match(html, /<span class="raa-math-error" title="Unsupported function name: \\foo at position 1">\$\\foo\{x\}\$<\/span>/);
   assert.equal(formulas(html), 0);
   const block = md('$$\nx_{\n$$');
-  assert.match(block, /<div class="am-math-block" dir="ltr"><span class="am-math-error" title="Expected &#39;}&#39;, got &#39;EOF&#39; at end of input">\$\$\nx_\{\n\$\$<\/span><\/div>/);
+  assert.match(block, /<div class="raa-math-block" dir="ltr"><span class="raa-math-error" title="Expected &#39;}&#39;, got &#39;EOF&#39; at end of input">\$\$\nx_\{\n\$\$<\/span><\/div>/);
   assert.match(md('$<b>\\bad$'), /\$&lt;b&gt;\\bad\$/);
 });
 
@@ -180,7 +180,7 @@ test('math: raw TeX in an error style is escaped', () => {
 test('math: Temml does not follow links or load files from a formula', () => {
   const html = md('$\\href{javascript:alert(1)}{x}$ $\\includegraphics{a.png}$ $\\htmlClass{a}{x}$');
   assert.doesNotMatch(html, /<a\b|<img\b/);
-  assert.equal((html.match(/class="am-math-error"/g) ?? []).length, 3);
+  assert.equal((html.match(/class="raa-math-error"/g) ?? []).length, 3);
 });
 
 const warningsOf = (source) => renderDoc(source).stats.mathWarnings;
@@ -190,7 +190,7 @@ test('math: bad TeX is a warning with the draft line of the formula, and the pag
   const result = renderDoc(source);
   assert.deepEqual(result.stats.mathWarnings.map((w) => w.line), [7, 9]);
   assert.match(result.stats.mathWarnings[0].message, /^\$\\foo\$ is shown as raw TeX: Unsupported function name: \\foo at position 1$/);
-  assert.match(result.html, /class="am-math-error"/);
+  assert.match(result.html, /class="raa-math-error"/);
 });
 
 test('math: the line of a display block is its opening $$ line; the same bad formula twice gets two lines', () => {
@@ -222,21 +222,21 @@ const draft = (body, head = '') => `---\ntitle: T\n${head}---\n## A\n${body}\n`;
 test('math: the Temml styles and the font come only with a page that has math', () => {
   const withMath = renderDoc(draft('Energy $E=mc^2$')).html;
   assert.match(withMath, /@font-face \{\s*font-family: 'Temml';\s*src: url\('data:font\/woff2;base64,[A-Za-z0-9+/=]{1000,}'\)/);
-  assert.match(withMath, /\.am-math-error \{/);
+  assert.match(withMath, /\.raa-math-error \{/);
   assert.doesNotMatch(withMath, /url\('Temml\.woff2'\)/);
   for (const body of ['plain text', 'costs $5 and $10', '`$x$`', '```\n$$\nx\n$$\n```']) {
     const html = renderDoc(draft(body)).html;
-    assert.doesNotMatch(html.replace(/<script>[\s\S]*<\/script>/, ''), /Temml|am-math/, body); // the page script names the class it marks
+    assert.doesNotMatch(html.replace(/<script>[\s\S]*<\/script>/, ''), /Temml|raa-math/, body); // the page script names the class it marks
   }
 });
 
 test('math: a page with only a bad formula carries the error style', () => {
-  assert.match(renderDoc(draft('bad $\\foo$')).html, /\.am-math-error \{/);
+  assert.match(renderDoc(draft('bad $\\foo$')).html, /\.raa-math-error \{/);
 });
 
 test('math: hasMath tells a formula page from a plain one', () => {
   assert.equal(hasMath('<p><math dir="ltr"></math></p>'), true);
-  assert.equal(hasMath('<span class="am-math-error">x</span>'), true);
+  assert.equal(hasMath('<span class="raa-math-error">x</span>'), true);
   assert.equal(hasMath('<p>$5</p><math>raw</math>'), false);
 });
 
@@ -250,7 +250,7 @@ test('math: the formula stays left to right on a Hebrew page, and its parts are 
 test('math: the embedded source is the draft as written', () => {
   const source = draft('Energy $E=mc^2$ and\n\n$$\nx\n$$');
   const html = renderDoc(source).html;
-  assert.match(html, /<textarea id="am-source"[^>]*>[\s\S]*Energy \$E=mc\^2\$ and[\s\S]*<\/textarea>/);
+  assert.match(html, /<textarea id="raa-source"[^>]*>[\s\S]*Energy \$E=mc\^2\$ and[\s\S]*<\/textarea>/);
 });
 
 test('math: a video keeps $ as text and gets no math styles', async () => {
@@ -297,7 +297,7 @@ test('stripMath: removes formulas by the same rule as the renderer', () => {
 
 // ── the CLI: warnings, no auto-open, retry with --replace ──
 function retrying(t) {
-  const home = mkdtempSync(join(tmpdir(), 'am-math-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-math-'));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   const opened = [];
   let now = new Date(2026, 0, 2, 3, 4, 5).getTime();
@@ -307,7 +307,7 @@ function retrying(t) {
     now += 1000;
     const code = await main(args, {
       stdout: sink('out'), stderr: sink('err'), stdin: Readable.from([stdin]),
-      env: { AM_HOME: home, AM_NO_UPDATE_CHECK: '1' }, cwd: home, now: () => now, open: (f) => opened.push(f),
+      env: { RAA_HOME: home, RAA_NO_UPDATE_CHECK: '1' }, cwd: home, now: () => now, open: (f) => opened.push(f),
     });
     return { code, out: chunks.out, err: chunks.err, file: chunks.out.match(/^✓ (.+\.html)$/m)?.[1] };
   };
@@ -342,7 +342,7 @@ test('cli patch: a panel with a formula is typeset again and keeps its source', 
   const patched = await call(['patch', page.file, '--panel', 'B', '-'], '## B\nnew $x^2$\n');
   assert.equal(patched.code, 0, patched.err);
   const html = readFileSync(page.file, 'utf8');
-  assert.match(html, /<math dir="ltr" data-am-tex="[^"]*">/);
+  assert.match(html, /<math dir="ltr" data-raa-tex="[^"]*">/);
   assert.match(html, /new \$x\^2\$/);
   const again = await call(['patch', page.file, '--panel', 'B', '-'], '## B\nbad $\\foo$\n');
   assert.match(again.out, /\[math\]/);

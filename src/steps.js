@@ -97,16 +97,16 @@ export function makeLink(steps, ui, { explorer = null } = {}) {
 export const groupSvg = (html) => html.replace(/(<svg [^>]*?) role="img"/, '$1 role="group"');
 
 // The number on a diagram item: a disc on the item's corner in svg, a small tag in a tree. The page hides it while it is live.
-export const stepBadgeSvg = (n, x, y) => `<g class="am-step-badge" transform="translate(${f(x)},${f(y)})"><circle r="8"/><text text-anchor="middle" dominant-baseline="central">${n}</text></g>`;
-export const stepBadgeHtml = (n) => `<span class="am-step-badge" aria-hidden="true">${n}</span>`;
+export const stepBadgeSvg = (n, x, y) => `<g class="raa-step-badge" transform="translate(${f(x)},${f(y)})"><circle r="8"/><text text-anchor="middle" dominant-baseline="central">${n}</text></g>`;
+export const stepBadgeHtml = (n) => `<span class="raa-step-badge" aria-hidden="true">${n}</span>`;
 
 // Each line of a step carries the step as data-link; the first line also carries the step number, which print shows in its gutter.
 // The work follows the lines the block shows, never the range a step asks for: a step may name a billion lines.
 export function markCodeLines(html, steps) {
-  return html.replace(/<span class="am-ln([^"]*)" data-n="(\d+)">/g, (whole, cls, n) => {
+  return html.replace(/<span class="raa-ln([^"]*)" data-n="(\d+)">/g, (whole, cls, n) => {
     const line = Number(n);
     const i = steps.findLastIndex((s) => line >= s.from && line <= s.to);
-    return i < 0 ? whole : `<span class="am-ln${cls}" data-n="${n}" data-link="${i}"${line === steps[i].from ? ` data-sn="${i + 1}"` : ''}>`;
+    return i < 0 ? whole : `<span class="raa-ln${cls}" data-n="${n}" data-link="${i}"${line === steps[i].from ? ` data-sn="${i + 1}"` : ''}>`;
   });
 }
 
@@ -115,8 +115,8 @@ const linesText = (s, t) => (s.from === s.to ? fill(t.line, { n: s.from }) : fil
 // The numbered list of the steps: item, its lines, the note. Print, an image and a page with no JavaScript show it under the pair; the live page hides it.
 export function stepsList(steps, ui) {
   const t = labels(ui);
-  const items = steps.map((s, i) => `<li data-link="${i}"><span class="am-steps-item">${mdInline(s.item)}</span> <span class="am-steps-lines">${esc(linesText(s, t))}</span>${s.note ? ` <span class="am-steps-text">${mdInline(s.note)}</span>` : ''}</li>`);
-  return `<ol class="am-steps-list" aria-label="${esc(t.list)}">${items.join('')}</ol>`;
+  const items = steps.map((s, i) => `<li data-link="${i}"><span class="raa-steps-item">${mdInline(s.item)}</span> <span class="raa-steps-lines">${esc(linesText(s, t))}</span>${s.note ? ` <span class="raa-steps-text">${mdInline(s.note)}</span>` : ''}</li>`);
+  return `<ol class="raa-steps-list" aria-label="${esc(t.list)}">${items.join('')}</ol>`;
 }
 
 // Explain mode: the list is the other side of the pair. Each entry is the step's lead ("1. Item" in bold) and its explanation; the live
@@ -124,8 +124,8 @@ export function stepsList(steps, ui) {
 // entries[i]: { attrs, details } for the explorer template (src/explorer.js): attributes of the <li>, and the markup of the step's details after the entry.
 export function explainList(steps, ui, entries = []) {
   const t = labels(ui);
-  const items = steps.map((s, i) => `<li${entries[i]?.attrs ?? ''}><div class="am-steps-entry" data-link="${i}"><strong class="am-steps-lead">${i + 1}. <span class="am-steps-item">${mdInline(s.item)}</span></strong>${s.note ? ` <span class="am-steps-text">${mdInline(s.note)}</span>` : ''}</div>${entries[i]?.details ?? ''}</li>`);
-  return `<ol class="am-steps-list am-steps-list--explain" aria-label="${esc(t.list)}">${items.join('')}</ol>`;
+  const items = steps.map((s, i) => `<li${entries[i]?.attrs ?? ''}><div class="raa-steps-entry" data-link="${i}"><strong class="raa-steps-lead">${i + 1}. <span class="raa-steps-item">${mdInline(s.item)}</span></strong>${s.note ? ` <span class="raa-steps-text">${mdInline(s.note)}</span>` : ''}</div>${entries[i]?.details ?? ''}</li>`);
+  return `<ol class="raa-steps-list raa-steps-list--explain" aria-label="${esc(t.list)}">${items.join('')}</ol>`;
 }
 
 // The pair (or the code alone, for a walkthrough) with its list. The labels the runtime needs for its bar come along as data-.
@@ -136,7 +136,7 @@ export function stepsBlock(pair, steps, ui, mode = 'code') {
   const explain = mode === 'explain';
   const hint = explain ? t.hintExplain ?? en.ui.steps.hintExplain : t.hint;
   const after = explain ? '' : stepsList(steps, ui);
-  return `<div class="am-steps"${explain ? ' data-mode="explain"' : ''} data-steps="${m}" data-count="${esc(t.count)}" data-idle="${esc(fill(t.idle, { m }))}" data-prev="${esc(t.prev)}" data-next="${esc(t.next)}" data-hint="${esc(hint)}" data-bar="${esc(t.bar)}"><div class="am-steps-pair">${pair}</div>${after}</div>`;
+  return `<div class="raa-steps"${explain ? ' data-mode="explain"' : ''} data-steps="${m}" data-count="${esc(t.count)}" data-idle="${esc(fill(t.idle, { m }))}" data-prev="${esc(t.prev)}" data-next="${esc(t.next)}" data-hint="${esc(hint)}" data-bar="${esc(t.bar)}"><div class="raa-steps-pair">${pair}</div>${after}</div>`;
 }
 
 // The lines a step covers, for a message: "line 9" or "lines 14-16".

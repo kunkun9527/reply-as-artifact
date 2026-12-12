@@ -75,22 +75,22 @@ const warningsOf = (text) => renderDoc(text, {}, {}).stats.componentWarnings;
 
 // The markup of one level, from its opening tag to the next level (or the end of the page).
 const levelHtml = (html, id) => {
-  const start = html.indexOf(`<section class="am-panel" id="panel-${id}" data-level="${id}"`);
+  const start = html.indexOf(`<section class="raa-panel" id="panel-${id}" data-level="${id}"`);
   assert.notEqual(start, -1, `level ${id} is on the page`);
-  const next = html.indexOf('<section class="am-panel"', start + 1);
+  const next = html.indexOf('<section class="raa-panel"', start + 1);
   return html.slice(start, next === -1 ? undefined : next);
 };
 // The list entries of a level: { attrs, html } for each <li> of the numbered list.
 const entriesOf = (level) => [...level.matchAll(/<li((?: data-[a-z]+="[^"]*")*)>([\s\S]*?)<\/li>/g)]
-  .filter(([, , inner]) => inner.includes('am-steps-entry'))
+  .filter(([, , inner]) => inner.includes('raa-steps-entry'))
   .map(([, attrs, html]) => ({ attrs, html, item: attrs.match(/data-item="([^"]*)"/)?.[1], step: attrs.match(/data-step="([^"]*)"/)?.[1], group: attrs.match(/data-group="([^"]*)"/)?.[1] }));
 
 test('explorer: the template is accepted and every ## panel is a level, in draft order', () => {
   const { html, meta } = renderDoc(EXAMPLE, {}, {});
   assert.equal(meta.template, 'explorer');
   assert.ok(html.indexOf('data-level="A"') < html.indexOf('data-level="B"'));
-  assert.match(levelHtml(html, 'A'), /<span class="am-panel-id">A<\/span><h2>Order path<\/h2>/);
-  assert.match(levelHtml(html, 'B'), /<span class="am-panel-id">B<\/span><h2>Fulfilment<\/h2>/);
+  assert.match(levelHtml(html, 'A'), /<span class="raa-panel-id">A<\/span><h2>Order path<\/h2>/);
+  assert.match(levelHtml(html, 'B'), /<span class="raa-panel-id">B<\/span><h2>Fulfilment<\/h2>/);
   assert.match(html, /<h1>Checkout service<\/h1>/);
   assert.match(html, /Every order in the web shop goes through the checkout service\./);
 });
@@ -99,19 +99,19 @@ test('explorer: a level reads heading, its own text, its diagram, then the numbe
   const level = levelHtml(renderDoc(EXAMPLE, {}, {}).html, 'A');
   const text = level.indexOf('The path of one order');
   const diagram = level.indexOf('<svg');
-  const list = level.indexOf('<ol class="am-steps-list');
+  const list = level.indexOf('<ol class="raa-steps-list');
   assert.ok(level.indexOf('<h2>') < text && text < diagram && diagram < list);
-  assert.match(level, /<div class="am-level-text">[\s\S]*The path of one order[\s\S]*<\/div>/);
+  assert.match(level, /<div class="raa-level-text">[\s\S]*The path of one order[\s\S]*<\/div>/);
   assert.doesNotMatch(level.slice(0, diagram), /Cards and wallets only/);
 });
 
 test('explorer: the diagram is stacked above the list and its items carry the step numbers', () => {
   const level = levelHtml(renderDoc(EXAMPLE, {}, {}).html, 'A');
-  assert.match(level, /<div class="am-steps-pair"><div class="am-steps-diagram">[\s\S]*<\/svg><\/figure><\/div><ol class="am-steps-list am-steps-list--explain"/);
+  assert.match(level, /<div class="raa-steps-pair"><div class="raa-steps-diagram">[\s\S]*<\/svg><\/figure><\/div><ol class="raa-steps-list raa-steps-list--explain"/);
   assert.match(level, /data-mode="explain"/);
-  const linked = [...level.matchAll(/<g class="am-node[^"]*" data-key="([^"]*)"[^>]*>/g)].map(([tag, key]) => [key, tag.match(/data-link="(\d+)"/)?.[1]]).filter(([, link]) => link !== undefined);
+  const linked = [...level.matchAll(/<g class="raa-node[^"]*" data-key="([^"]*)"[^>]*>/g)].map(([tag, key]) => [key, tag.match(/data-link="(\d+)"/)?.[1]]).filter(([, link]) => link !== undefined);
   assert.deepEqual(linked, [['Storefront', '0'], ['Checkout API', '1'], ['Payments', '2'], ['Fulfilment', '3']]);
-  assert.deepEqual([...level.matchAll(/<g class="am-step-badge"[^>]*><circle r="8"\/><text[^>]*>(\d+)<\/text>/g)].map((m) => m[1]), ['1', '2', '3', '4']);
+  assert.deepEqual([...level.matchAll(/<g class="raa-step-badge"[^>]*><circle r="8"\/><text[^>]*>(\d+)<\/text>/g)].map((m) => m[1]), ['1', '2', '3', '4']);
 });
 
 test('explorer: each entry has its bold n. item lead, its explanation, and the item, step and group it belongs to', () => {
@@ -122,15 +122,15 @@ test('explorer: each entry has its bold n. item lead, its explanation, and the i
     ['Payments', '3', 'Core'],
     ['Fulfilment', '4', undefined],
   ]);
-  assert.match(entries[1].html, /<strong class="am-steps-lead">2\. <span class="am-steps-item">Checkout API<\/span><\/strong> <span class="am-steps-text">Checks the stock, prices the order, and asks for the payment\.<\/span>/);
+  assert.match(entries[1].html, /<strong class="raa-steps-lead">2\. <span class="raa-steps-item">Checkout API<\/span><\/strong> <span class="raa-steps-text">Checks the stock, prices the order, and asks for the payment\.<\/span>/);
 });
 
 test('explorer: the details of an item sit in their own element inside its entry, with any component', () => {
   const entries = entriesOf(levelHtml(renderDoc(EXAMPLE, {}, {}).html, 'A'));
   const [storefront, api, payments] = entries;
-  assert.doesNotMatch(storefront.html, /am-steps-details/);
-  assert.match(api.html, /<div class="am-steps-details">[\s\S]*Timeout[\s\S]*10 s for each call to Payments[\s\S]*<\/div>/);
-  assert.match(payments.html, /<div class="am-steps-details">[\s\S]*Cards and wallets only\.[\s\S]*<\/div>/);
+  assert.doesNotMatch(storefront.html, /raa-steps-details/);
+  assert.match(api.html, /<div class="raa-steps-details">[\s\S]*Timeout[\s\S]*10 s for each call to Payments[\s\S]*<\/div>/);
+  assert.match(payments.html, /<div class="raa-steps-details">[\s\S]*Cards and wallets only\.[\s\S]*<\/div>/);
   assert.doesNotMatch(api.html, /Cards and wallets only/);
   assert.doesNotMatch(levelHtml(renderDoc(EXAMPLE, {}, {}).html, 'A').replace(/<ol[\s\S]*<\/ol>/, ''), /Timeout/);
 });
@@ -139,9 +139,9 @@ test('explorer: a flow inside the details is part of the details, not the diagra
   const text = `${HEAD}${LEVEL_A.replace('### Payments\n\nCards and wallets only.', '### Payments\n\n```flow LR\nCard -> Bank\n```')}`;
   const level = levelHtml(renderDoc(text, {}, {}).html, 'A');
   const entries = entriesOf(level);
-  assert.match(entries[2].html, /am-steps-details[\s\S]*<svg/);
-  assert.equal(level.match(/<div class="am-steps-diagram">/g).length, 1);
-  assert.deepEqual([...level.matchAll(/<g class="am-step-badge"/g)].length, 4);
+  assert.match(entries[2].html, /raa-steps-details[\s\S]*<svg/);
+  assert.equal(level.match(/<div class="raa-steps-diagram">/g).length, 1);
+  assert.deepEqual([...level.matchAll(/<g class="raa-step-badge"/g)].length, 4);
 });
 
 test('explorer: a level whose own flow is missing and whose only flow sits in a ### section has no diagram', () => {
@@ -156,15 +156,15 @@ test('explorer: a level whose own flow is missing and whose only flow sits in a 
 test('explorer: three or more levels get the outline rail, and outline: sets its side', () => {
   const three = `${EXAMPLE}\n${LEVEL_B.replace('B Fulfilment', 'C Shipping').replace(/Pick list/g, 'List').replace(/Pick\b/g, 'Take')}`;
   const right = renderDoc(three, {}, {}).html;
-  assert.match(right, /<nav class="am-toc"[^>]*data-side="end"/);
-  assert.match(right, /am-doc-layout--rail-end/);
+  assert.match(right, /<nav class="raa-toc"[^>]*data-side="end"/);
+  assert.match(right, /raa-doc-layout--rail-end/);
   assert.match(renderDoc(three.replace('template: explorer', 'template: explorer\noutline: left'), {}, {}).html, /data-side="start"/);
-  assert.doesNotMatch(renderDoc(EXAMPLE, {}, {}).html, /class="am-toc"/);
+  assert.doesNotMatch(renderDoc(EXAMPLE, {}, {}).html, /class="raa-toc"/);
 });
 
 test('explorer: the page keeps the header, Reply, Remark and Export of a doc page', () => {
   const { html } = renderDoc(EXAMPLE, {}, {});
-  for (const part of ['data-am="reply"', 'data-am="remark"', 'data-am="export"', 'class="am-head"', 'id="panel-A"', 'id="panel-B"']) assert.ok(html.includes(part), part);
+  for (const part of ['data-raa="reply"', 'data-raa="remark"', 'data-raa="export"', 'class="raa-head"', 'id="panel-A"', 'id="panel-B"']) assert.ok(html.includes(part), part);
 });
 
 test('explorer: a page patched or rebuilt from its HTML keeps the template', () => {
@@ -176,7 +176,7 @@ test('explorer: the steps of a level are always an explanation list, even with a
   const text = `${HEAD}## A One\n\n\`\`\`js\nconst a = 1;\n\`\`\`\n\n\`\`\`flow\nX -> Y\n\`\`\`\n\n\`\`\`steps\nX: first\nY: second\n\`\`\`\n`;
   const level = levelHtml(renderDoc(text, {}, {}).html, 'A');
   assert.match(level, /data-mode="explain"/);
-  assert.match(level, /const a = 1;|am-codeblock|am-code/);
+  assert.match(level, /const a = 1;|raa-codeblock|raa-code/);
   assert.equal(entriesOf(level).length, 2);
 });
 
@@ -185,7 +185,7 @@ test('### is an ordinary heading on sheet and doc pages', () => {
     const text = `---\ntemplate: ${template}\nlang: en\nstyle: off\n---\n## A One\n\n### Small heading\n\nText.\n\n\`\`\`flow\nX -> Y\n\`\`\`\n\n\`\`\`steps\nX: first\nY: second\n\`\`\`\n`;
     const { html } = renderDoc(text, {}, {});
     assert.match(html, /<h3[^>]*>Small heading<\/h3>/);
-    assert.doesNotMatch(html, /am-steps-details|data-level/);
+    assert.doesNotMatch(html, /raa-steps-details|data-level/);
   }
 });
 
@@ -250,8 +250,8 @@ test('error: the steps errors of other pages still apply, and one run finds ever
   assert.match(errors[0].message, /not an item of the diagram/);
 });
 
-test('error: an explorer draft given to am video names the template line', async () => {
-  await assert.rejects(renderVideo(`${HEAD}## A One\n\n> Narration.\n`), (e) => e instanceof ParseError && e.line === 2 && /explorer/.test(e.message) && /am render/.test(e.message));
+test('error: an explorer draft given to raa video names the template line', async () => {
+  await assert.rejects(renderVideo(`${HEAD}## A One\n\n> Narration.\n`), (e) => e instanceof ParseError && e.line === 2 && /explorer/.test(e.message) && /raa render/.test(e.message));
 });
 
 test('warning: cols, span, rows and bare have no effect in an explorer draft', () => {
@@ -312,15 +312,15 @@ test('a ### line inside an indented code fence is text, not the start of details
   assert.deepEqual(errorsOf(text), []);
   const level = levelHtml(renderDoc(text, {}, {}).html, 'A');
   assert.match(level.slice(0, level.indexOf('<svg')), /Not a section/);
-  assert.doesNotMatch(level, /class="am-steps-details"/);
+  assert.doesNotMatch(level, /class="raa-steps-details"/);
 });
 
 test('a level heading keeps {meta="..."} as a doc page does, and span, rows and bare stay ignored', () => {
   const text = EXAMPLE.replace('## A Order path', '## A Order path {meta="v1" bare span=2}');
   const level = levelHtml(renderDoc(text, {}, {}).html, 'A');
-  assert.match(level, /<span class="am-panel-meta">v1<\/span>/);
+  assert.match(level, /<span class="raa-panel-meta">v1<\/span>/);
   assert.match(level, /<h2>Order path<\/h2>/);
-  assert.doesNotMatch(level, /am-panel--bare|am-span-wide/);
+  assert.doesNotMatch(level, /raa-panel--bare|raa-span-wide/);
 });
 
 test('error: an explorer draft with no ## level', () => {
@@ -331,9 +331,9 @@ test('error: an explorer draft with no ## level', () => {
   assert.equal(errors[0].line, lineOf(text, 'template: explorer'));
 });
 
-test('am help explorer prints the rules and an example that renders', async () => {
+test('raa help explorer prints the rules and an example that renders', async () => {
   const out = [];
-  const code = await main(['help', 'explorer'], { stdout: { write: (s) => out.push(s) }, stderr: { write: () => {} }, env: { AM_NO_OPEN: '1' }, cwd: '.' });
+  const code = await main(['help', 'explorer'], { stdout: { write: (s) => out.push(s) }, stderr: { write: () => {} }, env: { RAA_NO_OPEN: '1' }, cwd: '.' });
   const text = out.join('');
   assert.equal(code, 0);
   for (const part of ['template: explorer', '##', '###', 'flow', 'steps']) assert.ok(text.includes(part), part);
@@ -350,14 +350,14 @@ const SMALL = '---\ntemplate: explorer\nlang: en\nstyle: off\n---\n## A One\n\n`
 
 test('explorer view: the script, its labels and the extra markup are in explorer pages only', () => {
   const html = renderDoc(SMALL, {}, {}).html;
-  for (const part of ['am-ex-play', 'am-ex-tabs', 'am-ex-resizer', 'data-ex="', 'data-from="X" data-to="Y"', 'data-from="Y" data-to="Z"']) assert.ok(html.includes(part), part);
-  const labels = JSON.parse(/<main class="am-doc am-explorer"[^>]* data-ex="([^"]*)"/.exec(html)[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&'));
+  for (const part of ['raa-ex-play', 'raa-ex-tabs', 'raa-ex-resizer', 'data-ex="', 'data-from="X" data-to="Y"', 'data-from="Y" data-to="Z"']) assert.ok(html.includes(part), part);
+  const labels = JSON.parse(/<main class="raa-doc raa-explorer"[^>]* data-ex="([^"]*)"/.exec(html)[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&'));
   assert.equal(labels.play, 'Play');
   assert.equal(typeof labels.levels, 'string');
   const sheet = renderDoc('---\ntemplate: sheet\nlang: en\nstyle: off\n---\n## A\n\n```flow\nX -> Y\n```\n', {}, {}).html;
   const doc = renderDoc(SMALL.replace('template: explorer', 'template: doc'), {}, {}).html;
   for (const [name, page] of [['sheet', sheet], ['doc', doc]]) {
-    for (const part of ['am-ex-', 'data-ex=', 'data-from=']) assert.ok(!page.includes(part), `${name} page has ${part}`);
+    for (const part of ['raa-ex-', 'data-ex=', 'data-from=']) assert.ok(!page.includes(part), `${name} page has ${part}`);
   }
 });
 
@@ -375,8 +375,8 @@ test('explorer view: its styles use only color, font and size tokens the page al
   assert.deepEqual(unknown, []);
 });
 
-const nodeTag = (html, name) => html.match(new RegExp(`<g class="am-node[^"]*" data-key="${name}"[^>]*>`))?.[0];
-const parentsOf = (text) => Object.fromEntries([...renderDoc(text, {}, {}).html.matchAll(/<section class="am-panel" id="panel-(\w)" data-level="\w"( data-parent="(\w)")?>/g)].map((m) => [m[1], m[3] ?? null]));
+const nodeTag = (html, name) => html.match(new RegExp(`<g class="raa-node[^"]*" data-key="${name}"[^>]*>`))?.[0];
+const parentsOf = (text) => Object.fromEntries([...renderDoc(text, {}, {}).html.matchAll(/<section class="raa-panel" id="panel-(\w)" data-level="\w"( data-parent="(\w)")?>/g)].map((m) => [m[1], m[3] ?? null]));
 const levelDraft = (id, title, nodes) => `## ${id} ${title}\n\n\`\`\`flow\n${nodes.join(' -> ')}\n\`\`\`\n\n\`\`\`steps\n${nodes[0]}: first\n\`\`\`\n`;
 
 test('explorer: a node named like another level opens it, a node never opens its own level, and a sheet page marks nothing', () => {
@@ -384,12 +384,12 @@ test('explorer: a node named like another level opens it, a node never opens its
   const a = levelHtml(html, 'A');
   assert.match(nodeTag(a, 'Fulfilment'), / data-drill="B"/);
   assert.equal(a.match(/data-drill=/g).length, 1);
-  assert.match(a, /<g class="am-node am-node--rect" data-key="Fulfilment"[^>]*><rect class="am-node-stack"/);
-  assert.doesNotMatch(levelHtml(html, 'B'), /data-drill=|am-node-stack/);
+  assert.match(a, /<g class="raa-node raa-node--rect" data-key="Fulfilment"[^>]*><rect class="raa-node-stack"/);
+  assert.doesNotMatch(levelHtml(html, 'B'), /data-drill=|raa-node-stack/);
   const own = renderDoc(EXAMPLE.replace('Ship --> Pick list: next order', 'Ship --> Fulfilment'), {}, {}).html;
   assert.doesNotMatch(levelHtml(own, 'B'), /data-drill=/);
   const sheet = renderDoc(EXAMPLE.replace('template: explorer', 'template: sheet'), {}, {}).html;
-  assert.doesNotMatch(sheet, /data-drill=|am-node-stack/);
+  assert.doesNotMatch(sheet, /data-drill=|raa-node-stack/);
 });
 
 test('explorer: a level is opened from the level the walk over the drill links reaches it from first; a cycle and an unlinked level keep the tree', () => {
@@ -423,7 +423,7 @@ test('explorer: the diagram keeps the source text of its subtitles and edge labe
   assert.doesNotMatch(sheet, /data-sub|data-label/);
 });
 
-const rowsOf = (html) => Object.fromEntries([...html.matchAll(/<g class="am-node[^>]*data-key="([^"]+)"[^>]*>(?:<[^>]*am-node-stack[^>]*>)*<(?:rect|path|polygon) class="am-node-shape" (?:x="[\d.-]+" y="([\d.-]+)"|d="M[\d.-]+,([\d.-]+))/g)].map((m) => [m[1], Number(m[2] ?? m[3])]));
+const rowsOf = (html) => Object.fromEntries([...html.matchAll(/<g class="raa-node[^>]*data-key="([^"]+)"[^>]*>(?:<[^>]*raa-node-stack[^>]*>)*<(?:rect|path|polygon) class="raa-node-shape" (?:x="[\d.-]+" y="([\d.-]+)"|d="M[\d.-]+,([\d.-]+))/g)].map((m) => [m[1], Number(m[2] ?? m[3])]));
 const FLOW_B = 'Pick list -> Pick -> Pack -> Label -> Ship\nScanner -> Pack: scan\nShip --> Pick list: next order';
 
 test('explorer: a loop keeps the chain that is written first in reading order, and a sheet page lays the same flow out as before', () => {
@@ -436,7 +436,7 @@ test('explorer: a loop keeps the chain that is written first in reading order, a
 
 test('explorer: a loop edge is drawn from its start to its end, against the direction of the diagram', () => {
   const b = levelHtml(renderDoc(EXAMPLE, {}, {}).html, 'B');
-  const edge = b.match(/data-from="Ship" data-to="Pick list"[^>]*><path class="am-edge[^"]*" d="M([\d.-]+),([\d.-]+)/);
+  const edge = b.match(/data-from="Ship" data-to="Pick list"[^>]*><path class="raa-edge[^"]*" d="M([\d.-]+),([\d.-]+)/);
   assert.ok(edge, 'the Ship to Pick list edge is drawn');
   const rows = rowsOf(b);
   assert.ok(Math.abs(Number(edge[2]) - rows.Ship) < Math.abs(Number(edge[2]) - rows['Pick list']), 'it starts nearer Ship');

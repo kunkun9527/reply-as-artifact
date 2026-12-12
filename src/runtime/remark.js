@@ -2,15 +2,15 @@
 // A mark shows as a bar and a note chip inside the block, lives in localStorage like panel comments, and the Reply button carries it
 // back to the agent: reply.js calls window.__amRemarkData, and replyText (reply-text.js) writes the Remarks section.
 (() => {
-  const btn = document.querySelector('[data-am="remark"]');
+  const btn = document.querySelector('[data-raa="remark"]');
   if (!btn) return;
   const ui = JSON.parse(btn.dataset.ui);
   const KINDS = ['suggestion', 'keep', 'question', 'concern'];
-  const storeKey = `am-remark:${location.pathname}`;
-  // A page served by `am serve` has no localStorage and the phone may discard its tab; it keeps the marks on the server, in the
+  const storeKey = `raa-remark:${location.pathname}`;
+  // A page served by `raa serve` has no localStorage and the phone may discard its tab; it keeps the marks on the server, in the
   // same record as the answers (reply.js), so a re-opened page finds them again.
   const serve = (() => {
-    const { amSave: save, amState: state } = document.body?.dataset ?? {};
+    const { raaSave: save, raaState: state } = document.body?.dataset ?? {};
     if (!save) return null;
     try {
       return { save, restored: state ? JSON.parse(state) : null };
@@ -46,15 +46,15 @@
   // The one definition of a block a reader can mark: the content under <main>. The page and panel titles are left out, because the
   // reply reads them as text; a panel has its Comment button.
   // A $$ block on its own is a div; a $$ formula inside a sentence is a span of its paragraph.
-  const BLOCK = 'main :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table,dd,dt,figure,div.am-math-block):not(.am-head *, .am-panel-head *, .am-toc *)';
+  const BLOCK = 'main :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table,dd,dt,figure,div.raa-math-block):not(.raa-head *, .raa-panel-head *, .raa-toc *)';
   // A click on these does what it always did.
-  const LIVE = '.am-remark-pop, .am-toolbar, a, button, input, textarea, select, label';
+  const LIVE = '.raa-remark-pop, .raa-toolbar, a, button, input, textarea, select, label';
   const blockAt = (target) => (target.closest(LIVE) ? null : target.closest(BLOCK));
 
   const WJ = new RegExp(String.fromCharCode(0x2060), 'g'); // word joiners of a right-to-left page (src/bidi.js); not part of the draft's text
   // A narrow horizontal timeline shows its date and title inline (src/themes/base.css). They stay parts of their own, so a block key
   // does not change with the width of the window (#194).
-  const OWN_BOX = '.am-timeline--h .am-tl-when, .am-timeline--h .am-tl-title';
+  const OWN_BOX = '.raa-timeline--h .raa-tl-when, .raa-timeline--h .raa-tl-title';
   const inlineBox = new WeakMap();
   const isInline = (el) => {
     if (!inlineBox.has(el)) inlineBox.set(el, !el.matches(OWN_BOX) && getComputedStyle(el).display.startsWith('inline'));
@@ -68,7 +68,7 @@
     let text = '';
     let last = null;
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (node.parentElement.closest('.am-mark-note')) continue;
+      if (node.parentElement.closest('.raa-mark-note')) continue;
       let box = formulaOf(node) ?? node.parentElement;
       while (box !== el && isInline(box)) box = box.parentElement;
       if (last && box !== last) text += ' ';
@@ -78,7 +78,7 @@
     return text;
   };
 
-  const panelOf = (el) => el.closest('.am-panel')?.id.replace(/^panel-/, '') ?? '';
+  const panelOf = (el) => el.closest('.raa-panel')?.id.replace(/^panel-/, '') ?? '';
   // Block keys, in page order. Built when first needed: a page nobody marked pays nothing.
   let keys = null;
   const keyMap = () => {
@@ -100,13 +100,13 @@
       return [];
     }
   };
-  // A mark whose block is gone from the page stays stored (it may return with `am patch`); it is neither painted nor sent.
+  // A mark whose block is gone from the page stays stored (it may return with `raa patch`); it is neither painted nor sent.
   const marks = new Map(load().map((m) => [m.key, { key: m.key, kind: m.kind, note: String(m.note ?? '') }]));
   // Kind and note of a popover closed without Save, by block key, until the page reloads (see open below).
   const drafts = new Map();
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button';
-  clearBtn.className = 'am-btn am-btn--remark-clear';
+  clearBtn.className = 'raa-btn raa-btn--remark-clear';
   clearBtn.textContent = ui.clear;
   // Clear all drops saved marks and drafts, so it shows while either exists.
   const toClear = () => marks.size + drafts.size;
@@ -133,7 +133,7 @@
       armClear();
       return;
     }
-    for (const el of document.querySelectorAll('.am-mark')) unpaint(el);
+    for (const el of document.querySelectorAll('.raa-mark')) unpaint(el);
     marks.clear();
     // A draft is a remark the reader has not saved yet; Clear all drops it too, so no block reopens with an old kind.
     drafts.clear();
@@ -144,7 +144,7 @@
     }
     if (serve) saveSoon({ remark: [] });
     resetClear();
-    document.dispatchEvent(new Event('am-remark-change'));
+    document.dispatchEvent(new Event('raa-remark-change'));
   });
   const save = () => {
     try {
@@ -154,22 +154,22 @@
     }
     if (serve) saveSoon({ remark: [...marks.values()] });
     // The reply bar (reply.js) shows the number of marks.
-    document.dispatchEvent(new Event('am-remark-change'));
+    document.dispatchEvent(new Event('raa-remark-change'));
     showClear();
   };
 
   const chip = (el, mark) => {
     const note = document.createElement(el.localName === 'table' ? 'caption' : 'span');
-    note.className = 'am-mark-note';
+    note.className = 'raa-mark-note';
     const kind = document.createElement('b');
     kind.textContent = ui.kinds[mark.kind];
     note.append(kind, mark.note ? ` ${mark.note}` : '');
     return note;
   };
-  const clearChip = (el) => el.querySelector(':scope > .am-mark-note')?.remove();
+  const clearChip = (el) => el.querySelector(':scope > .raa-mark-note')?.remove();
   const paint = (el, mark) => {
     clearChip(el);
-    el.classList.add('am-mark');
+    el.classList.add('raa-mark');
     el.dataset.kind = mark.kind;
     // Inside the block, so a list item stays a child of its list. A table takes it as its caption; a list item with a sub-list shows
     // it under its own text, before the sub-list.
@@ -180,7 +180,7 @@
   };
   const unpaint = (el) => {
     clearChip(el);
-    el.classList.remove('am-mark');
+    el.classList.remove('raa-mark');
     delete el.dataset.kind;
   };
   showClear();
@@ -189,7 +189,7 @@
   // The popover edits one block. Save stays off until a kind is picked, and a hint says so. 1–4 pick a kind from the keyboard and
   // move to the note; Ctrl / Cmd + Enter saves. A popover closed without Save keeps its kind and note as a draft for that block until the page reloads.
   const pop = document.createElement('div');
-  pop.className = 'am-remark-pop';
+  pop.className = 'raa-remark-pop';
   pop.hidden = true;
   pop.setAttribute('role', 'dialog');
   pop.setAttribute('aria-label', ui.button);
@@ -224,8 +224,8 @@
 
     const note = make('textarea', { rows: 2, placeholder: ui.hint, value: draft?.note ?? mark?.note ?? '' });
     note.setAttribute('aria-label', ui.hint);
-    const keep = make('button', { type: 'button', className: 'am-btn', textContent: ui.save, disabled: !kind });
-    const need = make('span', { className: 'am-remark-need', textContent: ui.need, hidden: Boolean(kind) });
+    const keep = make('button', { type: 'button', className: 'raa-btn', textContent: ui.save, disabled: !kind });
+    const need = make('span', { className: 'raa-remark-need', textContent: ui.need, hidden: Boolean(kind) });
     keepDraft = () => {
       if (kind || note.value.trim()) drafts.set(key, { kind, note: note.value });
       else drafts.delete(key);
@@ -240,10 +240,10 @@
       paint(el, saved);
       close(true);
     });
-    const actions = make('div', { className: 'am-remark-actions' });
+    const actions = make('div', { className: 'raa-remark-actions' });
     actions.append(keep);
     if (mark) {
-      const drop = make('button', { type: 'button', className: 'am-btn', textContent: ui.remove });
+      const drop = make('button', { type: 'button', className: 'raa-btn', textContent: ui.remove });
       drop.addEventListener('click', () => {
         done();
         marks.delete(key);
@@ -260,7 +260,7 @@
       need.hidden = true;
     };
     const kindBtns = KINDS.map((k, i) => {
-      const kb = make('button', { type: 'button', className: 'am-remark-kind', textContent: ui.kinds[k] });
+      const kb = make('button', { type: 'button', className: 'raa-remark-kind', textContent: ui.kinds[k] });
       kb.dataset.kind = k;
       kb.dataset.n = i + 1;
       kb.setAttribute('aria-pressed', String(k === kind));
@@ -281,7 +281,7 @@
       note.focus();
     };
     actions.append(need);
-    pop.replaceChildren(make('div', { className: 'am-remark-kinds' }), note, actions);
+    pop.replaceChildren(make('div', { className: 'raa-remark-kinds' }), note, actions);
     pop.firstChild.append(...kindBtns);
     pop.hidden = false;
     place();
@@ -294,9 +294,9 @@
   const track = (e) => {
     const el = e.type === 'mouseout' && e.relatedTarget === null ? null : blockAt(e.target);
     if (el === hover) return;
-    hover?.classList.remove('am-remark-hover');
+    hover?.classList.remove('raa-remark-hover');
     hover = el;
-    hover?.classList.add('am-remark-hover');
+    hover?.classList.add('raa-remark-hover');
   };
   const pick = (e) => {
     const el = blockAt(e.target);
@@ -305,7 +305,7 @@
   // The keyboard picks too: while the mode is on, every block takes focus with Tab, and Enter or Space opens its popover. A block
   // that already had a tabindex keeps it; only the ones the mode added lose it again.
   const pickKey = (e) => {
-    if ((e.key !== 'Enter' && e.key !== ' ') || e.ctrlKey || e.metaKey || e.altKey || !e.target.hasAttribute?.('data-am-pick')) return;
+    if ((e.key !== 'Enter' && e.key !== ' ') || e.ctrlKey || e.metaKey || e.altKey || !e.target.hasAttribute?.('data-raa-pick')) return;
     e.preventDefault();
     open(e.target);
   };
@@ -314,10 +314,10 @@
     for (const el of keyMap().keys()) {
       if (on && !el.hasAttribute('tabindex')) {
         el.tabIndex = 0;
-        el.setAttribute('data-am-pick', '');
-      } else if (!on && el.hasAttribute('data-am-pick')) {
+        el.setAttribute('data-raa-pick', '');
+      } else if (!on && el.hasAttribute('data-raa-pick')) {
         el.removeAttribute('tabindex');
-        el.removeAttribute('data-am-pick');
+        el.removeAttribute('data-raa-pick');
       }
     }
   };

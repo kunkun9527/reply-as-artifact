@@ -2,21 +2,21 @@
 // A Markdown image fits its panel; click it, or press Enter / Space, to inspect the full image.
 (() => {
   // A linked image keeps its link; the viewer is for images that stand on their own.
-  const images = [...document.querySelectorAll('.am-md img, .am-intro img, .am-panel-body img[src]')].filter((image) => !image.closest('a[href]'));
+  const images = [...document.querySelectorAll('.raa-md img, .raa-intro img, .raa-panel-body img[src]')].filter((image) => !image.closest('a[href]'));
   if (!images.length || !document.body) return;
-  const toolbar = document.querySelector('.am-toolbar');
-  const closeLabel = toolbar?.getAttribute('data-am-image-close') || 'Close image';
-  const openLabel = toolbar?.getAttribute('data-am-image-open') || 'Open image';
-  const labelSeparator = toolbar?.getAttribute('data-am-image-sep') || ': ';
+  const toolbar = document.querySelector('.raa-toolbar');
+  const closeLabel = toolbar?.getAttribute('data-raa-image-close') || 'Close image';
+  const openLabel = toolbar?.getAttribute('data-raa-image-open') || 'Open image';
+  const labelSeparator = toolbar?.getAttribute('data-raa-image-sep') || ': ';
   const lightbox = document.createElement('div');
-  lightbox.className = 'am-image-lightbox';
+  lightbox.className = 'raa-image-lightbox';
   lightbox.hidden = true;
   lightbox.setAttribute('role', 'dialog');
   lightbox.setAttribute('aria-modal', 'true');
   lightbox.setAttribute('aria-label', openLabel);
   const close = document.createElement('button');
   close.type = 'button';
-  close.className = 'am-image-lightbox-close';
+  close.className = 'raa-image-lightbox-close';
   close.setAttribute('aria-label', closeLabel);
   close.textContent = '×';
   const large = document.createElement('img');
@@ -28,7 +28,7 @@
   const hide = () => {
     if (lightbox.hidden) return;
     lightbox.hidden = true;
-    document.body.classList.remove('am-image-lightbox-open');
+    document.body.classList.remove('raa-image-lightbox-open');
     active?.focus();
     active = null;
   };
@@ -38,7 +38,7 @@
     large.alt = image.alt || '';
     lightbox.setAttribute('aria-label', image.alt || openLabel);
     lightbox.hidden = false;
-    document.body.classList.add('am-image-lightbox-open');
+    document.body.classList.add('raa-image-lightbox-open');
     close.focus();
   };
 

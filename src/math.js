@@ -122,22 +122,22 @@ const NEEDS_SCRIPT = /\\(?:ref|eqref|label)(?![A-Za-z])/;
 // The markup of one formula, or the raw TeX in an error style when Temml cannot read it. note(raw, message) reports a draft problem.
 function typeset({ raw: padded, tex, display }, block, note) {
   const raw = padded.trim();
-  const wrap = (inner) => (display ? `<${block ? 'div' : 'span'} class="am-math-block" dir="ltr">${inner}</${block ? 'div' : 'span'}>` : inner);
+  const wrap = (inner) => (display ? `<${block ? 'div' : 'span'} class="raa-math-block" dir="ltr">${inner}</${block ? 'div' : 'span'}>` : inner);
   try {
     const html = temml.renderToString(tex, { displayMode: display, throwOnError: true, ...(display ? {} : { wrap: 'tex' }) });
     if (NEEDS_SCRIPT.test(tex)) note(raw, `${preview(raw)} uses \\ref, \\eqref or \\label; a page has no script to resolve them, so they show nothing. Write a number with \\tag{1} in a $$ block`);
-    // dir="ltr" keeps a formula left to right on a right-to-left page. data-am-tex is the formula as the draft wrote it, delimiters included:
+    // dir="ltr" keeps a formula left to right on a right-to-left page. data-raa-tex is the formula as the draft wrote it, delimiters included:
     // MathML has no plain text, so a Remark or a Reply quotes this instead (src/runtime/math-text.js). A function, because the TeX holds `$`.
-    return wrap(html.replace('<math', () => `<math dir="ltr" data-am-tex="${esc(raw)}"`));
+    return wrap(html.replace('<math', () => `<math dir="ltr" data-raa-tex="${esc(raw)}"`));
   } catch (err) {
     const message = reason(err);
     note(raw, `${preview(raw)} is shown as raw TeX: ${message}`);
-    return wrap(`<span class="am-math-error" title="${esc(message)}">${esc(raw.trim())}</span>`);
+    return wrap(`<span class="raa-math-error" title="${esc(message)}">${esc(raw.trim())}</span>`);
   }
 }
 
 // True when the page html holds a formula or the error style of one: the page then carries the math styles and the font.
-export const hasMath = (html) => html.includes('<math dir="ltr"') || html.includes('class="am-math-error"');
+export const hasMath = (html) => html.includes('<math dir="ltr"') || html.includes('class="raa-math-error"');
 
 // A marked extension. enabled(): false leaves $ as text (a video draft); note(raw, message): where draft problems go.
 export function mathExtension({ enabled, note }) {

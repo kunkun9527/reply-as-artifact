@@ -27,7 +27,7 @@ test('route syntax generation replaces only a single known generated block', () 
 });
 
 test('core routes and copied-page replies point to installed reference files', () => {
-  const base = new URL('../skills/answer-me-with-html/', import.meta.url);
+  const base = new URL('../skills/reply-as-artifact/', import.meta.url);
   const core = readFileSync(new URL('SKILL.md', base), 'utf8');
   const routes = [...core.matchAll(/^\|[^\n]+ \| `(references\/[^\n`]+\.md)` \|$/gm)].map((m) => m[1]);
   assert.deepEqual(routes, ['explain', 'compare', 'review', 'report', 'plan'].map((name) => `references/routes/${name}.md`).concat('references/codebase.md'));

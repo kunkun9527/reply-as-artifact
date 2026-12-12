@@ -40,8 +40,8 @@ export function drawBars(data, { horizontal = false, unit = '', dir = 'ltr', lab
 // ── Pieces both directions share ──
 
 // The classes of a bar. A highlighted row of a single series takes the accent color; a chart with a highlight mutes its other rows.
-const barClass = (m, row, k) => `am-ch-bar ${row.hi && m.count === 1 ? 'am-ch-hi' : `am-ch-s${k + 1}`}`;
-const rowClass = (m, row) => `am-ch-row${m.anyHi ? (row.hi ? ' is-hi' : ' is-dim') : ''}`;
+const barClass = (m, row, k) => `raa-ch-bar ${row.hi && m.count === 1 ? 'raa-ch-hi' : `raa-ch-s${k + 1}`}`;
+const rowClass = (m, row) => `raa-ch-row${m.anyHi ? (row.hi ? ' is-hi' : ' is-dim') : ''}`;
 const rowGroup = (m, row, i, title, inner) => stepGroup(i, rowClass(m, row), title, inner);
 
 // ── Vertical bars ──
@@ -97,7 +97,7 @@ function verticalBars(m) {
       const bar = `<rect class="${barClass(m, row, k)}" x="${f(rectX(x, bw))}" y="${f(top)}" width="${bw}" height="${f(h)}" rx="2"/>`;
       if (!labels) return bar;
       const at = v >= 0 ? top - 4 : top + h + FS.val + 1;
-      return bar + text('am-ch-val', X(x + bw / 2), at, m.tick(v), dir, ' text-anchor="middle"');
+      return bar + text('raa-ch-val', X(x + bw / 2), at, m.tick(v), dir, ' text-anchor="middle"');
     });
     const cat = categoryLabel(plan, i, row.label, cx, catTop, { X, rtl, dir });
     body.push(rowGroup(m, row, i, cat.tip, parts.join('') + cat.svg));
@@ -133,9 +133,9 @@ function horizontalBars(m) {
   const x0 = x(0);
   const body = [legendSvg(legend, PAD, PAD, m, W)];
   for (const t of range.ticks) {
-    const line = t === 0 ? 'am-ch-zero' : 'am-ch-grid';
+    const line = t === 0 ? 'raa-ch-zero' : 'raa-ch-grid';
     body.push(`<line class="${line}" x1="${f(X(x(t)))}" y1="${f(plotTop)}" x2="${f(X(x(t)))}" y2="${f(plotBottom)}"/>`);
-    body.push(text('am-ch-tick', X(x(t)), plotBottom + 14, m.tick(t), dir, ' text-anchor="middle"'));
+    body.push(text('raa-ch-tick', X(x(t)), plotBottom + 14, m.tick(t), dir, ' text-anchor="middle"'));
   }
   for (const [i, row] of rows.entries()) {
     const top = plotTop + i * rowH;
@@ -147,10 +147,10 @@ function horizontalBars(m) {
       const bar = `<rect class="${barClass(m, row, k)}" x="${f(rtl ? W - from - w : from)}" y="${f(by)}" width="${f(w)}" height="${bh}" rx="2"/>`;
       if (!labels) return bar;
       const end = v >= 0 ? x(v) + 4 : x(v) - 4;
-      return bar + text('am-ch-val', X(end), by + bh / 2, m.tick(v), dir, ` text-anchor="${v >= 0 ? 'start' : 'end'}" dominant-baseline="central"`);
+      return bar + text('raa-ch-val', X(end), by + bh / 2, m.tick(v), dir, ` text-anchor="${v >= 0 ? 'start' : 'end'}" dominant-baseline="central"`);
     });
     const first = top + rowH / 2 - ((lines[i].length - 1) * LH) / 2;
-    const name = lines[i].map((l, j) => text('am-ch-cat', X(catX), first + j * LH, l, dir, ' text-anchor="end" dominant-baseline="central"')).join('');
+    const name = lines[i].map((l, j) => text('raa-ch-cat', X(catX), first + j * LH, l, dir, ' text-anchor="end" dominant-baseline="central"')).join('');
     body.push(rowGroup(m, row, i, tooltip(row.label, lines[i].join(' ')), parts.join('') + name));
   }
   return { width: W, height, body };

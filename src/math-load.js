@@ -16,7 +16,7 @@
  * Martin Hensel) and a hyphenate and escape pair adapted from Facebook's React. http://www.apache.org/licenses/LICENSE-2.0
  */
 
-// Loads Temml for a draft that may hold a formula. The import is dynamic, so a render without math (and am --version) never starts Temml's code:
+// Loads Temml for a draft that may hold a formula. The import is dynamic, so a render without math (and raa --version) never starts Temml's code:
 // the bundle compiles it on first use (scripts/build.mjs). Render is synchronous, so the caller awaits this before renderDoc.
 import { useTemml, mayHaveMath } from './math.js';
 

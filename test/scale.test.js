@@ -43,7 +43,7 @@ test('scale: scale 1 is the default and leaves the page byte-identical', (t) => 
   const plain = renderDoc(source).html;
   assert.equal(renderDoc(source, {}, {}, { scale: 1 }).html, plain);
   assert.equal(renderDoc(source, {}, {}, {}).html, plain);
-  assert.doesNotMatch(plain, /data-scale=|--am-scale:/);
+  assert.doesNotMatch(plain, /data-scale=|--raa-scale:/);
 });
 
 test('scale: the root carries data-scale only when it is not 1, and readPage reads it back', () => {
@@ -59,16 +59,16 @@ test('scale: the root carries data-scale only when it is not 1, and readPage rea
   assert.equal(readPage('<html data-scale="1.15">').scale, 1.15);
 });
 
-test('scale: page CSS sets --am-scale after the type scale, and not at 1', () => {
+test('scale: page CSS sets --raa-scale after the type scale, and not at 1', () => {
   const source = '## A\nText.\n';
   const scaled = renderDoc(source, {}, {}, { scale: 1.25 }).html;
-  assert.match(scaled, /--am-fs-body: calc\(14px \* var\(--am-scale, 1\)\)[\s\S]*html \{ --am-scale: 1\.25; \}/);
-  assert.doesNotMatch(renderDoc(source).html, /--am-scale:/);
+  assert.match(scaled, /--raa-fs-body: calc\(14px \* var\(--raa-scale, 1\)\)[\s\S]*html \{ --raa-scale: 1\.25; \}/);
+  assert.doesNotMatch(renderDoc(source).html, /--raa-scale:/);
 });
 
 test('scale: every component svg box grows by ceil(viewBox × scale), with the viewBox unchanged', () => {
   const scaled = renderDoc(DIAGRAMS, {}, {}, { scale: 1.25 }).html;
-  const svgs = [...scaled.matchAll(/<figure class="am-diagram[^"]*"><svg viewBox="0 0 (\d+) (\d+)" width="(\d+)" height="(\d+)"/g)];
+  const svgs = [...scaled.matchAll(/<figure class="raa-diagram[^"]*"><svg viewBox="0 0 (\d+) (\d+)" width="(\d+)" height="(\d+)"/g)];
   assert.equal(svgs.length, 3, 'flow, sequence and chart each draw one svg');
   for (const [, w, h, width, height] of svgs) {
     assert.equal(width, String(Math.ceil(Number(w) * 1.25)), `width of a ${w}x${h} drawing`);
@@ -87,10 +87,10 @@ test('scale: a raw svg block is not rewritten', () => {
 test('scale: an ask preview is scaled once, and a raw preview keeps its own size', () => {
   const raw = '## A\n```ask\nPick\n* A\n  :::svg\n  <svg viewBox="0 0 100 50" width="100" height="50"><circle r="5"/></svg>\n  :::\n- B\n```\n';
   const html = renderDoc(raw, {}, {}, { scale: 1.25 }).html;
-  assert.match(html, /<div class="am-ask-preview"><svg viewBox="0 0 100 50" width="100" height="50"><circle r="5"\/><\/svg><\/div>/);
+  assert.match(html, /<div class="raa-ask-preview"><svg viewBox="0 0 100 50" width="100" height="50"><circle r="5"\/><\/svg><\/div>/);
   const flow = '## A\n```ask\nPick\n* A\n  :::flow\n  A -> B\n  :::\n- B\n```\n';
   const scaled = renderDoc(flow, {}, {}, { scale: 1.25 }).html;
-  const svg = scaled.match(/<div class="am-ask-preview"><figure class="am-diagram[^"]*"><svg viewBox="0 0 (\d+) (\d+)" width="(\d+)" height="(\d+)"/);
+  const svg = scaled.match(/<div class="raa-ask-preview"><figure class="raa-diagram[^"]*"><svg viewBox="0 0 (\d+) (\d+)" width="(\d+)" height="(\d+)"/);
   assert.ok(svg, 'the component preview draws an svg');
   assert.equal(svg[3], String(Math.ceil(Number(svg[1]) * 1.25)), 'the component preview takes the scale once');
   assert.equal(svg[4], String(Math.ceil(Number(svg[2]) * 1.25)));
@@ -113,7 +113,7 @@ test('scale: a larger scale can raise a diagram panel from 1 column to 2', () =>
   assert.equal(minSpan({ blocks: [], html: scaleSvgBoxes(html, 1.25) }), 2);
 });
 
-test('scale: every catalog theme page font size follows --am-scale', () => {
+test('scale: every catalog theme page font size follows --raa-scale', () => {
   const dir = join(ROOT, 'marketplace/themes');
   for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
     const css = JSON.parse(readFileSync(join(dir, file), 'utf8')).css ?? '';
@@ -127,7 +127,7 @@ test('scale: the toolbar shows a hidden A− / A+ that carry the range from SCAL
   const html = renderDoc('---\nlang: en\n---\n## A\nText.\n').html;
   const range = `data-min="${SCALE.min}" data-max="${SCALE.max}" data-step="${SCALE.step}"`;
   for (const [action, label, text] of [['scale-down', 'Smaller text', 'A−'], ['scale-up', 'Larger text', 'A+']]) {
-    const button = html.match(new RegExp(`<button class="am-btn" type="button" data-am="${action}"[^>]*>[^<]*</button>`))?.[0];
+    const button = html.match(new RegExp(`<button class="raa-btn" type="button" data-raa="${action}"[^>]*>[^<]*</button>`))?.[0];
     assert.ok(button, `${action} is on the page`);
     assert.match(button, / hidden>/, `${action} is hidden until the runtime reveals it`);
     assert.ok(button.includes(range), `${action} carries the range`);
@@ -151,5 +151,5 @@ test('scale: the buttons carry the labels of the page language', () => {
 
 test('scale: a video page has no text-size buttons', async () => {
   const { html } = await renderVideo('---\ntitle: Video\nlang: en\n---\n> Hello.\n\n## One\n> World.\n');
-  assert.doesNotMatch(html, /data-am="scale-(?:down|up)"/);
+  assert.doesNotMatch(html, /data-raa="scale-(?:down|up)"/);
 });

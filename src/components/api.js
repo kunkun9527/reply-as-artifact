@@ -115,12 +115,12 @@ response 400 Error
         const req = specified ? column(fields, 'requirement') : '';
         const desc = described ? column(fields, 'description') : '';
         const rows = fields.map((field) => `<tr${deltaAttr(field.state)}><th scope="row">${deltaBadge(field.state, ui)}<code>${identifier(field.name)}</code></th><td><code>${identifier(field.type)}</code></td>${specified ? `<td${req}>${field.requirement ? esc(words[field.requirement]) : '—'}</td>` : ''}${described ? `<td${desc}>${esc(field.description)}</td>` : ''}</tr>`).join('');
-        const table = fields.length ? `<div class="am-table-wrap"${hideIn((visible) => fields.some((field) => visible(field.state)))}><table><thead><tr><th scope="col">${esc(words.field)}</th><th scope="col">${esc(words.type)}</th>${specified ? `<th scope="col"${req}>${esc(words.requirement)}</th>` : ''}${described ? `<th scope="col"${desc}>${esc(words.description)}</th>` : ''}</tr></thead><tbody>${rows}</tbody></table></div>` : '';
-        return `<section class="am-api-section"${deltaAttr(sectionState)}><h4>${deltaBadge(sectionState, ui)}${esc(words[kind])}${detail ? ` <code>${esc(detail)}</code>` : ''}</h4>${table}</section>`;
+        const table = fields.length ? `<div class="raa-table-wrap"${hideIn((visible) => fields.some((field) => visible(field.state)))}><table><thead><tr><th scope="col">${esc(words.field)}</th><th scope="col">${esc(words.type)}</th>${specified ? `<th scope="col"${req}>${esc(words.requirement)}</th>` : ''}${described ? `<th scope="col"${desc}>${esc(words.description)}</th>` : ''}</tr></thead><tbody>${rows}</tbody></table></div>` : '';
+        return `<section class="raa-api-section"${deltaAttr(sectionState)}><h4>${deltaBadge(sectionState, ui)}${esc(words[kind])}${detail ? ` <code>${esc(detail)}</code>` : ''}</h4>${table}</section>`;
       }).join('');
-      return `<article class="am-api-contract"${deltaAttr(state)}${leadIn(index)}><div class="am-api-endpoint" dir="ltr">${deltaBadge(state, ui)}<strong>${esc(method)}</strong> <code>${esc(target)}</code></div>${body}</article>`;
+      return `<article class="raa-api-contract"${deltaAttr(state)}${leadIn(index)}><div class="raa-api-endpoint" dir="ltr">${deltaBadge(state, ui)}<strong>${esc(method)}</strong> <code>${esc(target)}</code></div>${body}</article>`;
     }).join('');
     const states = endpoints.flatMap((endpoint) => [endpoint.state, ...endpoint.sections.flatMap((section) => [section.state, ...section.fields.map((field) => field.state)])]);
-    return withDelta(`<div class="am-api am-md">${contracts}</div>`, states, { ui, video });
+    return withDelta(`<div class="raa-api raa-md">${contracts}</div>`, states, { ui, video });
   },
 };

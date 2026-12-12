@@ -62,7 +62,7 @@ note A, C: note across several participants
   example: '```sequence\nClient -> Server: SYN\nServer --> Client: SYN-ACK\nClient -> Server: ACK\nnote Client, Server: ESTABLISHED\n```',
   render(text, { args, uid, ui, dir = 'ltr' }) {
     const model = parseSequence(text);
-    return `<figure class="am-diagram am-seq">${layout(model, { num: /\bnum\b/.test(args), id: uid(), ui, dir })}</figure>`;
+    return `<figure class="raa-diagram raa-seq">${layout(model, { num: /\bnum\b/.test(args), id: uid(), ui, dir })}</figure>`;
   },
 };
 
@@ -119,9 +119,9 @@ function layout({ participants: ps, steps }, { num, id, ui, dir = 'ltr' }) {
     const start = body.length;
     if (s.kind === 'msg') {
       n++;
-      const cls = `am-edge${s.dashed ? ' am-edge--dashed' : ''}`;
+      const cls = `raa-edge${s.dashed ? ' raa-edge--dashed' : ''}`;
       const marker = ` marker-end="url(#${id}-arrow)"`;
-      const step = num ? `<text class="am-step" x="${f(X(xs[s.a]) + dx * (s.b >= s.a ? 6 : -6))}" y="${f(y + s.lines.length * LH - 6)}" text-anchor="${s.b >= s.a ? 'start' : 'end'}">${n}</text>` : '';
+      const step = num ? `<text class="raa-step" x="${f(X(xs[s.a]) + dx * (s.b >= s.a ? 6 : -6))}" y="${f(y + s.lines.length * LH - 6)}" text-anchor="${s.b >= s.a ? 'start' : 'end'}">${n}</text>` : '';
       if (s.a === s.b) {
         const x = X(xs[s.a]);
         const labelX = x + dx * 40;
@@ -143,16 +143,16 @@ function layout({ participants: ps, steps }, { num, id, ui, dir = 'ltr' }) {
       const w = Math.max(s.w, hi - lo + 40);
       const h = s.lines.length * LH + 12;
       const cx = (lo + hi) / 2;
-      body.push(`<rect class="am-note" x="${f(cx - w / 2)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="2"/>`);
-      // style, not the SVG attribute: `.am-diagram text` sets 13px and a stylesheet wins over a presentation attribute.
+      body.push(`<rect class="raa-note" x="${f(cx - w / 2)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="2"/>`);
+      // style, not the SVG attribute: `.raa-diagram text` sets 13px and a stylesheet wins over a presentation attribute.
       body.push(textLines(s.lines, cx, y + h / 2, LH, ` style="font-size:${NOTE_FS}px"`, dir));
       y += h + 16;
     } else {
       const w = Math.max(...s.lines.map((l) => measure(l, NOTE_FS))) + 20;
-      body.push(`<line class="am-lifeline" x1="${MARGIN}" y1="${f(y + 10)}" x2="${f(width - MARGIN)}" y2="${f(y + 10)}"/>`);
-      body.push(`<rect class="am-actor" x="${f(width / 2 - w / 2)}" y="${f(y)}" width="${f(w)}" height="20" rx="2"/>`);
-      // style, not the SVG attribute: `.am-diagram text` sets 13px and a stylesheet wins over a presentation attribute.
-      body.push(textLines(s.lines.slice(0, 1), width / 2, y + 10, LH, ` class="am-actor-text" style="font-size:${NOTE_FS}px"`, dir));
+      body.push(`<line class="raa-lifeline" x1="${MARGIN}" y1="${f(y + 10)}" x2="${f(width - MARGIN)}" y2="${f(y + 10)}"/>`);
+      body.push(`<rect class="raa-actor" x="${f(width / 2 - w / 2)}" y="${f(y)}" width="${f(w)}" height="20" rx="2"/>`);
+      // style, not the SVG attribute: `.raa-diagram text` sets 13px and a stylesheet wins over a presentation attribute.
+      body.push(textLines(s.lines.slice(0, 1), width / 2, y + 10, LH, ` class="raa-actor-text" style="font-size:${NOTE_FS}px"`, dir));
       y += 34;
     }
     body.splice(start, body.length - start, `<g data-step="${k}">${body.slice(start).join('')}</g>`);
@@ -161,9 +161,9 @@ function layout({ participants: ps, steps }, { num, id, ui, dir = 'ltr' }) {
 
   const actors = ps.map((p, i) => {
     const x = X(xs[i]);
-    return `<line class="am-lifeline" x1="${f(x)}" y1="${TOP + ACTOR_H}" x2="${f(x)}" y2="${f(height - 4)}"/>`
-      + `<g data-key="${esc(p)}"><rect class="am-actor" x="${f(x - actorW[i] / 2)}" y="${TOP}" width="${f(actorW[i])}" height="${ACTOR_H}" rx="2"/>`
-      + `${textLines([p], x, TOP + ACTOR_H / 2, LH, ' class="am-actor-text" font-weight="600"', dir)}</g>`;
+    return `<line class="raa-lifeline" x1="${f(x)}" y1="${TOP + ACTOR_H}" x2="${f(x)}" y2="${f(height - 4)}"/>`
+      + `<g data-key="${esc(p)}"><rect class="raa-actor" x="${f(x - actorW[i] / 2)}" y="${TOP}" width="${f(actorW[i])}" height="${ACTOR_H}" rx="2"/>`
+      + `${textLines([p], x, TOP + ACTOR_H / 2, LH, ' class="raa-actor-text" font-weight="600"', dir)}</g>`;
   });
   return `${svgOpen(width, height, diagramLabel(ui, 'sequence', ps), dir)}${arrowDefs(id)}${actors.join('')}${body.join('')}</svg>`;
 }

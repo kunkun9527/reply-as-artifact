@@ -1,22 +1,22 @@
-/* Grid rows keep a note beside the first code row it covers. Notes live outside .am-ln so Copy and am patch still read only code. */
-.am-codeblock[data-am-review] { container: am-review / inline-size; }
-.am-codeblock[data-am-review] > .am-code > code { min-width: 0; }
-.am-review-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 34%); align-items: start; }
-.am-review-row > .am-ln { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.am-review-row[data-review-tone] > .am-ln { border-inline-start: 3px solid var(--am-review-tone); }
-[data-review-tone="blocking"] { --am-review-tone: var(--err); }
-[data-review-tone="nit"] { --am-review-tone: var(--warn); }
-[data-review-tone="nice"] { --am-review-tone: var(--ok); }
-[data-review-tone="question"] { --am-review-tone: var(--accent); }
-.am-review-notes { display: grid; gap: 4px; margin: 0 8px 5px; white-space: normal; text-align: start; }
-.am-review-note { padding: 6px 9px; border: 1px solid var(--line-2); border-inline-start: 3px solid var(--am-review-tone); border-radius: 6px; background: var(--paper); color: var(--ink); font: var(--am-fs-text)/1.4 var(--font-sans); overflow-wrap: anywhere; }
-.am-review-label { display: block; color: var(--am-review-tone); margin-block-end: 2px; font: var(--am-fs-fine)/1.3 var(--font-mono); }
-@container am-review (max-width: 600px) {
-  .am-review-row { display: block; }
-  .am-review-notes { margin-block: 4px 8px; }
+/* Grid rows keep a note beside the first code row it covers. Notes live outside .raa-ln so Copy and raa patch still read only code. */
+.raa-codeblock[data-raa-review] { container: raa-review / inline-size; }
+.raa-codeblock[data-raa-review] > .raa-code > code { min-width: 0; }
+.raa-review-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 34%); align-items: start; }
+.raa-review-row > .raa-ln { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.raa-review-row[data-review-tone] > .raa-ln { border-inline-start: 3px solid var(--raa-review-tone); }
+[data-review-tone="blocking"] { --raa-review-tone: var(--err); }
+[data-review-tone="nit"] { --raa-review-tone: var(--warn); }
+[data-review-tone="nice"] { --raa-review-tone: var(--ok); }
+[data-review-tone="question"] { --raa-review-tone: var(--accent); }
+.raa-review-notes { display: grid; gap: 4px; margin: 0 8px 5px; white-space: normal; text-align: start; }
+.raa-review-note { padding: 6px 9px; border: 1px solid var(--line-2); border-inline-start: 3px solid var(--raa-review-tone); border-radius: 6px; background: var(--paper); color: var(--ink); font: var(--raa-fs-text)/1.4 var(--font-sans); overflow-wrap: anywhere; }
+.raa-review-label { display: block; color: var(--raa-review-tone); margin-block-end: 2px; font: var(--raa-fs-fine)/1.3 var(--font-mono); }
+@container raa-review (max-width: 600px) {
+  .raa-review-row { display: block; }
+  .raa-review-notes { margin-block: 4px 8px; }
 }
 @media (max-width: 700px), print {
-  .am-review-row { display: block; }
-  .am-review-notes { margin-block: 4px 8px; }
+  .raa-review-row { display: block; }
+  .raa-review-notes { margin-block: 4px 8px; }
 }
-@media print { .am-review-row { break-inside: avoid; } }
+@media print { .raa-review-row { break-inside: avoid; } }

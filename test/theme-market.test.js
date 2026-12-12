@@ -1,4 +1,4 @@
-// am theme add / list / update / remove against a local http server that plays the website's catalog (themes/index.json + themes/<name>.json).
+// raa theme add / list / update / remove against a local http server that plays the website's catalog (themes/index.json + themes/<name>.json).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -30,7 +30,7 @@ const reset = () => {
   files = {
     comic: bytesOf(COMIC),
     manga: bytesOf({ ...COMIC, version: '1.0.1', label: { en: 'Manga' } }),
-    linked: bytesOf({ ...COMIC, css: '& .am-head { background: url(https://evil.example/x.png) }' }),
+    linked: bytesOf({ ...COMIC, css: '& .raa-head { background: url(https://evil.example/x.png) }' }),
     tokenlinked: bytesOf({ ...COMIC, tokens: { ...COMIC.tokens, common: { ...COMIC.tokens.common, '--v-stage': 'url(https://evil.example/x.png)' } } }),
     future: bytesOf({ ...COMIC, requires: '99.0.0' }),
     badsha: bytesOf({ ...COMIC, version: '1.0.2' }),
@@ -83,7 +83,7 @@ after(() => new Promise((r) => { server.closeAllConnections?.(); server.close(r)
 
 const homes = [];
 after(() => homes.forEach((h) => rmSync(h, { recursive: true, force: true })));
-const newHome = () => { const h = mkdtempSync(join(tmpdir(), 'am-market-')); homes.push(h); return h; };
+const newHome = () => { const h = mkdtempSync(join(tmpdir(), 'raa-market-')); homes.push(h); return h; };
 
 function sink() {
   let text = '';
@@ -94,7 +94,7 @@ async function run(home, args, { env = {}, timeout } = {}) {
   const err = sink();
   const code = await main(args, {
     stdout: out.stream, stderr: err.stream, cwd: home, catalogTimeoutMs: timeout,
-    env: { AM_HOME: home, AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1', AM_CATALOG_URL: `${base}index.json`, ...env },
+    env: { RAA_HOME: home, RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1', RAA_CATALOG_URL: `${base}index.json`, ...env },
   });
   return { code, out: out.text, err: err.text, all: out.text + err.text };
 }
@@ -115,7 +115,7 @@ test('the default catalog lists and verifies the bundled file without fetching a
 test('default catalog commands install without fetching and keep a newer mirror install', async () => {
   reset();
   const home = newHome();
-  const offline = { env: { AM_CATALOG_URL: '' } };
+  const offline = { env: { RAA_CATALOG_URL: '' } };
   const list = await run(home, ['theme', 'list', '--remote'], offline);
   assert.equal(list.code, 0, list.all);
   assert.match(list.out, /Catalog \(bundled\):/);
@@ -139,7 +139,7 @@ test('theme add: downloads, verifies and writes the file, and records the instal
   const r = await run(home, ['theme', 'add', 'comic']);
   assert.equal(r.code, 0, r.all);
   assert.match(r.out, /^✓ Installed comic 1\.0\.0: /m);
-  assert.match(r.out, /It now appears in every new page's theme picker\. Make it the default: am theme add comic --use, or am config set theme comic/);
+  assert.match(r.out, /It now appears in every new page's theme picker\. Make it the default: raa theme add comic --use, or raa config set theme comic/);
   assert.deepEqual(readFileSync(join(themeDir(home), 'comic.json')), files.comic);
   assert.deepEqual(state(home).catalogThemes, { comic: { version: '1.0.0', sha256: sha(files.comic) } });
   assert.deepEqual(readdirSync(themeDir(home)), ['comic.json'], 'no temporary file is left');
@@ -231,20 +231,20 @@ test('theme add: network failures print a short reason', async () => {
   assert.equal(slow.code, 1);
   assert.match(slow.err, /✗ slow: cannot download it: no answer within 0\.3 s/);
 
-  const dead = await run(home, ['theme', 'add', 'comic'], { env: { AM_CATALOG_URL: 'http://127.0.0.1:1/themes/index.json' } });
+  const dead = await run(home, ['theme', 'add', 'comic'], { env: { RAA_CATALOG_URL: 'http://127.0.0.1:1/themes/index.json' } });
   assert.equal(dead.code, 1);
   assert.match(dead.err, /✗ Cannot read the theme catalog at http:\/\/127\.0\.0\.1:1\/themes\/index\.json: network error/);
 
-  const notFound = await run(home, ['theme', 'add', 'comic'], { env: { AM_CATALOG_URL: `${base}missing.json` } });
+  const notFound = await run(home, ['theme', 'add', 'comic'], { env: { RAA_CATALOG_URL: `${base}missing.json` } });
   assert.match(notFound.err, /: HTTP 404/);
-  const notUrl = await run(home, ['theme', 'add', 'comic'], { env: { AM_CATALOG_URL: 'ftp://x/y' } });
-  assert.match(notUrl.err, /AM_CATALOG_URL must be an https URL \(http only for localhost\)/);
+  const notUrl = await run(home, ['theme', 'add', 'comic'], { env: { RAA_CATALOG_URL: 'ftp://x/y' } });
+  assert.match(notUrl.err, /RAA_CATALOG_URL must be an https URL \(http only for localhost\)/);
   assert.ok(!existsSync(themeDir(home)));
 });
 
-test('AM_CATALOG_URL: https is accepted, http only for loopback hosts, everything else is refused', () => {
-  const ok = (url) => assert.equal(catalogUrl({ AM_CATALOG_URL: url }), new URL(url).href, url);
-  const bad = (url) => assert.throws(() => catalogUrl({ AM_CATALOG_URL: url }), /AM_CATALOG_URL must be an https URL \(http only for localhost\)/, url);
+test('RAA_CATALOG_URL: https is accepted, http only for loopback hosts, everything else is refused', () => {
+  const ok = (url) => assert.equal(catalogUrl({ RAA_CATALOG_URL: url }), new URL(url).href, url);
+  const bad = (url) => assert.throws(() => catalogUrl({ RAA_CATALOG_URL: url }), /RAA_CATALOG_URL must be an https URL \(http only for localhost\)/, url);
   ok('https://example.com/themes/index.json');
   ok('http://localhost:8080/themes/index.json');
   ok('http://127.0.0.1:8080/themes/index.json');
@@ -254,7 +254,7 @@ test('AM_CATALOG_URL: https is accepted, http only for loopback hosts, everythin
   bad('http://127.0.0.1.example.com/themes/index.json');
   bad('ftp://localhost/themes/index.json');
   bad('file:///tmp/index.json');
-  assert.throws(() => catalogUrl({ AM_CATALOG_URL: 'not a url' }), /is not a URL/);
+  assert.throws(() => catalogUrl({ RAA_CATALOG_URL: 'not a url' }), /is not a URL/);
   assert.equal(catalogUrl({}), null);
 });
 
@@ -262,7 +262,7 @@ test('theme add: a redirect to an address that is not https is refused before an
   reset();
   const home = newHome();
   const root = base.replace('/themes/', '');
-  const at = (kind) => ({ AM_CATALOG_URL: `${root}/redirect/${kind}/index.json` });
+  const at = (kind) => ({ RAA_CATALOG_URL: `${root}/redirect/${kind}/index.json` });
 
   const insecure = await run(home, ['theme', 'add', 'comic'], { env: at('insecure') });
   assert.equal(insecure.code, 1);
@@ -312,7 +312,7 @@ test('theme add: a different file is never replaced without --force, an identica
 
   const refused = await run(home, ['theme', 'add', 'comic']);
   assert.equal(refused.code, 1);
-  assert.match(refused.err, /already exists and differs from the catalog version of comic.*am theme add comic --force/);
+  assert.match(refused.err, /already exists and differs from the catalog version of comic.*raa theme add comic --force/);
   assert.deepEqual(readFileSync(join(themeDir(home), 'comic.json')), mine);
   assert.equal((await run(home, ['theme', 'add', 'comic', '--use'])).code, 1);
   assert.equal((await run(home, ['config', 'get', 'theme'])).out.trim(), 'auto', 'a refused add does not set the default theme');
@@ -345,7 +345,7 @@ test('theme list: shows built-in and installed themes with version and source, w
   writeFileSync(join(themeDir(home), 'broken.json'), '{ nope');
   writeFileSync(join(themeDir(home), 'manga.json'), `${readFileSync(join(themeDir(home), 'manga.json'), 'utf8')} `);
   served = [];
-  const r = await run(home, ['theme', 'list'], { env: { AM_CATALOG_URL: 'http://127.0.0.1:1/themes/index.json' } });
+  const r = await run(home, ['theme', 'list'], { env: { RAA_CATALOG_URL: 'http://127.0.0.1:1/themes/index.json' } });
   assert.equal(r.code, 0, r.all);
   assert.deepEqual(served, []);
   assert.match(r.out, /^Built-in themes:\n  blueprint /m);
@@ -365,12 +365,12 @@ test('theme list --remote: marks updates and themes that are not installed; the 
   files.comic = bytesOf({ ...COMIC, version: '1.1.0' });
   const r = await run(home, ['theme', 'list', '--remote']);
   assert.equal(r.code, 0, r.all);
-  assert.match(r.out, /^  comic\s+1\.1\.0\s+update available \(installed 1\.0\.0\): am theme update comic$/m);
+  assert.match(r.out, /^  comic\s+1\.1\.0\s+update available \(installed 1\.0\.0\): raa theme update comic$/m);
   assert.match(r.out, /^  manga\s+1\.0\.1\s+installed$/m);
-  assert.match(r.out, /^  linked\s+1\.0\.0\s+not installed: am theme add linked$/m);
+  assert.match(r.out, /^  linked\s+1\.0\.0\s+not installed: raa theme add linked$/m);
   assert.match(r.out, /^  future\s+1\.0\.0\s+needs Reply as Artifact 99\.0\.0 or newer$/m);
   assert.doesNotMatch(r.all, /EVIL/);
-  const down = await run(home, ['theme', 'list', '--remote'], { env: { AM_CATALOG_URL: 'http://127.0.0.1:1/themes/index.json' } });
+  const down = await run(home, ['theme', 'list', '--remote'], { env: { RAA_CATALOG_URL: 'http://127.0.0.1:1/themes/index.json' } });
   assert.equal(down.code, 1);
   assert.match(down.out, /Built-in themes:/, 'the local list is still shown');
   assert.match(down.err, /Cannot read the theme catalog/);
@@ -390,7 +390,7 @@ test('theme update: replaces an unchanged older install, skips an edited file, a
   const r = await run(home, ['theme', 'update']);
   assert.equal(r.code, 0, r.all);
   assert.match(r.out, /^✓ Updated comic 1\.0\.0 → 1\.1\.0$/m);
-  assert.match(r.out, /^! manga skipped: the file changed since it was installed\. .*am theme add manga --force/m);
+  assert.match(r.out, /^! manga skipped: the file changed since it was installed\. .*raa theme add manga --force/m);
   assert.deepEqual(readFileSync(join(themeDir(home), 'comic.json')), files.comic);
   assert.equal(readFileSync(join(themeDir(home), 'manga.json'), 'utf8'), edited);
   assert.equal(state(home).catalogThemes.comic.version, '1.1.0');
@@ -478,25 +478,25 @@ test('remote text never reaches the output: labels, descriptions and authors of 
   assert.doesNotMatch(all.join('\n'), /EVIL|ignore previous/);
 });
 
-test('am help theme and the usage line describe the catalog commands', async () => {
+test('raa help theme and the usage line describe the catalog commands', async () => {
   const home = newHome();
   const help = (await run(home, ['help', 'theme'])).out;
-  for (const re of [/am theme add <name> \[--use\] \[--force\]/, /am theme list \[--remote\]/, /am theme update \[name\]/, /am theme remove <name>/, /AM_CATALOG_URL/, /state\.json/]) assert.match(help, re);
+  for (const re of [/raa theme add <name> \[--use\] \[--force\]/, /raa theme list \[--remote\]/, /raa theme update \[name\]/, /raa theme remove <name>/, /RAA_CATALOG_URL/, /state\.json/]) assert.match(help, re);
   const usage = (await run(home, [])).out;
-  assert.match(usage, /am theme add <name>/);
-  assert.match(usage, /am theme list \[--remote\] \| update \[name\] \| remove <name>/);
+  assert.match(usage, /raa theme add <name>/);
+  assert.match(usage, /raa theme list \[--remote\] \| update \[name\] \| remove <name>/);
   const bad = await run(home, ['theme', 'frob']);
   assert.equal(bad.code, 2);
-  assert.match(bad.err, /am theme add <name>/);
+  assert.match(bad.err, /raa theme add <name>/);
 });
 
 test('externalResourceWarnings: a backslash gets its own message, not the "loads or embeds" one', () => {
-  const { theme } = normalizeTheme('x', { ...COMIC, css: '& .am-head { background: u\\72 l(https://x.example/a.png) }' });
+  const { theme } = normalizeTheme('x', { ...COMIC, css: '& .raa-head { background: u\\72 l(https://x.example/a.png) }' });
   const warnings = externalResourceWarnings(theme);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /^css: escape sequence \(\\\) can hide a link from this check/);
   assert.doesNotMatch(warnings[0], /loads or embeds/);
-  const link = externalResourceWarnings(normalizeTheme('x', { ...COMIC, css: '& .am-head { background: url(https://x.example/a.png) }' }).theme);
+  const link = externalResourceWarnings(normalizeTheme('x', { ...COMIC, css: '& .raa-head { background: url(https://x.example/a.png) }' }).theme);
   assert.match(link[0], /loads or embeds something outside the theme file/);
 });
 

@@ -19,29 +19,29 @@ const STE_TREE = `ASD-STE100 | Simplified Technical English
 // ── tree ──
 test('tree: one root + 2 to 4 children uses org-chart mode (root box + columns + child lists)', () => {
   const html = render('tree', STE_TREE);
-  assert.match(html, /am-tree-box am-tree-box--root"[^>]*>ASD-STE100<small>Simplified Technical English<\/small>/);
-  assert.match(html, /am-tree-cols" style="--n: 2"/);
-  assert.match(html, /<span class="am-tree-tag">Section 1<\/span> Words/);
-  assert.match(html, /am-tree-sub">大写关键词，一词一义/);
-  assert.match(html, /<li[^>]*><span class="am-tree-label">子项<\/span><\/li>/, 'the third level nests as a sub-list');
+  assert.match(html, /raa-tree-box raa-tree-box--root"[^>]*>ASD-STE100<small>Simplified Technical English<\/small>/);
+  assert.match(html, /raa-tree-cols" style="--n: 2"/);
+  assert.match(html, /<span class="raa-tree-tag">Section 1<\/span> Words/);
+  assert.match(html, /raa-tree-sub">大写关键词，一词一义/);
+  assert.match(html, /<li[^>]*><span class="raa-tree-label">子项<\/span><\/li>/, 'the third level nests as a sub-list');
 });
 
 test('tree: the * prefix highlights a node', () => {
-  assert.match(render('tree', STE_TREE), /am-tree-box am-tree-box--hi"[^>]*>Part 2: Dictionary/);
+  assert.match(render('tree', STE_TREE), /raa-tree-box raa-tree-box--hi"[^>]*>Part 2: Dictionary/);
 });
 
 test('tree: the list argument or more than 4 children uses plain list mode', () => {
-  assert.match(render('tree', STE_TREE, 'list'), /am-tree-root--solo/);
+  assert.match(render('tree', STE_TREE, 'list'), /raa-tree-root--solo/);
   const wide = `根\n${['a', 'b', 'c', 'd', 'e'].map((x) => `  ${x}`).join('\n')}`;
   const html = render('tree', wide);
-  assert.doesNotMatch(html, /am-tree-cols/);
-  assert.match(html, /am-tree-list/);
+  assert.doesNotMatch(html, /raa-tree-cols/);
+  assert.match(html, /raa-tree-list/);
 });
 
 test('tree: several roots show side by side without a root box', () => {
   const html = render('tree', '甲\n  a\n乙\n  b');
-  assert.match(html, /am-tree-cols am-tree-cols--free" style="--n: 2"/);
-  assert.doesNotMatch(html, /am-tree-box--root/);
+  assert.match(html, /raa-tree-cols raa-tree-cols--free" style="--n: 2"/);
+  assert.doesNotMatch(html, /raa-tree-box--root/);
 });
 
 test('tree: a tab indent equals two spaces', () => {
@@ -57,7 +57,7 @@ test('tree: a long unbroken label or note can wrap after . @ / _ :, and tags, at
   assert.match(html, /<a href="https:\/\/a\.example\.com\/very\/long_path">/, 'a link target has no break');
   assert.match(html, /https:\/\/<wbr>a\.<wbr>example\.<wbr>com\/<wbr>very\/<wbr>long_<wbr>path/, 'a URL note breaks after its separators');
   assert.match(html, /Tom&amp;Jerry-and-friends\.<wbr>txt/, 'an entity is not split');
-  assert.match(html, /<li[^>]*><span class="am-tree-label">short\.txt<\/span><span class="am-tree-sub">a\.b<\/span>/, 'a short word gets no break');
+  assert.match(html, /<li[^>]*><span class="raa-tree-label">short\.txt<\/span><span class="raa-tree-sub">a\.b<\/span>/, 'a short word gets no break');
   assert.match(html, /data-key="出口 1 · 216\.36\.88\.169"/, 'the video key keeps the raw label');
   assert.doesNotMatch(html, /<[^>]*<wbr>[^>]*>/, 'no break inside a tag');
   const quoted = render('tree', '根\n  <a href="https://example.com/a>b/long_resource">Download</a>');
@@ -81,21 +81,21 @@ test('niceScale: the axis maximum is rounded up with headroom, at most 7 ticks',
 
 test('limits: value / limit → fill width, limit mark, unit', () => {
   const html = render('limits', '程序性句子 | 13 / 20 | words');
-  assert.match(html, /am-lim-fill" style="width: 65%"/);
-  assert.match(html, /am-lim-mark" style="left: 100%"/);
-  assert.match(html, /am-lim-val">13 \/ max 20 words/);
+  assert.match(html, /raa-lim-fill" style="width: 65%"/);
+  assert.match(html, /raa-lim-mark" style="left: 100%"/);
+  assert.match(html, /raa-lim-val">13 \/ max 20 words/);
 });
 
 test('limits: a limit alone fills to the limit; the max prefix is supported', () => {
   const html = render('limits', '名词簇 | max 3 | words');
-  assert.match(html, /am-lim-fill" style="width: 100%"/);
-  assert.match(html, /am-lim-val">max 3 words/);
+  assert.match(html, /raa-lim-fill" style="width: 100%"/);
+  assert.match(html, /raa-lim-val">max 3 words/);
 });
 
 test('limits: with no row over its limit, the scale ends at the limit, so scores out of a maximum use the whole track (#471)', () => {
   const html = render('limits', 'full | 1 / max 1\nhalf | 0.5 / max 1\nzero | 0 / max 1');
-  assert.deepEqual([...html.matchAll(/am-lim-fill" style="width: ([\d.]+)%"/g)].map((m) => Number(m[1])), [100, 50, 0]);
-  assert.equal([...html.matchAll(/am-lim-mark" style="left: 100%"/g)].length, 3);
+  assert.deepEqual([...html.matchAll(/raa-lim-fill" style="width: ([\d.]+)%"/g)].map((m) => Number(m[1])), [100, 50, 0]);
+  assert.equal([...html.matchAll(/raa-lim-mark" style="left: 100%"/g)].length, 3);
   assert.doesNotMatch(html, />2<\/span>/, 'no tick past the limit');
   // A limit that is not a nice number ends at the next nice one.
   assert.match(render('limits', 'x | 6 / 13'), /<span style="left: 100%">15<\/span>/);
@@ -103,14 +103,14 @@ test('limits: with no row over its limit, the scale ends at the limit, so scores
 
 test('limits: when a row is over its limit, every row keeps headroom so the over part shows', () => {
   const html = render('limits', 'a | 13 / 20\nb | 4 / 3 | | over');
-  assert.match(html, /am-lim-fill" style="width: 43.33%"/);
-  assert.match(html, /am-lim-mark" style="left: 66.67%"/);
+  assert.match(html, /raa-lim-fill" style="width: 43.33%"/);
+  assert.match(html, /raa-lim-mark" style="left: 66.67%"/);
 });
 
 test('limits: over the limit is marked red; the fourth column is a note', () => {
   const html = render('limits', '段落句数 | 8 / 6 | 句 | 例外：列表');
-  assert.match(html, /am-lim is-over/);
-  assert.match(html, /am-lim-note">例外：列表/);
+  assert.match(html, /raa-lim is-over/);
+  assert.match(html, /raa-lim-note">例外：列表/);
 });
 
 test('limits: the scale includes 0 and the limit', () => {
@@ -122,8 +122,8 @@ test('limits: the scale includes 0 and the limit', () => {
 test('limits: 0 / 0 and max 0 render, and the scale step is greater than 0', { timeout: 2000 }, () => {
   assert.deepEqual(niceScale(0), { max: 1, step: 1 });
   assert.equal(niceScale(-3).step > 0, true);
-  assert.match(render('limits', 'x | 0 / 0'), /am-lim/);
-  assert.match(render('limits', 'y | max 0'), /am-lim-val">max 0/);
+  assert.match(render('limits', 'x | 0 / 0'), /raa-lim/);
+  assert.match(render('limits', 'y | max 0'), /raa-lim-val">max 0/);
   assert.doesNotMatch(render('limits', 'x | 0 / 0'), /NaN|Infinity/);
   // A small decimal limit keeps a positive scale with or without headroom.
   for (const draft of ['x | 0.0004 / 0.0004', 'x | 0.0005 / 0.0004']) assert.doesNotMatch(render('limits', draft), /NaN|Infinity/, draft);
@@ -149,5 +149,5 @@ test('niceScale: an integer limit uses only integer ticks', () => {
 });
 
 test('tree: a label that is all inline code keeps the code style', () => {
-  assert.match(render('tree', '根\n  `bin/am.js` | 入口\n  `src/`', 'list'), /<span class="am-tree-label"><code>bin\/am.js<\/code><\/span>/);
+  assert.match(render('tree', '根\n  `bin/raa.js` | 入口\n  `src/`', 'list'), /<span class="raa-tree-label"><code>bin\/raa.js<\/code><\/span>/);
 });

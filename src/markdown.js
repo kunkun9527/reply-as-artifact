@@ -61,7 +61,7 @@ function tableOptions(tokens) {
       if (match) {
         const options = parseAttrs(match[1]);
         if (['sort', 'filter'].some((flag) => options[flag] === true)) {
-          token.amTable = options;
+          token.raaTable = options;
           if (rowMatch) token.rows.pop();
           else tokens.splice(nextIndex, 1);
         } else {
@@ -87,13 +87,13 @@ inline.use({ hooks: { processAllTokens: inlinePass } });
 marked.use({ extensions: [{
   name: 'table',
   renderer(token) {
-    if (!tableInteractive || !token.amTable) return false;
-    const flags = ['sort', 'filter'].filter((flag) => token.amTable[flag] === true);
+    if (!tableInteractive || !token.raaTable) return false;
+    const flags = ['sort', 'filter'].filter((flag) => token.raaTable[flag] === true);
     if (!flags.length) return false;
-    const table = this.parser.renderer.table(token).replace('<table>', `<table data-am-table="${flags.join(' ')}">`);
-    if (!token.amTable.filter) return table;
+    const table = this.parser.renderer.table(token).replace('<table>', `<table data-raa-table="${flags.join(' ')}">`);
+    if (!token.raaTable.filter) return table;
     const label = esc(tableUi?.filter ?? 'Filter table');
-    return `<div class="am-table-controls" hidden><label class="am-table-filter"><span>${label}</span><input type="search" data-am-table-filter aria-label="${label}"></label></div>${table}`;
+    return `<div class="raa-table-controls" hidden><label class="raa-table-filter"><span>${label}</span><input type="search" data-raa-table-filter aria-label="${label}"></label></div>${table}`;
   },
 }] });
 const math = mathExtension({ enabled: () => mathOn, note: (at, message) => sink?.push({ at, message, math: true }) });
@@ -122,7 +122,7 @@ export function statusHtml(word, label = '') {
   const kind = STATUS[STATUS_ALIAS[word] ?? word];
   if (!kind) return null;
   const text = label.trim();
-  return `<span class="am-status am-status--${kind.cls}"><span class="am-status-icon" aria-hidden="true">${kind.icon}</span>${text ? `<span class="am-status-text">${text}</span>` : ''}</span>`;
+  return `<span class="raa-status raa-status--${kind.cls}"><span class="raa-status-icon" aria-hidden="true">${kind.icon}</span>${text ? `<span class="raa-status-text">${text}</span>` : ''}</span>`;
 }
 
 // A paragraph that holds only an image becomes a figure; the alt text is its caption.
@@ -133,13 +133,13 @@ const CELL_STATUS = /<td([^>]*)>\s*(ok|no|warn|✓|✔|✗|✘|⚠)(?:\s+((?:(?!
 
 function figure(img) {
   const alt = img.match(/\salt="([^"]*)"/)?.[1];
-  return `<figure class="am-figure">${img}${alt ? `<figcaption>${alt}</figcaption>` : ''}</figure>`;
+  return `<figure class="raa-figure">${img}${alt ? `<figcaption>${alt}</figcaption>` : ''}</figure>`;
 }
 
 function decorate(html) {
   return html
-    .replace(/<table data-am-table=/g, '<div class="am-table-wrap"><table data-am-table=')
-    .replace(/<table>/g, '<div class="am-table-wrap"><table>')
+    .replace(/<table data-raa-table=/g, '<div class="raa-table-wrap"><table data-raa-table=')
+    .replace(/<table>/g, '<div class="raa-table-wrap"><table>')
     .replace(/<\/table>/g, '</table></div>')
     .replace(IMAGE_ONLY, (_, img) => figure(img))
     .replace(CELL_STATUS, (_, attrs, word, label = '') => `<td${attrs}>${statusHtml(word, label)}</td>`);
@@ -191,7 +191,7 @@ export function reportSyntaxLocations(text) {
     else locations.set(key, [line]);
   };
   scanTokens(text, false, (token, offset, lineAt) => {
-    if (token.type === 'amReportTag' && token.invalid) add('tag', token.raw, lineAt(offset));
+    if (token.type === 'raaReportTag' && token.invalid) add('tag', token.raw, lineAt(offset));
     if (token.type === 'list_item' && token.task) add('task', token.raw.split('\n')[0].trim(), lineAt(offset));
   }, (cell, line) => {
     if (!cell.header && cell.text.startsWith('risk:')) add('risk', cell.text, line);

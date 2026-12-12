@@ -38,13 +38,13 @@ export { parseVersion, newer };
 // profile and the package name, so it is filled in by dshUpdateCommand.
 export const UPDATE_COMMANDS = Object.freeze({
   repo: 'git pull && npm install',
-  skills: 'npx skills update answer-me-with-html -y',
+  skills: 'npx skills update reply-as-artifact -y',
   dsh: 'dsh plugin --profile <profile> up <package>',
 });
 
-// How this copy was installed. scriptPath is the path of the running am script.
+// How this copy was installed. scriptPath is the path of the running raa script.
 export function installMethod(scriptPath = '') {
-  if (/[\\/]bin[\\/]am\.js$/.test(scriptPath)) return 'repo';
+  if (/[\\/]bin[\\/]raa\.js$/.test(scriptPath)) return 'repo';
   if (/[\\/]\.dsh[\\/]profiles[\\/][^\\/]+[\\/]node_modules[\\/]/.test(scriptPath)) return 'dsh';
   return 'skills';
 }
@@ -65,13 +65,13 @@ function dshUpdateCommand(scriptPath = '') {
 // Give the update command for the install method, as an instruction for the Agent.
 export function updateCommand(scriptPath = '') {
   const method = installMethod(scriptPath);
-  if (method === 'repo') return `run ${UPDATE_COMMANDS.repo} in the answer-me-with-html repository`;
+  if (method === 'repo') return `run ${UPDATE_COMMANDS.repo} in the reply-as-artifact repository`;
   if (method === 'dsh') return `run ${dshUpdateCommand(scriptPath)}`;
   return `run ${UPDATE_COMMANDS.skills}`;
 }
 
-// update_check off, CI and AM_NO_UPDATE_CHECK each turn off both the background check and the update notice.
-export const updateEnabled = (env, config) => !(config.update_check === false || env.CI || env.AM_NO_UPDATE_CHECK);
+// update_check off, CI and RAA_NO_UPDATE_CHECK each turn off both the background check and the update notice.
+export const updateEnabled = (env, config) => !(config.update_check === false || env.CI || env.RAA_NO_UPDATE_CHECK);
 
 export function updateHint(state, current, scriptPath, now = Date.now()) {
   if (!newer(state.latestVersion, current)) return null;
@@ -96,7 +96,7 @@ export function shouldCheckUpdate(state, env, config, now = Date.now()) {
 export function spawnUpdateCheck(home, scriptPath) {
   writeState(home, { lastUpdateCheck: Date.now() });
   try {
-    spawn(process.execPath, [scriptPath, '__update-check'], { detached: true, stdio: 'ignore', env: { ...process.env, AM_HOME: home } })
+    spawn(process.execPath, [scriptPath, '__update-check'], { detached: true, stdio: 'ignore', env: { ...process.env, RAA_HOME: home } })
       .on('error', () => {})
       .unref();
   } catch {

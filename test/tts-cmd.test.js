@@ -40,7 +40,7 @@ if (mode !== 'sleep' && mode !== 'stubborn') writeFileSync(opt('--out'), buf);
 let dir;
 let fake;
 before(() => {
-  dir = mkdtempSync(join(tmpdir(), 'am-tts-cmd-'));
+  dir = mkdtempSync(join(tmpdir(), 'raa-tts-cmd-'));
   fake = join(dir, 'fake-tts.mjs');
   writeFileSync(fake, FAKE_TTS);
 });
@@ -62,16 +62,16 @@ test('cmd voice: commandArgs splits the template like a shell would, without run
   assert.throws(() => commandArgs('tts --text "{text}', values), (e) => e instanceof TtsError && /unclosed "/.test(e.message));
 });
 
-test('cmd voice: without AM_TTS_CMD, or with a command that has no {out}, the error says what to set', () => {
-  assert.throws(() => pickProvider('cmd', {}), (e) => e instanceof TtsError && /AM_TTS_CMD/.test(e.message) && /edge-tts/.test(e.message) && /\{out\}/.test(e.message));
-  assert.throws(() => pickProvider('cmd', { AM_TTS_CMD: '   ' }), (e) => e instanceof TtsError && /AM_TTS_CMD/.test(e.message));
-  assert.throws(() => pickProvider('cmd', { AM_TTS_CMD: 'edge-tts --text {text}' }), (e) => e instanceof TtsError && /\{out\}/.test(e.message));
+test('cmd voice: without RAA_TTS_CMD, or with a command that has no {out}, the error says what to set', () => {
+  assert.throws(() => pickProvider('cmd', {}), (e) => e instanceof TtsError && /RAA_TTS_CMD/.test(e.message) && /edge-tts/.test(e.message) && /\{out\}/.test(e.message));
+  assert.throws(() => pickProvider('cmd', { RAA_TTS_CMD: '   ' }), (e) => e instanceof TtsError && /RAA_TTS_CMD/.test(e.message));
+  assert.throws(() => pickProvider('cmd', { RAA_TTS_CMD: 'edge-tts --text {text}' }), (e) => e instanceof TtsError && /\{out\}/.test(e.message));
 });
 
 test('cmd voice: runs the command once per line with an argument array; the text reaches it literally as {text}, {text_file} and stdin', async () => {
   const log = join(dir, 'literal.log');
   const nasty = `-n "; touch ${join(dir, 'pwned')}; echo $(id) \`id\` 'q' & | > x`;
-  const provider = pickProvider('cmd', { AM_TTS_CMD: `${node()} --text {text} --file {text_file} --out {out} --log "${log}"` });
+  const provider = pickProvider('cmd', { RAA_TTS_CMD: `${node()} --text {text} --file {text_file} --out {out} --log "${log}"` });
   assert.equal(provider.name, 'cmd');
   assert.equal(provider.voice, 'cmd');
   const samples = await provider.synth(nasty);
@@ -86,12 +86,12 @@ test('cmd voice: runs the command once per line with an argument array; the text
 test('cmd voice: {lang} passes each line its language, which then joins the cache key; without {lang} it does not', async () => {
   const log = join(dir, 'lang.log');
   const cacheDir = join(dir, 'cache-lang');
-  const withLang = pickProvider('cmd', { AM_TTS_CMD: `${node()} --lang {lang} --out {out} --log "${log}"` });
+  const withLang = pickProvider('cmd', { RAA_TTS_CMD: `${node()} --lang {lang} --out {out} --log "${log}"` });
   assert.equal(withLang.usesLanguage, true);
   const languageOf = (text) => (/[\u4e00-\u9fff]/.test(text) ? 'zh-CN' : 'en');
   await synthAll(['Hello there.', '你好。'], withLang, { cacheDir, languageOf });
   assert.deepEqual(logLines(log).map((c) => c.lang).sort(), ['en', 'zh-CN']);
-  const without = pickProvider('cmd', { AM_TTS_CMD: `${node()} --out {out}` });
+  const without = pickProvider('cmd', { RAA_TTS_CMD: `${node()} --out {out}` });
   assert.equal(without.usesLanguage, false);
   assert.notEqual(withLang.id, without.id);
 });
@@ -99,20 +99,20 @@ test('cmd voice: {lang} passes each line its language, which then joins the cach
 test('cmd voice: clips are cached by command and text; another command synthesizes again', async () => {
   const log = join(dir, 'cache.log');
   const cacheDir = join(dir, 'cache');
-  const env = { AM_TTS_CMD: `${node()} --out {out} --log "${log}"` };
+  const env = { RAA_TTS_CMD: `${node()} --out {out} --log "${log}"` };
   const first = await synthAll(['One line.', 'A second, longer line.'], pickProvider('cmd', env), { cacheDir });
   assert.equal(logLines(log).length, 2);
   assert.ok(seconds(first[1]) > seconds(first[0]), 'each clip is as long as its own audio');
   const again = await synthAll(['One line.', 'A second, longer line.'], pickProvider('cmd', env), { cacheDir });
   assert.equal(logLines(log).length, 2, 'the second run reads the cache');
   assert.deepEqual(again, first);
-  await synthAll(['One line.'], pickProvider('cmd', { AM_TTS_CMD: `${env.AM_TTS_CMD} --voice other` }), { cacheDir });
+  await synthAll(['One line.'], pickProvider('cmd', { RAA_TTS_CMD: `${env.RAA_TTS_CMD} --voice other` }), { cacheDir });
   assert.equal(logLines(log).length, 3, 'a changed command is not served from the cache');
 });
 
 test('cmd voice: a missing program, a failed run, no audio, silent audio and a hang each give a TtsError that says what happened', async () => {
-  const fails = (cmd, pattern, options) => assert.rejects(pickProvider('cmd', { AM_TTS_CMD: cmd }, options).synth('A line.'), (e) => e instanceof TtsError && pattern.test(e.message));
-  await fails('am-no-such-tts-program --out {out}', /"am-no-such-tts-program", which is not installed or not on PATH/);
+  const fails = (cmd, pattern, options) => assert.rejects(pickProvider('cmd', { RAA_TTS_CMD: cmd }, options).synth('A line.'), (e) => e instanceof TtsError && pattern.test(e.message));
+  await fails('raa-no-such-tts-program --out {out}', /"raa-no-such-tts-program", which is not installed or not on PATH/);
   await fails(`${node()} --mode fail --out {out}`, /exited with code 3: .*ValueError: voice zz-ZZ-Nobody not found$/);
   await fails(`${node()} --mode none --out {out}`, /wrote no audio/);
   await fails(`${node()} --mode silent --out {out}`, /only silence/);
@@ -137,15 +137,15 @@ async function run(args, env = {}) {
     stdout: out.stream,
     stderr: err.stream,
     stdin: Readable.from(['']),
-    env: { AM_HOME: join(dir, 'home'), AM_NO_OPEN: '1', ...env },
+    env: { RAA_HOME: join(dir, 'home'), RAA_NO_OPEN: '1', ...env },
     cwd: dir,
   });
   return { code, out: out.text, err: err.text };
 }
 
-test('cli video: --voice cmd narrates with AM_TTS_CMD, and the page keeps the voice for am patch', async () => {
+test('cli video: --voice cmd narrates with RAA_TTS_CMD, and the page keeps the voice for raa patch', async () => {
   writeFileSync(join(dir, 'draft.md'), '---\ntitle: Command voice\n---\n## Handshake\n- one\n- two\n> [Client] sends SYN.\n> Server answers SYN-ACK.\n');
-  const env = { AM_TTS_CMD: `${node()} --file {text_file} --out {out}` };
+  const env = { RAA_TTS_CMD: `${node()} --file {text_file} --out {out}` };
   const r = await run(['video', 'draft.md', '--voice', 'cmd', '-o', 'cmd.html', '--no-open'], env);
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, /voice: cmd/);
@@ -154,16 +154,16 @@ test('cli video: --voice cmd narrates with AM_TTS_CMD, and the page keeps the vo
   assert.match(html, /data:audio\/wav;base64,/);
 });
 
-test('cli video: --voice cmd without AM_TTS_CMD, or with a program that is not installed, stops with a ✗ line and writes no page', async () => {
+test('cli video: --voice cmd without RAA_TTS_CMD, or with a program that is not installed, stops with a ✗ line and writes no page', async () => {
   writeFileSync(join(dir, 'missing.md'), '## Scene\n- one\n> A line.\n');
   const unset = await run(['video', 'missing.md', '--voice', 'cmd', '-o', 'unset.html']);
   assert.equal(unset.code, 1);
-  assert.match(unset.err, /✗ Voice-over failed: voice=cmd needs the AM_TTS_CMD environment variable.*Add --voice off for captions only/s);
+  assert.match(unset.err, /✗ Voice-over failed: voice=cmd needs the RAA_TTS_CMD environment variable.*Add --voice off for captions only/s);
   assert.equal(existsSync(join(dir, 'unset.html')), false);
 
-  const absent = await run(['video', 'missing.md', '--voice', 'cmd', '-o', 'absent.html'], { AM_TTS_CMD: 'am-no-such-tts-program --out {out}' });
+  const absent = await run(['video', 'missing.md', '--voice', 'cmd', '-o', 'absent.html'], { RAA_TTS_CMD: 'raa-no-such-tts-program --out {out}' });
   assert.equal(absent.code, 1);
-  assert.match(absent.err, /✗ Voice-over failed: .*am-no-such-tts-program/);
+  assert.match(absent.err, /✗ Voice-over failed: .*raa-no-such-tts-program/);
   assert.equal(existsSync(join(dir, 'absent.html')), false);
 });
 

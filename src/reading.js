@@ -91,13 +91,13 @@ export function checkReadingPlacement(blocks, ctx, host, reason) {
 }
 
 function tabsHtml(items, ctx, panelTitle) {
-  const id = `am-tabs-${ctx.readingSeq = (ctx.readingSeq ?? 0) + 1}`;
+  const id = `raa-tabs-${ctx.readingSeq = (ctx.readingSeq ?? 0) + 1}`;
   ctx.stats.components.tabs = (ctx.stats.components.tabs ?? 0) + 1;
   const labels = items.map(({ title }, i) =>
-    `<button type="button" class="am-tab" id="${id}-label-${i}" role="tab" aria-controls="${id}-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(title)}</button>`).join('');
+    `<button type="button" class="raa-tab" id="${id}-label-${i}" role="tab" aria-controls="${id}-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(title)}</button>`).join('');
   const panels = items.map(({ title, body }, i) =>
-    `<section class="am-tab-panel" id="${id}-panel-${i}" role="tabpanel" aria-labelledby="${id}-label-${i}" tabindex="0"><h3 class="am-tab-heading">${esc(title)}</h3>${body}</section>`).join('');
-  return `<div class="am-tabs" data-am-present><div class="am-tablist" role="tablist" aria-label="${esc(panelTitle)}">${labels}</div>${panels}</div>`;
+    `<section class="raa-tab-panel" id="${id}-panel-${i}" role="tabpanel" aria-labelledby="${id}-label-${i}" tabindex="0"><h3 class="raa-tab-heading">${esc(title)}</h3>${body}</section>`).join('');
+  return `<div class="raa-tabs" data-raa-present><div class="raa-tablist" role="tablist" aria-label="${esc(panelTitle)}">${labels}</div>${panels}</div>`;
 }
 
 function codeTitle(block) {
@@ -109,8 +109,8 @@ function codeTitle(block) {
 // The tab label already names the code; a header title that only repeats it is hidden (tabs.css). A longer title, such as
 // the full path behind a basename label, stays.
 function markRepeatedCodeTitle(body, title) {
-  return body.replace(/<span class="am-code-title"([^>]*)>([^<]*)<\/span>/, (span, attrs, text) =>
-    text === esc(title) ? `<span class="am-code-title am-code-title--tab"${attrs}>${text}</span>` : span);
+  return body.replace(/<span class="raa-code-title"([^>]*)>([^<]*)<\/span>/, (span, attrs, text) =>
+    text === esc(title) ? `<span class="raa-code-title raa-code-title--tab"${attrs}>${text}</span>` : span);
 }
 
 // Replace only a contiguous run of code fences immediately before the marker. The ordinary renderer still validates each fence.
@@ -154,8 +154,8 @@ export function renderReadingPanel(blocks, ctx, host, renderPanel, panelTitle) {
     if (!bucket.length && !section) return;
     const body = renderWithCodeTabs(bucket, ctx, host, renderPanel, panelTitle);
     if (section?.type === 'fold') {
-      const location = section.where ? `<code class="am-fold-where">${esc(section.where)}</code>` : '';
-      output.push(`<details class="am-fold" data-am-present${section.open ? ' open' : ''}><summary><span>${esc(section.title)}</span>${location}</summary><div class="am-fold-body">${body}</div></details>`);
+      const location = section.where ? `<code class="raa-fold-where">${esc(section.where)}</code>` : '';
+      output.push(`<details class="raa-fold" data-raa-present${section.open ? ' open' : ''}><summary><span>${esc(section.title)}</span>${location}</summary><div class="raa-fold-body">${body}</div></details>`);
     } else if (section?.type === 'tab') {
       tabs.push({ ...section, body });
     } else {

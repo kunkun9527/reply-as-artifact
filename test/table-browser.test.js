@@ -10,9 +10,9 @@ import { connect, devtoolsUrl, findChrome } from '../src/video/export.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser table tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser table tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 const DRAFT = `---
 title: Table interactions
@@ -128,17 +128,17 @@ const evaluate = async (expression) => {
   if (result.exceptionDetails) throw new Error(`page script error: ${result.exceptionDetails.exception?.description ?? result.exceptionDetails.text}`);
   return result.result.value;
 };
-const projects = () => evaluate('[...document.querySelectorAll("table[data-am-table]")[0].tBodies[0].rows].map((row) => ({ name: row.cells[0].textContent, hidden: row.hidden }))');
-const items = (table) => evaluate(`[...document.querySelectorAll('table[data-am-table]')[${table}].tBodies[0].rows].map((row) => row.cells[0].textContent)`);
-const click = (column, table = 0) => evaluate(`document.querySelectorAll('table[data-am-table]')[${table}].tHead.rows[0].cells[${column}].querySelector('button').click()`);
+const projects = () => evaluate('[...document.querySelectorAll("table[data-raa-table]")[0].tBodies[0].rows].map((row) => ({ name: row.cells[0].textContent, hidden: row.hidden }))');
+const items = (table) => evaluate(`[...document.querySelectorAll('table[data-raa-table]')[${table}].tBodies[0].rows].map((row) => row.cells[0].textContent)`);
+const click = (column, table = 0) => evaluate(`document.querySelectorAll('table[data-raa-table]')[${table}].tHead.rows[0].cells[${column}].querySelector('button').click()`);
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-table-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-table-'));
   writeFileSync(join(tmp, 'd.md'), DRAFT);
   file = join(tmp, 'page.html');
-  execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', join(tmp, 'd.md'), '-o', file, '--no-open'], {
-    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: join(tmp, 'home') }, stdio: 'pipe',
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', join(tmp, 'd.md'), '-o', file, '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: join(tmp, 'home') }, stdio: 'pipe',
   });
   chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profile')}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   cdp = await connect(await devtoolsUrl(chrome));
@@ -172,28 +172,28 @@ after(async () => {
 
 test('e2e table: numeric and date columns sort by value, toggle direction, and set aria-sort with no CSP violation', { skip: SKIP }, async () => {
   assert.deepEqual((await projects()).map((row) => row.name), ['alpha', 'beta', 'gamma']);
-  assert.equal(await evaluate('document.querySelectorAll(".am-table-wrap:not(:has(table[data-am-table])) .am-table-sort").length'), 0);
+  assert.equal(await evaluate('document.querySelectorAll(".raa-table-wrap:not(:has(table[data-raa-table])) .raa-table-sort").length'), 0);
 
   await click(1);
   assert.deepEqual((await projects()).map((row) => row.name), ['beta', 'gamma', 'alpha']);
-  assert.equal(await evaluate('document.querySelectorAll("table[data-am-table] th")[1].getAttribute("aria-sort")'), 'ascending');
+  assert.equal(await evaluate('document.querySelectorAll("table[data-raa-table] th")[1].getAttribute("aria-sort")'), 'ascending');
   await click(1);
   assert.deepEqual((await projects()).map((row) => row.name), ['alpha', 'gamma', 'beta']);
-  assert.equal(await evaluate('document.querySelectorAll("table[data-am-table] th")[1].getAttribute("aria-sort")'), 'descending');
+  assert.equal(await evaluate('document.querySelectorAll("table[data-raa-table] th")[1].getAttribute("aria-sort")'), 'descending');
 
-  await evaluate('document.querySelectorAll("table[data-am-table] th")[2].querySelector("button").focus()');
+  await evaluate('document.querySelectorAll("table[data-raa-table] th")[2].querySelector("button").focus()');
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', unmodifiedText: '\r', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
   assert.deepEqual((await projects()).map((row) => row.name), ['gamma', 'alpha', 'beta']);
-  assert.equal(await evaluate('document.querySelectorAll("table[data-am-table] th")[2].getAttribute("aria-sort")'), 'ascending');
-  assert.equal(await evaluate('document.querySelectorAll("table[data-am-table] th")[1].hasAttribute("aria-sort")'), false);
+  assert.equal(await evaluate('document.querySelectorAll("table[data-raa-table] th")[2].getAttribute("aria-sort")'), 'ascending');
+  assert.equal(await evaluate('document.querySelectorAll("table[data-raa-table] th")[1].hasAttribute("aria-sort")'), false);
   assert.deepEqual(await evaluate('window.__csp'), []);
 });
 
 test('e2e table: header links stay outside sort buttons and do not trigger sorting', { skip: SKIP }, async () => {
   const before = (await projects()).map((row) => row.name);
   const structure = await evaluate(`(() => {
-    const head = document.querySelectorAll('table[data-am-table] th')[0];
+    const head = document.querySelectorAll('table[data-raa-table] th')[0];
     const link = head.querySelector('a');
     link.addEventListener('click', (event) => event.preventDefault(), { once: true });
     link.click();
@@ -202,7 +202,7 @@ test('e2e table: header links stay outside sort buttons and do not trigger sorti
   assert.equal(structure.nested, false);
   assert.equal(structure.label, 'Project docs');
   assert.deepEqual((await projects()).map((row) => row.name), before);
-  assert.equal(await evaluate('document.querySelectorAll("table[data-am-table] th")[0].hasAttribute("aria-sort")'), false);
+  assert.equal(await evaluate('document.querySelectorAll("table[data-raa-table] th")[0].hasAttribute("aria-sort")'), false);
 });
 
 test('e2e table: mixed value columns use one total order with parseable values before text', { skip: SKIP }, async () => {
@@ -225,9 +225,9 @@ test('e2e table: integers with an all-zero fraction beyond 2^53 compare exactly'
 });
 
 test('e2e table: the sort button replaces the first moved node, so text before a header link stays before it', { skip: SKIP }, async () => {
-  const order = await evaluate(`[...document.querySelectorAll('table[data-am-table] th')[0].childNodes].map((node) => node.nodeType === 1 ? node.tagName : node.textContent.trim())`);
+  const order = await evaluate(`[...document.querySelectorAll('table[data-raa-table] th')[0].childNodes].map((node) => node.nodeType === 1 ? node.tagName : node.textContent.trim())`);
   assert.deepEqual(order, ['BUTTON', 'A']);
-  assert.equal(await evaluate(`document.querySelectorAll('table[data-am-table] th')[0].querySelector('button').textContent.trim()`), 'Project');
+  assert.equal(await evaluate(`document.querySelectorAll('table[data-raa-table] th')[0].querySelector('button').textContent.trim()`), 'Project');
 });
 
 test('e2e table: impossible ISO dates sort as text instead of overflowing into March', { skip: SKIP }, async () => {
@@ -236,9 +236,9 @@ test('e2e table: impossible ISO dates sort as text instead of overflowing into M
 });
 
 test('e2e table: the filter hides only non-matching rows and clearing restores all of them under the CSP', { skip: SKIP }, async () => {
-  assert.equal(await evaluate('document.querySelector("[data-am-table-filter]").closest(".am-table-controls").hidden'), false);
+  assert.equal(await evaluate('document.querySelector("[data-raa-table-filter]").closest(".raa-table-controls").hidden'), false);
   await evaluate(`(() => {
-    const input = document.querySelector('[data-am-table-filter]');
+    const input = document.querySelector('[data-raa-table-filter]');
     input.value = 'CLI';
     input.dispatchEvent(new Event('input', { bubbles: true }));
   })()`);
@@ -246,7 +246,7 @@ test('e2e table: the filter hides only non-matching rows and clearing restores a
   const byName = (rows) => rows.map((row) => [row.name, row.hidden]).sort(([a], [b]) => a.localeCompare(b));
   assert.deepEqual(byName(await projects()), [['alpha', true], ['beta', false], ['gamma', true]]);
   await evaluate(`(() => {
-    const input = document.querySelector('[data-am-table-filter]');
+    const input = document.querySelector('[data-raa-table-filter]');
     input.value = '';
     input.dispatchEvent(new Event('input', { bubbles: true }));
   })()`);
@@ -258,10 +258,10 @@ test('e2e table: the filter hides only non-matching rows and clearing restores a
 test('e2e api: one switch changes multiple HTTP/RPC contracts and their exact field definitions', { skip: SKIP }, async () => {
   // snapshot clicks the real view control and reads only contracts and rows that occupy visible layout boxes.
   const snapshot = (view) => evaluate(`(() => {
-    const host = document.querySelector('#panel-G .am-api');
+    const host = document.querySelector('#panel-G .raa-api');
     host.querySelector('button[data-view="${view}"]').click();
-    return [...host.querySelectorAll('.am-api-contract')].filter((el) => el.getClientRects().length).map((contract) => ({
-      target: [...contract.querySelector('.am-api-endpoint').querySelectorAll('strong,code')].map((el) => el.textContent).join(' '),
+    return [...host.querySelectorAll('.raa-api-contract')].filter((el) => el.getClientRects().length).map((contract) => ({
+      target: [...contract.querySelector('.raa-api-endpoint').querySelectorAll('strong,code')].map((el) => el.textContent).join(' '),
       fields: [...contract.querySelectorAll('tbody tr')].filter((row) => row.getClientRects().length).map((row) => ({
         name: row.cells[0].querySelector('code').textContent,
         requirement: row.cells[2].textContent,
@@ -285,13 +285,13 @@ test('e2e api: one switch changes multiple HTTP/RPC contracts and their exact fi
 // A view must not keep the separator of a hidden first contract, nor a column that only hidden fields need.
 test('e2e api: Before and After collapse hidden contracts and columns', { skip: SKIP }, async () => {
   const view = (name) => evaluate(`(() => {
-    const host = document.querySelector('#panel-I .am-api');
+    const host = document.querySelector('#panel-I .raa-api');
     host.querySelector('button[data-view="${name}"]').click();
     const shown = (el) => el.getClientRects().length > 0;
-    return [...host.querySelectorAll('.am-api-contract')].filter(shown).map((contract) => {
+    return [...host.querySelectorAll('.raa-api-contract')].filter(shown).map((contract) => {
       const style = getComputedStyle(contract);
       return {
-        target: contract.querySelector('.am-api-endpoint code').textContent,
+        target: contract.querySelector('.raa-api-endpoint code').textContent,
         separator: [style.borderBlockStartWidth, style.marginBlockStart, style.paddingBlockStart].join(' '),
         columns: [...contract.querySelectorAll('thead th')].filter(shown).map((th) => th.textContent),
         cells: [...contract.querySelectorAll('tbody tr')].filter(shown).map((row) => [...row.cells].filter(shown).length),
@@ -323,17 +323,17 @@ test('e2e api: change colors match code diffs in all built-in themes and light/d
       const tones = await evaluate(`(() => {
         document.documentElement.dataset.theme = '${theme}';
         document.documentElement.dataset.mode = '${mode}';
-        const host = document.querySelector('#panel-G .am-api');
+        const host = document.querySelector('#panel-G .raa-api');
         return ['added', 'removed'].map((state) => {
           const sign = state === 'added' ? 'add' : 'del';
           return {
-            expected: getComputedStyle(document.querySelector('.am-code-stat-' + sign)).color,
-            expectedBg: getComputedStyle(document.querySelector('.am-ln--' + sign)).backgroundColor,
+            expected: getComputedStyle(document.querySelector('.raa-code-stat-' + sign)).color,
+            expectedBg: getComputedStyle(document.querySelector('.raa-ln--' + sign)).backgroundColor,
             field: getComputedStyle(host.querySelector('tr[data-delta="' + state + '"] th')).color,
             background: getComputedStyle(host.querySelector('tr[data-delta="' + state + '"] th')).backgroundColor,
-            endpoint: getComputedStyle(host.querySelector('article[data-delta="' + state + '"] .am-api-endpoint strong')).color,
-            badge: getComputedStyle(host.querySelector('.am-delta-badge--' + state)).color,
-            count: getComputedStyle(host.querySelector('.am-delta-count--' + state)).color,
+            endpoint: getComputedStyle(host.querySelector('article[data-delta="' + state + '"] .raa-api-endpoint strong')).color,
+            badge: getComputedStyle(host.querySelector('.raa-delta-badge--' + state)).color,
+            count: getComputedStyle(host.querySelector('.raa-delta-count--' + state)).color,
           };
         });
       })()`);
@@ -349,8 +349,8 @@ test('e2e api: change colors match code diffs in all built-in themes and light/d
 test('e2e table: print hides the controls and sort indicators', { skip: SKIP }, async () => {
   await send('Emulation.setEmulatedMedia', { media: 'print' });
   const print = await evaluate(`(() => {
-    const controls = document.querySelector('.am-table-controls');
-    const sort = document.querySelector('.am-table-sort');
+    const controls = document.querySelector('.raa-table-controls');
+    const sort = document.querySelector('.raa-table-sort');
     return { controls: getComputedStyle(controls).display, indicator: getComputedStyle(sort, '::after').content };
   })()`);
   assert.equal(print.controls, 'none');
@@ -369,9 +369,9 @@ test('e2e table: without JavaScript every row renders, no sort buttons appear, a
   await loaded;
   const result = await cdp.send('Runtime.evaluate', {
     expression: `JSON.stringify({
-      rows: document.querySelectorAll('table[data-am-table]')[0].tBodies[0].rows.length,
-      buttons: document.querySelectorAll('.am-table-sort').length,
-      hidden: document.querySelector('.am-table-controls').hidden
+      rows: document.querySelectorAll('table[data-raa-table]')[0].tBodies[0].rows.length,
+      buttons: document.querySelectorAll('.raa-table-sort').length,
+      hidden: document.querySelector('.raa-table-controls').hidden
     })`, returnByValue: true,
   }, plain);
   assert.deepEqual(JSON.parse(result.result.value), { rows: 3, buttons: 0, hidden: true });
@@ -404,7 +404,7 @@ test('e2e api: field names and types wrap only between their words', { skip: SKI
     assert.deepEqual(await pieces(), [['id', 1], ['string', 1], ['status', 1], ['Order', 1], ['Status', 1], ['refund_', 1], ['amount', 1], ['number', 1]]);
     await reloadAt(390);
     assert.ok((await pieces()).every(([, lines]) => lines === 1));
-    assert.equal(await evaluate(`(() => { const wrap = document.querySelector('#panel-J .am-table-wrap'); return wrap.scrollWidth - wrap.clientWidth; })()`), 0);
+    assert.equal(await evaluate(`(() => { const wrap = document.querySelector('#panel-J .raa-table-wrap'); return wrap.scrollWidth - wrap.clientWidth; })()`), 0);
   } finally {
     await send('Emulation.clearDeviceMetricsOverride', {});
     await reload();

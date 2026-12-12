@@ -1,5 +1,5 @@
-// Browser seam for live reload under am serve: open a served page in headless Chrome, give it reader input, change its file, and look
-// at the notice. Needs Chrome, so it runs only with AM_E2E=1 (CI job `video`) like test/layout-browser.test.js.
+// Browser seam for live reload under raa serve: open a served page in headless Chrome, give it reader input, change its file, and look
+// at the notice. Needs Chrome, so it runs only with RAA_E2E=1 (CI job `video`) like test/layout-browser.test.js.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -12,9 +12,9 @@ import { pageLink, startServer } from '../src/serve.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser live-reload tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser live-reload tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 const draft = (version) => `---
 title: Live check
@@ -46,7 +46,7 @@ Which look?
 Which outer?
 * Outer A
   :::html
-  <div class="am-ask am-ask--cards"><div class="am-ask-card"><label class="am-ask-opt"><input type="radio" name="mock"><span class="am-ask-body"><span class="am-ask-label">Inner</span></span></label><div class="am-ask-preview"><b class="nested-mark">inner</b></div></div></div>
+  <div class="raa-ask raa-ask--cards"><div class="raa-ask-card"><label class="raa-ask-opt"><input type="radio" name="mock"><span class="raa-ask-body"><span class="raa-ask-label">Inner</span></span></label><div class="raa-ask-preview"><b class="nested-mark">inner</b></div></div></div>
   :::
 - Outer B
 \`\`\`
@@ -65,7 +65,7 @@ const evaluate = async (expression) => {
   if (r.exceptionDetails) throw new Error(`page script error: ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`);
   return r.result.value;
 };
-// While am serve reloads the page, document.body can be null and the execution context can go away, so until counts an error as
+// While raa serve reloads the page, document.body can be null and the execution context can go away, so until counts an error as
 // "not yet" and polls again. An error that lasts to the deadline is thrown, so a broken expression still fails with its message.
 const until = async (expression, ms = 5000) => {
   const end = Date.now() + ms;
@@ -84,8 +84,8 @@ const until = async (expression, ms = 5000) => {
 };
 const renderTo = (name, version) => {
   writeFileSync(join(tmp, `${name}.md`), draft(version));
-  execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', join(tmp, `${name}.md`), '-o', join(home, 'pages', `${name}.html`), '--no-open'], {
-    env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: home }, stdio: 'pipe',
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', join(tmp, `${name}.md`), '-o', join(home, 'pages', `${name}.html`), '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: home }, stdio: 'pipe',
   });
 };
 const render = (version) => renderTo('live', version);
@@ -94,7 +94,7 @@ const renderNested = (version) => renderTo('nested', version);
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-live-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-live-'));
   home = join(tmp, 'home');
   mkdirSync(join(home, 'pages'), { recursive: true });
   render(1);
@@ -106,7 +106,7 @@ before(async () => {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
   ({ sessionId: session } = await cdp.send('Target.attachToTarget', { targetId, flatten: true }));
   await send('Page.enable');
-  // am serve records a page's version when its event stream opens, so a file change before then is never reported. src/runtime/live.js
+  // raa serve records a page's version when its event stream opens, so a file change before then is never reported. src/runtime/live.js
   // keeps its EventSource to itself, so this counts the streams that opened; a test changes the file only after one has.
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `{
     const Native = window.EventSource;
@@ -150,11 +150,11 @@ test('live: with the reply bar shown, the "Page updated" notice sits above it, n
   assert.equal(await until('window.__amStreams > 0'), true, 'the page listens for changes');
   // A pick that is not the suggestion is reader input: the page keeps it and shows the reply bar, and a change asks before reloading.
   await evaluate('document.querySelector(\'input[value="Memcached"]\').click()');
-  assert.equal(await until('Boolean(document.querySelector(".am-reply-bar:not([hidden])"))'), true, 'the reply bar shows');
+  assert.equal(await until('Boolean(document.querySelector(".raa-reply-bar:not([hidden])"))'), true, 'the reply bar shows');
   render(2);
   assert.equal(await until('Boolean(document.querySelector(\'[role="status"]\'))'), true, 'the notice shows');
   const notice = await evaluate(RECT('[role="status"]'));
-  const bar = await evaluate(RECT('.am-reply-bar'));
+  const bar = await evaluate(RECT('.raa-reply-bar'));
   assert.ok(notice.bottom <= bar.top, `the notice (bottom ${notice.bottom}) ends above the bar (top ${bar.top})`);
   assert.equal(await evaluate('document.querySelector(\'input[value="Memcached"]\').checked'), true, 'the page did not reload');
 });
@@ -171,7 +171,7 @@ test('live: a control inside a preview is not reader input, so the page reloads 
     field.dispatchEvent(new Event('input', { bubbles: true }));
     field.click();
   })()`);
-  assert.equal(await evaluate('document.querySelector(".am-reply-bar").hidden'), true, 'the drawing gave no answer');
+  assert.equal(await evaluate('document.querySelector(".raa-reply-bar").hidden'), true, 'the drawing gave no answer');
   renderSketch(2);
   assert.equal(await until('document.body.textContent.includes("Version 2")'), true, 'the page reloads by itself');
   assert.equal(await evaluate('Boolean(document.querySelector(\'[role="status"]\'))'), false, 'no notice');
@@ -183,7 +183,7 @@ test('live: a nested cards preview inside another preview is not reader input', 
   await loaded;
   assert.equal(await until('window.__amStreams > 0'), true, 'the page listens for changes');
   await evaluate('document.querySelector(".nested-mark").click()');
-  assert.equal(await evaluate('document.querySelector(".am-reply-bar").hidden'), true, 'the drawing gave no answer');
+  assert.equal(await evaluate('document.querySelector(".raa-reply-bar").hidden'), true, 'the drawing gave no answer');
   renderNested(2);
   assert.equal(await until('document.body.textContent.includes("Version 2")'), true, 'the page reloads by itself');
   assert.equal(await evaluate('Boolean(document.querySelector(\'[role="status"]\'))'), false, 'no notice');

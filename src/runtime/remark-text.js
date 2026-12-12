@@ -1,6 +1,6 @@
 // Text helpers for remark mode (src/runtime/remark.js): how a marked block is named and quoted.
 // A plain ES module for tests; the page gets it with its `export` keyword dropped (src/runtime/compose.js).
-// A block keeps its mark across `am patch` because the key is its panel, its tag and the start of its text, not its position.
+// A block keeps its mark across `raa patch` because the key is its panel, its tag and the start of its text, not its position.
 
 const collapse = (text) => String(text).replace(/\s+/g, ' ').trim();
 

@@ -14,8 +14,8 @@ const chart = COMPONENTS.get('chart');
 const render = (text, args = 'pie', extra = {}) => chart.render(text, { args, uid: () => 'u1', ...extra });
 const throwsAt = (fn, line, pattern) => assert.throws(fn, (e) => e instanceof ComponentError && e.line === line && (!pattern || pattern.test(e.message)), `line ${line} ${pattern ?? ''}`);
 const texts = (html, cls) => [...html.matchAll(new RegExp(`<text class="${cls}"[^>]*>([^<]*)</text>`, 'g'))].map((m) => m[1]);
-const slices = (html) => [...html.matchAll(/<path class="am-ch-slice (am-ch-s\d)" d="([^"]*)"/g)].map((m) => ({ cls: m[1], d: m[2] }));
-const groups = (html) => [...html.matchAll(/<g data-step="(\d+)" class="(am-ch-row[^"]*)">([\s\S]*?)<\/g>/g)].map((m) => ({ step: m[1], cls: m[2], inner: m[3] }));
+const slices = (html) => [...html.matchAll(/<path class="raa-ch-slice (raa-ch-s\d)" d="([^"]*)"/g)].map((m) => ({ cls: m[1], d: m[2] }));
+const groups = (html) => [...html.matchAll(/<g data-step="(\d+)" class="(raa-ch-row[^"]*)">([\s\S]*?)<\/g>/g)].map((m) => ({ step: m[1], cls: m[2], inner: m[3] }));
 const LRI = String.fromCharCode(0x2066);
 const PDI = String.fromCharCode(0x2069);
 // The first point of a slice's path: where it starts on the outer circle.
@@ -31,7 +31,7 @@ const SIX = Array.from({ length: 6 }, (_, i) => `S${i + 1} | ${i + 1}`).join('\n
 test('chart pie: the type is accepted, and horizontal is not an option', () => {
   assert.deepEqual(parseOptions('pie unit=%'), { type: 'pie', horizontal: false, unit: '%' });
   throwsAt(() => parseOptions('pie horizontal'), 0, /chart pie has no "horizontal" option/);
-  assert.match(render(THREE), /^<figure class="am-diagram am-chart"><svg /);
+  assert.match(render(THREE), /^<figure class="raa-diagram raa-chart"><svg /);
 });
 
 test('chart pie: one number on each row; more than one is an error that says so, with a correct row', () => {
@@ -86,20 +86,20 @@ test('percent: whole numbers, one decimal when a slice would round to 0%, and <0
 
 test('chart pie: each slice shows its color, label, value with the unit and percentage; the total is in the middle', () => {
   const html = render('Redis | 12\nMemcached | 9\nPostgres | 28', 'pie unit=ms');
-  assert.deepEqual(texts(html, 'am-ch-leg'), ['Redis', 'Memcached', 'Postgres']);
-  assert.deepEqual(texts(html, 'am-ch-num'), ['12ms', '24%', '9ms', '18%', '28ms', '57%']);
-  assert.deepEqual(texts(html, 'am-ch-total'), ['49ms']);
-  assert.deepEqual([...html.matchAll(/class="am-ch-sw (am-ch-s\d)"/g)].map((m) => m[1]), ['am-ch-s1', 'am-ch-s2', 'am-ch-s3']);
-  assert.deepEqual(slices(html).map((s) => s.cls), ['am-ch-s1', 'am-ch-s2', 'am-ch-s3']);
+  assert.deepEqual(texts(html, 'raa-ch-leg'), ['Redis', 'Memcached', 'Postgres']);
+  assert.deepEqual(texts(html, 'raa-ch-num'), ['12ms', '24%', '9ms', '18%', '28ms', '57%']);
+  assert.deepEqual(texts(html, 'raa-ch-total'), ['49ms']);
+  assert.deepEqual([...html.matchAll(/class="raa-ch-sw (raa-ch-s\d)"/g)].map((m) => m[1]), ['raa-ch-s1', 'raa-ch-s2', 'raa-ch-s3']);
+  assert.deepEqual(slices(html).map((s) => s.cls), ['raa-ch-s1', 'raa-ch-s2', 'raa-ch-s3']);
   assert.doesNotMatch(html, /<script|foreignObject|<style|href=/);
 });
 
 test('chart pie: small slices show one decimal, a zero slice has a legend row and no arc, and floats are tidied', () => {
   const html = render('Big | 1000\nSmall | 3\nTiny | 0.01\nZero | 0\nSum | 0.1');
-  assert.deepEqual(texts(html, 'am-ch-num').filter((_, i) => i % 2 === 1), ['100%', '0.3%', '&lt;0.1%', '0%', '&lt;0.1%']);
+  assert.deepEqual(texts(html, 'raa-ch-num').filter((_, i) => i % 2 === 1), ['100%', '0.3%', '&lt;0.1%', '0%', '&lt;0.1%']);
   assert.equal(slices(html).length, 4, 'no arc for the zero slice');
   assert.equal(groups(html).length, 5, 'but a row of the legend and a step');
-  assert.deepEqual(texts(render('A | 0.1\nB | 0.2'), 'am-ch-total'), ['0.3'], 'no 0.30000000000000004');
+  assert.deepEqual(texts(render('A | 0.1\nB | 0.2'), 'raa-ch-total'), ['0.3'], 'no 0.30000000000000004');
 });
 
 test('chart pie: six slices with long labels wrap to two lines and nothing leaves the drawing', () => {
@@ -107,18 +107,18 @@ test('chart pie: six slices with long labels wrap to two lines and nothing leave
   const w = num(html.match(/viewBox="0 0 (\d+)/)[1]);
   assert.ok(w <= 600, `${w} wide`);
   assert.match(html, /<title>Authentication service and gateway handshake for the whole network<\/title>/);
-  assert.ok(texts(html, 'am-ch-leg').length >= 7, 'the first label takes two lines');
-  const xs = [...html.matchAll(/<text class="am-ch-num" x="([\d.]+)"/g)].map((m) => num(m[1]));
+  assert.ok(texts(html, 'raa-ch-leg').length >= 7, 'the first label takes two lines');
+  const xs = [...html.matchAll(/<text class="raa-ch-num" x="([\d.]+)"/g)].map((m) => num(m[1]));
   assert.ok(xs.every((x) => x <= w));
 });
 
 test('chart pie: with unit=% the values are the shares: no second percentage, no total in the middle', () => {
   const html = render('Chrome | 65\n* Safari | 18\nOther | 17', 'pie unit=%');
-  assert.deepEqual(texts(html, 'am-ch-num'), ['65%', '18%', '17%'], 'the value only, once');
-  assert.deepEqual(texts(html, 'am-ch-total'), []);
-  assert.deepEqual(texts(html, 'am-ch-leg'), ['Chrome', 'Safari', 'Other']);
+  assert.deepEqual(texts(html, 'raa-ch-num'), ['65%', '18%', '17%'], 'the value only, once');
+  assert.deepEqual(texts(html, 'raa-ch-total'), []);
+  assert.deepEqual(texts(html, 'raa-ch-leg'), ['Chrome', 'Safari', 'Other']);
   assert.equal(slices(html).length, 3, 'the slices are drawn as before');
-  assert.deepEqual(groups(html).map((g) => g.cls), ['am-ch-row is-dim', 'am-ch-row is-hi', 'am-ch-row is-dim']);
+  assert.deepEqual(groups(html).map((g) => g.cls), ['raa-ch-row is-dim', 'raa-ch-row is-hi', 'raa-ch-row is-dim']);
   assert.ok(num(html.match(/viewBox="0 0 (\d+)/)[1]) < num(render('Chrome | 65\n* Safari | 18\nOther | 17', 'pie unit=ms').match(/viewBox="0 0 (\d+)/)[1]), 'the legend is narrower without the share column');
   // The data table has the value column only.
   assert.match(html, /<thead><tr><td><\/td><th scope="col">Value<\/th><\/tr><\/thead>/);
@@ -126,14 +126,14 @@ test('chart pie: with unit=% the values are the shares: no second percentage, no
   assert.doesNotMatch(html, /Share|<td dir="ltr">\d+%<\/td><td/);
   assert.match(render('| share\nA | 60\nB | 40', 'pie unit=%'), /<th scope="col">share<\/th><\/tr>/);
   // Another unit, even one that contains a %, keeps the shares and the total.
-  assert.deepEqual(texts(render('A | 1\nB | 3', 'pie unit=" %"'), 'am-ch-total'), ['4 %']);
-  assert.deepEqual(texts(render('A | 1\nB | 3', 'pie unit=ms'), 'am-ch-num'), ['1ms', '25%', '3ms', '75%']);
+  assert.deepEqual(texts(render('A | 1\nB | 3', 'pie unit=" %"'), 'raa-ch-total'), ['4 %']);
+  assert.deepEqual(texts(render('A | 1\nB | 3', 'pie unit=ms'), 'raa-ch-num'), ['1ms', '25%', '3ms', '75%']);
 });
 
 test('chart pie, rtl: with unit=% the numbers are isolated and there is still no total', () => {
   const html = render('A | 60\nB | 40', 'pie unit=%', { dir: 'rtl' });
-  assert.deepEqual(texts(html, 'am-ch-num'), [`${LRI}60%${PDI}`, `${LRI}40%${PDI}`]);
-  assert.deepEqual(texts(html, 'am-ch-total'), []);
+  assert.deepEqual(texts(html, 'raa-ch-num'), [`${LRI}60%${PDI}`, `${LRI}40%${PDI}`]);
+  assert.deepEqual(texts(html, 'raa-ch-total'), []);
 });
 
 // ── the donut ──
@@ -156,43 +156,43 @@ test('chart pie: a single slice is a whole ring, not a slice with a seam', () =>
   const [only] = slices(html);
   assert.equal((only.d.match(/ Z/g) || []).length, 2, 'an outer and an inner circle');
   assert.doesNotMatch(only.d, / L/);
-  assert.deepEqual(texts(html, 'am-ch-num'), ['5', '100%']);
+  assert.deepEqual(texts(html, 'raa-ch-num'), ['5', '100%']);
 });
 
 test('chart pie: the total shrinks to fit the hole, and a long unit goes on a line of its own', () => {
   const html = render('A | 1200000\nB | 3400000', 'pie unit=" requests"');
-  assert.deepEqual(texts(html, 'am-ch-total'), ['4600000', 'requests']);
-  assert.deepEqual(texts(render('A | 5', 'pie unit=ms'), 'am-ch-total'), ['5ms']);
+  assert.deepEqual(texts(html, 'raa-ch-total'), ['4600000', 'requests']);
+  assert.deepEqual(texts(render('A | 5', 'pie unit=ms'), 'raa-ch-total'), ['5ms']);
 });
 
 test('chart pie: the total sets its size in a style, so the stylesheet cannot draw it at 13px', () => {
   const html = render('A | 1\nB | 3', 'pie unit=ms');
   // "4ms" is short, so it takes the 22px cap: a fall back to the stylesheet's 13px fails here.
-  assert.match(html, /<text class="am-ch-total"[^>]*style="font-size:22px"/, 'the total carries the size chosen for the hole');
+  assert.match(html, /<text class="raa-ch-total"[^>]*style="font-size:22px"/, 'the total carries the size chosen for the hole');
   assert.doesNotMatch(html, /<text [^>]*font-size="/, 'no SVG font-size attribute is left on the text');
 });
 
 // ── highlight ──
 test('chart pie: * keeps the color of its slice and grays the others, legend swatches too', () => {
   const html = render('Chrome | 65\n* Safari | 18\nEdge | 5');
-  assert.deepEqual(groups(html).map((g) => g.cls), ['am-ch-row is-dim', 'am-ch-row is-hi', 'am-ch-row is-dim']);
-  assert.deepEqual(slices(html).map((s) => s.cls), ['am-ch-s1', 'am-ch-s2', 'am-ch-s3'], 'the slice keeps its series class, not the accent');
-  assert.doesNotMatch(html, /am-ch-hi/);
+  assert.deepEqual(groups(html).map((g) => g.cls), ['raa-ch-row is-dim', 'raa-ch-row is-hi', 'raa-ch-row is-dim']);
+  assert.deepEqual(slices(html).map((s) => s.cls), ['raa-ch-s1', 'raa-ch-s2', 'raa-ch-s3'], 'the slice keeps its series class, not the accent');
+  assert.doesNotMatch(html, /raa-ch-hi/);
   assert.doesNotMatch(render(THREE), /is-dim|is-hi/);
-  assert.match(texts(html, 'am-ch-leg').join(), /Safari/, 'the * is not part of the label');
-  const rule = CHART_CSS.match(/\.am-ch-row\.is-dim \.am-ch-bar, \.am-ch-row\.is-dim \.am-ch-slice, \.am-ch-row\.is-dim \.am-ch-sw \{([^}]*)\}/)[1];
+  assert.match(texts(html, 'raa-ch-leg').join(), /Safari/, 'the * is not part of the label');
+  const rule = CHART_CSS.match(/\.raa-ch-row\.is-dim \.raa-ch-bar, \.raa-ch-row\.is-dim \.raa-ch-slice, \.raa-ch-row\.is-dim \.raa-ch-sw \{([^}]*)\}/)[1];
   assert.match(rule, /color-mix\(in oklch, var\(--ink-3, #8b929e\) 40%, var\(--paper, #ffffff\)\)/, 'the same gray as a muted bar');
 });
 
 // ── the data table ──
 test('chart pie: the data table has a value column and a share column', () => {
   const html = render(THREE, 'pie unit=ms');
-  assert.match(html, /<details class="am-ch-data am-ch-data--pie"><summary>Data<\/summary>/);
+  assert.match(html, /<details class="raa-ch-data raa-ch-data--pie"><summary>Data<\/summary>/);
   assert.match(html, /<thead><tr><td><\/td><th scope="col">Value<\/th><th scope="col">Share<\/th><\/tr><\/thead>/);
   assert.match(html, /<tr><th scope="row">Redis<\/th><td dir="ltr">12ms<\/td><td dir="ltr">24%<\/td><\/tr>/);
   assert.match(html, /<tr><th scope="row">Postgres<\/th><td dir="ltr">28ms<\/td><td dir="ltr">57%<\/td><\/tr>/);
   assert.match(render('| time\nA | 1\nB | 3', 'pie'), /<th scope="col">time<\/th><th scope="col">Share<\/th>/, 'the series name heads the value column');
-  assert.match(CHART_CSS, /\.am-ch-data--pie thead th::before \{ content: none; \}/);
+  assert.match(CHART_CSS, /\.raa-ch-data--pie thead th::before \{ content: none; \}/);
 });
 
 test('chart pie: the share header comes from the page language', () => {
@@ -215,14 +215,14 @@ test('chart pie, rtl: counterclockwise from 12 o\'clock, the donut on the right 
   assert.ok(Math.abs(start(l[0].d)[0] + start(r[0].d)[0] - w) < 0.2, 'the first slice starts at the top, mirrored');
   assert.ok(start(l[1].d)[0] > start(l[0].d)[0] && start(r[1].d)[0] < start(r[0].d)[0], 'the second starts to the left of 12 o\'clock');
   assert.match(r[0].d, / A96,96 0 0 0 /, 'the outer arc sweeps the other way');
-  const legendX = num(rtl.match(/<rect class="am-ch-sw am-ch-s1" x="([\d.]+)"/)[1]);
+  const legendX = num(rtl.match(/<rect class="raa-ch-sw raa-ch-s1" x="([\d.]+)"/)[1]);
   assert.ok(legendX < start(r[0].d)[0], 'the legend is on the left of the donut');
-  const ltrX = num(ltr.match(/<rect class="am-ch-sw am-ch-s1" x="([\d.]+)"/)[1]);
+  const ltrX = num(ltr.match(/<rect class="raa-ch-sw raa-ch-s1" x="([\d.]+)"/)[1]);
   assert.ok(ltrX > start(l[0].d)[0], 'and on the right of it in a left-to-right page');
-  const numbers = [...texts(rtl, 'am-ch-num'), ...texts(rtl, 'am-ch-total')];
+  const numbers = [...texts(rtl, 'raa-ch-num'), ...texts(rtl, 'raa-ch-total')];
   assert.equal(numbers.length, 7);
   assert.ok(numbers.every((t) => t.startsWith(LRI) && t.endsWith(PDI)));
-  assert.deepEqual(texts(ltr, 'am-ch-num'), ['1ms', '25%', '1ms', '25%', '2ms', '50%']);
+  assert.deepEqual(texts(ltr, 'raa-ch-num'), ['1ms', '25%', '1ms', '25%', '2ms', '50%']);
 });
 
 test('chart pie: a page in Hebrew gets a mirrored donut and the Hebrew labels', () => {
@@ -235,16 +235,16 @@ test('chart pie: a page in Hebrew gets a mirrored donut and the Hebrew labels', 
 // ── pages and videos ──
 test('page: a pie chart brings the chart styles, and its errors name the line', () => {
   const ok = renderDoc('## A\n```chart pie\nA | 1\nB | 2\n```\n', { theme: 'blueprint' }).html;
-  assert.match(ok, /\.am-ch-slice \{ stroke-width: 2;/);
+  assert.match(ok, /\.raa-ch-slice \{ stroke-width: 2;/);
   assert.throws(() => renderDoc('## A\n```chart pie\nA | 1\nB | -2\n```\n', { theme: 'blueprint' }), (e) => e instanceof RenderError && e.line === 4 && e.component === 'chart' && /values of 0 or more/.test(e.message) && /^```chart bar unit=ms/.test(e.example));
 });
 
 test('video: a pie steps slice by slice, each with its legend row, carries its styles and has no data table', async () => {
   const draft = '---\ntitle: T\n---\n## A\n```chart pie unit=ms\nRedis | 12\n* Memcached | 9\nPostgres | 28\n```\n> Redis.\n> Memcached.\n> Postgres.\n';
   const { html } = await renderVideo(draft);
-  const g = groups(html.slice(html.indexOf('am-chart')));
-  assert.deepEqual(g.slice(0, 3).map((x) => [x.step, x.cls]), [['0', 'am-ch-row is-dim'], ['1', 'am-ch-row is-hi'], ['2', 'am-ch-row is-dim']]);
-  assert.ok(g.slice(0, 3).every((x) => x.inner.includes('am-ch-slice') && x.inner.includes('am-ch-leg')));
-  assert.match(html, /\.am-ch-slice \{/);
-  assert.doesNotMatch(html, /<details class="am-ch-data"/);
+  const g = groups(html.slice(html.indexOf('raa-chart')));
+  assert.deepEqual(g.slice(0, 3).map((x) => [x.step, x.cls]), [['0', 'raa-ch-row is-dim'], ['1', 'raa-ch-row is-hi'], ['2', 'raa-ch-row is-dim']]);
+  assert.ok(g.slice(0, 3).every((x) => x.inner.includes('raa-ch-slice') && x.inner.includes('raa-ch-leg')));
+  assert.match(html, /\.raa-ch-slice \{/);
+  assert.doesNotMatch(html, /<details class="raa-ch-data"/);
 });

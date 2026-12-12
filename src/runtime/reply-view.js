@@ -29,15 +29,15 @@ export function replyViewHtml(text) {
     .map((line) => {
       const dir = dirOf(line);
       let m;
-      if (!line.trim()) return '<div class="am-rv-gap"></div>';
-      if ((m = line.match(/^(#{1,2}) (.*)$/))) return `<div class="am-rv-h${m[1].length}" dir="${dir}">${inline(m[2])}</div>`;
+      if (!line.trim()) return '<div class="raa-rv-gap"></div>';
+      if ((m = line.match(/^(#{1,2}) (.*)$/))) return `<div class="raa-rv-h${m[1].length}" dir="${dir}">${inline(m[2])}</div>`;
       if ((m = line.match(/^(\d+)\. \[([^\]]*)\] (.*)$/))) {
-        return `<div class="am-rv-q" dir="${dir}"><bdi>${m[1]}.</bdi> <bdi class="am-rv-tag">${escHtml(m[2])}</bdi> ${inline(m[3])}</div>`;
+        return `<div class="raa-rv-q" dir="${dir}"><bdi>${m[1]}.</bdi> <bdi class="raa-rv-tag">${escHtml(m[2])}</bdi> ${inline(m[3])}</div>`;
       }
-      if ((m = line.match(/^ {3}([←→]) (.*)$/))) return `<div class="am-rv-a" dir="${dir}">${m[1]} ${inline(m[2])}</div>`;
-      if ((m = line.match(/^- (.*)$/))) return `<div class="am-rv-c" dir="${dir}">${inline(m[1])}</div>`;
+      if ((m = line.match(/^ {3}([←→]) (.*)$/))) return `<div class="raa-rv-a" dir="${dir}">${m[1]} ${inline(m[2])}</div>`;
+      if ((m = line.match(/^- (.*)$/))) return `<div class="raa-rv-c" dir="${dir}">${inline(m[1])}</div>`;
       // A comment line is shown exactly as the reader typed it.
-      if ((m = line.match(/^ {2}> ?(.*)$/))) return `<div class="am-rv-quote" dir="${dirOf(m[1])}">${escHtml(m[1]) || '&nbsp;'}</div>`;
+      if ((m = line.match(/^ {2}> ?(.*)$/))) return `<div class="raa-rv-quote" dir="${dirOf(m[1])}">${escHtml(m[1]) || '&nbsp;'}</div>`;
       return `<div dir="${dir}">${inline(line)}</div>`;
     })
     .join('');

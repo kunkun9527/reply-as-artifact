@@ -1,5 +1,5 @@
 // Browser seam for the doc outline rail (src/templates/doc.js, src/runtime/outline.js): keyboard, touch, the open direction at the
-// screen edge, the current section, no JavaScript, print and a right-to-left page. Needs Chrome, so it runs only with AM_E2E=1
+// screen edge, the current section, no JavaScript, print and a right-to-left page. Needs Chrome, so it runs only with RAA_E2E=1
 // like test/csp-browser.test.js.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,9 +12,9 @@ import { connect, devtoolsUrl, findChrome } from '../src/video/export.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser outline tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser outline tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 const ID = (i) => (i < 26 ? String.fromCharCode(65 + i) : `P${i + 1}`);
 const draft = (frontmatter, title = 'Section') => {
@@ -49,7 +49,7 @@ async function open(name, width = 1440, { mobile = false, height = 900 } = {}) {
   await loaded;
 }
 const rect = (selector) => evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }; })()`);
-const isOpen = () => evaluate('document.querySelector(".am-outline").open');
+const isOpen = () => evaluate('document.querySelector(".raa-outline").open');
 const active = () => evaluate('document.activeElement.matches("summary") ? "summary" : document.activeElement.getAttribute("href")');
 async function key(k, code, vk, text) {
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: vk, text });
@@ -68,7 +68,7 @@ const center = (r) => ({ x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 })
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-outline-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-outline-'));
   const drafts = {
     right: draft('theme: paper\n'),
     claude: draft(''),
@@ -81,8 +81,8 @@ before(async () => {
   for (const [name, src] of Object.entries(drafts)) {
     writeFileSync(join(tmp, `${name}.md`), src);
     files[name] = join(tmp, `${name}.html`);
-    execFileSync(process.execPath, [join(ROOT, 'bin/am.js'), 'render', join(tmp, `${name}.md`), '-o', files[name], '--no-open'], {
-      env: { ...process.env, AM_NO_UPDATE_CHECK: '1', AM_HOME: join(tmp, 'home') }, stdio: 'pipe',
+    execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', join(tmp, `${name}.md`), '-o', files[name], '--no-open'], {
+      env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: join(tmp, 'home') }, stdio: 'pipe',
     });
   }
   chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profile')}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
@@ -111,7 +111,7 @@ after(async () => {
 test('outline: Enter opens the list, arrows move between links, Esc closes and returns to the rail', { skip: SKIP }, async () => {
   await open('right');
   assert.equal(await isOpen(), false);
-  await evaluate('document.querySelector(".am-outline > summary").focus()');
+  await evaluate('document.querySelector(".raa-outline > summary").focus()');
   await key('Enter', 'Enter', 13, '\r');
   assert.equal(await isOpen(), true);
   await key('ArrowDown', 'ArrowDown', 40);
@@ -129,10 +129,10 @@ test('outline: Enter opens the list, arrows move between links, Esc closes and r
 
 test('outline: a link jumps to its section and closes the list', { skip: SKIP }, async () => {
   await open('right');
-  await evaluate('document.querySelector(".am-outline > summary").focus()');
+  await evaluate('document.querySelector(".raa-outline > summary").focus()');
   await key(' ', 'Space', 32, ' ');
   assert.equal(await isOpen(), true);
-  const r = await rect('.am-outline-list a[href="#panel-M"]');
+  const r = await rect('.raa-outline-list a[href="#panel-M"]');
   await click(...Object.values(center(r)));
   await until('location.hash === "#panel-M"', 'the hash');
   assert.equal(await isOpen(), false);
@@ -143,11 +143,11 @@ test('outline: a tap opens the list and a tap outside closes it', { skip: SKIP }
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
   try {
     await open('right', 390, { mobile: true, height: 844 });
-    const c = center(await rect('.am-outline > summary'));
+    const c = center(await rect('.raa-outline > summary'));
     await tap(c.x, c.y);
-    await until('document.querySelector(".am-outline").open', 'the list to open');
+    await until('document.querySelector(".raa-outline").open', 'the list to open');
     await tap(60, 600);
-    await until('!document.querySelector(".am-outline").open', 'the list to close');
+    await until('!document.querySelector(".raa-outline").open', 'the list to close');
   } finally {
     await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   }
@@ -155,18 +155,18 @@ test('outline: a tap opens the list and a tap outside closes it', { skip: SKIP }
 
 test('outline: dwelling on the rail with a mouse opens the list', { skip: SKIP }, async () => {
   await open('right');
-  const c = center(await rect('.am-outline > summary'));
+  const c = center(await rect('.raa-outline > summary'));
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: c.x, y: c.y });
   assert.equal(await isOpen(), false, 'not at once');
-  await until('document.querySelector(".am-outline").open', 'the dwell');
+  await until('document.querySelector(".raa-outline").open', 'the dwell');
 });
 
 test('outline: a list opened by hover stays open while a link has the keyboard focus', { skip: SKIP }, async () => {
   await open('right');
-  const c = center(await rect('.am-outline > summary'));
+  const c = center(await rect('.raa-outline > summary'));
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: c.x, y: c.y });
-  await until('document.querySelector(".am-outline").open', 'the dwell');
-  await evaluate('document.querySelector(".am-outline-list a").focus()');
+  await until('document.querySelector(".raa-outline").open', 'the dwell');
+  await evaluate('document.querySelector(".raa-outline-list a").focus()');
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 20, y: 600 });
   await new Promise((r) => setTimeout(r, 600));
   assert.equal(await isOpen(), true, 'the focused list stays open after the pointer leaves');
@@ -174,7 +174,7 @@ test('outline: a list opened by hover stays open while a link has the keyboard f
 
 test('outline: the toolbar and the reply bar stay above the rail', { skip: SKIP }, async () => {
   await open('right');
-  const z = await evaluate('[".am-toc", ".am-toolbar", ".am-reply-bar"].map((s) => document.querySelector(s) && Number(getComputedStyle(document.querySelector(s)).zIndex))');
+  const z = await evaluate('[".raa-toc", ".raa-toolbar", ".raa-reply-bar"].map((s) => document.querySelector(s) && Number(getComputedStyle(document.querySelector(s)).zIndex))');
   assert.ok(z[0] < z[1], `rail ${z[0]} below toolbar ${z[1]}`);
   if (z[2] !== null) assert.ok(z[0] < z[2], `rail ${z[0]} below reply bar ${z[2]}`);
 });
@@ -183,10 +183,10 @@ test('outline: the list opens away from the body when there is room and over it 
   for (const [name, side] of [['right', 'right'], ['left', 'left']]) {
     for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await open(name, width);
-      await evaluate('document.querySelector(".am-outline > summary").click()');
-      const rail = await rect('.am-outline > summary');
-      const list = await rect('.am-outline-list');
-      const flow = await evaluate('document.querySelector(".am-toc").dataset.flow');
+      await evaluate('document.querySelector(".raa-outline > summary").click()');
+      const rail = await rect('.raa-outline > summary');
+      const list = await rect('.raa-outline-list');
+      const flow = await evaluate('document.querySelector(".raa-toc").dataset.flow');
       assert.ok(list.left >= 0 && list.right <= width, `${name} rail at ${width}px: list ${list.left}..${list.right} stays in the viewport`);
       assert.ok(rail.left >= 0 && rail.right <= width, `${name} rail at ${width}px stays in the viewport`);
       if (width <= 390) assert.equal(flow, 'in', `${name} rail at ${width}px opens inward`);
@@ -200,9 +200,9 @@ test('outline: the list opens away from the body when there is room and over it 
 test('outline: the preview label of a hovered tick stays in the viewport', { skip: SKIP }, async () => {
   for (const width of [390, 1440]) {
     await open('right', width);
-    const c = center(await rect('.am-tick[data-id="C"]'));
+    const c = center(await rect('.raa-tick[data-id="C"]'));
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: c.x, y: c.y });
-    const label = await evaluate(`(() => { const t = document.querySelector('.am-tick[data-id="C"]'); const s = getComputedStyle(t, '::after'); return { display: s.display, text: s.content }; })()`);
+    const label = await evaluate(`(() => { const t = document.querySelector('.raa-tick[data-id="C"]'); const s = getComputedStyle(t, '::after'); return { display: s.display, text: s.content }; })()`);
     assert.equal(label.display, 'block');
     assert.match(label.text, /C · Section number 3/);
   }
@@ -210,11 +210,11 @@ test('outline: the preview label of a hovered tick stays in the viewport', { ski
 
 test('outline: the section being read is marked on its tick and its link', { skip: SKIP }, async () => {
   await open('right');
-  assert.equal(await evaluate('document.querySelector(".am-tick.is-current").dataset.id'), 'A');
+  assert.equal(await evaluate('document.querySelector(".raa-tick.is-current").dataset.id'), 'A');
   await evaluate('window.scrollTo(0, scrollY + document.getElementById("panel-M").getBoundingClientRect().top - innerHeight * 0.32)');
-  await until('document.querySelector(".am-tick.is-current")?.dataset.id === "M"', 'the current tick');
-  assert.equal(await evaluate('document.querySelector(".am-outline-list a[aria-current=true]").getAttribute("href")'), '#panel-M');
-  assert.equal(await evaluate('document.querySelectorAll(".am-outline-list a[aria-current]").length'), 1);
+  await until('document.querySelector(".raa-tick.is-current")?.dataset.id === "M"', 'the current tick');
+  assert.equal(await evaluate('document.querySelector(".raa-outline-list a[aria-current=true]").getAttribute("href")'), '#panel-M');
+  assert.equal(await evaluate('document.querySelectorAll(".raa-outline-list a[aria-current]").length'), 1);
 });
 
 test('outline: without JavaScript the list opens and the links jump', { skip: SKIP }, async () => {
@@ -222,10 +222,10 @@ test('outline: without JavaScript the list opens and the links jump', { skip: SK
   try {
     await open('right');
     assert.equal(await evaluate('typeof window.__amRemarkData'), 'undefined');
-    const c = center(await rect('.am-outline > summary'));
+    const c = center(await rect('.raa-outline > summary'));
     await click(c.x, c.y);
     assert.equal(await isOpen(), true);
-    const r = await rect('.am-outline-list a[href="#panel-G"]');
+    const r = await rect('.raa-outline-list a[href="#panel-G"]');
     assert.ok(r.left >= 0 && r.right <= 1440);
     await click(...Object.values(center(r)));
     await until('location.hash === "#panel-G"', 'the hash');
@@ -237,10 +237,10 @@ test('outline: without JavaScript the list opens and the links jump', { skip: SK
 
 test('outline: print hides the rail', { skip: SKIP }, async () => {
   await open('right');
-  assert.notEqual(await evaluate('getComputedStyle(document.querySelector(".am-toc")).display'), 'none');
+  assert.notEqual(await evaluate('getComputedStyle(document.querySelector(".raa-toc")).display'), 'none');
   await send('Emulation.setEmulatedMedia', { media: 'print' });
   try {
-    assert.equal(await evaluate('getComputedStyle(document.querySelector(".am-toc")).display'), 'none');
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".raa-toc")).display'), 'none');
   } finally {
     await send('Emulation.setEmulatedMedia', { media: '' });
   }
@@ -250,8 +250,8 @@ test('outline: the rail sits outside the body on the chosen side and mirrors on 
   const sides = {};
   for (const name of ['right', 'left', 'rtlRight', 'rtlLeft']) {
     await open(name);
-    const rail = await rect('.am-outline > summary');
-    const body = await rect('.am-doc-body');
+    const rail = await rect('.raa-outline > summary');
+    const body = await rect('.raa-doc-body');
     sides[name] = rail.left > body.right ? 'right' : rail.right < body.left ? 'left' : 'inside';
     if (sides[name] === 'right') assert.ok(Math.abs(rail.left - body.right - 8) < 1, `${name}: 8px outside the body`);
     if (sides[name] === 'left') assert.ok(Math.abs(body.left - rail.right - 8) < 1, `${name}: 8px outside the body`);
@@ -264,9 +264,9 @@ test('outline: the rail sits outside the body on the chosen side and mirrors on 
 test('outline: on a phone the body starts right after the head and the rail covers no text', { skip: SKIP }, async () => {
   for (const name of ['right', 'left']) {
     await open(name, 390, { mobile: true, height: 844 });
-    const body = await rect('.am-doc-body');
+    const body = await rect('.raa-doc-body');
     assert.ok(body.top < 300, `${name}: the body starts at ${body.top}px`);
-    const rail = await rect('.am-outline > summary');
+    const rail = await rect('.raa-outline > summary');
     assert.ok(rail.left >= 0 && rail.right <= 390, `${name}: the rail stays in the viewport`);
     assert.ok(name === 'right' ? rail.left >= body.right : rail.right <= body.left, `${name}: the rail does not overlap the body`);
     assert.ok(await evaluate('document.documentElement.scrollWidth <= 390'), `${name}: no sideways scroll`);
@@ -275,13 +275,13 @@ test('outline: on a phone the body starts right after the head and the rail cove
 
 test('Claude: a wide document has a persistent start-side table of contents unless the draft puts it on the end', { skip: SKIP }, async () => {
   await open('claude', 1440);
-  const body = await rect('.am-doc-body');
-  const contents = await rect('.am-contents');
+  const body = await rect('.raa-doc-body');
+  const contents = await rect('.raa-contents');
   assert.ok(contents.right < body.left);
-  assert.equal(await evaluate('getComputedStyle(document.querySelector(".am-toc")).position'), 'sticky');
-  assert.equal(await evaluate('document.querySelector(".am-contents a[aria-current=true]").getAttribute("href")'), '#panel-A');
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".raa-toc")).position'), 'sticky');
+  assert.equal(await evaluate('document.querySelector(".raa-contents a[aria-current=true]").getAttribute("href")'), '#panel-A');
   await open('claudeRight', 1440);
-  assert.ok((await rect('.am-contents')).left > (await rect('.am-doc-body')).right);
+  assert.ok((await rect('.raa-contents')).left > (await rect('.raa-doc-body')).right);
   await open('claude', 800);
-  assert.equal(await evaluate('getComputedStyle(document.querySelector(".am-contents")).display'), 'none');
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".raa-contents")).display'), 'none');
 });

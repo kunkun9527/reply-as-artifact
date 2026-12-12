@@ -15,7 +15,7 @@ const REGEX_START = String.raw`(?:(?:^|[=(,:[!&|?{};])\s*\/|RegExp\(\s*['"\x60])
 const RULES = [
   {
     problem: 'parses the page format with its own regex; read it with readPage() from src/page.js',
-    re: new RegExp(`${REGEX_START}[^\\n]*(?:<html\\b|am-source)`),
+    re: new RegExp(`${REGEX_START}[^\\n]*(?:<html\\b|raa-source)`),
     owners: ['src/page.js'],
   },
   {
@@ -51,9 +51,9 @@ test('page format: the scan catches a hand-made lang regex and a hand-made escap
   const source = [
     'const lang = /<html\\b[^>]*?\\slang="([^"]*)"/.exec(html)?.[1];',
     "const data = JSON.stringify(x).replace(/&/g, '&amp;').replace(/\"/g, '&quot;');",
-    "const m = html.match(new RegExp('<html[^>]*data-am-theme'));",
-    '// A comment may name <html lang> and #am-source.',
-    "const help = 'Reads the source draft from the hidden #am-source in <html-file>.';",
+    "const m = html.match(new RegExp('<html[^>]*data-raa-theme'));",
+    '// A comment may name <html lang> and #raa-source.',
+    "const help = 'Reads the source draft from the hidden #raa-source in <html-file>.';",
   ].join('\n');
   assert.deepEqual(findViolations('src/serve.js', source).map((v) => v.split(' ')[0]), [
     'src/serve.js:1', 'src/serve.js:2', 'src/serve.js:3',

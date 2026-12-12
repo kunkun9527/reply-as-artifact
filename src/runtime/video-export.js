@@ -1,7 +1,7 @@
 // The export engine for the path that has no ffmpeg: the player page drives its own render(t), rasterizes the stage
 // into a canvas, encodes the picture and the narration with WebCodecs and muxes the WebM container with the writer
 // from src/video/webm.js (injected ahead of this script as window.__amvWebm). Every video page carries it: the export
-// button in the controls drives it, and `am video --mp4` drives the same code through the DevTools protocol.
+// button in the controls drives it, and `raa video --mp4` drives the same code through the DevTools protocol.
 //
 // The page hands out the finished file in slices (window.__amvEnc.bytes(at, len), base64) so no bytes travel twice.
 (() => {

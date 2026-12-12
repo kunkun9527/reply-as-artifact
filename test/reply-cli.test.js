@@ -14,14 +14,14 @@ const video = '# Reply example\n\n## The opening\n\n> A simple answer.\n';
 const hostLines = (stdout) => stdout.split('\n').filter((line) => /^(?:reply|next): /.test(line));
 
 function fixture(t) {
-  const home = mkdtempSync(join(tmpdir(), 'am-reply-'));
+  const home = mkdtempSync(join(tmpdir(), 'raa-reply-'));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   return {
     home,
     async run(argv, { source = draft, env = {}, scriptPath } = {}) {
       let stdout = '', stderr = '';
       const code = await main(argv, {
-        env: { AM_HOME: home, AM_NO_OPEN: '1', AM_NO_UPDATE_CHECK: '1', ...env },
+        env: { RAA_HOME: home, RAA_NO_OPEN: '1', RAA_NO_UPDATE_CHECK: '1', ...env },
         cwd: home, scriptPath, stdin: Readable.from([source]),
         stdout: new Writable({ write(chunk, _enc, cb) { stdout += chunk; cb(); } }),
         stderr: new Writable({ write(chunk, _enc, cb) { stderr += chunk; cb(); } }),
@@ -62,7 +62,7 @@ test('reply: DSH uses a direct path and acts only in the DSH host or install lay
   ];
   for (const host of [
     { env: { DSH_PROFILE: 'web' } },
-    { scriptPath: '/home/test/.dsh/profiles/web/node_modules/answer-me-with-html/skills/answer-me-with-html/scripts/am.mjs' },
+    { scriptPath: '/home/test/.dsh/profiles/web/node_modules/reply-as-artifact/skills/reply-as-artifact/scripts/raa.mjs' },
   ]) {
     const result = await run(['render', '-', '-o', 'My page.html'], host);
     assert.equal(result.code, 0, result.stderr);

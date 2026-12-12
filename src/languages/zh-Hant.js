@@ -29,7 +29,7 @@ export default {
       unverifiedEffect: '目前瀏覽器匯出效果可能不保證。',
     },
     copy: '複製源稿', done: '已複製 ✓', failed: '複製失敗', copyCode: '複製',
-    update: { button: '新版本 {version}', current: '目前 {current}。產生此頁時偵測到新版本。', whatsNew: '這次更新：', run: '在終端機執行：', agent: '或者告訴 Agent：', agentText: '更新 answer-me-with-html', notes: '查看更新內容' },
+    update: { button: '新版本 {version}', current: '目前 {current}。產生此頁時偵測到新版本。', whatsNew: '這次更新：', run: '在終端機執行：', agent: '或者告訴 Agent：', agentText: '更新 reply-as-artifact', notes: '查看更新內容' },
     live: { updated: '頁面已更新', reload: '重新整理' },
     reply: {
       button: '回覆', comment: '評論', commentHint: '對這個面板的意見', title: '你的回覆',

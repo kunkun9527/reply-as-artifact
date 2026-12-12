@@ -1,5 +1,5 @@
-// Type scale: one source of truth for every text size a page uses. Page CSS reads --am-fs-* (page text) and --am-ln-* (a length a line
-// of text sets); --am-scale scales both, and is 1 unless the reader sets a scale (the `scale` setting). Drawing text stays in viewBox units under --am-fs-d-*,
+// Type scale: one source of truth for every text size a page uses. Page CSS reads --raa-fs-* (page text) and --raa-ln-* (a length a line
+// of text sets); --raa-scale scales both, and is 1 unless the reader sets a scale (the `scale` setting). Drawing text stays in viewBox units under --raa-fs-d-*,
 // because Node measures the diagram at those sizes; the whole drawing box takes the factor instead.
 
 export const SCALE = Object.freeze({ min: 0.8, max: 1.5, step: 0.05 });
@@ -23,7 +23,7 @@ export const SIZES = Object.freeze({
   tick: 10,
 });
 
-// Text inside SVG diagrams and charts, in viewBox units: never scaled by --am-scale, so the layout Node measured stays exact.
+// Text inside SVG diagrams and charts, in viewBox units: never scaled by --raa-scale, so the layout Node measured stays exact.
 export const DRAWING = Object.freeze({
   node: SIZES.text,
   field: SIZES.small,
@@ -51,16 +51,16 @@ export const LINES = Object.freeze({
   treeBadge: 15,
 });
 
-const scaled = (name, value) => `  --${name}: calc(${value}px * var(--am-scale, 1));`;
+const scaled = (name, value) => `  --${name}: calc(${value}px * var(--raa-scale, 1));`;
 const fixed = (name, value) => `  --${name}: ${value}px;`;
 
 // The page variables at scale 1, and the same page table fixed on the chrome that never grows.
 export function typeScaleCss() {
   const html = [
-    ...Object.entries(SIZES).map(([role, value]) => scaled(`am-fs-${role}`, value)),
-    ...Object.entries(DRAWING).map(([role, value]) => fixed(`am-fs-d-${role}`, value)),
-    ...Object.entries(LINES).map(([role, value]) => scaled(`am-ln-${role}`, value)),
+    ...Object.entries(SIZES).map(([role, value]) => scaled(`raa-fs-${role}`, value)),
+    ...Object.entries(DRAWING).map(([role, value]) => fixed(`raa-fs-d-${role}`, value)),
+    ...Object.entries(LINES).map(([role, value]) => scaled(`raa-ln-${role}`, value)),
   ].join('\n');
-  const chrome = Object.entries(SIZES).map(([role, value]) => fixed(`am-fs-${role}`, value)).join('\n');
-  return `html {\n${html}\n}\n.am-toolbar, .am-lightbox-header {\n${chrome}\n}`;
+  const chrome = Object.entries(SIZES).map(([role, value]) => fixed(`raa-fs-${role}`, value)).join('\n');
+  return `html {\n${html}\n}\n.raa-toolbar, .raa-lightbox-header {\n${chrome}\n}`;
 }

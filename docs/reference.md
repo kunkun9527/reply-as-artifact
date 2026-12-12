@@ -2,7 +2,7 @@
 
 [简体中文](reference.zh-CN.md)
 
-In command examples, `am` stands for the [bundled Node.js CLI](../INSTALL.md#run-the-bundled-cli). The skill installer does not add a command to your terminal.
+In command examples, `raa` stands for the [bundled Node.js CLI](../INSTALL.md#run-the-bundled-cli). The skill installer does not add a command to your terminal.
 
 ## Draft format
 
@@ -30,15 +30,15 @@ A -> B: label
 
 - Every `## ` heading is a panel. The ID is optional and added for you: A to Z for the first 26 panels, then `P27`, `P28` and so on. An ID you write yourself must be unique, and it is the same ID the automatic series would give: `## P27 Title` declares `P27`, and a later automatic panel cannot also be `P27`.
 - `span=2` makes a panel two columns wide, `rows=2` makes it two rows tall, and `bare` removes its title bar. `span` and `rows` are whole numbers; a fraction such as `span=2.5` is an error. `span` is a hint: the page sizes each panel to its content, so wide tables and diagrams need no `span`. Write `span` only for a panel that must stand out. `rows` applies only to the plain grid (without JavaScript, in print and on narrow screens); the justified layout in a browser ignores it.
-- A component can also be written as a `:::name args` … `:::` block, as in VitePress and Docusaurus. It reads exactly like the fenced block, for a component name only; `:::note` and a bare `:::` stay text (`am render` warns about a `:::name` block whose name is not a component), and the block ends at a line of at least as many colons.
+- A component can also be written as a `:::name args` … `:::` block, as in VitePress and Docusaurus. It reads exactly like the fenced block, for a component name only; `:::note` and a bare `:::` stay text (`raa render` warns about a `:::name` block whose name is not a component), and the block ends at a line of at least as many colons.
 - Put `{table sort}` immediately after a Markdown table to let the reader click a header to sort, clicking again to reverse the order. Right-aligned columns and columns whose cells are all numbers or valid ISO dates sort by value; other columns sort as text. Numbers may use commas as thousands separators and a `$` prefix or `%` suffix, as in `1,200`, `$900` and `12%`. In a value column, parseable values sort before other text, numbers sort by value (including integers larger than 2^53), and ties keep their original order; impossible dates such as `2024-02-31` sort as text. `{table filter}` adds a case-insensitive text filter over every cell, and `{table sort filter}` enables both. The controls work from the keyboard, are hidden in print and PNG/PDF export, and do not appear without JavaScript; the full table still renders without JavaScript. Tables without the attribute stay static.
-- When no component fits, use a ```` ```html ```` or ```` ```svg ```` block to embed raw markup. The page carries a Content-Security-Policy, so a script or an inline event handler in the block does not run and nothing loads from the network. A `<script>` in an `html` or `svg` block also makes `am render` warn with its draft line.
-- When an edge of a `flow` diagram would run through another node or through the label of another edge, `am render` warns with the draft line and a fix (usually the other direction, such as ```` ```flow TB ````, or a split diagram); the page is still written.
+- When no component fits, use a ```` ```html ```` or ```` ```svg ```` block to embed raw markup. The page carries a Content-Security-Policy, so a script or an inline event handler in the block does not run and nothing loads from the network. A `<script>` in an `html` or `svg` block also makes `raa render` warn with its draft line.
+- When an edge of a `flow` diagram would run through another node or through the label of another edge, `raa render` warns with the draft line and a fix (usually the other direction, such as ```` ```flow TB ````, or a split diagram); the page is still written.
 - A `flow` node can take a subtitle, a smaller second line: `Storefront | web app`. The separator is a space, a bar and a space; the text before it is the name, and later lines, `group` and `steps` use the name alone. A later mention may leave the subtitle out; a second, different subtitle for the same node is a warning with the draft line, and the first stays. Write `\|` for a literal bar. `A <-> B` draws one edge with an arrowhead at each end; it takes a label, change markers, chains and fan-out like `->`, and the layout treats it as `A -> B`.
 - A placeholder such as `<host>` is shown as text. Inside a sentence only text-level tags stay (`b`, `kbd`, `sup`, `a`, `span`, `br`, `img` ...), and tags that break the page (`script`, `style`, `iframe` ...) are shown as text too. Put raw markup in an `html` or `svg` block and code in backticks. The render lists every tag it changed.
 - A `doc` page with 3 or more panels gets an outline rail: one short tick per section beside the body, on the side `outline:` names (`left` or `right`; Claude defaults to the left and shows a sticky list on wide screens; other themes default to the right. Right-to-left pages mirror the sides.). Hover or focus a tick to see its title; dwell on the rail, or click or tap it, to open the full list; the current section is marked as you scroll. Arrow keys move through the list and Esc closes it. Without JavaScript the list still opens and the links still jump. Print hides the rail.
 
-Full syntax for a component: `am help <component>`.
+Full syntax for a component: `raa help <component>`.
 
 ## Report and reading components
 
@@ -50,7 +50,7 @@ Full syntax for a component: `am help <component>`.
 - `compare`: write 2–4 option headings; start a recommended option with `*` and optionally add a `| badge`. Use `+ benefit`, `- drawback`, `~ neutral` and an optional indented `:::flow` or `:::js` preview. Indent description lines if they could look like another title.
 - `review`: put the fence directly after code or a diff in the same panel. Write `12-13 blocking: Fix the race` or a single line number. Other levels: `nit`, `nice`, `question`. For diffs, use the new file's line numbers.
 
-See [all components together](fork/samples/all-components.md) or run `am help <component>`.
+See [all components together](fork/samples/all-components.md) or run `raa help <component>`.
 
 ## Class diagrams and interface contracts
 
@@ -128,13 +128,13 @@ response 200 User
 
 One **Before / Changes / After** switch controls all endpoints in the block. Before hides added endpoints, sections and fields; After hides removed ones. Unchanged items stay in both views. Hidden HTML items take no space. The children of an added or removed item inherit its marker; contradictory markers are errors. `~` marks only its item, not its children. Counts include inherited markers. For exact before/after values, write `-` for the old definition and `+` for its replacement; `~` alone has no old value to reconstruct. This includes a change of path, type, requiredness or response status.
 
-Full syntax: `am help class`, `am help er`, `am help api`.
+Full syntax: `raa help class`, `raa help er`, `raa help api`.
 
 ## Answer on the page
 
 Every page has a **Reply** button. The reader comments on any panel (the speech-bubble button in its title bar) and copies one Markdown reply back to the agent. Answers and comments survive a reload. Once the reader answers, comments or remarks, a bar at the bottom of the page shows the counts and copies the reply in one click; the Reply sheet shows the reply drawn, with the copied Markdown under a fold.
 
-The toolbar also has an **Export** button that opens a small menu. **Copy as image** draws the whole page into a PNG and puts it on the clipboard; **Download PNG** saves the same PNG, named after the page title; **Save as PDF** opens the browser's print dialog (the toolbar and the menu do not print). Chromium (including Chromium embedded in an app: Electron, WebView2) and Firefox can draw the page; in Safari and other browsers the two image items stay available but say the result is not guaranteed. An item that cannot work says why on its own line in the menu: Copy as image needs a secure context (a local file, `localhost` or HTTPS), the Clipboard API and a preview that allows clipboard writes, while Download PNG and Save as PDF do not need the clipboard. A refused copy reports a failure and does not download anything. From a terminal, `am export --png` and `am export --pdf` do the same jobs.
+The toolbar also has an **Export** button that opens a small menu. **Copy as image** draws the whole page into a PNG and puts it on the clipboard; **Download PNG** saves the same PNG, named after the page title; **Save as PDF** opens the browser's print dialog (the toolbar and the menu do not print). Chromium (including Chromium embedded in an app: Electron, WebView2) and Firefox can draw the page; in Safari and other browsers the two image items stay available but say the result is not guaranteed. An item that cannot work says why on its own line in the menu: Copy as image needs a secure context (a local file, `localhost` or HTTPS), the Clipboard API and a preview that allows clipboard writes, while Download PNG and Save as PDF do not need the clipboard. A refused copy reports a failure and does not download anything. From a terminal, `raa export --png` and `raa export --pdf` do the same jobs.
 
 The **Remark** button turns on block marking. While it is on, the reader clicks a paragraph, list item, quote, code block, table or $$ formula block, picks a kind (suggestion, keep, question or concern) and may add a note. The mark shows on the block, survives a reload, and comes back in the reply under Remarks with the start of the block quoted. A page title or panel title takes no mark; use the panel comment for it.
 
@@ -155,7 +155,7 @@ Which cache do we use?
 - An option may carry one preview: indent a `:::` block under it. The block takes any component except `steps`, plus `html` and `svg`; add it only when a picture helps. `ask cards` lays the options out in a grid, so each preview becomes a card canvas.
 - The reply says for each decision whether the reader changed it, confirmed the suggestion, or did not answer it. Comment text and remark notes come back quoted with `>`.
 
-Full syntax: `am help ask`.
+Full syntax: `raa help ask`.
 
 ## Code blocks
 
@@ -170,7 +170,7 @@ Quote code that exists in the project instead of typing it:
 - `src=` reads the file and `lines=18-30` picks the lines, numbered as in the file. Leave the block empty. The path is read from the current folder, and only files inside it are quoted.
 - `hl=22` or `hl=20-22,25` highlights lines. For code you type, `title="limits.ts · sketch"` names it and `start=38` numbers it from line 38.
 - A block longer than 40 lines gets a warning; more than 200 lines is an error. Files that hold keys by convention (`.env`, `*.pem`, `id_rsa`, `.ssh/`, `.git/` …) and files with anything that looks like a key or a token are refused. The rules follow html-plan's.
-- The render lists every file it embedded. The page keeps the path; `am patch` reads the file again, or keeps the page's copy when the file has moved.
+- The render lists every file it embedded. The page keeps the path; `raa patch` reads the file again, or keeps the page's copy when the file has moved.
 - An inline code span in the text that is only a path and a line, such as `` `src/cli.js:42` `` or `` `src/cli.js:18-30` ``, cites the file. This holds in the text, tables, callouts, `tree` labels and notes, `timeline` titles and notes, `kv` values and `ask` questions and options; diagram text (`flow`, `sequence`, `state` …) shows backticks as they are and is not checked. The render checks it against the same folder and prints a `refs` warning with the draft line (`L12 [ref] ...`) when the file is missing, the lines go past its end, or the range runs backwards. A page with these warnings does not open, the same as with code warnings. A missing path is a warning only when its first folder exists in the current folder (`src/clii.js:4` when `src/` exists); a path of another project (`other-repo/x.py:3`), a file outside the current folder, a secret file, `localhost:3000`, URLs, absolute paths and spans in code blocks are not checked.
 
 To show a change, paste a unified diff in a `diff` fence and the CLI draws it:
@@ -219,7 +219,7 @@ Service 3-4: The service runs, then the answer goes back.
 - In print, a PNG or PDF, and with no script, there is no bar and no box. Every step is numbered on its item and beside its first line, and a numbered list of the steps follows the pair.
 - Leave the diagram out and the block is a walkthrough of the code: the items are names for the steps.
 - A panel with a diagram and no code block is in explain mode, below.
-- `am render` reports, with the draft line: an item that is not in the diagram or that matches more than one, the same item in two steps, an item that ends with `-` or that holds a colon in the diagram, a range outside the code or two ranges that overlap, a panel with neither a code block nor a diagram or with more than one code block or diagram, a second `steps` block, a `steps` block inside an `ask` option, a `diff` block, and a diagram type that is not linked yet (v1 links `flow`, `state` and `tree`).
+- `raa render` reports, with the draft line: an item that is not in the diagram or that matches more than one, the same item in two steps, an item that ends with `-` or that holds a colon in the diagram, a range outside the code or two ranges that overlap, a panel with neither a code block nor a diagram or with more than one code block or diagram, a second `steps` block, a `steps` block inside an `ask` option, a `diff` block, and a diagram type that is not linked yet (v1 links `flow`, `state` and `tree`).
 
 To walk a reader through a diagram with no code, leave the code block out and write each step as `<item>: <explanation>`:
 
@@ -241,7 +241,7 @@ Ship: The warehouse sends the parcel.
 - In print, a PNG or PDF, and with no script, every step is numbered on its item and the numbered list sits beside or under the diagram. There is no bar.
 - Errors are the diagram errors above. A step written with lines (`Item 3-4: ...`) is read as the item `Item 3-4`, so it reports that it is not an item of the diagram and says that a step has no line numbers. A panel with neither a code block nor a diagram is an error.
 
-Full syntax: `am help code`, `am help steps`.
+Full syntax: `raa help code`, `raa help steps`.
 
 ## Images
 
@@ -255,10 +255,10 @@ For something a diagram cannot show, such as a real screen, use an image that al
 - Use the absolute path. A relative path is read from the draft file's folder, or from the current folder when the draft comes from stdin. A space in the path is fine.
 - PNG, JPG, GIF, WebP, AVIF and SVG files up to 5 MB. The file is embedded in the page, so the page stays one file that opens offline. A wide image scales down to its panel. Click an image, or focus it and press Enter / Space, to open it at full size. Esc or a click closes it. An image inside a link follows the link instead.
 - Remote images do not load: the page blocks every remote request, so an `http(s)` or `//` URL shows nothing, and the render warns about it. Save the image and use its local path. `data:` URIs work.
-- The page keeps the path of each image. `am patch` embeds the image again from the file, or from the page when the file has moved.
+- The page keeps the path of each image. `raa patch` embeds the image again from the file, or from the page when the file has moved.
 - The tool does not generate images.
 
-Full syntax: `am help image`.
+Full syntax: `raa help image`.
 
 ## Math
 
@@ -277,13 +277,13 @@ $$
 - A formula stays left to right on a right-to-left page.
 - A display formula that is wider than its panel scrolls inside the panel. An inline formula wraps after a relation or an operator (`=`, `+`) in Chrome and Firefox; Safari does not wrap it. Put a long formula in a `$$` block.
 - A dollar sign that is not a formula stays text. The opening `$` has a non-space after it. The closing `$` has a non-space before it and no digit after it, so `$5 and $10` and `$5-$10` stay text. A closing `$` with a letter (A-Z, a-z) or `_` after it does not close either, so `$PATH:$HOME` stays text; write `$n$-th`, not `$n$th`. Write `\$` for a dollar sign. An inline formula is on one line.
-- Math works in the text of paragraphs, lists, tables, quotes, headings, callouts, `kv`, `ask`, `timeline` and `tree`. Code spans, code blocks, diagrams (`flow`, `er`, `sequence` and the others) and `am video` take no math. In a table cell write `\vert x \vert`, not `|x|`.
+- Math works in the text of paragraphs, lists, tables, quotes, headings, callouts, `kv`, `ask`, `timeline` and `tree`. Code spans, code blocks, diagrams (`flow`, `er`, `sequence` and the others) and `raa video` take no math. In a table cell write `\vert x \vert`, not `|x|`.
 - If Temml cannot read the TeX, the page is still written. The formula shows as raw TeX in red and monospace (the message is in its tooltip), and the render prints a warning with the draft line, like `L12 [math] $\foo$ is shown as raw TeX: ...`. A page with a math warning does not open; fix the TeX and render again with `--replace`.
 - `\ref`, `\eqref` and `\label` need a script that the page does not have. They give a warning and show nothing. `\tag{1}` works in a `$$` block.
 - A Remark or a Reply quotes a formula as the TeX you wrote, with its `$` or `$$`: `Energy $E = mc^2$ holds`.
 - The writing check skips the TeX.
 
-Syntax in the CLI: `am help format`.
+Syntax in the CLI: `raa help format`.
 
 ## Charts
 
@@ -309,10 +309,10 @@ Postgres    | 28  | 95
 - Under the chart, a collapsed table holds every number. A `pie` table also has a share column. A screen reader can read it and a reader can copy from it. Its labels follow the page language.
 - A right-to-left page mirrors the chart: the first row is on the right, horizontal bars grow to the left, and a pie goes counterclockwise with its list on the left. Numbers stay left to right.
 - The series colors are theme tokens (`--series-1` to `--series-6`, see [Diagram tokens](#diagram-tokens)). A page without a chart does not carry the chart styles.
-- In an `am video` scene, a chart steps row by row, like `limits`: a `line` adds one point of each series, a `pie` adds one slice.
+- In an `raa video` scene, a chart steps row by row, like `limits`: a `line` adds one point of each series, a `pie` adds one slice.
 - A line that has the wrong number of cells, a value that is not a number, a negative or all-zero pie, and a table over the limits are errors with the line number and a correct example.
 
-Full syntax: `am help chart`.
+Full syntax: `raa help chart`.
 
 ## Explorer pages
 
@@ -402,66 +402,66 @@ What the reader can do:
 - Below 760 px of width the canvas sits above the sidebar and the tabs scroll sideways. On a right-to-left page the sidebar sits on the left and the header mirrors. With reduced motion, panning and dimming have no animation.
 - Every node, tab, sidebar control and zoom control is reachable with Tab and works with Enter or Space. A node is announced by its name.
 
-The **Document view** is one column, like a `doc` page, with every level, every diagram at full width and every detail. Print, **Export** (Copy as image, Download PNG, Save as PDF), `am export` and a browser without JavaScript all show it, so no detail is lost. With 3 or more levels it has an outline rail (`outline:` sets the side). **Reply** and **Remark** work in the Document view, and an `ask` block works in both views and answers into the reply. The explorer view has no Reply or Remark.
+The **Document view** is one column, like a `doc` page, with every level, every diagram at full width and every detail. Print, **Export** (Copy as image, Download PNG, Save as PDF), `raa export` and a browser without JavaScript all show it, so no detail is lost. With 3 or more levels it has an outline rail (`outline:` sets the side). **Reply** and **Remark** work in the Document view, and an `ask` block works in both views and answers into the reply. The explorer view has no Reply or Remark.
 
-`am render` reports these errors, each with its draft line:
+`raa render` reports these errors, each with its draft line:
 
 - A level without a `flow`, or with a second `flow` outside its `###` sections; a level without a `steps` block, or with a second one, also under a `###` line. When the level's only `flow` or `steps` block is under a `###` line, the error adds that the line makes it read as the details of a step. A `flow` in the details of a level that has its own `flow` is no error.
 - A `### <item>` section whose item is not a step of its level, or a second section for the same item.
 - Two levels with the same title, because a node opens a level by its title.
 - A step written with line numbers, such as `Pick 3-4: ...`: the whole text before the colon is the item, so it is reported as an item that is not in the diagram, with a hint that explorer steps have no line numbers. If a node is named `Pick 3-4`, the step is fine.
 - A draft with no `##` level.
-- An explorer draft given to `am video`.
+- An explorer draft given to `raa video`.
 - The `steps` errors above, such as an item that is not in the diagram.
 
-`cols`, `span`, `rows` and `bare` have no effect in an explorer draft, and `am render` warns with the draft line. A second, different subtitle for the same `flow` node is a warning in every template, and the first stays.
+`cols`, `span`, `rows` and `bare` have no effect in an explorer draft, and `raa render` warns with the draft line. A second, different subtitle for the same `flow` node is a warning in every template, and the first stays.
 
-An explorer page uses only the existing theme tokens, so a theme needs no change. Its labels (Play, Document view, Open and the rest) are in every language file; other languages fall back to English. Full syntax: `am help explorer`.
+An explorer page uses only the existing theme tokens, so a theme needs no change. Its labels (Play, Document view, Open and the rest) are in every language file; other languages fall back to English. Full syntax: `raa help explorer`.
 
 ## Use the CLI directly, without an agent
 
-The CLI is `scripts/am.mjs` inside the skill folder.
+The CLI is `scripts/raa.mjs` inside the skill folder.
 
 ````bash
-AM=skills/answer-me-with-html/scripts/am.mjs
+RAA=skills/reply-as-artifact/scripts/raa.mjs
 
-node $AM render examples/tcp.en.md                # render and open in the browser
-node $AM render notes.md -o out.html --no-open    # choose the output file, don't open
-node $AM render notes.md --theme shadcn           # pick a theme for this run
-node $AM patch page.html --panel "Why three messages" < panel.md   # replace one ## panel, overwrite the same file
-node $AM lint notes.md                            # writing check only
-node $AM list                                     # list components
-node $AM config                                   # view settings
+node $RAA render examples/tcp.en.md                # render and open in the browser
+node $RAA render notes.md -o out.html --no-open    # choose the output file, don't open
+node $RAA render notes.md --theme shadcn           # pick a theme for this run
+node $RAA patch page.html --panel "Why three messages" < panel.md   # replace one ## panel, overwrite the same file
+node $RAA lint notes.md                            # writing check only
+node $RAA list                                     # list components
+node $RAA config                                   # view settings
 
 # Read from stdin. This is how agents call it.
-node $AM render - <<'AM_EOF'
+node $RAA render - <<'RAA_EOF'
 ## A One panel
 ```flow
 A -> B: hello
 ```
-AM_EOF
+RAA_EOF
 ````
 
-`am patch --panel` finds a panel by its title, its letter ID, or `ID title`. The stable key is an explicit letter ID (`## B Title`): it stays the same when the title changes. A panel without an explicit ID gets the next free letter, so its ID moves when you add or remove a panel before it. To rename a panel, patch it and start the new draft with the new heading, for example `## B New title`; you do not need `--replace`.
+`raa patch --panel` finds a panel by its title, its letter ID, or `ID title`. The stable key is an explicit letter ID (`## B Title`): it stays the same when the title changes. A panel without an explicit ID gets the next free letter, so its ID moves when you add or remove a panel before it. To rename a panel, patch it and start the new draft with the new heading, for example `## B New title`; you do not need `--replace`.
 
 After you render the page again, an automatic ID can name a different panel, and a patch by that letter changes the wrong panel with no warning: the tool cannot tell it from a rename. Before you patch by letter, give the panels explicit letters in the draft.
 
-Pages go to `~/.answer-me-with-html/pages/` by default. Set `AM_HOME` to move them. When the session may not write there (a host sandbox that allows writes only in the workspace), `am render` and `am video` without `-o` save the page in a private folder in the system temporary folder instead (`answer-me-with-html-<uid>/pages/`; mode 0700, and a folder that is not private to your user is refused) and say so; the system may clear it. `am clean` and `--replace` cover that folder, `am serve` does not. `am patch` never moves a page. A page or video without `-o` is named the same way as a saved draft (below): `<name>-<time>.html`, so a draft whose title is all Chinese gets a readable name from `file: tcp-handshake`. `-o` names a file, not a folder; use a name such as `page.html`. An explicit name without an extension is still a file, and the CLI prints a notice recommending `.html`. A page with STE, code or ref warnings does not open in the browser (add `--open` to open it anyway). To render the fixed draft again, run `am render … --replace <page>`: the earlier page is deleted once the new one is written, so `pages/` keeps one page per answer. A render lists every draft error at once, in line order, and writes no page. When the draft came from stdin (`am render -`) and has errors or warnings, it is saved as `drafts/<name>-<time>.md` in the data directory, where `<name>` is the draft's `file:` field, or the title when `file:` is missing or has no ASCII letter or digit, reduced to lowercase ASCII letters and digits (runs of other characters become one `-`, at most 24 characters, or `page` when none are left), and the output prints `draft: <path>`; the line numbers match that file, so edit the flagged lines there and run `am render <path>`. A draft in `drafts/` is deleted after a render with no warnings. A draft you give as a file is never copied. The default folder is private to your user (mode 0700), so other users on a shared host cannot read your pages; an existing `AM_HOME` folder keeps its mode.
+Pages go to `~/.reply-as-artifact/pages/` by default. Set `RAA_HOME` to move them. When the session may not write there (a host sandbox that allows writes only in the workspace), `raa render` and `raa video` without `-o` save the page in a private folder in the system temporary folder instead (`reply-as-artifact-<uid>/pages/`; mode 0700, and a folder that is not private to your user is refused) and say so; the system may clear it. `raa clean` and `--replace` cover that folder, `raa serve` does not. `raa patch` never moves a page. A page or video without `-o` is named the same way as a saved draft (below): `<name>-<time>.html`, so a draft whose title is all Chinese gets a readable name from `file: tcp-handshake`. `-o` names a file, not a folder; use a name such as `page.html`. An explicit name without an extension is still a file, and the CLI prints a notice recommending `.html`. A page with STE, code or ref warnings does not open in the browser (add `--open` to open it anyway). To render the fixed draft again, run `raa render … --replace <page>`: the earlier page is deleted once the new one is written, so `pages/` keeps one page per answer. A render lists every draft error at once, in line order, and writes no page. When the draft came from stdin (`raa render -`) and has errors or warnings, it is saved as `drafts/<name>-<time>.md` in the data directory, where `<name>` is the draft's `file:` field, or the title when `file:` is missing or has no ASCII letter or digit, reduced to lowercase ASCII letters and digits (runs of other characters become one `-`, at most 24 characters, or `page` when none are left), and the output prints `draft: <path>`; the line numbers match that file, so edit the flagged lines there and run `raa render <path>`. A draft in `drafts/` is deleted after a render with no warnings. A draft you give as a file is never copied. The default folder is private to your user (mode 0700), so other users on a shared host cannot read your pages; an existing `RAA_HOME` folder keeps its mode.
 
 ## Export a page
 
-`am export` writes a rendered page as an A4 PDF, as PNG slices, or both, so a page can be sent to a chat app that shows an `.html` file as source.
+`raa export` writes a rendered page as an A4 PDF, as PNG slices, or both, so a page can be sent to a chat app that shows an `.html` file as source.
 
 ```bash
-am export page.html --pdf page.pdf
-am export page.html --png out/      # out/page-1.png, out/page-2.png ...
-am export page.html --pdf page.pdf --png out/
+raa export page.html --pdf page.pdf
+raa export page.html --png out/      # out/page-1.png, out/page-2.png ...
+raa export page.html --pdf page.pdf --png out/
 ```
 
 - `--pdf` prints with the page's own `@media print` rules on A4, with background colors and no header or footer.
 - `--png` renders in screen media at 1200 CSS px wide and 2x (2400 px), hides the interactive chrome (the toolbar, the reply and remark controls, the new-version notice) and cuts the page into slices no taller than 1800 CSS px. A cut falls in a gap between panels; a panel taller than 1800 CSS px is cut at the limit, so its text can span two PNG files. The folder is created when missing. A later export into the same folder removes `<page-name>-<n>.png` slices it did not write again, so a shorter page does not leave old slices behind. Other files, other names and other extensions stay. A slice that is the input page, or that cannot be removed, is left in place and the command reports it. Run one export of a page into a folder at a time: two at once can remove each other's slices.
 - At least one flag is required. The page must be an existing `.html` file.
-- It needs Chrome / Chromium / Edge and Node.js 22 or later (built-in `WebSocket`), like `am video --mp4` / `--webm`; set `AM_CHROME` when the browser is not in a usual place.
+- It needs Chrome / Chromium / Edge and Node.js 22 or later (built-in `WebSocket`), like `raa video --mp4` / `--webm`; set `RAA_CHROME` when the browser is not in a usual place.
 - A PDF or PNG is a picture: the page's reply, remarks, theme switch and Before/After switches do not work in it.
 
 ## Languages
@@ -479,7 +479,7 @@ The language of a draft sets the page's `lang` attribute, the language of the bu
 
 A tag is written as you declare it: `zh-tw` and `zh_TW` both become `zh-TW`. An empty, `und` or invalid value is ignored and the text decides.
 
-A right-to-left language (`he`, `ar`, `fa`, `ur`, `yi`) also gets `<html dir="rtl">`. The page mirrors: text, panels, tables, the outline rail (`left` and `right` mirror) and the toolbar start from the right; `flow`, `state`, `er` and `sequence` diagrams are drawn as their mirror image, so the first node or participant is on the right and arrows point left; timelines, trees and limits bars start from the right. Code blocks, diffs and inline code stay left to right, and so does any run of text with no right-to-left letter (a path such as `src/`, a key such as `lint:` at the start of a label, a domain, a signed number), so its punctuation stays where it was written. Hebrew has its own labels, Hebrew names for common frontmatter keys (`author`, `date`, `source`, `version` ...) and a day.month.year render date; the other right-to-left languages use English labels. A video page (`am video`) follows the same rule: the title block, the scenes, the captions, and the chapter strip start from the right, while the controls row (play button, clock, progress bar, speed and export) stays left to right, as in common video players. Exported MP4 and WebM files carry the mirrored picture.
+A right-to-left language (`he`, `ar`, `fa`, `ur`, `yi`) also gets `<html dir="rtl">`. The page mirrors: text, panels, tables, the outline rail (`left` and `right` mirror) and the toolbar start from the right; `flow`, `state`, `er` and `sequence` diagrams are drawn as their mirror image, so the first node or participant is on the right and arrows point left; timelines, trees and limits bars start from the right. Code blocks, diffs and inline code stay left to right, and so does any run of text with no right-to-left letter (a path such as `src/`, a key such as `lint:` at the start of a label, a domain, a signed number), so its punctuation stays where it was written. Hebrew has its own labels, Hebrew names for common frontmatter keys (`author`, `date`, `source`, `version` ...) and a day.month.year render date; the other right-to-left languages use English labels. A video page (`raa video`) follows the same rule: the title block, the scenes, the captions, and the chapter strip start from the right, while the controls row (play button, clock, progress bar, speed and export) stays left to right, as in common video players. Exported MP4 and WebM files carry the mirrored picture.
 
 | Script in the text | Detected as |
 | :--- | :--- |
@@ -499,7 +499,7 @@ The writing check follows the language. Chinese, English and Japanese keep their
 
 ## Your own theme
 
-Put one JSON file per theme in `~/.answer-me-with-html/themes/`. The file name is the theme name, so `themes/notes.json` is the theme `notes`. Pick it like a built-in theme: `theme: notes` in the draft, `--theme notes`, or `am config set theme notes`. The agent writes the same draft, so a theme adds nothing to each answer.
+Put one JSON file per theme in `~/.reply-as-artifact/themes/`. The file name is the theme name, so `themes/notes.json` is the theme `notes`. Pick it like a built-in theme: `theme: notes` in the draft, `--theme notes`, or `raa config set theme notes`. The agent writes the same draft, so a theme adds nothing to each answer.
 
 ```json
 {
@@ -509,30 +509,30 @@ Put one JSON file per theme in `~/.answer-me-with-html/themes/`. The file name i
     "light": { "--bg": "#f7f5ef", "--paper": "#fffdf8", "--ink": "#1f1d1a" },
     "dark": { "--bg": "#14130f", "--paper": "#1c1b17", "--ink": "#eeeae0" }
   },
-  "css": "& .am-panel-head { letter-spacing: 0.01em; }"
+  "css": "& .raa-panel-head { letter-spacing: 0.01em; }"
 }
 ```
 
-- Light and dark must each set every color variable. `am help theme` lists them and shows the whole format.
+- Light and dark must each set every color variable. `raa help theme` lists them and shows the whole format.
 - Name installed fonts only. The default fonts are added as the fallback, so a reader without your fonts still gets readable text.
 - In `css`, start every selector with `&`. It stands for the theme's root, so the rules apply only under this theme.
-- Page font sizes follow the reader's `scale` setting. Use `var(--am-fs-*)` (the page text sizes) or `calc(Npx * var(--am-scale, 1))`; the toolbar keeps its size.
-- `font` (optional) names a font this tool ships. Every page that carries the theme embeds it, so a reader can switch to the theme and sees its font with no network; a page that carries no theme naming a font does not grow. The only value for now is `bangers` ([Bangers](https://github.com/googlefonts/bangers), SIL OFL 1.1); use the family in `css`, for example `& .am-head h1 { font-family: "Bangers", Impact, sans-serif; }`. A version that does not know the field ignores it and shows the fallback font. Video pages do not embed the font.
+- Page font sizes follow the reader's `scale` setting. Use `var(--raa-fs-*)` (the page text sizes) or `calc(Npx * var(--raa-scale, 1))`; the toolbar keeps its size.
+- `font` (optional) names a font this tool ships. Every page that carries the theme embeds it, so a reader can switch to the theme and sees its font with no network; a page that carries no theme naming a font does not grow. The only value for now is `bangers` ([Bangers](https://github.com/googlefonts/bangers), SIL OFL 1.1); use the family in `css`, for example `& .raa-head h1 { font-family: "Bangers", Impact, sans-serif; }`. A version that does not know the field ignores it and shows the fallback font. Video pages do not embed the font.
 - `requires` (optional) is the oldest version of this tool the theme supports, as `x.y.z`. On an older version the theme is skipped with `needs Reply as Artifact x.y.z or newer`; a version that does not know the field ignores it.
-- Keep the file self-contained: no `url()` or `image-set()` to `http:`, `https:` or `//`, no `@import`, no `@font-face` and no backslash escapes (they can hide a link from the check). A link would send a request every time someone opens a page, and pages work offline. `am theme check` warns about them; your existing theme keeps working. The theme catalog and `am theme add` reject them.
+- Keep the file self-contained: no `url()` or `image-set()` to `http:`, `https:` or `//`, no `@import`, no `@font-face` and no backslash escapes (they can hide a link from the check). A link would send a request every time someone opens a page, and pages work offline. `raa theme check` warns about them; your existing theme keeps working. The theme catalog and `raa theme add` reject them.
 - Each page carries the built-in themes plus every installed user theme in its toolbar picker, so it still opens on any machine and the reader can switch to any theme you installed.
-- `am theme check notes` reports missing variables, invalid colors and low contrast in light and dark, warns about external resources, and renders two specimen pages with every component.
+- `raa theme check notes` reports missing variables, invalid colors and low contrast in light and dark, warns about external resources, and renders two specimen pages with every component.
 
 The classes your `css` may target stay stable: a later version keeps every one of them, and never adds a required color variable.
 
 | Part | Classes |
 | :--- | :--- |
-| Page head | `.am-head`, `.am-head h1`, `.am-head-meta`, `.am-intro` |
-| Panel | `.am-panel`, `.am-panel--bare`, `.am-panel-head`, `.am-panel-head h2`, `.am-panel-id`, `.am-panel-meta`, `.am-panel-body` |
-| Content | `.am-md`, `.am-callout`, `.am-callout--ok`, `.am-callout--warn`, `.am-callout--err`, `.am-callout-title`, `.am-kv` |
-| Drawing frame | `.am-frame`, `.am-ruler` |
-| Page layout and controls | `.am-sheet`, `.am-doc`, `.am-toc`, `.am-outline`, `.am-contents`, `.am-eyebrow`, `.am-codeblock`, `.am-code`, `.am-code-head`, `.am-table-wrap`, `.am-btn`, `.am-pick` |
-| Comment button | `.am-comment-btn`, `.am-comment-btn--on` |
+| Page head | `.raa-head`, `.raa-head h1`, `.raa-head-meta`, `.raa-intro` |
+| Panel | `.raa-panel`, `.raa-panel--bare`, `.raa-panel-head`, `.raa-panel-head h2`, `.raa-panel-id`, `.raa-panel-meta`, `.raa-panel-body` |
+| Content | `.raa-md`, `.raa-callout`, `.raa-callout--ok`, `.raa-callout--warn`, `.raa-callout--err`, `.raa-callout-title`, `.raa-kv` |
+| Drawing frame | `.raa-frame`, `.raa-ruler` |
+| Page layout and controls | `.raa-sheet`, `.raa-doc`, `.raa-toc`, `.raa-outline`, `.raa-contents`, `.raa-eyebrow`, `.raa-codeblock`, `.raa-code`, `.raa-code-head`, `.raa-table-wrap`, `.raa-btn`, `.raa-pick` |
+| Comment button | `.raa-comment-btn`, `.raa-comment-btn--on` |
 
 ### Diagram tokens
 
@@ -550,86 +550,86 @@ A theme restyles what is inside a diagram (flow, state, sequence, er, the boxes 
 | Chart series (`chart`) | `--series-1`, `--series-2`, `--series-3`, `--series-4`, `--series-5`, `--series-6` | `#4e79a7`, `#f28e2b`, `#e15759`, `#76b7b2`, `#59a14f`, `#b07aa1` in light mode; `#7aa6d6`, `#f5a55a`, `#ef7f80`, `#8fd0cb`, `#7cc472`, `#c99bbd` in dark mode |
 
 - `--node-width`, `--edge-width`, `--node-radius`, `--note-width` and `--note-radius` take a number or a `px` or `em` value (a bare number means px). `--node-radius` also rounds actors and does not change the pill and diamond shapes. `--node-shadow` is `none` or one or more `drop-shadow(...)`, for example `drop-shadow(3px 3px 0 #111111)`, and also casts the shadow of actors. Any other value is an error, and the theme is skipped.
-- Colors are any CSS color. In light and dark mode `am theme check` reads these pairs and needs 4.5:1, only when the theme sets one side: `--node-text` on `--node-fill`, `--hi-text` on `--hi-fill`, `--actor-text` on `--actor-fill`, `--ink` on `--note-fill`, and `--edge-label` on `--paper`. Dark mode keeps the light value of a token it does not set, so set both.
-- The series colors are read as graphics, not as text. `am theme check` warns when a `--series-N` has less than 3:1 against `--paper`, in light or dark, only when the theme sets that token. It is a warning, not an error, because the bars carry their value and the legend and the data table name each series. A theme that sets none gets the default palette; some of its colors (the orange and the teal) are below 3:1 on a white `--paper`.
-- A token value goes through the same external-resource check as `css`: no `url()` or `image-set()` to `http:`, `https:` or `//`, and no backslash. `am theme check` warns; the catalog and `am theme add` reject.
+- Colors are any CSS color. In light and dark mode `raa theme check` reads these pairs and needs 4.5:1, only when the theme sets one side: `--node-text` on `--node-fill`, `--hi-text` on `--hi-fill`, `--actor-text` on `--actor-fill`, `--ink` on `--note-fill`, and `--edge-label` on `--paper`. Dark mode keeps the light value of a token it does not set, so set both.
+- The series colors are read as graphics, not as text. `raa theme check` warns when a `--series-N` has less than 3:1 against `--paper`, in light or dark, only when the theme sets that token. It is a warning, not an error, because the bars carry their value and the legend and the data table name each series. A theme that sets none gets the default palette; some of its colors (the orange and the teal) are below 3:1 on a white `--paper`.
+- A token value goes through the same external-resource check as `css`: no `url()` or `image-set()` to `http:`, `https:` or `//`, and no backslash. `raa theme check` warns; the catalog and `raa theme add` reject.
 - There is no token for the font family, size, weight or letter spacing in a diagram. The CLI measures diagram text for the sans font, so a different font would overflow its box.
 - The corner radius needs Safari 17.4 or newer; an older Safari draws the default radius.
 
 ### Theme catalog
 
-The [bundled catalog](../marketplace/themes) contains ready-made themes. Run `am theme list --remote` to list them; the flag also works with a configured mirror. Once installed, a theme appears in the page toolbar's theme picker. To make or submit a theme, read the [theme guide](../site/make.md) and [contribution rules](../CONTRIBUTING.md#theme-catalog).
+The [bundled catalog](../marketplace/themes) contains ready-made themes. Run `raa theme list --remote` to list them; the flag also works with a configured mirror. Once installed, a theme appears in the page toolbar's theme picker. To make or submit a theme, read the [theme guide](../site/make.md) and [contribution rules](../CONTRIBUTING.md#theme-catalog).
 
-#### Install a theme: `am theme add`
+#### Install a theme: `raa theme add`
 
 ```bash
-am theme add comic --use       # download, check and save the theme, and make it the default
-am theme list [--remote]       # built-in themes, then yours with version and source
-am theme update [name]         # update themes that came from the catalog
-am theme remove <name>         # delete a theme file
+raa theme add comic --use       # download, check and save the theme, and make it the default
+raa theme list [--remote]       # built-in themes, then yours with version and source
+raa theme update [name]         # update themes that came from the catalog
+raa theme remove <name>         # delete a theme file
 ```
 
-- `am theme add <name>` checks and installs the selected bundled theme without network access. To use a mirror, set `AM_CATALOG_URL` to its HTTPS index (HTTP is allowed only on localhost, and redirects must follow the same rule). The CLI fetches the selected file from that index's directory, checks its size and SHA-256, and runs the same theme, contrast and external-resource checks. It saves the file atomically in `~/.answer-me-with-html/themes/`. Pass a name, not a URL or path. A theme requiring a newer CLI version is refused; remote requests time out after 8 seconds.
-- `--use` also sets the default theme, the same as `am config set theme <name>`. It asks nothing else. Without it, the installed theme is still in every new page's picker; use `am config set theme <name>` to make it the default later.
+- `raa theme add <name>` checks and installs the selected bundled theme without network access. To use a mirror, set `RAA_CATALOG_URL` to its HTTPS index (HTTP is allowed only on localhost, and redirects must follow the same rule). The CLI fetches the selected file from that index's directory, checks its size and SHA-256, and runs the same theme, contrast and external-resource checks. It saves the file atomically in `~/.reply-as-artifact/themes/`. Pass a name, not a URL or path. A theme requiring a newer CLI version is refused; remote requests time out after 8 seconds.
+- `--use` also sets the default theme, the same as `raa config set theme <name>`. It asks nothing else. Without it, the installed theme is still in every new page's picker; use `raa config set theme <name>` to make it the default later.
 - A file with that name that is not the catalog's is never overwritten, because it may be your own theme: the command stops and suggests `--force`. The identical file is reported as already installed. A file that is still exactly what the catalog gave you is replaced by a newer version without `--force`.
 - Where each theme came from is recorded in `state.json` in the data folder (`catalogThemes`: name, version and sha256 of the installed file). The themes folder holds theme files only. Without a record, a file counts as your own (`local`).
-- `am theme list` needs no network. A file you changed after installing shows as `catalog, edited`. `--remote` also reads the catalog and marks themes with an update and themes you do not have.
-- `am theme update` replaces each theme that came from the catalog and is unchanged since the install; a file you edited is skipped with a note (`am theme add <name> --force` replaces it). `am theme update <name>` does one theme.
-- `am theme remove <name>` deletes the file and its record (never a built-in theme). If it was the default theme, the default goes back to `auto`. Pages already made keep their look, because a page embeds the themes it was made with.
+- `raa theme list` needs no network. A file you changed after installing shows as `catalog, edited`. `--remote` also reads the catalog and marks themes with an update and themes you do not have.
+- `raa theme update` replaces each theme that came from the catalog and is unchanged since the install; a file you edited is skipped with a note (`raa theme add <name> --force` replaces it). `raa theme update <name>` does one theme.
+- `raa theme remove <name>` deletes the file and its record (never a built-in theme). If it was the default theme, the default goes back to `auto`. Pages already made keep their look, because a page embeds the themes it was made with.
 - The output prints theme names and versions only. Labels and descriptions from the catalog are for the website and are never printed, so the text of a catalog cannot reach an agent through the command.
-- Versions before 0.5.3 have no `am theme add`: save the file by hand, as the catalog page shows (`curl` or PowerShell).
+- Versions before 0.5.3 have no `raa theme add`: save the file by hand, as the catalog page shows (`curl` or PowerShell).
 
 ## Skill guides and render output
 
-The installed skill reads the core `SKILL.md` and one route for the answer: explain, compare, review, report, plan, or codebase. It reads at most two routes for a mixed answer. Use `am help <component>` for syntax not in the chosen route. For a copied page reply, the skill follows `references/reply.md`.
+The installed skill reads the core `SKILL.md` and one route for the answer: explain, compare, review, report, plan, or codebase. It reads at most two routes for a mixed answer. Use `raa help <component>` for syntax not in the chosen route. For a copied page reply, the skill follows `references/reply.md`.
 
-`am render` fixes unambiguous mechanical issues and prints each change as `fixed: L<line> <old> → <new>`. The page stores the corrected draft. Run `am help format` for the exact fix list. Errors and warnings that need a writing decision still appear with their suggestions.
+`raa render` fixes unambiguous mechanical issues and prints each change as `fixed: L<line> <old> → <new>`. The page stores the corrected draft. Run `raa help format` for the exact fix list. Errors and warnings that need a writing decision still appear with their suggestions.
 
 After writing the page, the CLI prints `✓` and `reply:`. Copy the Markdown link on `reply:` as the final line of the answer. It uses the active serve link if there is one, a preview path for DeepSeek Harness, or a local `file://` link otherwise. If there is a `next:` line, follow its host-specific instruction before replying when that tool is available.
 
 ## Opening pages from a remote machine
 
-If your agent runs on a remote or headless machine, `am serve` lets you open its pages in your own browser over `http://`. Run it in a terminal on that machine and leave it running:
+If your agent runs on a remote or headless machine, `raa serve` lets you open its pages in your own browser over `http://`. Run it in a terminal on that machine and leave it running:
 
 ````bash
-am serve              # http://127.0.0.1:8765, Ctrl-C to stop; --port N changes the port (0 picks a free one)
+raa serve              # http://127.0.0.1:8765, Ctrl-C to stop; --port N changes the port (0 picks a free one)
 ssh -L 8765:127.0.0.1:8765 user@host   # on your own computer, then open the links in your browser
-am serve --lan        # also listen on the local network (0.0.0.0), only on a network you trust
-am serve --public-url https://pages.example.com   # links use this address, for a reverse proxy or tunnel that adds TLS
-am serve --tailscale  # listen on your Tailscale address only; open the links from any device on your tailnet
+raa serve --lan        # also listen on the local network (0.0.0.0), only on a network you trust
+raa serve --public-url https://pages.example.com   # links use this address, for a reverse proxy or tunnel that adds TLS
+raa serve --tailscale  # listen on your Tailscale address only; open the links from any device on your tailnet
 ````
 
-- While it runs, `am render`, `am patch` and `am video` print a `link:` line for each page they write into `~/.answer-me-with-html/pages/` or `videos/`, and the agent gives you that link instead of a `file://` one. On render, this is also the link on `reply:`.
+- While it runs, `raa render`, `raa patch` and `raa video` print a `link:` line for each page they write into `~/.reply-as-artifact/pages/` or `videos/`, and the agent gives you that link instead of a `file://` one. On render, this is also the link on `reply:`.
 - For Codex, a render with a serve link and `open` not set to `off` prints a `next:` instruction for the in-app browser.
-- The Claude desktop app shows a `file://` link or file card as HTML source in its file pane, and its browser panel does not open `file://` pages. To read the page rendered, open it in a web browser, or run `am serve` and open the `link:` URL in a browser. When the agent runs on a remote machine, reach that server through the SSH tunnel above.
+- The Claude desktop app shows a `file://` link or file card as HTML source in its file pane, and its browser panel does not open `file://` pages. To read the page rendered, open it in a web browser, or run `raa serve` and open the `link:` URL in a browser. When the agent runs on a remote machine, reach that server through the SSH tunnel above.
 - By default the server listens on `127.0.0.1` only, and the SSH tunnel is the recommended way to reach it. There is no password and no TLS.
 - `--lan` makes the server listen on `0.0.0.0`, every IPv4 interface and not only the address in the links, so another computer on the same network can open the links. It prints every LAN address with a warning, and the links use the first one: 192.168.x.x before 10.x.x.x before 172.16-31.x.x. The connection is plain HTTP and the token in a link is a bearer secret, so anyone on that network who sees the traffic or the link can open the page. Use it only on a trusted network, behind a firewall.
-- `--public-url https://host` is for a reverse proxy or tunnel that you run in front of `am serve` and that adds TLS. It sets the address that `link:` lines start with and the `Host` name the server accepts. It does not create TLS or open any port itself. Give it an origin only, with no path. Without `--lan` the server still listens on `127.0.0.1`, so the proxy must run on the same machine, and it must pass on the original `Host` header.
-- `--tailscale` listens only on this machine's Tailscale IPv4 address (not `0.0.0.0`, not `127.0.0.1`), so only devices on your tailnet reach it. Links start with the MagicDNS name (`http://<machine>.<tailnet>.ts.net:<port>`) or, when MagicDNS is off, the Tailscale address. The connection is plain `http://`, but traffic inside the tailnet is WireGuard-encrypted. It reads `tailscale status --json` and changes no Tailscale configuration. It needs the `tailscale` CLI on `PATH` (on macOS the app's bundled CLI also works) and a logged-in, running Tailscale. It cannot be combined with `--lan` or `--public-url`. Its links survive restarts: the secret is kept in `~/.answer-me-with-html/serve-secret`, so a bookmark on your phone keeps working; to revoke every link, stop the server, delete that file and start the server again. If the listen fails with "cannot assign requested address" (Tailscale in userspace-networking mode has no interface), use the HTTPS recipe below for tailnet devices; `--lan` reaches only devices on the same local network.
-- `--secret-file <path>` keeps the link secret in a file instead of making a new one at each start, so links survive restarts. The file holds 64 lowercase hex characters and only you can read it (mode 0600); it is created when missing. `am serve` refuses a file that group or others can read.
-- HTTPS on a tailnet with HTTPS certificates enabled: run `tailscale serve --bg 8765`, then `am serve --public-url https://<machine>.<tailnet>.ts.net`. `tailscale serve` passes the `.ts.net` `Host` through, which is what `--public-url` accepts. Enabling HTTPS publishes your machine names in Certificate Transparency logs ([details](https://tailscale.com/kb/1153/enabling-https)). `tailscale serve --https=443 off` undoes it.
-- On a phone, Reply answers, comments and remarks given on an `http(s)` link are saved to the server as you type, so a tab the browser discards still shows them when you open the same link again. They survive a restarted `am serve` only when the server keeps its secret (`--secret-file` or `--tailscale`): the link stays the same, while a new secret makes a new link that does not find the old record. They live in `~/.answer-me-with-html/serve-state/` (one file per page, named by a hash of the page token, readable only through that token); rendering the page again stops restoring them, and the record stays until `am clean` removes it. A page opened from `file://` keeps them in the browser's local storage, as before.
+- `--public-url https://host` is for a reverse proxy or tunnel that you run in front of `raa serve` and that adds TLS. It sets the address that `link:` lines start with and the `Host` name the server accepts. It does not create TLS or open any port itself. Give it an origin only, with no path. Without `--lan` the server still listens on `127.0.0.1`, so the proxy must run on the same machine, and it must pass on the original `Host` header.
+- `--tailscale` listens only on this machine's Tailscale IPv4 address (not `0.0.0.0`, not `127.0.0.1`), so only devices on your tailnet reach it. Links start with the MagicDNS name (`http://<machine>.<tailnet>.ts.net:<port>`) or, when MagicDNS is off, the Tailscale address. The connection is plain `http://`, but traffic inside the tailnet is WireGuard-encrypted. It reads `tailscale status --json` and changes no Tailscale configuration. It needs the `tailscale` CLI on `PATH` (on macOS the app's bundled CLI also works) and a logged-in, running Tailscale. It cannot be combined with `--lan` or `--public-url`. Its links survive restarts: the secret is kept in `~/.reply-as-artifact/serve-secret`, so a bookmark on your phone keeps working; to revoke every link, stop the server, delete that file and start the server again. If the listen fails with "cannot assign requested address" (Tailscale in userspace-networking mode has no interface), use the HTTPS recipe below for tailnet devices; `--lan` reaches only devices on the same local network.
+- `--secret-file <path>` keeps the link secret in a file instead of making a new one at each start, so links survive restarts. The file holds 64 lowercase hex characters and only you can read it (mode 0600); it is created when missing. `raa serve` refuses a file that group or others can read.
+- HTTPS on a tailnet with HTTPS certificates enabled: run `tailscale serve --bg 8765`, then `raa serve --public-url https://<machine>.<tailnet>.ts.net`. `tailscale serve` passes the `.ts.net` `Host` through, which is what `--public-url` accepts. Enabling HTTPS publishes your machine names in Certificate Transparency logs ([details](https://tailscale.com/kb/1153/enabling-https)). `tailscale serve --https=443 off` undoes it.
+- On a phone, Reply answers, comments and remarks given on an `http(s)` link are saved to the server as you type, so a tab the browser discards still shows them when you open the same link again. They survive a restarted `raa serve` only when the server keeps its secret (`--secret-file` or `--tailscale`): the link stays the same, while a new secret makes a new link that does not find the old record. They live in `~/.reply-as-artifact/serve-state/` (one file per page, named by a hash of the page token, readable only through that token); rendering the page again stops restoring them, and the record stays until `raa clean` removes it. A page opened from `file://` keeps them in the browser's local storage, as before.
 - Without those flags the server answers only to `localhost`, `127.0.0.1` and `[::1]`; a request for any other host name or IP is a 404. Do not expose the port to the internet.
 - Links are per page: each one carries a token for that one page, and it does not open any other page. They stop working when the server restarts, unless the secret is kept in a file (`--tailscale`, `--secret-file`). The server shows no folder listing and serves only `.html` files.
 - Treat a link as the password of its page: anyone who can reach the port and has the link can open the page, including other users of the same machine. Share it only with yourself.
 - Give the tunnel a local port of its own. Do not reuse a port where you opened pages from another server or another host: a page from that other server could have left a service worker in your browser for that address, and it would see the pages served there later.
-- Each page opens in a browser sandbox of its own, so a script in one page cannot read another. Because of that, Reply answers, comments and remarks on an `http://` link are saved to the server as you type, so closing the page and opening the same link again brings them back (see `am serve` below).
-- An open page reloads by itself when its file changes, for example after `am patch` or a new render to the same file, and keeps its scroll position. If you have already answered, commented or marked something on the page, it does not reload; it shows "Page updated · Reload" instead, so you can copy your reply first. The server adds this to the pages it sends, not to the files: a page opened from `file://` does not reload. The page listens on `/e/<token>/<file>` with the token of its own link, and that link carries only "changed", never the page.
+- Each page opens in a browser sandbox of its own, so a script in one page cannot read another. Because of that, Reply answers, comments and remarks on an `http://` link are saved to the server as you type, so closing the page and opening the same link again brings them back (see `raa serve` below).
+- An open page reloads by itself when its file changes, for example after `raa patch` or a new render to the same file, and keeps its scroll position. If you have already answered, commented or marked something on the page, it does not reload; it shows "Page updated · Reload" instead, so you can copy your reply first. The server adds this to the pages it sends, not to the files: a page opened from `file://` does not reload. The page listens on `/e/<token>/<file>` with the token of its own link, and that link carries only "changed", never the page.
 
 ## Updating and cleaning up
 
-**Updating.** Updates are manual, and the tool tells you when one is out. Once a day, a background process downloads this project's `package.json` and `highlights.json` from GitHub to read the latest version number and its highlights. Nothing about you or your pages is sent, and the page you asked for never waits on it. When there is a newer version, the next render adds a one-line notice and the agent asks whether you want to update. Each page made while you are out of date also has a "New version" button at the start of the toolbar; click it for up to three highlights of the new version in the page language, the update command and a copy button. `am serve` takes the button out of a page it sends to another device (`--lan` or `--public-url`), and the page itself never goes online. Turn this off with `am config set update_check off`.
+**Updating.** Updates are manual, and the tool tells you when one is out. Once a day, a background process downloads this project's `package.json` and `highlights.json` from GitHub to read the latest version number and its highlights. Nothing about you or your pages is sent, and the page you asked for never waits on it. When there is a newer version, the next render adds a one-line notice and the agent asks whether you want to update. Each page made while you are out of date also has a "New version" button at the start of the toolbar; click it for up to three highlights of the new version in the page language, the update command and a copy button. `raa serve` takes the button out of a page it sends to another device (`--lan` or `--public-url`), and the page itself never goes online. Turn this off with `raa config set update_check off`.
 
 | Installed with | Update with |
 | :--- | :--- |
-| `npx skills add` | `npx skills update answer-me-with-html -y`, or tell your agent "update answer-me-with-html" |
+| `npx skills add` | `npx skills update reply-as-artifact -y`, or tell your agent "update reply-as-artifact" |
 | `git clone` + `npm link` | `git pull && npm install` in the repository |
 | DeepSeek Harness plugin | `dsh plugin --profile <profile> up <package>`; the update notice fills in the profile and the package |
 
-**Cleaning up.** Pages, videos and the narration cache build up in `~/.answer-me-with-html/`. If that folder grows past 200 MB, or passes 20 MB with no cleanup for 30 days, the agent asks once a week whether to clean it. Nothing is deleted without your OK.
+**Cleaning up.** Pages, videos and the narration cache build up in `~/.reply-as-artifact/`. If that folder grows past 200 MB, or passes 20 MB with no cleanup for 30 days, the agent asks once a week whether to clean it. Nothing is deleted without your OK.
 
 - Say "clean up the pages". The agent previews the changes and asks before deleting anything.
-- `am clean` deletes pages, videos and saved drafts older than 30 days and empties the narration cache. `--days N` changes the cutoff, `--all` removes every page, video and draft, and `--dry-run` only shows what would go. Your settings and themes are always kept. If `pages`, `videos` or `cache` is itself a symlink, it is skipped: `am clean` never touches the files it points to, and the size count and cleanup hint ignore it. A folder that cannot be read is skipped too: its files are left out of the size count and the cleanup hint, so the size you see can be lower than the real use, and `am clean` does not delete them. With a custom `pages_dir`, only page files named `<slug>-<stamp>.html` are deleted there; your other files stay.
+- `raa clean` deletes pages, videos and saved drafts older than 30 days and empties the narration cache. `--days N` changes the cutoff, `--all` removes every page, video and draft, and `--dry-run` only shows what would go. Your settings and themes are always kept. If `pages`, `videos` or `cache` is itself a symlink, it is skipped: `raa clean` never touches the files it points to, and the size count and cleanup hint ignore it. A folder that cannot be read is skipped too: its files are left out of the size count and the cleanup hint, so the size you see can be lower than the real use, and `raa clean` does not delete them. With a custom `pages_dir`, only page files named `<slug>-<stamp>.html` are deleted there; your other files stay.
 
 ## Settings
 
@@ -639,17 +639,17 @@ am serve --tailscale  # listen on your Tailscale address only; open the links fr
 | `theme` | `auto` | Default theme: `auto` (Claude for pages and video), `claude`, `blueprint`, `shadcn`, `paper`, or your own theme |
 | `mode` | `auto` | Default color mode: `auto`, `light` or `dark` |
 | `style` | `80` | Writing check: `off`, `80` (warn only) or `strict` (refuse to render) |
-| `scale` | `1` | Text size on the page: 0.8–1.5 in steps of 0.05. 1.2 makes text 20% larger; diagrams and charts grow with it. The toolbar's A− / A+ buttons change it too; the choice is remembered in this browser and wins over this setting, but under `am serve` it lasts for the tab only |
-| `pages_dir` | empty | Folder for generated pages. Empty means `pages/` in the data directory; a leading `~` is your home folder, and a relative path is inside the data directory. `am render`, `am theme check`, `--replace` and `am serve` all follow it. `am clean` deletes only the `<slug>-<stamp>.html` files it generated there, so other files in your folder stay |
+| `scale` | `1` | Text size on the page: 0.8–1.5 in steps of 0.05. 1.2 makes text 20% larger; diagrams and charts grow with it. The toolbar's A− / A+ buttons change it too; the choice is remembered in this browser and wins over this setting, but under `raa serve` it lasts for the tab only |
+| `pages_dir` | empty | Folder for generated pages. Empty means `pages/` in the data directory; a leading `~` is your home folder, and a relative path is inside the data directory. `raa render`, `raa theme check`, `--replace` and `raa serve` all follow it. `raa clean` deletes only the `<slug>-<stamp>.html` files it generated there, so other files in your folder stay |
 | `update_check` | `on` | Check GitHub for a new version once a day and mention it. Never updates by itself |
 | `close_after_reply` | `off` | Close the page tab 3 seconds after you copy the reply, with a countdown and a Keep open button. See the note below |
-| `comments_open` | `off` | Open the comment box of every panel on a new page, even when it is empty. The reader can still close a box; an empty box is not counted as a comment. `am render` and `am patch` follow the setting at the time they run |
+| `comments_open` | `off` | Open the comment box of every panel on a new page, even when it is empty. The reader can still close a box; an empty box is not counted as a comment. `raa render` and `raa patch` follow the setting at the time they run |
 | `colophon` | `on` | Show the "Generated by Reply as Artifact · time · ★ Star on GitHub" line above the title. `off` leaves it out of pages made or patched afterwards; the `generator` meta tag stays |
-| `voice` | `auto` | Video narration: `auto` (ElevenLabs if `ELEVENLABS_API_KEY` is set, else system voice), `elevenlabs`, `local`, `cmd` (the command-line TTS in `AM_TTS_CMD`, see [Command voice](video.md)), `system` or `off` |
+| `voice` | `auto` | Video narration: `auto` (ElevenLabs if `ELEVENLABS_API_KEY` is set, else system voice), `elevenlabs`, `local`, `cmd` (the command-line TTS in `RAA_TTS_CMD`, see [Command voice](video.md)), `system` or `off` |
 
-Settings live in `~/.answer-me-with-html/config.json`. A theme written in a draft beats the default. `--open` and `--no-open` affect one run only.
+Settings live in `~/.reply-as-artifact/config.json`. A theme written in a draft beats the default. `--open` and `--no-open` affect one run only.
 
-`close_after_reply` applies to pages made while it is on. A page that `am serve` sends keeps its answers on the server, so with this setting on they survive the closed tab; the clipboard still holds the reply. A browser refuses to close a tab after a link in the page has moved it (for example a contents link), and then the page says that you can close the tab yourself.
+`close_after_reply` applies to pages made while it is on. A page that `raa serve` sends keeps its answers on the server, so with this setting on they survive the closed tab; the clipboard still holds the reply. A browser refuses to close a tab after a link in the page has moved it (for example a contents link), and then the page says that you can close the tab yourself.
 
 ## Less proactive
 
@@ -657,11 +657,11 @@ By default the agent makes a page whenever one would help. If that is too much, 
 
 **Only when you ask in words.** Add this rule to your rules file, such as `~/.claude/CLAUDE.md` or `AGENTS.md`:
 
-> Do not use the answer-me-with-html skill unless I ask for a page, a diagram or a visual explanation, or say I don't get it.
+> Do not use the reply-as-artifact skill unless I ask for a page, a diagram or a visual explanation, or say I don't get it.
 
 The rule survives updates. The agent still sees the skill, so it follows the rule by judgment.
 
-**Only with the slash command (Claude Code).** Add `disable-model-invocation: true` to the frontmatter of the installed `SKILL.md`, such as `~/.claude/skills/answer-me-with-html/SKILL.md`. The agent then never sees the skill, and a page appears only when you type `/answer-me-with-html`. An update replaces the file, so add the line again afterwards. See the [Claude Code skills docs](https://code.claude.com/docs/en/skills).
+**Only with the slash command (Claude Code).** Add `disable-model-invocation: true` to the frontmatter of the installed `SKILL.md`, such as `~/.claude/skills/reply-as-artifact/SKILL.md`. The agent then never sees the skill, and a page appears only when you type `/reply-as-artifact`. An update replaces the file, so add the line again afterwards. See the [Claude Code skills docs](https://code.claude.com/docs/en/skills).
 
 ## Writing check
 
@@ -674,4 +674,4 @@ Reply as Artifact turns the parts a machine can check into an English and Chines
 - **Japanese:** A draft with kana is treated as Japanese: the page buttons are in Japanese and the page gets `lang="ja"`. Only the length rules apply, with the Chinese character limits. Write `lang: ja` in the draft to force it.
 - **Other languages:** Any other language gets only the length rules: sentences in words (characters for Chinese and Japanese text), paragraphs in sentences. The English and Chinese word lists and the passive-voice rule do not run on it.
 
-Set the strictness with `am config set style strict`, or per page with `style:` in the draft.
+Set the strictness with `raa config set style strict`, or per page with `style:` in the draft.

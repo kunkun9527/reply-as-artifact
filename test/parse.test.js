@@ -359,10 +359,10 @@ test('error: a ::: opener with no closing line is reported at the opener, like a
 
 test('render: a ::: callout draft gives the same page as the fenced draft', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 0, 2, 3, 4, 5) });
-  // The page embeds the draft source for `am patch`, so compare only what the draft renders: the <main> element.
+  // The page embeds the draft source for `raa patch`, so compare only what the draft renders: the <main> element.
   const main = (src) => renderDoc(src, { theme: 'blueprint' }).html.match(/<main[\s\S]*<\/main>/)[0];
   const colon = main('## A\n:::callout ok Done\nIt works.\n:::\n');
-  assert.ok(colon.includes('am-callout--ok'));
+  assert.ok(colon.includes('raa-callout--ok'));
   assert.equal(colon, main(`## A\n${BT}callout ok Done\nIt works.\n${BT}\n`));
 });
 

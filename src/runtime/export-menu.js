@@ -20,10 +20,10 @@
   const MAX_DIM = 16384;        // Chrome refuses a canvas wider or taller than this
   const MAX_AREA = 268435456;   // and one with more pixels than this (16384 * 16384)
 
-  const btn = document.querySelector('[data-am="export"]');
-  const menu = document.getElementById('am-export');
+  const btn = document.querySelector('[data-raa="export"]');
+  const menu = document.getElementById('raa-export');
   if (!btn || !menu) return;
-  const main = document.querySelector('main.am-sheet, main.am-doc');
+  const main = document.querySelector('main.raa-sheet, main.raa-doc');
   if (!main) return;
   const items = [...menu.querySelectorAll('[data-export]')];
   const item = (kind) => menu.querySelector(`[data-export="${kind}"]`);
@@ -48,8 +48,8 @@
   // role="status": the live-update notice owns role="status" (src/runtime/page.js), and the two must stay apart.
   const status = document.createElement('span');
   status.setAttribute('aria-live', 'polite');
-  status.dataset.am = 'export-status';
-  status.className = 'am-visually-hidden';
+  status.dataset.raa = 'export-status';
+  status.className = 'raa-visually-hidden';
   btn.after(status);
   btn.setAttribute('aria-label', idle);
   // Short feedback on the button itself, restored after a moment; the live region carries the same words.
@@ -116,7 +116,7 @@
   let cpSeq = 0;
   const pseudoRule = (src, dst, pseudo) => {
     // The header's spacer keeps text clear of the toolbar (base.css); a picture has no toolbar, so it has no spacer.
-    if (pseudo === '::before' && src.classList.contains('am-head')) return '';
+    if (pseudo === '::before' && src.classList.contains('raa-head')) return '';
     const cs = getComputedStyle(src, pseudo);
     const content = cs.getPropertyValue('content');
     if (!content || content === 'none' || content === 'normal') return '';
@@ -133,7 +133,7 @@
   };
 
   // The page's chrome means nothing in a picture: remove the controls and the navigational rail from the clone; a runtime-made control opts out with data-export-skip.
-  const CHROME = '.am-code-copy, .am-diagram-expand, .am-table-controls, [class*="delta-switch"], .am-toc, .am-remark-hover, .am-mark-note, .am-comment-btn, .am-comment, [data-export-skip]';
+  const CHROME = '.raa-code-copy, .raa-diagram-expand, .raa-table-controls, [class*="delta-switch"], .raa-toc, .raa-remark-hover, .raa-mark-note, .raa-comment-btn, .raa-comment, [data-export-skip]';
 
   function buildSvg(width, height) {
     const clone = main.cloneNode(true);
@@ -150,10 +150,10 @@
     }
     for (const node of clone.querySelectorAll(CHROME)) node.remove();
     // A rasterized image is a static snapshot, not a scrollable viewport. Inlined computed styles turn auto heights
-    // into fixed fractional heights on scrolling containers (.am-table-wrap, .am-diagram, .am-annot-scroll, .am-math-block, pre),
+    // into fixed fractional heights on scrolling containers (.raa-table-wrap, .raa-diagram, .raa-annot-scroll, .raa-math-block, pre),
     // and subpixel rounding inside the foreignObject can trigger unwanted scrollbars. Reset unconstrained containers to visible and auto.
     // For containers with an author-specified finite max-height, keep inlined height and max-height, and hide overflow.
-    for (const scroller of clone.querySelectorAll('.am-table-wrap, .am-diagram, .am-annot-scroll, .am-math-block, pre')) {
+    for (const scroller of clone.querySelectorAll('.raa-table-wrap, .raa-diagram, .raa-annot-scroll, .raa-math-block, pre')) {
       const maxH = parseFloat(scroller.style.maxHeight || scroller.style.getPropertyValue('max-height'));
       if (Number.isFinite(maxH) && maxH >= 0) {
         scroller.style.setProperty('overflow', 'hidden', 'important');
@@ -203,16 +203,16 @@
     const { scrollX: left, scrollY: top } = window;
     // A steps block that is live on screen shows its static look in a picture, not the reader's selection (src/export.js does the same
     // for image export); the page goes live again right after.
-    const live = [...document.querySelectorAll('.am-steps--live')];
-    for (const el of live) el.classList.remove('am-steps--live');
+    const live = [...document.querySelectorAll('.raa-steps--live')];
+    for (const el of live) el.classList.remove('raa-steps--live');
     // The comment boxes and buttons are print chrome too. Hidden on the live page while the picture is measured and cloned, they leave
     // no blank space: the inlined computed heights then match a page with no box open.
     const hideComments = document.createElement('style');
-    hideComments.textContent = '.am-comment-btn, .am-comment { display: none !important; }';
+    hideComments.textContent = '.raa-comment-btn, .raa-comment { display: none !important; }';
     document.head.append(hideComments);
-    const present = main.querySelector('[data-am-present]');
-    document.documentElement.setAttribute('data-am-exporting', '');
-    if (present) dispatchEvent(new Event('am:present'));
+    const present = main.querySelector('[data-raa-present]');
+    document.documentElement.setAttribute('data-raa-exporting', '');
+    if (present) dispatchEvent(new Event('raa:present'));
     let width;
     let height;
     let svg;
@@ -222,10 +222,10 @@
       height = Math.max(1, Math.ceil(Math.max(rect.height, main.scrollHeight)));
       svg = buildSvg(width, height);
     } finally {
-      if (present) dispatchEvent(new Event('am:restore'));
-      document.documentElement.removeAttribute('data-am-exporting');
+      if (present) dispatchEvent(new Event('raa:restore'));
+      document.documentElement.removeAttribute('data-raa-exporting');
       hideComments.remove();
-      for (const el of live) el.classList.add('am-steps--live');
+      for (const el of live) el.classList.add('raa-steps--live');
       // A page that fits the window while they are hidden scrolls to the top, and the browser does not scroll it back.
       window.scrollTo({ left, top, behavior: 'instant' });
     }
@@ -284,7 +284,7 @@
       await work();
       say(done, true);
     } catch (e) {
-      console.error('[am] export failed', e);
+      console.error('[raa] export failed', e);
       say(text.failed, true);
     } finally {
       busy = false;

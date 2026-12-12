@@ -1,4 +1,4 @@
-// `am export`: a rendered page as an A4 PDF and as PNG slices that can be pasted into a chat app. The page is opened as a
+// `raa export`: a rendered page as an A4 PDF and as PNG slices that can be pasted into a chat app. The page is opened as a
 // file:// URL in the system Chrome (no npm dependency), printed with its own @media print rules, and captured in screen
 // media at 1200 CSS px wide and deviceScaleFactor 2. The interactive chrome (toolbar, reply, remarks, update notice) is
 // hidden: a picture has no buttons. The CDP client and Chrome launch code are shared with video export (src/chrome.js).
@@ -16,12 +16,12 @@ const SETTLE_MS = 400;              // web fonts and the sheet planner need a be
 
 // The chrome that makes no sense in a picture. The page's print CSS hides the same controls for the PDF; this is the
 // screen-media list, plus the remark popover, new-version notice and table controls / sort indicators, which only @media print hides.
-const CHROME_CSS = `.am-toolbar, .am-reply, .am-reply-bar, .am-comment, .am-comment-btn, .am-remark-pop,
-.am-update, .am-btn--update, .am-btn--export, .am-export, .am-lightbox, .am-image-lightbox, .am-code-copy, .am-diagram-expand, .am-toc, .am-delta-switch, .am-table-controls {
+const CHROME_CSS = `.raa-toolbar, .raa-reply, .raa-reply-bar, .raa-comment, .raa-comment-btn, .raa-remark-pop,
+.raa-update, .raa-btn--update, .raa-btn--export, .raa-export, .raa-lightbox, .raa-image-lightbox, .raa-code-copy, .raa-diagram-expand, .raa-toc, .raa-delta-switch, .raa-table-controls {
   display: none !important;
 }
-.am-table-sort::after { content: none !important; }
-.am-head::before { display: none !important; }`;
+.raa-table-sort::after { content: none !important; }
+.raa-head::before { display: none !important; }`;
 
 // Where to cut a page of pageHeight CSS px into slices no taller than maxHeight, without cutting through a panel or the
 // header when a gap exists. boxes are the page's block boxes ({top, bottom} in CSS px). A cut is moved up to the top of
@@ -58,7 +58,7 @@ function gapCut(start, target, boxes) {
 // Write the PDF and/or the PNG slices and return the files written, in that order. The CLI prints them.
 export async function exportPage(file, { pdf, png, env = process.env, onFile = () => {}, onWarn = () => {} } = {}) {
   if (typeof WebSocket === 'undefined') throw new ExportError('Export needs Node.js 22 or later (built-in WebSocket)');
-  // The page holds the source draft in #am-source, so writing the PDF over it would lose the draft.
+  // The page holds the source draft in #raa-source, so writing the PDF over it would lose the draft.
   if (pdf && existsSync(pdf) && sameFile(pdf, file)) {
     throw new ExportError(`The PDF ${pdf} is the input page: choose another file name`);
   }
@@ -77,11 +77,11 @@ export async function exportPage(file, { pdf, png, env = process.env, onFile = (
   // Check existing links before writing PDF bytes through them into a PNG slice.
   if (pdf && png && existsSync(pdf)) checkPdfCollision(file, pdf, png);
   const chrome = findChrome(env);
-  if (!chrome) throw new ExportError('No Chrome / Chromium / Edge found. Set the browser path with the AM_CHROME environment variable');
+  if (!chrome) throw new ExportError('No Chrome / Chromium / Edge found. Set the browser path with the RAA_CHROME environment variable');
   // A custom path is used as given, so a typo would only show up as a spawn error that does not name the variable to fix.
   if (isPath(chrome) && !existsSync(chrome)) {
-    const from = env.AM_CHROME ? 'AM_CHROME' : env.CHROME_PATH ? 'CHROME_PATH' : 'the built-in path';
-    throw new ExportError(`No browser at ${chrome} (from ${from}). Set AM_CHROME to the Chrome / Chromium / Edge binary`);
+    const from = env.RAA_CHROME ? 'RAA_CHROME' : env.CHROME_PATH ? 'CHROME_PATH' : 'the built-in path';
+    throw new ExportError(`No browser at ${chrome} (from ${from}). Set RAA_CHROME to the Chrome / Chromium / Edge binary`);
   }
   let inputStat;
   try {
@@ -143,7 +143,7 @@ async function writePdf(page, file) {
   await settle(page);
   const { data } = await page.page('Page.printToPDF', {
     printBackground: true,
-    // Part of the agreed contract: a page's own @page rules win. A page written by am has no @page size, so it prints
+    // Part of the agreed contract: a page's own @page rules win. A page written by raa has no @page size, so it prints
     // on the A4 paper below; an html fence that sets @page is the author's explicit choice.
     preferCSSPageSize: true,
     displayHeaderFooter: false,
@@ -167,11 +167,11 @@ export async function writePngSlices(page, htmlFile, folder, onWarn = () => {}, 
   await settle(page);
   const layout = await page.evaluate(`(async () => {
     // A steps block in a picture shows its numbers and its list, not the bar and the boxes of a reader's selection.
-    for (const el of document.querySelectorAll('.am-steps--live')) el.classList.remove('am-steps--live');
+    for (const el of document.querySelectorAll('.raa-steps--live')) el.classList.remove('raa-steps--live');
     // An explorer page opens in its explorer view; a picture shows the Document view.
-    document.documentElement.classList.remove('am-ex');
-    document.documentElement.setAttribute('data-am-exporting', '');
-    if (document.querySelector('[data-am-present]')) dispatchEvent(new Event('am:present'));
+    document.documentElement.classList.remove('raa-ex');
+    document.documentElement.setAttribute('data-raa-exporting', '');
+    if (document.querySelector('[data-raa-present]')) dispatchEvent(new Event('raa:present'));
     await document.fonts.ready;
     await new Promise((r) => setTimeout(r, ${SETTLE_MS}));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -185,7 +185,7 @@ export async function writePngSlices(page, htmlFile, folder, onWarn = () => {}, 
     return {
       empty: document.body.children.length === 0 && !document.body.textContent.trim(),
       height: Math.ceil(Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)),
-      boxes: [...document.querySelectorAll('.am-head, .am-panel')]
+      boxes: [...document.querySelectorAll('.raa-head, .raa-panel')]
         .filter((el) => el.getClientRects().length)
         .map(box),
     };

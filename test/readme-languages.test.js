@@ -222,7 +222,7 @@ test('the gallery shows four two-column tables with a linked preview and descrip
       assert.ok(!screenshots.has(png.toString('base64')), `${path} repeats a previous screenshot`);
       screenshots.add(png.toString('base64'));
     }
-    assert.doesNotMatch(readme, /^am\s+\w+/m, file);
+    assert.doesNotMatch(readme, /^raa\s+\w+/m, file);
   }
 });
 

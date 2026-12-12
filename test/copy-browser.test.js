@@ -1,7 +1,7 @@
 // Browser seam for the three copy buttons outside the Reply sheet — the toolbar's Copy source, a code block's Copy and the
 // new-version popover's Copy. Each reads data-done for a moment after a click; this is what a second click inside that moment does
 // to the label, which decides whether the button ever says what it is again, and what the label says when the copy did not happen.
-// Needs Chrome, so it runs only with AM_E2E=1 (CI job `video`) like test/update-browser.test.js.
+// Needs Chrome, so it runs only with RAA_E2E=1 (CI job `video`) like test/update-browser.test.js.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -13,9 +13,9 @@ import { connect, devtoolsUrl, findChrome } from '../src/video/export.js';
 import { renderDoc } from '../src/render.js';
 
 const CHROME = findChrome();
-const SKIP = process.env.AM_E2E !== '1'
-  ? 'set AM_E2E=1 to run the browser copy tests'
-  : !CHROME ? 'no Chrome found (set AM_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
+const SKIP = process.env.RAA_E2E !== '1'
+  ? 'set RAA_E2E=1 to run the browser copy tests'
+  : !CHROME ? 'no Chrome found (set RAA_CHROME)' : typeof WebSocket === 'undefined' ? 'needs Node 22 (built-in WebSocket)' : false;
 
 let tmp;
 let file;
@@ -37,9 +37,9 @@ const load = async (url) => {
 
 before(async () => {
   if (SKIP) return;
-  tmp = mkdtempSync(join(tmpdir(), 'am-copy-'));
+  tmp = mkdtempSync(join(tmpdir(), 'raa-copy-'));
   file = join(tmp, 'page.html');
-  const update = { latest: '0.9.0', current: '0.5.0', command: 'npx skills update answer-me-with-html -y' };
+  const update = { latest: '0.9.0', current: '0.5.0', command: 'npx skills update reply-as-artifact -y' };
   writeFileSync(file, renderDoc('---\nlang: en\n---\n## A\nText.\n\n```js\nconst a = 1;\n```\n', {}, {}, { update }).html);
   chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profile')}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   cdp = await connect(await devtoolsUrl(chrome));
@@ -70,9 +70,9 @@ const PRESS_TWICE = `(async () => {
   const copied = [];
   navigator.clipboard.writeText = async (text) => { copied.push(text); };
   const buttons = {
-    toolbar: document.querySelector('[data-am="copy"]'),
-    code: document.querySelector('[data-am="copy-code"]'),
-    update: document.querySelector('[data-am="copy-text"]'),
+    toolbar: document.querySelector('[data-raa="copy"]'),
+    code: document.querySelector('[data-raa="copy-code"]'),
+    update: document.querySelector('[data-raa="copy-text"]'),
   };
   const labels = () => Object.fromEntries(Object.entries(buttons).map(([name, btn]) => [name, btn.textContent]));
   const idle = labels();
@@ -98,9 +98,9 @@ const PRESS_TWICE_MEASURED = `(async () => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   navigator.clipboard.writeText = async () => {};
   const buttons = {
-    toolbar: document.querySelector('[data-am="copy"]'),
-    code: document.querySelector('[data-am="copy-code"]'),
-    update: document.querySelector('[data-am="copy-text"]'),
+    toolbar: document.querySelector('[data-raa="copy"]'),
+    code: document.querySelector('[data-raa="copy-code"]'),
+    update: document.querySelector('[data-raa="copy-text"]'),
   };
   const out = {};
   for (const [name, btn] of Object.entries(buttons)) {
@@ -140,8 +140,8 @@ test('copy: the moment starts again on the second click, so the label lasts a fu
 const COPY_OUTCOMES = `(async () => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const buttons = {
-    toolbar: document.querySelector('[data-am="copy"]'),
-    code: document.querySelector('[data-am="copy-code"]'),
+    toolbar: document.querySelector('[data-raa="copy"]'),
+    code: document.querySelector('[data-raa="copy-code"]'),
   };
   const labels = () => Object.fromEntries(Object.entries(buttons).map(([name, btn]) => [name, btn.textContent]));
   const idle = labels();

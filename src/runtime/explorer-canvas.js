@@ -1,10 +1,10 @@
 // Not a module: compose.js puts it after explorer-math.js, inside one function scope with explorer-view.js.
-// The canvas of one level: the frame (.am-steps-diagram) clips the figure, and the view (--ex-x, --ex-y, --ex-s) moves and scales it. The numbers are in explorer-math.js.
+// The canvas of one level: the frame (.raa-steps-diagram) clips the figure, and the view (--ex-x, --ex-y, --ex-s) moves and scales it. The numbers are in explorer-math.js.
 const REVEAL_INSET = { left: 24, top: 24, right: 24, bottom: 64 };
 const ZOOM_STEP = 1.25;
 const DRAG_PX = 4;
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const inExplorer = () => document.documentElement.classList.contains('am-ex');
+const inExplorer = () => document.documentElement.classList.contains('raa-ex');
 
 const icon = (paths) => {
   const svg = document.createElementNS(SVG_NS, 'svg');
@@ -30,7 +30,7 @@ function createCanvas(frame, { labels, reduced, rtl, onSide }) {
   const stage = frame.querySelector(':scope > figure');
   const svg = stage.querySelector(':scope > svg');
   const box = svg.viewBox.baseVal;
-  const sample = svg.querySelector('.am-node-text');
+  const sample = svg.querySelector('.raa-node-text');
   let view = { scale: 1, x: 0, y: 0 };
   let fitted = true;
   frame.style.setProperty('--ex-vw', box.width);
@@ -48,11 +48,11 @@ function createCanvas(frame, { labels, reduced, rtl, onSide }) {
   const set = (next, glide = false) => {
     view = next;
     if (glide && !reduced()) {
-      stage.classList.add('am-ex-glide');
+      stage.classList.add('raa-ex-glide');
       clearTimeout(set.timer);
-      set.timer = setTimeout(() => stage.classList.remove('am-ex-glide'), 400);
+      set.timer = setTimeout(() => stage.classList.remove('raa-ex-glide'), 400);
     } else {
-      stage.classList.remove('am-ex-glide');
+      stage.classList.remove('raa-ex-glide');
     }
     apply();
   };
@@ -87,7 +87,7 @@ function createCanvas(frame, { labels, reduced, rtl, onSide }) {
   const tool = (name, label, paths, run) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'am-btn am-ex-btn';
+    b.className = 'raa-btn raa-ex-btn';
     b.dataset.ex = name;
     b.title = label;
     b.setAttribute('aria-label', label);
@@ -100,7 +100,7 @@ function createCanvas(frame, { labels, reduced, rtl, onSide }) {
     return b;
   };
   const bar = document.createElement('div');
-  bar.className = 'am-ex-zoom';
+  bar.className = 'raa-ex-zoom';
   bar.dataset.exportSkip = '';
   bar.setAttribute('role', 'group');
   bar.append(
@@ -132,7 +132,7 @@ function createCanvas(frame, { labels, reduced, rtl, onSide }) {
     return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   };
   frame.addEventListener('pointerdown', (e) => {
-    if (!inExplorer() || e.button !== 0 || e.target.closest('.am-ex-zoom')) return;
+    if (!inExplorer() || e.button !== 0 || e.target.closest('.raa-ex-zoom')) return;
     pointers.set(e.pointerId, at(e));
     if (pointers.size === 1) {
       drag = { id: e.pointerId, from: at(e), view, moving: false };
@@ -160,7 +160,7 @@ function createCanvas(frame, { labels, reduced, rtl, onSide }) {
       if (!drag.moving && Math.hypot(dx, dy) > DRAG_PX) {
         drag.moving = true;
         frame.setPointerCapture(e.pointerId);
-        frame.classList.add('am-ex-panning');
+        frame.classList.add('raa-ex-panning');
       }
       if (drag.moving) {
         fitted = false;
@@ -173,16 +173,16 @@ function createCanvas(frame, { labels, reduced, rtl, onSide }) {
     if (pointers.size < 2) pinch = null;
     if (pointers.size === 0) {
       drag = null;
-      frame.classList.remove('am-ex-panning');
+      frame.classList.remove('raa-ex-panning');
     }
   };
   frame.addEventListener('pointerup', release);
   frame.addEventListener('pointercancel', release);
   frame.addEventListener('dblclick', (e) => {
-    if (inExplorer() && !e.target.closest('.am-node, .am-ex-zoom')) fit();
+    if (inExplorer() && !e.target.closest('.raa-node, .raa-ex-zoom')) fit();
   });
   frame.addEventListener('focusin', (e) => {
-    const target = e.target.closest?.('g.am-node');
+    const target = e.target.closest?.('g.raa-node');
     if (target && inExplorer() && e.target.matches(':focus-visible')) reveal(target);
   });
 

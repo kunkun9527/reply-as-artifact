@@ -2,7 +2,7 @@
 import { panelHtml, headHtml } from './panel.js';
 
 const ruler = (side, labels) =>
-  `<div class="am-ruler am-ruler--${side}" aria-hidden="true">${labels.map((l) => `<span>${l}</span>`).join('')}</div>`;
+  `<div class="raa-ruler raa-ruler--${side}" aria-hidden="true">${labels.map((l) => `<span>${l}</span>`).join('')}</div>`;
 
 // Simulate the grid in reading order: when the columns left after a panel cannot fit the next panel, widen it to fill the row, leaving no holes.
 // When a panel spans rows, row occupancy gets complex, so the author's layout is kept as is.
@@ -54,11 +54,11 @@ export function sheet({ meta, introHtml, panels, language }) {
   const placed = sized.map((p, i) => ({ ...p, attrs: { ...p.attrs, span: spans[i] } }));
   const nums = Array.from({ length: 8 }, (_, i) => i + 1);
   const letters = ['A', 'B', 'C', 'D'];
-  return `<main class="am-sheet">
+  return `<main class="raa-sheet">
 ${headHtml(meta, introHtml, language)}
-<div class="am-frame">
+<div class="raa-frame">
 ${ruler('top', nums)}${ruler('bottom', nums)}${ruler('left', letters)}${ruler('right', letters)}
-<div class="am-grid${cols === 1 ? ' am-grid--single' : ''}" style="--cols: ${cols}">
+<div class="raa-grid${cols === 1 ? ' raa-grid--single' : ''}" style="--cols: ${cols}">
 ${placed.map((p, i) => panelHtml(p, { cols, hints: { span: panels[i].attrs.span } })).join('\n')}
 </div>
 </div>

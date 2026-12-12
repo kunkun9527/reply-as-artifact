@@ -29,7 +29,7 @@ test('builtinThemeFile: every page theme becomes a theme file that passes the ca
 
 test('builtinThemeFile: keeps the css and the video part of a theme, drops the font stacks, and knows only page themes', () => {
   const blueprint = M.builtinThemeFile('blueprint');
-  assert.match(blueprint.css, /am-frame/);
+  assert.match(blueprint.css, /raa-frame/);
   assert.ok(blueprint.video.css && blueprint.video.tokens.light['--v-stage']);
   assert.ok(!('--font-sans' in blueprint.tokens.common) && !('--font-mono' in blueprint.tokens.common));
   assert.equal(M.builtinThemeFile('shadcn').video.tokens, undefined, 'a theme with no video tokens has none');

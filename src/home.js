@@ -1,13 +1,13 @@
-// The data directory: ~/.answer-me-with-html, or AM_HOME (amHome in config.js picks one).
+// The data directory: ~/.reply-as-artifact, or RAA_HOME (raaHome in config.js picks one).
 import { mkdirSync, existsSync, statSync, lstatSync, chmodSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-export const defaultHome = () => join(homedir(), '.answer-me-with-html');
+export const defaultHome = () => join(homedir(), '.reply-as-artifact');
 
 // Create the data directory private to the user (0700): pages can hold private drafts and code, and nobody else can enter the
 // folder that holds them. A folder that already exists keeps its mode, except the default location, which is tightened (it has
-// been 0755 since the first release); a custom AM_HOME may be shared or served on purpose. No POSIX modes on Windows.
+// been 0755 since the first release); a custom RAA_HOME may be shared or served on purpose. No POSIX modes on Windows.
 export function ensureHome(home) {
   const fresh = !existsSync(home);
   mkdirSync(home, { recursive: true, mode: 0o700 });
@@ -18,7 +18,7 @@ export function ensureHome(home) {
 
 // The private folder in the system temporary folder where a default-location page goes when the data directory is not writable
 // (a host sandbox that allows writes only in the workspace and the temporary folder). One folder for each user: Linux /tmp is shared.
-export const tempHome = () => join(tmpdir(), process.getuid ? `answer-me-with-html-${process.getuid()}` : 'answer-me-with-html');
+export const tempHome = () => join(tmpdir(), process.getuid ? `reply-as-artifact-${process.getuid()}` : 'reply-as-artifact');
 
 export class UnsafeTempHome extends Error {
   constructor(dir) {

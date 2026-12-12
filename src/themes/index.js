@@ -45,12 +45,12 @@ const ownLanguageFont = (t) => fontLanguages().map((l) => block(langSelector(l, 
 // closeAfter: the page closes its tab after the reply is copied (the close_after_reply setting). fonts: every theme in list that names a
 // shipped font (`font`) brings its face, one copy per font, so the picker can switch to it; a page that carries no such theme stays
 // as small as before. A video page turns fonts off, because its player never switches theme.
-// scale: the reader's text size. It sets --am-scale after the type scale (src/themes/type-scale.js), which every page size multiplies; 1 adds nothing.
+// scale: the reader's text size. It sets --raa-scale after the type scale (src/themes/type-scale.js), which every page size multiplies; 1 adds nothing.
 export function pageCss(list = themes('page'), { compare = false, review = false, diff = false, delta = false, rtl = false, math = false, chart = false, subtitle = false, steps = false, explorer = false, image = false, table = false, update = false, closeAfter = false, fonts = true, scale = 1 } = {}) {
   const decorations = list.filter((t) => t.css).map((t) => scoped(t.css, pageSel(t)));
   const fontFaces = fonts ? [...new Set(list.map((t) => t.font).filter((f) => f && FONT_CSS[f]))].map((f) => FONT_CSS[f]) : [];
   const ownFonts = list.filter((t) => t.ownFont).flatMap(ownLanguageFont);
-  return [list.map((t) => tokenCss(pageSel(t), t.tokens, t.mode)).join('\n\n'), ...languageFontCss(), ...ownFonts, typeScaleCss(), ...(scale === 1 ? [] : [`html { --am-scale: ${scale}; }`]), BASE_CSS, ...(math ? [MATH_CSS] : []), ...(chart ? [CHART_CSS] : []), ...(subtitle ? [SUBTITLE_CSS] : []), ...(table ? [TABLE_CSS] : []), ...(review ? [REVIEW_CSS] : []), ...(compare ? [COMPARE_CSS] : []), ...(diff ? [DIFF_CSS] : []), ...(delta ? [DELTA_CSS] : []), ...(steps ? [STEPS_CSS] : []), ...(explorer ? [EXPLORER_CSS] : []), ...(image ? [IMAGE_LIGHTBOX_CSS] : []), ...(update ? [UPDATE_CSS] : []), ...(closeAfter ? [CLOSE_AFTER_CSS] : []), ...(rtl ? [RTL_CSS] : []), ...fontFaces, ...decorations].join('\n\n');
+  return [list.map((t) => tokenCss(pageSel(t), t.tokens, t.mode)).join('\n\n'), ...languageFontCss(), ...ownFonts, typeScaleCss(), ...(scale === 1 ? [] : [`html { --raa-scale: ${scale}; }`]), BASE_CSS, ...(math ? [MATH_CSS] : []), ...(chart ? [CHART_CSS] : []), ...(subtitle ? [SUBTITLE_CSS] : []), ...(table ? [TABLE_CSS] : []), ...(review ? [REVIEW_CSS] : []), ...(compare ? [COMPARE_CSS] : []), ...(diff ? [DIFF_CSS] : []), ...(delta ? [DELTA_CSS] : []), ...(steps ? [STEPS_CSS] : []), ...(explorer ? [EXPLORER_CSS] : []), ...(image ? [IMAGE_LIGHTBOX_CSS] : []), ...(update ? [UPDATE_CSS] : []), ...(closeAfter ? [CLOSE_AFTER_CSS] : []), ...(rtl ? [RTL_CSS] : []), ...fontFaces, ...decorations].join('\n\n');
 }
 
 // list: the video themes the player carries (default: the built-in ones). rtl: the video language is written right to left; the page

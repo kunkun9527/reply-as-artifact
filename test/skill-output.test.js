@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const skill = readFileSync(fileURLToPath(new URL('../skills/answer-me-with-html/SKILL.md', import.meta.url)), 'utf8');
+const skill = readFileSync(fileURLToPath(new URL('../skills/reply-as-artifact/SKILL.md', import.meta.url)), 'utf8');
 const workflow = skill.split('## 2. Workflow')[1]?.split('## 3. Draft format')[0];
 
 test('skill: keep the default output, fall back to the temporary folder, and use -o only when asked or refused', () => {
@@ -13,12 +13,12 @@ test('skill: keep the default output, fall back to the temporary folder, and use
   assert.ok(outputChoice >= 0 && outputChoice < firstRender, 'output guidance precedes the first render example');
 
   const guidance = workflow.slice(outputChoice, firstRender);
-  assert.match(guidance, /sandbox denies `~\/\.answer-me-with-html\/pages`/);
+  assert.match(guidance, /sandbox denies `~\/\.reply-as-artifact\/pages`/);
   assert.match(guidance, /uses a private, disposable system temp folder and prints a `!` notice/);
-  assert.match(guidance, /only if the user wants workspace output or am says `Cannot write the page`/);
+  assert.match(guidance, /only if the user wants workspace output or raa says `Cannot write the page`/);
   assert.match(guidance, /-o "<absolute-workspace-path>\/\.tmp\/answers\/topic\.html"/);
-  assert.match(guidance, /takes an HTML filename; am creates parents/);
-  assert.match(guidance, /`AM_HOME` only to move the full data directory/);
+  assert.match(guidance, /takes an HTML filename; raa creates parents/);
+  assert.match(guidance, /`RAA_HOME` only to move the full data directory/);
 
   const retry = workflow.slice(firstRender);
   assert.match(retry, /--replace .*for data or temp `pages\/`/);
@@ -29,13 +29,13 @@ test('skill: errors are read all at once and fixed in the saved draft, not in a 
   const read = skill.split('4. Read the output:')[1]?.split('\n5. Before replying')[0] ?? '';
   assert.match(read, /Read all line-ordered errors and their `Correct example:` blocks; fix every flagged line/);
   assert.match(read, /`draft: <path>`/);
-  assert.match(read, /edit only the flagged lines in this saved stdin file, then `am render <path>`; do not send a fresh heredoc/);
+  assert.match(read, /edit only the flagged lines in this saved stdin file, then `raa render <path>`; do not send a fresh heredoc/);
   assert.match(read, /After a `✓`, re-render with `--replace.*reuse the same quoted explicit `-o` path/);
   assert.match(read, /retry at most twice/);
 });
 
 test('skill: an unanswered ask is not agreement, in the new and the old reply wording', () => {
-  const section = readFileSync(new URL('../skills/answer-me-with-html/references/reply.md', import.meta.url), 'utf8');
+  const section = readFileSync(new URL('../skills/reply-as-artifact/references/reply.md', import.meta.url), 'utf8');
   assert.match(skill, /\$\{CLAUDE_SKILL_DIR\}\/references\/reply\.md/);
   const rule = section.split('\n').find((line) => line.includes('`(not answered; suggested: X)`')) ?? '';
   assert.match(rule, /the older `\(not answered; suggestion kept\)`/);

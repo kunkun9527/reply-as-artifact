@@ -27,7 +27,7 @@ function errorsOf(text, ...rest) {
   return [];
 }
 
-const lines = (html) => new Map([...html.matchAll(/<span class="am-ln[^"]*"([^>]*)>/g)].map(([, attrs]) => [Number(attrs.match(/data-n="(\d+)"/)?.[1]), attrs]));
+const lines = (html) => new Map([...html.matchAll(/<span class="raa-ln[^"]*"([^>]*)>/g)].map(([, attrs]) => [Number(attrs.match(/data-n="(\d+)"/)?.[1]), attrs]));
 
 test('parseSteps: an item, a line or a range, then the note', () => {
   const steps = parseSteps('Write to clipboard 146-147: Try the API first.\nReturn true 148: Done.\nStep 2 3: the item may hold digits\n');
@@ -67,8 +67,8 @@ test('parseSteps: a line that does not follow the form names the line', () => {
 
 test('a flow diagram and a code block are linked: numbers, boxes and the list are in the markup', () => {
   const { html } = renderDoc(draft(CODE, FLOW, STEPS));
-  assert.equal(html.match(/<div class="am-steps"/g).length, 1);
-  assert.match(html, /<div class="am-steps"[^>]*data-steps="3"/);
+  assert.equal(html.match(/<div class="raa-steps"/g).length, 1);
+  assert.match(html, /<div class="raa-steps"[^>]*data-steps="3"/);
   // Each step covers its lines; the first line of a step carries the step number for print.
   const code = lines(html);
   assert.match(code.get(10), /data-link="0"/);
@@ -80,45 +80,45 @@ test('a flow diagram and a code block are linked: numbers, boxes and the list ar
   assert.match(code.get(14), /data-link="2"/);
   // Each linked diagram item is a button with the step in its name, and carries a numbered badge for print.
   for (const [key, i] of [['Start', 0], ['Middle', 1], ['End', 2]]) {
-    const node = html.match(new RegExp(`<g class="am-node[^"]*" data-key="${key}"[^>]*>`))[0];
+    const node = html.match(new RegExp(`<g class="raa-node[^"]*" data-key="${key}"[^>]*>`))[0];
     assert.match(node, new RegExp(`data-link="${i}"`));
     assert.match(node, /tabindex="0"/);
     assert.match(node, /role="button"/);
     assert.match(node, new RegExp(`aria-label="Step ${i + 1}: ${key}`));
   }
-  assert.equal(html.match(/class="am-step-badge"/g).length, 3);
+  assert.equal(html.match(/class="raa-step-badge"/g).length, 3);
   // The edges know which steps they join, so the page can mark the edges of the selected item.
   assert.equal(html.match(/<g data-step="\d+" data-ends="[^"]+">/g).length, 2);
   assert.match(html, /data-ends="0 1"/);
   // The list under the pair: every step, its item, its lines and its note (inline Markdown works).
-  const list = html.match(/<ol class="am-steps-list"[^>]*>([\s\S]*?)<\/ol>/)[1];
+  const list = html.match(/<ol class="raa-steps-list"[^>]*>([\s\S]*?)<\/ol>/)[1];
   assert.equal(list.match(/<li /g).length, 3);
   assert.match(list, /Middle[\s\S]*11[^<]*12[\s\S]*The <code>middle<\/code> part\./);
   // The steps fence draws nothing of its own.
-  assert.equal(html.match(/<ol class="am-steps-list"/g).length, 1);
+  assert.equal(html.match(/<ol class="raa-steps-list"/g).length, 1);
 });
 
 test('the pair sits where the first of the diagram and the code block was written, in the order they were written', () => {
   const at = (html, s) => html.indexOf(s);
   const diagramFirst = renderDoc(draft('Before.', FLOW, 'Between.', CODE, STEPS, 'After.')).html;
-  assert.ok(at(diagramFirst, 'Before.') < at(diagramFirst, '<div class="am-steps"'));
-  assert.ok(at(diagramFirst, '<div class="am-steps"') < at(diagramFirst, 'am-flow') && at(diagramFirst, 'am-flow') < at(diagramFirst, '<figure class="am-codeblock'));
+  assert.ok(at(diagramFirst, 'Before.') < at(diagramFirst, '<div class="raa-steps"'));
+  assert.ok(at(diagramFirst, '<div class="raa-steps"') < at(diagramFirst, 'raa-flow') && at(diagramFirst, 'raa-flow') < at(diagramFirst, '<figure class="raa-codeblock'));
   // The text written between the two moves behind the pair; the steps block itself leaves no trace where it was written.
-  assert.ok(at(diagramFirst, 'am-steps-list') < at(diagramFirst, 'Between.') && at(diagramFirst, 'Between.') < at(diagramFirst, 'After.'));
+  assert.ok(at(diagramFirst, 'raa-steps-list') < at(diagramFirst, 'Between.') && at(diagramFirst, 'Between.') < at(diagramFirst, 'After.'));
   // Code written first stays first in the markup; the stylesheet puts the diagram on top only when the pair is stacked.
   const codeFirst = renderDoc(draft(CODE, FLOW, STEPS)).html;
-  assert.ok(at(codeFirst, '<figure class="am-codeblock') < at(codeFirst, '<div class="am-steps-diagram"'));
-  assert.ok(at(diagramFirst, '<div class="am-steps-diagram"') < at(diagramFirst, '<figure class="am-codeblock'));
+  assert.ok(at(codeFirst, '<figure class="raa-codeblock') < at(codeFirst, '<div class="raa-steps-diagram"'));
+  assert.ok(at(diagramFirst, '<div class="raa-steps-diagram"') < at(diagramFirst, '<figure class="raa-codeblock'));
 });
 
 test('a linked code block always shows its line numbers, also with no language and no start=', () => {
   const { html } = renderDoc(draft('```\nline one\nline two\n```', FLOW, '```steps\nStart 1: first\nEnd 2: second\n```'));
-  assert.match(html, /<pre class="am-code am-code--num">/);
+  assert.match(html, /<pre class="raa-code raa-code--num">/);
   assert.deepEqual([...lines(html).keys()], [1, 2]);
 });
 
 test('a code block from a file is linked by its file line numbers', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-steps-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-steps-'));
   try {
     writeFileSync(join(dir, 'f.js'), Array.from({ length: 20 }, (_, i) => `line ${i + 1}`).join('\n'));
     const text = draft('```js src=f.js lines=5-9\n```', FLOW, '```steps\nStart 5-6: a\nEnd 9: b\n```');
@@ -136,8 +136,8 @@ test('a code block from a file is linked by its file line numbers', () => {
 
 test('with no diagram the steps block is a step-by-step walkthrough of the code', () => {
   const { html } = renderDoc(draft(CODE, '```steps\nSet up 10-11: Make the values.\nUse them 12-14: Read them.\n```'));
-  assert.match(html, /<div class="am-steps"[^>]*data-steps="2"/);
-  assert.doesNotMatch(html.slice(html.indexOf('<div class="am-steps"')), /class="am-step-badge"/);
+  assert.match(html, /<div class="raa-steps"[^>]*data-steps="2"/);
+  assert.doesNotMatch(html.slice(html.indexOf('<div class="raa-steps"')), /class="raa-step-badge"/);
   assert.match(lines(html).get(10), /data-sn="1"/);
   assert.match(html, /<li data-link="1">[\s\S]*Use them[\s\S]*Read them\./);
 });
@@ -145,29 +145,29 @@ test('with no diagram the steps block is a step-by-step walkthrough of the code'
 test('state and tree items link too', () => {
   const state = '```state\n[*] -> Idle\nIdle -> Busy: start\nBusy -> Idle: done\n```';
   const a = renderDoc(draft(CODE, state, '```steps\nIdle 10: wait\nBusy 11-12: work\n```')).html;
-  assert.match(a, /<g class="am-node am-node--state" data-key="Idle"[^>]*data-link="0"[^>]*role="button"/);
-  assert.match(a, /<g class="am-node am-node--state" data-key="Busy"[^>]*data-link="1"/);
-  assert.doesNotMatch(a, /<g class="am-node am-node--state am-node--initial"[^>]*data-link/);
+  assert.match(a, /<g class="raa-node raa-node--state" data-key="Idle"[^>]*data-link="0"[^>]*role="button"/);
+  assert.match(a, /<g class="raa-node raa-node--state" data-key="Busy"[^>]*data-link="1"/);
+  assert.doesNotMatch(a, /<g class="raa-node raa-node--state raa-node--initial"[^>]*data-link/);
   assert.match(a, /data-ends="0 1"/);
   const tree = '```tree\nsrc\n  runtime\n  themes\n```';
   const b = renderDoc(draft(CODE, tree, '```steps\nruntime 10-11: scripts\nthemes 12: styles\n```')).html;
-  assert.match(b, /<div class="am-tree-box"[^>]*data-key="runtime"[^>]*data-link="0"/);
-  assert.match(b, /<div class="am-tree-box"[^>]*data-key="themes"[^>]*data-link="1"/);
+  assert.match(b, /<div class="raa-tree-box"[^>]*data-key="runtime"[^>]*data-link="0"/);
+  assert.match(b, /<div class="raa-tree-box"[^>]*data-key="themes"[^>]*data-link="1"/);
   const list = renderDoc(draft(CODE, '```tree list\nsrc\n  runtime\n  themes\n    deep\n```', '```steps\ndeep 10: d\nruntime 11: r\n```')).html;
-  assert.match(list, /<span class="am-tree-label"[^>]*data-link="0"/);
-  assert.match(list, /<span class="am-tree-label"[^>]*data-link="1"/);
+  assert.match(list, /<span class="raa-tree-label"[^>]*data-link="0"/);
+  assert.match(list, /<span class="raa-tree-label"[^>]*data-link="1"/);
 });
 
 test('a diagram item with no step is not clickable', () => {
   const { html } = renderDoc(draft(CODE, FLOW, '```steps\nStart 10: only this one\n```'));
-  assert.doesNotMatch(html.match(/<g class="am-node[^"]*" data-key="Middle"[^>]*>/)[0], /data-link|tabindex/);
-  assert.equal(html.match(/class="am-step-badge"/g).length, 1);
+  assert.doesNotMatch(html.match(/<g class="raa-node[^"]*" data-key="Middle"[^>]*>/)[0], /data-link|tabindex/);
+  assert.equal(html.match(/class="raa-step-badge"/g).length, 1);
 });
 
 test('steps run in the written order, not the diagram order', () => {
   const { html } = renderDoc(draft(CODE, FLOW, '```steps\nEnd 10: first\nStart 11: second\n```'));
-  assert.match(html.match(/<g class="am-node[^"]*" data-key="End"[^>]*>/)[0], /data-link="0"/);
-  assert.match(html.match(/<g class="am-node[^"]*" data-key="Start"[^>]*>/)[0], /data-link="1"/);
+  assert.match(html.match(/<g class="raa-node[^"]*" data-key="End"[^>]*>/)[0], /data-link="0"/);
+  assert.match(html.match(/<g class="raa-node[^"]*" data-key="Start"[^>]*>/)[0], /data-link="1"/);
 });
 
 test('the labels of the page language come with the block; a right-to-left page puts the badge on the other corner', () => {
@@ -183,9 +183,9 @@ test('the labels of the page language come with the block; a right-to-left page 
   assert.match(en, /data-next="Next →"/);
   assert.match(en, /data-hint="Click an item or a line number; ← → to move, Esc to clear"/);
   assert.match(en, /data-bar="Step controls"/);
-  const badge = (html) => Number(html.match(/<g class="am-step-badge" transform="translate\(([-\d.]+),/)[1]);
+  const badge = (html) => Number(html.match(/<g class="raa-step-badge" transform="translate\(([-\d.]+),/)[1]);
   const he = renderDoc(draft(CODE, FLOW, STEPS).replace('lang: en', 'lang: he')).html;
-  const nodeBox = (html) => html.match(/data-key="Start"[^>]*>[\s\S]*?<rect class="am-node-shape" x="([-\d.]+)" y="[-\d.]+" width="([-\d.]+)"/);
+  const nodeBox = (html) => html.match(/data-key="Start"[^>]*>[\s\S]*?<rect class="raa-node-shape" x="([-\d.]+)" y="[-\d.]+" width="([-\d.]+)"/);
   const [, x, w] = nodeBox(en);
   assert.ok(Math.abs(badge(en) - Number(x)) < 1, 'left to right: the badge is on the left corner');
   const [, hx, hw] = nodeBox(he);
@@ -319,7 +319,7 @@ test('a steps block inside another block, such as an ask option, is an error', (
 
 test('a linked diagram is a group, not a picture, and keeps its name; the list sets its item as Markdown', () => {
   const { html } = renderDoc(draft(CODE, FLOW, '```steps\n`Start` 10: a\nMiddle 11: b\n```'));
-  const svg = html.match(/<div class="am-steps-diagram">[\s\S]*?<svg [^>]*>/)[0];
+  const svg = html.match(/<div class="raa-steps-diagram">[\s\S]*?<svg [^>]*>/)[0];
   assert.match(svg, /role="group"/);
   assert.doesNotMatch(svg, /role="img"/);
   assert.match(svg, /aria-label="[^"]+"/);
@@ -341,16 +341,16 @@ test('every error of a panel is reported in one run', () => {
 // ── the page ──
 test('a page without a steps block carries nothing of the feature', () => {
   // The export menu names the live class it strips from a picture; that is the one mention.
-  const html = renderDoc(draft(CODE, FLOW)).html.replaceAll("'.am-steps--live'", '').replaceAll("'am-steps--live'", '');
-  assert.doesNotMatch(html, /am-steps/);
-  assert.doesNotMatch(html, /am-step-badge/);
+  const html = renderDoc(draft(CODE, FLOW)).html.replaceAll("'.raa-steps--live'", '').replaceAll("'raa-steps--live'", '');
+  assert.doesNotMatch(html, /raa-steps/);
+  assert.doesNotMatch(html, /raa-step-badge/);
   assert.doesNotMatch(html, /data-link=/);
 });
 
 test('a page with a steps block carries the runtime and the styles once, inside the one script', () => {
   const { html } = renderDoc(draft(CODE, FLOW, STEPS));
   assert.equal(html.match(/<script>\n/g).length, 1);
-  assert.equal(html.split('.am-steps-pair {').length - 1, 1, 'the styles once');
+  assert.equal(html.split('.raa-steps-pair {').length - 1, 1, 'the styles once');
   assert.equal(html.split('root.dataset.hint').length - 1, 1, 'the runtime once');
 });
 
@@ -389,44 +389,44 @@ test('parseSteps in explain mode: a line with no colon, an empty item or an imag
 
 test('explain mode: a diagram with no code block gets the list as its other side, with n. item leads and no line marks', () => {
   const { html } = renderDoc(draft(FLOW, EXPLAIN));
-  const root = html.match(/<div class="am-steps"[^>]*>/)[0];
+  const root = html.match(/<div class="raa-steps"[^>]*>/)[0];
   assert.match(root, /data-mode="explain"/);
   assert.match(root, /data-steps="3"/);
   assert.match(root, /data-hint="Click an item or a step; ← → to move, Esc to clear"/);
   // The list is inside the pair, once, and the code-mode list is not added after it.
-  assert.equal(html.match(/<ol class="am-steps-list/g).length, 1);
-  const pair = html.match(/<div class="am-steps-pair">([\s\S]*?)<\/ol><\/div><\/div>/)[1];
-  assert.match(pair, /<ol class="am-steps-list am-steps-list--explain"/);
-  const entries = [...pair.matchAll(/<div class="am-steps-entry" data-link="(\d)">([\s\S]*?)<\/div>/g)];
+  assert.equal(html.match(/<ol class="raa-steps-list/g).length, 1);
+  const pair = html.match(/<div class="raa-steps-pair">([\s\S]*?)<\/ol><\/div><\/div>/)[1];
+  assert.match(pair, /<ol class="raa-steps-list raa-steps-list--explain"/);
+  const entries = [...pair.matchAll(/<div class="raa-steps-entry" data-link="(\d)">([\s\S]*?)<\/div>/g)];
   assert.deepEqual(entries.map((m) => m[1]), ['0', '1', '2']);
-  assert.match(entries[0][2], /<strong class="am-steps-lead">1\. <span class="am-steps-item">Start<\/span><\/strong> <span class="am-steps-text">Begin here\.<\/span>/);
+  assert.match(entries[0][2], /<strong class="raa-steps-lead">1\. <span class="raa-steps-item">Start<\/span><\/strong> <span class="raa-steps-text">Begin here\.<\/span>/);
   assert.match(entries[1][2], /2\. [\s\S]*The <code>middle<\/code> part\./);
-  assert.doesNotMatch(entries[2][2], /am-steps-text/, 'an empty explanation leaves only the lead');
+  assert.doesNotMatch(entries[2][2], /raa-steps-text/, 'an empty explanation leaves only the lead');
   // The diagram items are linked and numbered as in code mode; there are no code lines.
   for (const [key, i] of [['Start', 0], ['Middle', 1], ['End', 2]]) {
-    assert.match(html.match(new RegExp(`<g class="am-node[^"]*" data-key="${key}"[^>]*>`))[0], new RegExp(`data-link="${i}"[^>]*role="button"`));
+    assert.match(html.match(new RegExp(`<g class="raa-node[^"]*" data-key="${key}"[^>]*>`))[0], new RegExp(`data-link="${i}"[^>]*role="button"`));
   }
-  assert.equal(html.match(/class="am-step-badge"/g).length, 3);
-  const block = html.slice(html.indexOf('<div class="am-steps"'), html.indexOf('<script', html.indexOf('<div class="am-steps"')));
-  assert.doesNotMatch(block, /am-code|data-sn=|am-steps-lines/);
+  assert.equal(html.match(/class="raa-step-badge"/g).length, 3);
+  const block = html.slice(html.indexOf('<div class="raa-steps"'), html.indexOf('<script', html.indexOf('<div class="raa-steps"')));
+  assert.doesNotMatch(block, /raa-code|data-sn=|raa-steps-lines/);
 });
 
 test('explain mode: the list and the diagram follow the draft order of the diagram and the steps block', () => {
   const at = (html, s) => html.indexOf(s);
   const diagramFirst = renderDoc(draft(FLOW, EXPLAIN)).html;
-  assert.ok(at(diagramFirst, 'class="am-steps-diagram"') < at(diagramFirst, 'class="am-steps-list'));
+  assert.ok(at(diagramFirst, 'class="raa-steps-diagram"') < at(diagramFirst, 'class="raa-steps-list'));
   const listFirst = renderDoc(draft(EXPLAIN, FLOW)).html;
-  assert.ok(at(listFirst, 'class="am-steps-list') < at(listFirst, 'class="am-steps-diagram"'));
+  assert.ok(at(listFirst, 'class="raa-steps-list') < at(listFirst, 'class="raa-steps-diagram"'));
   // The pair sits where the first of the two was written; text between them follows it.
   const text = renderDoc(draft('Before.', EXPLAIN, 'Between.', FLOW, 'After.')).html;
-  assert.ok(at(text, 'Before.') < at(text, '<div class="am-steps"') && at(text, '<div class="am-steps"') < at(text, 'Between.') && at(text, 'Between.') < at(text, 'After.'));
+  assert.ok(at(text, 'Before.') < at(text, '<div class="raa-steps"') && at(text, '<div class="raa-steps"') < at(text, 'Between.') && at(text, 'Between.') < at(text, 'After.'));
 });
 
 test('explain mode links state and tree items too', () => {
   const state = renderDoc(draft('```state\n[*] -> Idle\nIdle -> Busy: start\n```', '```steps\nIdle: wait\nBusy: work\n```')).html;
   assert.match(state, /data-key="Busy"[^>]*data-link="1"/);
   const tree = renderDoc(draft('```tree\nsrc\n  runtime\n```', '```steps\nruntime: scripts\n```')).html;
-  assert.match(tree, /<span class="am-tree-label" data-link="0"[^>]*role="button"/);
+  assert.match(tree, /<span class="raa-tree-label" data-link="0"[^>]*role="button"/);
 });
 
 test('explain mode: a step written with lines is the item "Item 3-4", which is not in the diagram, and the error says a step has no line numbers', () => {
@@ -478,7 +478,7 @@ test('explain mode: a video draft is refused, and the labels come in the page la
   const zh = renderDoc(draft(FLOW, EXPLAIN).replace('lang: en', 'lang: zh')).html;
   assert.match(zh, /data-hint="点节点或讲解；← → 切换，Esc 取消"/);
   const code = renderDoc(draft(CODE, FLOW, STEPS)).html;
-  assert.doesNotMatch(code.match(/<div class="am-steps"[^>]*>/)[0], /data-mode=/, 'code mode is marked nothing');
+  assert.doesNotMatch(code.match(/<div class="raa-steps"[^>]*>/)[0], /data-mode=/, 'code mode is marked nothing');
   assert.match(code, /data-hint="Click an item or a line number; ← → to move, Esc to clear"/);
 });
 

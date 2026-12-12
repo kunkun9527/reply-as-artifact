@@ -7,7 +7,7 @@
 import { sha256Base64 } from './sha256.js';
 import { LIVE_JS } from './assets.js';
 
-// The text between <script data-live> and </script> that `am serve` adds (src/serve.js). The page cannot know whether it will be
+// The text between <script data-live> and </script> that `raa serve` adds (src/serve.js). The page cannot know whether it will be
 // served, and a meta policy applies on top of the server's headers, so every page pins this exact text. One constant for both sides
 // keeps the hash from drifting from what the server sends.
 export const LIVE_SCRIPT_BODY = `\n${LIVE_JS}`;

@@ -16,7 +16,7 @@ body:
       options:
         - label: I searched [existing issues](https://github.com/kunkun9527/reply-as-artifact/issues?q=is%3Aissue) and this one is new.
           required: true
-        - label: I can reproduce it on the latest version (`npx skills update answer-me-with-html`).
+        - label: I can reproduce it on the latest version (`npx skills update reply-as-artifact`).
           required: true
 
   - type: textarea
@@ -44,9 +44,9 @@ body:
     id: command
     attributes:
       label: Command and output
-      description: The `am` command you ran (or that your agent ran) and its full output, including any error.
+      description: The `raa` command you ran (or that your agent ran) and its full output, including any error.
       render: shell
-      placeholder: node am.mjs render draft.md
+      placeholder: node raa.mjs render draft.md
 
   - type: upload
     id: screenshot
@@ -60,8 +60,8 @@ body:
       label: Area
       options:
         - Page (render, components, themes)
-        - Explainer video (am video, MP4 export)
-        - Patch (am patch)
+        - Explainer video (raa video, MP4 export)
+        - Patch (raa patch)
         - Writing check (STE lint)
         - Install, update or clean
         - When the skill triggers
@@ -73,7 +73,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: Output of `am --version`, or the version shown at the bottom of a generated page.
+      description: Output of `raa --version`, or the version shown at the bottom of a generated page.
       placeholder: e.g. 0.4.13
     validations:
       required: true

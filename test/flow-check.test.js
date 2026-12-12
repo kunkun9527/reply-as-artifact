@@ -168,7 +168,7 @@ const flowWarnings = (src) => renderDoc(src).stats.componentWarnings.filter((w) 
 
 test('render: the warning reaches the render result with the draft line, and the diagram is still drawn', () => {
   const { html, stats } = renderDoc(doc(THROUGH_NODE, ' LR'));
-  assert.match(html, /am-flow/);
+  assert.match(html, /raa-flow/);
   assert.equal(stats.componentWarnings.length, 1);
   assert.equal(stats.componentWarnings[0].line, 6 + 4);
   assert.equal(stats.componentWarnings[0].component, 'flow');
@@ -249,12 +249,12 @@ const sink = () => { let text = ''; return { stream: new Writable({ write(c, _e,
 const run = async (dir, args, stdin = '') => {
   const out = sink();
   const err = sink();
-  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { AM_NO_OPEN: '1', AM_HOME: join(dir, 'home') }, cwd: dir });
+  const code = await main(args, { stdout: out.stream, stderr: err.stream, stdin: Readable.from([stdin]), env: { RAA_NO_OPEN: '1', RAA_HOME: join(dir, 'home') }, cwd: dir });
   return { code, out: out.text, err: err.text };
 };
 
 test('cli: a crossing is listed as a diagram warning with its draft line, and the page is still written', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'am-flow-check-'));
+  const dir = mkdtempSync(join(tmpdir(), 'raa-flow-check-'));
   try {
     const r = await run(dir, ['render', '-', '-o', 'out/page.html'], doc(THROUGH_NODE, ' LR'));
     assert.equal(r.code, 0, r.err);

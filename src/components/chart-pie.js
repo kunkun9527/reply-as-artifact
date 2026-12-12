@@ -61,12 +61,12 @@ export function drawPie(data, { unit = '', dir = 'ltr', label }) {
     const mid = top + heights[i] / 2;
     const first = mid - ((lines[i].length - 1) * LH) / 2;
     const parts = [];
-    if (span > 0) parts.push(`<path class="am-ch-slice am-ch-s${i + 1}" d="${slice(turn, turn + span)}"/>`);
-    parts.push(`<rect class="am-ch-sw am-ch-s${i + 1}" x="${f(rtl ? W - lx - 10 : lx)}" y="${f(mid - 5)}" width="10" height="10" rx="2"/>`);
-    parts.push(...lines[i].map((l, j) => text('am-ch-leg', X(lx + SW), first + j * LH, l, dir, ' dominant-baseline="central"')));
-    parts.push(text('am-ch-num', X(valueX), mid, shown[i], dir, ' text-anchor="end" dominant-baseline="central"'));
-    if (!asShares) parts.push(text('am-ch-num', X(shareX), mid, shares[i], dir, ' text-anchor="end" dominant-baseline="central"'));
-    body.push(stepGroup(i, `am-ch-row${anyHi ? (row.hi ? ' is-hi' : ' is-dim') : ''}`, tooltip(row.label, lines[i].join(' ')), parts.join('')));
+    if (span > 0) parts.push(`<path class="raa-ch-slice raa-ch-s${i + 1}" d="${slice(turn, turn + span)}"/>`);
+    parts.push(`<rect class="raa-ch-sw raa-ch-s${i + 1}" x="${f(rtl ? W - lx - 10 : lx)}" y="${f(mid - 5)}" width="10" height="10" rx="2"/>`);
+    parts.push(...lines[i].map((l, j) => text('raa-ch-leg', X(lx + SW), first + j * LH, l, dir, ' dominant-baseline="central"')));
+    parts.push(text('raa-ch-num', X(valueX), mid, shown[i], dir, ' text-anchor="end" dominant-baseline="central"'));
+    if (!asShares) parts.push(text('raa-ch-num', X(shareX), mid, shares[i], dir, ' text-anchor="end" dominant-baseline="central"'));
+    body.push(stepGroup(i, `raa-ch-row${anyHi ? (row.hi ? ' is-hi' : ' is-dim') : ''}`, tooltip(row.label, lines[i].join(' ')), parts.join('')));
     turn += span;
     top += heights[i];
   }
@@ -78,8 +78,8 @@ export function drawPie(data, { unit = '', dir = 'ltr', label }) {
 function totalText(total, unit, x, y, dir) {
   const room = 1.6 * R_IN;
   const size = (str, max) => Math.max(DRAWING.totalMin, Math.min(max, Math.floor(room / measure(str, 1))));
-  // style, not the SVG attribute: `.am-diagram text` sets 13px and a stylesheet wins over a presentation attribute.
-  const one = (str, at, max) => text('am-ch-total', x, at, str, dir, ` text-anchor="middle" dominant-baseline="central" style="font-size:${size(str, max)}px"`);
+  // style, not the SVG attribute: `.raa-diagram text` sets 13px and a stylesheet wins over a presentation attribute.
+  const one = (str, at, max) => text('raa-ch-total', x, at, str, dir, ` text-anchor="middle" dominant-baseline="central" style="font-size:${size(str, max)}px"`);
   if (!unit || measure(`${total}${unit}`, DRAWING.totalFit) <= room) return one(`${total}${unit}`, y, DRAWING.totalMax);
   return one(total, y - 8, DRAWING.totalMax) + one(shorten(unit.trim(), room, DRAWING.totalUnit), y + 12, DRAWING.totalUnit);
 }
