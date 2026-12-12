@@ -240,16 +240,20 @@ test('the README comparison uses reproducible, localized SVGs without duplicatin
 });
 
 
-test('README links to both the generated video and its source in each language', () => {
+test('README links directly to the narrated MP4 and its source in each language', () => {
   for (const [index, file] of READMES.entries()) {
     const suffix = index ? '-zh' : '';
     const targets = linkTargets(read(file));
     const media = `docs/readme-media/artifact-tour${suffix}`;
-    assert.ok(targets.includes(`${media}.gif`), file);
-    assert.ok(targets.includes(`${media}.mp4`), file);
+    assert.ok(!targets.includes(`${media}.gif`), file);
+    assert.deepEqual(targets.filter((t) => t.startsWith('docs/readme-media/')), [`${media}.mp4`], file);
     assert.ok(targets.includes(`examples/video-artifact-tour${index ? '' : '.en'}.md`), file);
-    assert.equal(readFileSync(`${ROOT}/${media}.gif`).toString('ascii', 0, 3), 'GIF', file);
-    assert.equal(readFileSync(`${ROOT}/${media}.mp4`).toString('ascii', 4, 8), 'ftyp', file);
+    const mp4 = readFileSync(`${ROOT}/${media}.mp4`);
+    assert.equal(mp4.toString('ascii', 4, 8), 'ftyp', file);
+    for (const kind of ['vide', 'soun']) {
+      const handler = Buffer.concat([Buffer.from('hdlr'), Buffer.alloc(8), Buffer.from(kind)]);
+      assert.ok(mp4.includes(handler), `${file}: expected an MP4 ${kind} track`);
+    }
   }
 });
 
