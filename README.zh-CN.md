@@ -1,4 +1,4 @@
-# Answer me with HTML
+# Reply as Artifact
 
 [English](README.md)
 
@@ -15,7 +15,7 @@
 装好 skill 后，对 Agent 说：**用一页 HTML 讲解 TCP 三次握手。**
 
 ```bash
-npx -y skills add kunkun9527/answer-me-with-html -g -y
+npx -y skills add kunkun9527/reply-as-artifact -g -y
 ```
 
 已经克隆仓库？在仓库根目录运行以下命令，再打开 `tcp.html`。只需 Node.js 20 或更新版本，无需全局安装 `am`。
@@ -125,13 +125,13 @@ am video examples/video-tcp.en.md --voice off --no-open -o tcp-video.html
 ### 安装技能
 
 ```bash
-npx -y skills add kunkun9527/answer-me-with-html -g -y
+npx -y skills add kunkun9527/reply-as-artifact -g -y
 ```
 
 在 Claude Code 中，用同一个 skill，指定安装目标：
 
 ```bash
-npx -y skills add kunkun9527/answer-me-with-html -g -y -a claude-code
+npx -y skills add kunkun9527/reply-as-artifact -g -y -a claude-code
 ```
 
 想让 Agent 帮你安装，就把[安装指南](INSTALL.md)发给它。
@@ -141,8 +141,8 @@ npx -y skills add kunkun9527/answer-me-with-html -g -y -a claude-code
 克隆仓库后，直接运行自带的命令行工具。试这个例子不用安装依赖。
 
 ```bash
-git clone https://github.com/kunkun9527/answer-me-with-html.git
-cd answer-me-with-html
+git clone https://github.com/kunkun9527/reply-as-artifact.git
+cd reply-as-artifact
 node skills/answer-me-with-html/scripts/am.mjs render examples/tcp.en.md --no-open -o tcp.html
 ```
 

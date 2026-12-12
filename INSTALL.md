@@ -59,10 +59,10 @@ Decide without asking:
 ### Skill install (Claude Code, Codex, Cursor, OpenCode and more)
 
 ```bash
-npx -y skills add kunkun9527/answer-me-with-html -g -y -a <your agent name>
+npx -y skills add kunkun9527/reply-as-artifact -g -y -a <your agent name>
 ```
 
-You know which agent you are. Use the name that `npx -y skills add --help` documents for it. For Claude Code, run `npx -y skills add kunkun9527/answer-me-with-html -g -y -a claude-code`. If the installer does not know your name, do not guess and do not ask me: stop this step and put the error in the report, with the "Manual install" link from the README.
+You know which agent you are. Use the name that `npx -y skills add --help` documents for it. For Claude Code, run `npx -y skills add kunkun9527/reply-as-artifact -g -y -a claude-code`. If the installer does not know your name, do not guess and do not ask me: stop this step and put the error in the report, with the "Manual install" link from the README.
 
 There is no npm package: `npm install answer-me-with-html` does not work. The command above is the only way to install the skill.
 
@@ -75,7 +75,7 @@ To change settings, ask the skill to run `config`, or run `am config` in a termi
 If you are running in DeepSeek Harness, install it as a DSH plugin. Use the profile you run in (`web` is the shipped one):
 
 ```bash
-dsh plugin --profile <profile> add github:kunkun9527/answer-me-with-html
+dsh plugin --profile <profile> add github:kunkun9527/reply-as-artifact
 ```
 
 `dsh plugin add` needs `pnpm` on your `PATH`. The package declares a `dsh.bundle` patch (`cordis.patch.yml`), which mounts its `skills/` directory as a skill provider named `answer-me-with-html`. Nothing is copied into `~/.dsh/skills`. The skill is available in the next DSH session of that profile. If the output says "declares no dsh.bundle", the install did not register the skill: report it.

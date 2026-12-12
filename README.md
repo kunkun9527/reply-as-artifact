@@ -1,4 +1,4 @@
-# Answer me with HTML
+# Reply as Artifact
 
 [简体中文](README.zh-CN.md)
 
@@ -15,7 +15,7 @@ Write a short Markdown draft and let the skill handle the layout, diagrams, and 
 Install the skill, then ask your agent: **Explain the TCP handshake as an HTML page.**
 
 ```bash
-npx -y skills add kunkun9527/answer-me-with-html -g -y
+npx -y skills add kunkun9527/reply-as-artifact -g -y
 ```
 
 Already have the repository? Run the bundled CLI from its root and open `tcp.html`. This route needs Node.js 20 or newer, not a global `am` command.
@@ -125,13 +125,13 @@ Use Node.js 20 or newer. Pick one install method per agent.
 ### As a skill
 
 ```bash
-npx -y skills add kunkun9527/answer-me-with-html -g -y
+npx -y skills add kunkun9527/reply-as-artifact -g -y
 ```
 
 For Claude Code, target the same skill explicitly:
 
 ```bash
-npx -y skills add kunkun9527/answer-me-with-html -g -y -a claude-code
+npx -y skills add kunkun9527/reply-as-artifact -g -y -a claude-code
 ```
 
 For guided setup, give your agent the [install guide](INSTALL.md).
@@ -141,8 +141,8 @@ For guided setup, give your agent the [install guide](INSTALL.md).
 Clone the repository and run the bundled CLI directly. You do not need to install dependencies for this example.
 
 ```bash
-git clone https://github.com/kunkun9527/answer-me-with-html.git
-cd answer-me-with-html
+git clone https://github.com/kunkun9527/reply-as-artifact.git
+cd reply-as-artifact
 node skills/answer-me-with-html/scripts/am.mjs render examples/tcp.en.md --no-open -o tcp.html
 ```
 
