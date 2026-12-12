@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { Readable, Writable } from 'node:stream';
 import { main } from '../src/cli.js';
 import { COMPONENTS } from '../src/components/index.js';
@@ -235,7 +235,9 @@ test('the examples and the site presets draw their flow diagrams without crossin
   for (const file of files) {
     const src = readFileSync(file, 'utf8');
     blocks += (src.match(/^```flow/gm) ?? []).length;
-    const { stats } = renderDoc(src);
+    // Render each example from its own directory, as its CLI instructions do.
+    const dir = dirname(resolve(file));
+    const { stats } = renderDoc(src, {}, {}, { baseDir: dir, codeDir: dir });
     const crossing = (stats.componentWarnings ?? []).filter((w) => w.component === 'flow' && /runs through/.test(w.message));
     assert.deepEqual(crossing, [], file);
   }
