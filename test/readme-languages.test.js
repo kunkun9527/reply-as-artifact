@@ -101,7 +101,7 @@ test('readme languages: both editions have the same structure, examples and link
   const [en, zh] = READMES.map((file) => splitFences(read(file)));
   assert.deepEqual(zh.code, en.code, 'code blocks');
   assert.deepEqual(inlineCode(zh.prose), inlineCode(en.prose), 'inline code spans');
-  const imageLocale = (target) => target.replace(/^docs\/video\.zh-CN\.md$/, 'docs/video.md').replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/(video-artifact-tour|workflows\/checkout-launch)(?:\.en)?\.md$/, 'examples/$1.md');
+  const imageLocale = (target) => target.replace(/^docs\/video\.zh-CN\.md#选择在线配音$/, 'docs/video.md#choose-an-online-voice').replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/(video-artifact-tour|workflows\/checkout-launch)(?:\.en)?\.md$/, 'examples/$1.md');
   assert.deepEqual(linkTargets(zh.prose).map(imageLocale), linkTargets(en.prose).map(imageLocale), 'link targets');
   assert.deepEqual(headingLevels(zh.prose), headingLevels(en.prose), 'heading levels');
 });

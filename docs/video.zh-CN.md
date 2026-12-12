@@ -19,3 +19,19 @@
 - **单个文件**：音频内嵌在页面里，离线也能播。播放器带一个导出按钮（⤓）：同一个视频由浏览器自己编码并下载，不用终端、不用 ffmpeg，按钮上显示进度，点遮罩可停止。它需要安全上下文（本地文件或 `localhost`）—— 走普通 HTTP 的页面拿不到 WebCodecs。加 `--mp4` 在页面旁边另存 1080p 的 MP4（H.264 + AAC），需要 ffmpeg，导出时间约为视频时长的 1.3 倍。加 `--webm` 另存同一个视频的 WebM（VP9 + Opus），由页面自己编码，不需要 ffmpeg，耗时取决于页面动的多少：本机实测 11 秒稿 28 秒、2:27 五幕片 13.5 分钟（笔记本电脑 CPU、1080p30）。两者都需要 Chrome 和 Node.js 22+，可以同时加。
 
 示例视频（[examples/video-tcp.md](../examples/video-tcp.md)）时长约 80 秒，稿件只有 835 个字符，也就是几百个输出 token。不配音时渲染不到 1 秒，用系统语音配音约 3 秒。只有你要视频时 Agent 才会做视频；高频模式仍然只出页面。完整语法：`am help video`。
+
+## 选择在线配音
+
+安装第三方命令 `edge-tts`（`python -m pip install edge-tts`）和 FFmpeg 后，可以主动使用 Microsoft Edge 神经语音：
+
+```bash
+node skills/answer-me-with-html/scripts/am.mjs video draft.md --voice edge --mp4 --no-open
+```
+
+普通话默认用 **晓晓**（`zh-CN-XiaoxiaoNeural`），英语默认用 **Jenny**（`en-US-JennyNeural`）。用 `edge-tts --list-voices` 查看音色。换声音或给其他语言配音时，设置 `AM_EDGE_VOICE`：
+
+```bash
+AM_EDGE_VOICE=zh-CN-YunxiNeural node skills/answer-me-with-html/scripts/am.mjs video draft.md --voice edge --mp4 --no-open
+```
+
+在 PowerShell 中先运行 `$env:AM_EDGE_VOICE = 'zh-CN-YunxiNeural'`，再运行视频命令。想以后都用 Edge 配音，可用内置 CLI 执行 `config set voice edge`；用 `config set voice auto` 恢复原来的默认设置。Edge 会把旁白文字发给微软的在线服务，`auto` 不会自行选用它。想离线配音用 `--voice system`，只要字幕用 `--voice off`。

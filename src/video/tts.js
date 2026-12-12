@@ -1,5 +1,6 @@
 // Narration voice-over. Fallback order: ElevenLabs (with ELEVENLABS_API_KEY) → system TTS (macOS say / Linux espeak-ng) → captions only.
 // --voice local uses a local OpenAI-compatible /v1/audio/speech service (AM_TTS_URL) instead, only when given explicitly;
+// --voice edge opts in to Microsoft Edge online voices through the separately installed edge-tts command.
 // --voice cmd runs a command-line TTS (AM_TTS_CMD) once per line, for hosts where no server may listen on a port.
 // --audio-map reads one existing file per line. Every source produces 22050 Hz mono 16-bit PCM, cached by text + source in
 // AM_HOME/cache/tts/ (including mapped audio content), so re-renders do not synthesize or decode unchanged audio again.
@@ -38,6 +39,7 @@ export function pickProvider(choice, env, { platform = process.platform, which =
     if (!env.ELEVENLABS_API_KEY) throw new TtsError('voice=elevenlabs needs the ELEVENLABS_API_KEY environment variable');
     return eleven();
   }
+  if (choice === 'edge') return edgeSpeech(env, { which, timeoutMs });
   if (choice === 'local') return localSpeech(env);
   if (choice === 'cmd') return commandVoice(env, { which, timeoutMs });
   if (choice === 'system') {
@@ -171,25 +173,56 @@ function commandVoice(env, { which, timeoutMs }) {
     id: `cmd:${template}`,
     concurrency: 2,
     usesLanguage,
-    synth: (text, { language } = {}) => withTemp(async (out) => {
-      const textFile = `${out}.txt`;
-      writeFileSync(textFile, text);
-      const [program, ...args] = commandArgs(template, { text, text_file: textFile, out, lang: language ?? '' });
-      await runCommandTts(program, args, text, timeoutMs);
-      let buf;
-      try {
-        buf = readFileSync(out);
-      } catch {
-        buf = Buffer.alloc(0);
-      }
-      if (!buf.length) throw new TtsError(`AM_TTS_CMD finished but wrote no audio to {out} for the line "${text}"`);
-      const samples = trimSilence(await mappedSamples(buf, out, 'the audio AM_TTS_CMD wrote', { which, runCommand: run }));
-      if (!samples.some((x) => Math.abs(x) >= SILENCE)) {
-        throw new TtsError(`AM_TTS_CMD wrote only silence for the line "${text}" (macOS say does this inside a sandbox)`);
-      }
-      return samples;
-    }),
+    synth: (text, { language } = {}) => commandSamples(text, { which, timeoutMs, label: 'AM_TTS_CMD' },
+      (textFile, out) => commandArgs(template, { text, text_file: textFile, out, lang: language ?? '' })),
   };
+}
+
+const EDGE_VOICES = Object.freeze({ zh: 'zh-CN-XiaoxiaoNeural', en: 'en-US-JennyNeural' });
+function edgeSpeech(env, { which, timeoutMs }) {
+  if (!which('edge-tts')) throw new TtsError('voice=edge needs edge-tts on PATH. Install it with python -m pip install edge-tts');
+  if (!which('ffmpeg')) throw new TtsError('voice=edge needs ffmpeg to decode the speech audio');
+  const override = env.AM_EDGE_VOICE?.trim();
+  if (override && !/^[A-Za-z0-9][A-Za-z0-9:-]*$/.test(override)) {
+    throw new TtsError('AM_EDGE_VOICE must be a voice name from edge-tts --list-voices');
+  }
+  const voiceFor = (language) => {
+    const voice = override || EDGE_VOICES[baseLanguage(language)];
+    if (!voice) throw new TtsError(`No Edge preset for "${language}". Set AM_EDGE_VOICE to a name from edge-tts --list-voices`);
+    return voice;
+  };
+  return {
+    name: 'edge-tts',
+    voice: 'edge',
+    id: `edge-tts:${override || stableJson(EDGE_VOICES)}`,
+    concurrency: 2,
+    usesLanguage: true,
+    voiceFor,
+    synth: (text, { voice, language = 'en' } = {}) => commandSamples(text, { which, timeoutMs, label: 'edge-tts' },
+      (textFile, out) => ['edge-tts', `--voice=${voice || voiceFor(language)}`, '--file', textFile, '--write-media', out]),
+  };
+}
+
+function commandSamples(text, { which, timeoutMs, label }, argsFor) {
+  return withTemp(async (out) => {
+    const textFile = `${out}.txt`;
+    writeFileSync(textFile, text);
+    const [program, ...args] = argsFor(textFile, out);
+    await runCommandTts(program, args, text, timeoutMs, label);
+    let buf;
+    try {
+      buf = readFileSync(out);
+    } catch {
+      buf = Buffer.alloc(0);
+    }
+    if (!buf.length) throw new TtsError(`${label} finished but wrote no audio to {out} for the line "${text}"`);
+    const samples = trimSilence(await mappedSamples(buf, out, `the audio ${label} wrote`, { which, runCommand: run }));
+    if (!samples.some((x) => Math.abs(x) >= SILENCE)) {
+      const hint = label === 'AM_TTS_CMD' ? ' (macOS say does this inside a sandbox)' : '';
+      throw new TtsError(`${label} wrote only silence for the line "${text}"${hint}`);
+    }
+    return samples;
+  });
 }
 
 // Split a command template into words: whitespace separates words, '…' and "…" group them, and nothing else is special, so a
@@ -217,7 +250,7 @@ export function commandArgs(template, values) {
 
 // The timeout rejects at the deadline on its own: a command may ignore SIGTERM, and a child it started may keep stderr open, so
 // 'close' may come late or never. SIGKILL ends the command itself; its pipes are closed so nothing waits on them.
-function runCommandTts(program, args, text, timeoutMs) {
+function runCommandTts(program, args, text, timeoutMs, label) {
   return new Promise((resolve, reject) => {
     const p = spawn(program, args, { stdio: ['pipe', 'ignore', 'pipe'], windowsHide: true });
     let err = '';
@@ -233,16 +266,16 @@ function runCommandTts(program, args, text, timeoutMs) {
       p.kill('SIGKILL');
       p.stdin.destroy();
       p.stderr.destroy();
-      settle(new TtsError(`AM_TTS_CMD did not finish within ${timeoutMs / 1000} seconds`));
+      settle(new TtsError(`${label} did not finish within ${timeoutMs / 1000} seconds`));
     }, timeoutMs);
     p.stderr.on('data', (d) => { err = (err + d).slice(-4000); }); // the end: a Python traceback names the error last
     p.stdin.on('error', () => {}); // a command that does not read stdin may exit before taking the text
     p.stdin.end(text);
     p.on('error', (e) => settle(new TtsError(e.code === 'ENOENT'
-      ? `AM_TTS_CMD runs "${program}", which is not installed or not on PATH; install it or fix AM_TTS_CMD`
-      : `Cannot run "${program}" from AM_TTS_CMD: ${e.message}`)));
+      ? `${label} runs "${program}", which is not installed or not on PATH; install it or fix ${label}`
+      : `Cannot run "${program}" from ${label}: ${e.message}`)));
     p.on('close', (code) => settle(code === 0 ? null
-      : new TtsError(`AM_TTS_CMD exited with code ${code}: ${err.trim().split(/\s*\n\s*/).slice(-3).join(' | ').slice(-300)}`)));
+      : new TtsError(`${label} exited with code ${code}: ${err.trim().split(/\s*\n\s*/).slice(-3).join(' | ').slice(-300)}`)));
   });
 }
 

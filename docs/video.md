@@ -19,3 +19,19 @@ What `am video` does:
 - **One file.** The page has the audio inside and plays offline. The player's export button (⤓) encodes the same video in the browser and downloads it — no terminal, no ffmpeg — and shows its progress, and a click on the cover stops it. It needs a secure context (a local file or `localhost`): WebCodecs is not available to a page served over plain HTTP. Add `--mp4` for a 1080p MP4 (H.264 + AAC) next to the page. It needs ffmpeg and takes about 1.3 times the video length. Add `--webm` for the same video as a WebM (VP9 + Opus) that the page encodes itself. It needs no ffmpeg; its time depends on how much of the page moves (measured: 28 s for an 11-second draft, 13.5 minutes for a 2:27 explainer with five scenes, 1080p30 on a laptop CPU). Both need Chrome and Node.js 22+, and you can give both flags.
 
 The draft for the example video ([examples/video-tcp.en.md](../examples/video-tcp.en.md), about 45 seconds) is 1.3 KB, a few hundred output tokens. Rendering takes under a second without voice and about 4 seconds with the system voice. The agent only makes videos when you ask; always-on mode still makes pages. Full syntax: `am help video`.
+
+## Choose an online voice
+
+Install the third-party `edge-tts` command (`python -m pip install edge-tts`) and FFmpeg, then opt in to Microsoft Edge neural speech:
+
+```bash
+node skills/answer-me-with-html/scripts/am.mjs video draft.md --voice edge --mp4 --no-open
+```
+
+Mandarin uses **Xiaoxiao** (`zh-CN-XiaoxiaoNeural`) and English uses **Jenny** (`en-US-JennyNeural`). List the available names with `edge-tts --list-voices`. Set `AM_EDGE_VOICE` to pick a different voice or to use another language:
+
+```bash
+AM_EDGE_VOICE=en-US-GuyNeural node skills/answer-me-with-html/scripts/am.mjs video draft.md --voice edge --mp4 --no-open
+```
+
+In PowerShell, run `$env:AM_EDGE_VOICE = 'en-US-GuyNeural'` before the video command. To save Edge as your own default provider, run `config set voice edge` with the bundled CLI. Restore the usual default with `config set voice auto`. Edge sends narration lines to Microsoft's online service. `auto` never selects Edge. For an installed offline voice, use `--voice system`; for captions alone, use `--voice off`.

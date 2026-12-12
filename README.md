@@ -58,7 +58,7 @@ For a different use case, the [cross-file code review](examples/workflows/queue-
 
 ## Video showcase
 
-**Video demo: deciding whether to expand the checkout pilot.** Six scenes use a flowchart, sequence diagram, bar chart, limit bars, state diagram, and timeline. Watch nodes move across a transition, charts build with the captions, and a missed gate come into focus. [Video draft format](docs/video.md).
+**Video demo: deciding whether to expand the checkout pilot.** Six scenes use a flowchart, sequence diagram, bar chart, limit bars, state diagram, and timeline. Watch nodes move across a transition, charts build with the captions, and a missed gate come into focus. Narrated by Jenny. [Video format and voice settings](docs/video.md#choose-an-online-voice).
 
 [![Generated explainer: diagram transition, chart reveal, and state focus](docs/readme-media/artifact-tour.gif)](docs/readme-media/artifact-tour.mp4)
 

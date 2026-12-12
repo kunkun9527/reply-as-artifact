@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable, Writable } from 'node:stream';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -171,6 +171,45 @@ test('pickProvider: local needs AM_TTS_URL, AM_TTS_EXTRA must be a JSON object, 
   assert.throws(() => pickProvider('local', { AM_TTS_URL: 'http://x', AM_TTS_EXTRA: '{bad' }), /JSON object/);
   assert.equal(pickProvider('local', { AM_TTS_URL: 'http://x' }).name, 'local');
   assert.equal(pickProvider('auto', { AM_TTS_URL: 'http://x' }, { platform: 'linux', which: () => false }), null);
+});
+
+test('Edge TTS is opt-in and chooses Mandarin or English unless a voice is pinned', () => {
+  const opt = { platform: 'linux', which: name => ['edge-tts', 'ffmpeg'].includes(name) };
+  assert.equal(pickProvider('auto', {}, opt), null);
+  assert.equal(pickProvider('system', {}, { ...opt, which: () => true }).name, 'espeak-ng');
+  assert.throws(() => pickProvider('edge', {}, { which: () => false }), /edge-tts on PATH/);
+  assert.throws(() => pickProvider('edge', {}, { which: name => name === 'edge-tts' }), /needs ffmpeg/);
+  const defaults = pickProvider('edge', {}, opt);
+  assert.equal(defaults.voice, 'edge');
+  assert.equal(defaults.voiceFor('zh-Hant'), 'zh-CN-XiaoxiaoNeural');
+  assert.equal(defaults.voiceFor('en-GB'), 'en-US-JennyNeural');
+  assert.throws(() => defaults.voiceFor('fr-FR'), /AM_EDGE_VOICE/);
+  const pinned = pickProvider('edge', { AM_EDGE_VOICE: 'en-US-GuyNeural' }, opt);
+  assert.equal(pinned.voiceFor('en-US'), 'en-US-GuyNeural');
+  assert.notEqual(pinned.id, defaults.id);
+  assert.throws(() => pickProvider('edge', { AM_EDGE_VOICE: 'two words' }, opt), /voice name/);
+});
+
+test('Edge TTS passes the selected voice and reads narration from a file without a shell', { skip: process.platform === 'win32' }, async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'am-edge-test-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const output = join(folder, 'sample.wav');
+  const log = join(folder, 'args');
+  writeFileSync(output, wav(new Int16Array(3000).fill(1000)));
+  const tool = ['#!/bin/sh', 'test "$2" = --file && test "$4" = --write-media || exit 5',
+    `printf '%s\n' "$1" > "${log}"`, `cat "$3" >> "${log}"`, `cp "${output}" "$5"`].join('\n') + '\n';
+  writeFileSync(join(folder, 'edge-tts'), tool, { mode: 0o755 });
+  const oldPath = process.env.PATH;
+  process.env.PATH = `${folder}:${oldPath ?? ''}`;
+  try {
+    const provider = pickProvider('edge', {}, { which: () => true });
+    const line = '--flag; $HOME';
+    assert.ok((await provider.synth(line, { language: 'en' })).length > 0);
+    assert.equal(readFileSync(log, 'utf8'), `--voice=en-US-JennyNeural\n${line}`);
+  } finally {
+    if (oldPath === undefined) delete process.env.PATH;
+    else process.env.PATH = oldPath;
+  }
 });
 
 // A fake fetch returns WAVs of the given seconds (or error responses) in turn and records the requests.
@@ -696,6 +735,8 @@ test('cli patch: a Hebrew video page is still right to left after one scene chan
 
 test('cli help video / config voice', async () => {
   assert.match((await run(['help', 'video'])).out, /Video draft format/);
+  assert.equal((await run(['config', 'set', 'voice', 'edge'])).code, 0);
+  assert.match((await run(['config', 'get', 'voice'])).out, /^edge/);
   const set = await run(['config', 'set', 'voice', 'off']);
   assert.equal(set.code, 0, set.err);
   assert.match((await run(['config', 'get', 'voice'])).out, /^off/);
