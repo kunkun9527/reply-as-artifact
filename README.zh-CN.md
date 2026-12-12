@@ -2,11 +2,13 @@
 
 [English](README.md)
 
-写一份短 Markdown，就能生成一张带图表、代码和批注功能的 HTML 页面。
+**给 AI 一个题目，拿到一页可以直接分享的 HTML。**
 
-![Claude 浅色主题下的 TCP 握手讲解](docs/images/readme-page-light-zh.png)
+用简短的 Markdown 草稿写清内容，排版、图表和交互交给 skill。分享时，只要一个 HTML 文件。
 
-[查看深色主题](docs/images/readme-page-dark-zh.png) · [下载 TCP 示例 HTML（无需安装）](docs/demo/)
+![Markdown 草稿变成带流程图和图表的 HTML 页面](docs/images/readme-hero.svg)
+
+[快速开始 ↓](#快速开始) · [看看渲染效果](#看看渲染效果)
 
 ## 快速开始
 
@@ -27,6 +29,14 @@ node skills/answer-me-with-html/scripts/am.mjs render examples/tcp.en.md --no-op
 把要讲的内容和要用的组件写清楚，其余交给命令行：排版、画 SVG、打包样式和交互。分享时只传一个 HTML 文件，不用再带一堆素材。
 
 [仓库里的对照测试](bench/README.md)用的是九张手写 HTML 页面和九份 Markdown 草稿，平均分别为 4,893 和 612 个 token。模型少写了 87.5%。用 `node bench/corpus.mjs` 可以从已保存的数据复算这组数字。
+
+## 看看渲染效果
+
+这页 TCP 讲解由 Markdown 草稿直接生成。下载后的 HTML 可以离线打开，照样能切换主题、放大时序图。
+
+![Claude 浅色主题下的 TCP 握手讲解](docs/images/readme-page-light-zh.png)
+
+[查看深色主题](docs/images/readme-page-dark-zh.png) · [下载 TCP 示例 HTML（无需安装）](docs/demo/)
 
 ## 组件画廊
 

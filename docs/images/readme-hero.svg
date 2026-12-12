@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="384" viewBox="0 0 1080 384" role="img" aria-labelledby="title desc">
+  <title id="title">Markdown to HTML</title>
+  <desc id="desc">A short Markdown draft turns into a standalone web page with a diagram, a chart, and a note.</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1">
+      <stop stop-color="#fcf7ee"/>
+      <stop offset="1" stop-color="#efe2d4"/>
+    </linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#b98f76" opacity=".38"/>
+    </pattern>
+  </defs>
+  <rect x=".5" y=".5" width="1079" height="383" rx="30" fill="url(#paper)" stroke="#cebba9"/>
+  <rect x="28" y="28" width="1024" height="328" rx="16" fill="url(#dots)"/>
+  <g stroke-width="2">
+    <rect x="95" y="94" width="340" height="217" rx="18" fill="#daad8f" opacity=".33"/>
+    <rect x="85" y="83" width="340" height="217" rx="18" fill="#fffcf7" stroke="#c9b7a7"/>
+    <path d="M85 133h340" stroke="#decfc0"/>
+    <path d="M112 178h21m-16-10-4 21m14-21-4 21" stroke="#a5432d" stroke-linecap="round"/>
+    <path d="M148 178h143m-179 74h151m-151 19h97" stroke="#c9af99" stroke-width="7" stroke-linecap="round"/>
+    <rect x="105" y="206" width="297" height="29" rx="6" fill="#f4eade"/>
+    <path d="M119 220h18m7 0h53m8 0h24m8 0h41" stroke="#ad6c56" stroke-width="4" stroke-linecap="round"/>
+
+    <circle cx="488" cy="192" r="30" fill="#a4442d"/>
+    <path d="M475 192h26m-10-10 10 10-10 10" fill="none" stroke="#fff7ed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="567" y="57" width="429" height="289" rx="19" fill="#b68267" opacity=".29"/>
+    <rect x="554" y="44" width="429" height="289" rx="19" fill="#fffaf3" stroke="#c4ae9a"/>
+    <path d="M554 94h429" stroke="#ddcdbd"/>
+    <circle cx="944" cy="69" r="9" fill="#b75e45"/>
+    <path d="M600 122h269m-269 26h165" stroke-linecap="round" stroke="#d3b9a4" stroke-width="6"/>
+    <path d="M600 122h111" stroke-linecap="round" stroke="#514138" stroke-width="8"/>
+    <rect x="594" y="170" width="349" height="98" rx="12" fill="#fbf0e4" stroke="#e5d2c1"/>
+    <g fill="none" stroke="#a4442d" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M648 220h38m-6-6 6 6-6 6m39-6h39m-6-6 6 6-6 6" stroke-width="3"/>
+      <rect x="615" y="204" width="32" height="32" rx="8" fill="#e9c0ac"/>
+      <rect x="687" y="204" width="32" height="32" rx="8" fill="#fff6ed"/>
+      <rect x="759" y="204" width="32" height="32" rx="8" fill="#e9c0ac"/>
+    </g>
+    <path d="M817 188v61" stroke="#dbc4b1"/>
+    <path d="M838 238h83" stroke="#bea18d"/>
+    <path d="M846 238v-19h12v19zm23 0v-36h12v36zm23 0v-48h12v48z" fill="#bb7158"/>
+    <rect x="594" y="283" width="349" height="29" rx="7" fill="#eae9df"/>
+    <path d="M605 291h13v8h-7l-3 3v-3h-3z" fill="none" stroke="#667565" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M633 297h128" stroke="#9da694" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g fill="#493529" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="20" font-weight="600" letter-spacing="1">
+    <text x="112" y="116">Markdown</text>
+    <text x="594" y="76">HTML</text>
+  </g>
+</svg>

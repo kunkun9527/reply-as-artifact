@@ -2,11 +2,13 @@
 
 [简体中文](README.zh-CN.md)
 
-Turn a short Markdown draft into a single HTML page with diagrams, charts, code, and room for reader feedback.
+**Give your agent a topic. Get one HTML page worth sharing.**
 
-![TCP handshake explainer in the light Claude theme](docs/images/readme-page-light.png)
+Write a short Markdown draft and let the skill handle the layout, diagrams, and charts. Everything travels in a single HTML file.
 
-[View the dark theme](docs/images/readme-page-dark.png) · [Download the TCP example HTML (no installation)](docs/demo/)
+![A Markdown draft becomes an HTML page with a diagram and a chart](docs/images/readme-hero.svg)
+
+[Quick start ↓](#quick-start) · [See a rendered page](#see-a-rendered-page)
 
 ## Quick start
 
@@ -27,6 +29,14 @@ node skills/answer-me-with-html/scripts/am.mjs render examples/tcp.en.md --no-op
 Write the explanation and name the pieces you want. The CLI lays out the panels, draws SVG diagrams, and packages the styles and controls. Share one HTML file instead of a folder of assets.
 
 In the [checked-in benchmark](bench/README.md), nine hand-written HTML pages averaged 4,893 tokens. The nine Markdown drafts averaged 612: 87.5% less text for the model to write. Run `node bench/corpus.mjs` to reproduce the comparison from the saved token counts.
+
+## See a rendered page
+
+This TCP explainer is a real page generated from a Markdown draft. The downloaded HTML keeps its theme switch and expandable diagram, even offline.
+
+![TCP handshake explainer in the light Claude theme](docs/images/readme-page-light.png)
+
+[View the dark theme](docs/images/readme-page-dark.png) · [Download the TCP example HTML (no installation)](docs/demo/)
 
 ## Component gallery
 
