@@ -1,33 +1,27 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "en": [
-    "Turn short Markdown drafts into interactive, standalone HTML.",
-    "Use layouts designed for reports and code reviews.",
-    "Explore 32 components with previews and runnable examples."
+    "The agent starts with a shorter guide and looks up component syntax as needed.",
+    "Keep using your existing drafts and render commands."
   ],
   "zh": [
-    "将简短 Markdown 草稿变成独立的交互式 HTML。",
-    "报告与代码审查可选用专用布局。",
-    "32 个组件均有渲染预览和可运行示例。"
+    "Agent 先读精简版核心说明，再按需查组件写法。",
+    "原有草稿和渲染命令照常使用。"
   ],
   "zh-Hant": [
-    "將簡短 Markdown 草稿變成獨立的互動式 HTML。",
-    "報告與程式碼審查可選用專屬版面。",
-    "32 個元件皆有渲染預覽與可執行範例。"
+    "代理程式先讀精簡版核心說明，再依需要查閱元件語法。",
+    "原有草稿和算繪指令依舊適用。"
   ],
   "ja": [
-    "短い Markdown 原稿を単体で動くインタラクティブな HTML に。",
-    "報告書やコードレビュー専用のレイアウトを選べます。",
-    "32 種類のコンポーネントにプレビューと実行できる例を用意。"
+    "エージェントは短い基本ガイドを読み、必要なときだけ各部品の書き方を調べます。",
+    "従来の原稿とレンダリングコマンドをそのまま使えます。"
   ],
   "he": [
-    "הפכו טיוטת Markdown קצרה לדף HTML אינטראקטיבי ועצמאי.",
-    "בחרו פריסות לדוחות ולסקירת קוד.",
-    "גלו 32 רכיבים עם תצוגות מקדימות ודוגמאות מוכנות להרצה."
+    "הסוכן מתחיל במדריך קצר ובודק את תחביר הרכיבים לפי הצורך.",
+    "אפשר להמשיך להשתמש בטיוטות ובפקודות התצוגה הקיימות."
   ],
   "tr": [
-    "Kısa Markdown taslaklarını etkileşimli, bağımsız HTML sayfalarına dönüştürün.",
-    "Raporlar ve kod incelemeleri için özel düzenleri kullanın.",
-    "32 bileşeni önizlemeler ve çalıştırılabilir örneklerle keşfedin."
+    "Ajan kısa bir kılavuzla başlar, bileşen söz dizimine gerektiğinde bakar.",
+    "Mevcut taslaklarınızı ve oluşturma komutlarınızı kullanmaya devam edin."
   ]
 }

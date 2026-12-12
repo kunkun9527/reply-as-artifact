@@ -298,3 +298,32 @@ Run `npm run build`, install `js-tiktoken` outside the repository, and pass its 
 | **Three panel reads combined** | **1,730** | **378** | **−78.2%** |
 
 The help baseline is the existing full help per component. Brief help replaces it when a syntax reminder is enough. The edit baseline is reading the full embedded Markdown, not the generated HTML. The scoped edit includes both the outline and the selected Markdown. These comparisons do not measure whole-session input, draft output, cache usage, or first-pass quality.
+
+## On-demand skill reads (2026-12)
+
+**Version 1.1 cut mean instruction reads by 65.49%, from 3,800.8 to 1,311.6 tokens per page.** Mean draft size grew by 11.25%. The Git draft accounted for 200 of the 222 extra tokens across all five pages.
+
+Astra answered the same five prompts with the 1.0 guide (`f52309c`), trial A and the final 1.1 guide (B). Each answer used a fresh session with no access to other drafts. We used the same renderer to isolate the instructions. Each column reports one sample per question, not a median.
+
+We counted the full `SKILL.md`, all references the agent opened, including recovery instructions, and the CLI help it read. Drafts include only the final Markdown. The `o200k_base` counts exclude the prompt, renderer feedback, generated HTML and host context. They measure text, not API charges or cache hits.
+
+| Task | Read 1.0 | Read A | Read B | Draft 1.0 | Draft A | Draft B |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| TCP connection | 3874 | 2159 | 1208 | 459 | 476 | 463 |
+| Redis vs Memcached | 3804 | 1888 | 1786 | 357 | 361 | 327 |
+| Git merge vs rebase | 3874 | 1295 | 1148 | 374 | 563 | 574 |
+| Postgres vs MySQL | 3804 | 2639 | 1193 | 401 | 473 | 372 |
+| JavaScript retry review | 3648 | 2645 | 1223 | 383 | 415 | 460 |
+| **Mean** | **3800.8** | **2125.2** | **1311.6** | **394.8** | **457.6** | **439.2** |
+
+**Why we ran B.** Trial A cut the core from 3,211 to 1,295 tokens but missed the 2,000-token mean read target. The retry review read 913 tokens of full code help. TCP and the database comparison opened the troubleshooting guide. For TCP, we reconstructed the earlier 804-token guide from its original setup paragraph because the capture did not survive. The database session read the later 751-token file. We kept all five samples.
+
+B puts basic output and warning handling in the core and asks for brief syntax before full help. We reran all five prompts. The core now fits in **1,148 tokens** against a 1,300-token limit. Git needed nothing else. The retry review added just 75 tokens for `raa help brief review code`.
+
+**Rendering and review.** All three groups wrote **5/5** pages on the first attempt. A warning counts as a written page. There were 5, 6 and 8 renders respectively: both trials corrected one sentence-length warning in the database answer. B also refined Git alignment and retry wording after successful renders. One blind Astra reviewer found that all ten 1.0 and B drafts matched the requested structure, covered the question, gave accurate answers and avoided repeated takeaways. The B cache recommendation needs one qualification: choosing Redis alone does not prevent concurrent cache misses from overloading the database. The draft explains request coalescing at the end. Five prompts and one reviewer do not establish general quality or typical draft length.
+
+**Release check.** The 1.1 renderer wrote all 15 saved drafts. All 540 snapshots changed only in their version labels. After normalizing version strings, all 540 matched.
+
+**Other workflows.** Four separate prompt pairs completed their target operation on the first attempt. Instruction reads fell from 4,373 to 3,255 for a repository tour, 4,528 to 2,465 for a silent video, 3,872 to 1,148 for a one-panel edit and 4,034 to 1,971 for a settings change. These tasks sit outside the five-page mean. The repository tour and video still need specialist guides.
+
+[Inspect the prompts, reads and validation results](results/reading-budget-2026-12/results.json) or compare the [1.0](results/reading-budget-2026-12/before/), [trial A](results/reading-budget-2026-12/trial/) and [B](results/reading-budget-2026-12/after/) drafts. To run the four fixed CLI checks without a model, execute `node bench/results/reading-budget-2026-12/edge.mjs .` from the repository root.

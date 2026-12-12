@@ -26,11 +26,17 @@ Then ask your agent: **“Turn this rollout plan into an HTML artifact. Show wha
 
 ## Less text for the model to write
 
-**Six matched tasks, three approaches, fresh contexts.** The study covers the board, document, architecture explorer, and captioned video formats, plus a report and a code review.
+**Version 1.1 cut instruction reads by 65.49%** in a five-question test. The agent can write a Markdown table from the core guide alone or look up just the syntax for a chart.
+
+Including the guides and CLI help the agent opened, average reads fell from 3,800.8 to 1,311.6 tokens per page. Drafts grew from 394.8 to 439.2 tokens (+11.25%). Both versions rendered all five pages on the first try. [Compare the drafts and checks](bench/README.md#on-demand-skill-reads-2026-12).
+
+### Direct HTML vs. two skills
+
+**Six matched tasks, three approaches, fresh contexts.** The charts below use an earlier version of the skill, before the 1.1 changes. The tasks cover a board, a document, an architecture explorer, a captioned video, a report and a code review.
 
 ![Mean read and written tokens: direct HTML 104.8 / 1,376.7, answer-me-with-html 8,692.7 / 383.7, Reply as Artifact 4,521.7 / 399.5](docs/images/readme-token-comparison.svg)
 
-Against answer-me-with-html, Reply as Artifact reads **48.0% less** and writes **4.1% more**. Against direct HTML, it writes **71.0% less** but reads the skill first.
+In that study, Reply as Artifact read **48.0% less** and wrote **4.1% more** than answer-me-with-html. It wrote **71.0% less** than direct HTML but read the skill first.
 
 Read counts the prompt and the guide or command help actually read. Written counts only the HTML or Markdown the model authored. These are `o200k_base` text counts, not Claude billing or renderer output. [See every task, all 18 samples, and validation notes](bench/results/artifact-2026-12/README.md).
 

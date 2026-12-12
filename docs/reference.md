@@ -581,7 +581,9 @@ raa theme remove <name>         # delete a theme file
 
 ## Skill guides and render output
 
-The installed skill reads the core `SKILL.md` and one route for the answer: explain, compare, review, report, plan, or codebase. It reads at most two routes for a mixed answer. Use `raa help <component>` for syntax not in the chosen route. For a copied page reply, the skill follows `references/reply.md`.
+Start with `SKILL.md`. For an ordinary Markdown table, go straight to the draft. For a metric and a chart, `raa help brief stats chart` shows just those two syntax rows. Use `raa help chart` for examples. Open a guide in `references/routes/` when you need help choosing a structure. Read two at most, and only for mixed tasks.
+
+Under `references/`, read `format.md` before embedding files or for layout details. Use `-o` only on request or if writing fails. Read `render.md` only if setup fails or the CLI diagnostics leave a question open. Repository walkthroughs, videos, settings and pasted page replies have their own guides: `codebase.md`, `video.md`, `settings.md` and `reply.md`. To change one panel, use `raa inspect` and `raa patch` instead of rewriting the page.
 
 `raa render` fixes unambiguous mechanical issues and prints each change as `fixed: L<line> <old> → <new>`. The page stores the corrected draft. Run `raa help format` for the exact fix list. Errors and warnings that need a writing decision still appear with their suggestions.
 
