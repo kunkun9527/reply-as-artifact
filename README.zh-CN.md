@@ -24,17 +24,23 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ## 模型少写多少
 
-模型写的是 Markdown，不用手写周围的 HTML、CSS 和 SVG 坐标。修改时也是同样的思路：只改一个面板，就只读这个面板，不必重新读整页。
+**同样五道题，三种做页面的方式。** 模型可以直接写完整 HTML，也可以使用原版 skill 或 Reply as Artifact，只写 Markdown 草稿，把排版、CSS 和 SVG 留给渲染器。
 
-![三项实测：手写 HTML 1553.2 与 Markdown 草稿 436.2；完整帮助 4065 与速查 611；全文读取 1730 与单面板读取 378](docs/images/readme-token-comparison.svg)
+![同一道题组的平均输出 Token：直接写 HTML 1553.2，原版 skill 449.2，Reply as Artifact 436.2](docs/images/readme-token-comparison.svg)
 
-| 测量内容 | 对照 | 用 Reply as Artifact | 减少 |
-| --- | ---: | ---: | ---: |
-| 答案输出，五个题目的平均值 | 1,553.2 · 手写 HTML | 436.2 · Markdown 草稿 | **72%** |
-| 查组件语法，五组请求的合计 | 4,065 · 完整帮助 | 611 · 组件速查 | **85%** |
-| 局部修改前的读取量，三个页面的合计 | 1,730 · 完整内嵌草稿 | 378 · 目录加目标面板 | **78%** |
+| 做法 | 平均输出 Token | 相比直接写 HTML |
+| --- | ---: | ---: |
+| 模型直接写 HTML | 1,553.2 | 基准 |
+| 原版 skill | 449.2 | −71.1% |
+| **Reply as Artifact** | **436.2** | **−71.9%** |
 
-三项对照分别在 2026 年 12 月用 `o200k_base` 统计。第一项只算写出的 HTML 或 Markdown，后两项只算对应步骤读到的文字，不代表整轮会话或 Claude 的账单。详见[实测方法与结果](bench/README.md)。
+这次对照里，Reply as Artifact 比原版 skill **少写 2.9%**；两种 skill 相比直接写 HTML 都少写约 71%。但参测的 Reply as Artifact 版本要**多读 174 个说明 Token**。如果只把说明和草稿加总，它反而比原版**多 2.0%**。
+
+2026 年 12 月共跑了 15 个独立写稿会话。原版固定在 `735ae1a`，本项目固定在 `e5c5d79`。用 `o200k_base` 统计文本，不代表 Claude 账单，也不是最新版的端到端用量。[查看逐题数据与实测方法](bench/README.md#fork-vs-upstream-2026-12)。
+
+### 另外两项工作流实测
+
+在新版 CLI 上，组件速查五组请求共读 **4,065 → 611** Token（−85.0%）；改单个面板的三个示例共读 **1,730 → 378**（−78.2%）。这两项只算对应操作的读取量，不算答案输出。[查看按需读取实测](bench/README.md#artifact-workflow-scoped-reads-2026-12)。
 
 ## 示例
 

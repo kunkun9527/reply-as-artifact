@@ -24,17 +24,23 @@ Then ask your agent: **“Turn this rollout plan into an HTML artifact. Show wha
 
 ## Less text for the model to write
 
-The model writes Markdown, not the HTML scaffolding, CSS, or SVG coordinates around it. The same principle applies to revisions: if you ask it to change one panel, it can read just that panel instead of the whole page.
+**The same five questions, three ways to make the page.** The model either writes the complete HTML or uses one of the two skills and writes a Markdown draft. Both skills leave layout, CSS, and SVG to the renderer.
 
-![Three measured token comparisons: hand-written HTML 1553.2 to Markdown drafts 436.2; full to brief syntax help 4065 to 611; full draft reads to targeted panel reads 1730 to 378](docs/images/readme-token-comparison.svg)
+![Mean output tokens over the same five questions: direct HTML 1553.2, original skill 449.2, Reply as Artifact 436.2](docs/images/readme-token-comparison.svg)
 
-| What was measured | Before | With Reply as Artifact | Reduction |
-| --- | ---: | ---: | ---: |
-| Answer output, mean across five topics | 1,553.2 · hand-written HTML | 436.2 · Markdown draft | **72%** |
-| Syntax lookup, total for five requests | 4,065 · full help | 611 · brief help | **85%** |
-| Reading before a local edit, total for three pages | 1,730 · full embedded draft | 378 · outline and target panel | **78%** |
+| Approach | Mean output tokens | vs. direct HTML |
+| --- | ---: | ---: |
+| Model writes HTML directly | 1,553.2 | Baseline |
+| Original skill | 449.2 | −71.1% |
+| **Reply as Artifact** | **436.2** | **−71.9%** |
 
-These are separate December 2026 measurements in `o200k_base` tokens. The output comparison counts only the written HTML or Markdown, and the other rows count only the text read at that step. They do not measure total session usage or Claude billing. See the [benchmark methods and results](bench/README.md).
+Reply as Artifact wrote **2.9% fewer output tokens than the original skill** in this benchmark. Both skills saved about 71% against direct HTML. The tested Reply as Artifact revision read **174 more instruction tokens** than the original; counting just those instructions plus the written draft, it used **2.0% more**, not less.
+
+This December 2026 experiment used 15 independent drafting sessions. The original skill was pinned at `735ae1a` and this project at `e5c5d79`. Counts use `o200k_base`, not Claude billing or the latest version’s end-to-end usage. [See the per-question results and method](bench/README.md#fork-vs-upstream-2026-12).
+
+### Separate workflow measurements
+
+On the newer CLI, component syntax lookup read **4,065 → 611** tokens (−85.0% across five requests), and revising one panel read **1,730 → 378** (−78.2% across three pages). These measure the text read during those operations, not answer output. [See the scoped-read benchmark](bench/README.md#artifact-workflow-scoped-reads-2026-12).
 
 ## Examples
 

@@ -1,40 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="331" viewBox="0 0 1120 331" role="img" aria-labelledby="title desc">
-  <title id="title">Measuring three different token costs</title>
-  <desc id="desc">Comparable pairs shown separately. Answer output: 1553.2 to 436.2. Syntax help: 4065 to 611. Reading before an edit: 1730 to 378.</desc>
-  <style>
-    .label{font:600 17px ui-monospace,Consolas,monospace;letter-spacing:.7px;fill:#604c43}
-    .saving{font:50px Georgia,serif;fill:#392c29}
-    .n{font:600 17px ui-monospace,Consolas,monospace}
-    .card{fill:#fffaf1;stroke:#cfbca8}
-    .baseline{fill:#e3d4c4}
-    .scoped{fill:#a64d35}
-  </style>
-  <rect x=".5" y=".5" width="1119" height="330" rx="25" fill="#f4e7d8" stroke="#cbb69f"/>
-  <g transform="translate(25 24)">
-    <rect class="card" width="340" height="283" rx="17"/>
-    <text class="label" x="20" y="31">01 · OUTPUT</text><text class="saving" x="20" y="91">−72%</text>
-    <rect class="baseline" x="20" y="116" width="300" height="15" rx="7.5"/>
-    <text class="n" x="20" y="155" fill="#503c34">1,553.2</text>
-    <rect class="scoped" x="20" y="177" width="84.25" height="15" rx="7.5"/>
-    <text class="n" x="20" y="216" fill="#8a3d29">436.2</text>
-    <text class="label" x="20" y="253">HTML → MARKDOWN</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="384" viewBox="0 0 1120 384" role="img" aria-labelledby="title desc">
+  <title id="title">Three ways to make the same page</title>
+  <desc id="desc">Mean written output across five questions, on one shared zero-based scale: direct HTML 1553.2 tokens; original skill 449.2 tokens; Reply as Artifact 436.2 tokens.</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#faf2e7"/><stop offset="1" stop-color="#ecdbc9"/></linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="1119" height="383" rx="24" fill="url(#paper)" stroke="#cbb69f"/>
+  <text x="48" y="53" font-family="Georgia,serif" font-size="32" fill="#392b28">How much does the model write?</text>
+  <text x="49" y="82" font-family="ui-monospace,Consolas,monospace" font-size="15" letter-spacing=".5" fill="#694d40">OUTPUT TOKENS · FIVE MATCHED QUESTIONS</text>
+  <rect x="36" y="103" width="1048" height="248" rx="18" fill="#fffaf2" stroke="#dfcbb7"/>
+  <g fill="none" stroke="#e8d9ca"><path d="M290 120v207m175-207v207m175-207v207m175-207v207m175-207v207"/><path d="M290 327h700"/></g>
+  <g fill="#47352e" font-family="Arial,sans-serif" font-size="20" font-weight="600">
+    <text x="58" y="151">Direct HTML</text><text x="58" y="220">Original skill</text><text x="58" y="289">Reply as Artifact</text>
   </g>
-  <g transform="translate(390 24)">
-    <rect class="card" width="340" height="283" rx="17"/>
-    <text class="label" x="20" y="31">02 · SYNTAX</text><text class="saving" x="20" y="91">−85%</text>
-    <rect class="baseline" x="20" y="116" width="300" height="15" rx="7.5"/>
-    <text class="n" x="20" y="155" fill="#503c34">4,065</text>
-    <rect class="scoped" x="20" y="177" width="45.09" height="15" rx="7.5"/>
-    <text class="n" x="20" y="216" fill="#8a3d29">611</text>
-    <text class="label" x="20" y="253">FULL HELP → BRIEF</text>
+  <rect x="290" y="128" width="679.53" height="32" rx="6" fill="#bba38f"/>
+  <rect x="290" y="197" width="196.53" height="32" rx="6" fill="#d69a78"/>
+  <rect x="290" y="266" width="190.84" height="32" rx="6" fill="#a44b33"/>
+  <g font-family="ui-monospace,Consolas,monospace" font-size="19" font-weight="700">
+    <text x="986" y="151" fill="#46342b">1,553.2</text><text x="503" y="220" fill="#674536">449.2</text><text x="497" y="289" fill="#863923">436.2</text>
   </g>
-  <g transform="translate(755 24)">
-    <rect class="card" width="340" height="283" rx="17"/>
-    <text class="label" x="20" y="31">03 · REVISION</text><text class="saving" x="20" y="91">−78%</text>
-    <rect class="baseline" x="20" y="116" width="300" height="15" rx="7.5"/>
-    <text class="n" x="20" y="155" fill="#503c34">1,730</text>
-    <rect class="scoped" x="20" y="177" width="65.55" height="15" rx="7.5"/>
-    <text class="n" x="20" y="216" fill="#8a3d29">378</text>
-    <text class="label" x="20" y="253">FULL DRAFT → PANEL</text>
+  <g font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#765e50" text-anchor="middle">
+    <text x="290" y="345">0</text><text x="465" y="345">400</text><text x="640" y="345">800</text><text x="815" y="345">1,200</text><text x="990" y="345">1,600</text>
   </g>
 </svg>
