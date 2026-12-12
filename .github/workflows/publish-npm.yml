@@ -1,0 +1,117 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Approved stable version without the v prefix'
+        required: true
+        type: string
+      release_sha:
+        description: 'Full commit SHA of that GitHub release'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'kunkun9527/reply-as-artifact' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      VERSION: ${{ inputs.version }}
+      RELEASE_SHA: ${{ inputs.release_sha }}
+    steps:
+      - name: Verify the published tag and its ancestry before checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          tag="v$VERSION"
+          [[ "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          gh api "$repo/releases/tags/$tag" | jq -e --arg tag "$tag" '
+            .tag_name == $tag and .draft == false and .prerelease == false and .published_at != null
+          ' >/dev/null
+          object=$(gh api "$repo/git/ref/tags/$tag" --jq .object)
+          if [[ "$(jq -r .type <<<"$object")" == tag ]]; then
+            object=$(gh api "$repo/git/tags/$(jq -r .sha <<<"$object")" --jq .object)
+          fi
+          jq -e --arg sha "$RELEASE_SHA" '.type == "commit" and .sha == $sha' <<<"$object" >/dev/null
+          [[ "$(gh api "$repo/compare/$RELEASE_SHA...$GITHUB_SHA?per_page=1" --jq .merge_base_commit.sha)" == "$RELEASE_SHA" ]]
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Pack without scripts and inspect the archive
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$RELEASE_SHA" && ! -e .npmrc ]]
+          jq -e --arg v "$VERSION" '
+            .name == "reply-as-artifact" and .version == $v and .bin.raa == "bin/raa.js"
+            and (has("publishConfig") | not) and (.private != true)
+          ' package.json >/dev/null
+          mkdir "$RUNNER_TEMP/npm-release"
+          npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP/npm-release"
+          cd "$RUNNER_TEMP/npm-release"
+          mv "reply-as-artifact-$VERSION.tgz" verified.tgz
+          python3 - <<'PY'
+          import json, os, pathlib, re, tarfile
+          required = {"bin/raa.js", "index.js", "skills/reply-as-artifact/SKILL.md",
+                      "skills/reply-as-artifact/scripts/raa.mjs", "scripts/component-syntax.json"}
+          allowed = {"LICENSE", "README.md", "README.zh-CN.md", "cordis.patch.yml",
+                     "docs/logo.svg", "package.json", "skills/LICENSE"} | required
+          with tarfile.open("verified.tgz", "r:gz") as archive:
+              seen = set()
+              for entry in archive:
+                  path = pathlib.PurePosixPath(entry.name).relative_to("package")
+                  name = str(path)
+                  if (not entry.isfile() or name in seen or any(p.startswith(".") for p in path.parts)
+                      or (name not in allowed and not (
+                          name.startswith(("src/", "examples/", "locale/", "skills/", "marketplace/themes/"))
+                          and path.suffix in {".js", ".mjs", ".json", ".css", ".svg", ".md", ".txt"}))):
+                      raise SystemExit("Unexpected file in package")
+                  if name in required and not entry.size:
+                      raise SystemExit("Empty required file")
+                  if re.search(rb"-----BEGIN [^\r\n]*PRIVATE KEY-----|\bnpm_[A-Za-z0-9]{36,}|\bgh[pousr]_[A-Za-z0-9]{36,}", archive.extractfile(entry).read()):
+                      raise SystemExit("Possible credential in package")
+                  seen.add(name)
+              if not required <= seen:
+                  raise SystemExit("Missing package files")
+              manifest = json.load(archive.extractfile("package/package.json"))
+              if manifest["name"] != "reply-as-artifact" or manifest["version"] != os.environ["VERSION"] or "publishConfig" in manifest:
+                  raise SystemExit("Package identity mismatch")
+          PY
+          sha256sum verified.tgz > verified.sha256
+          status=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/reply-as-artifact/$VERSION")
+          [[ "$status" == 404 ]] || { echo "::error::Version already exists or registry lookup failed ($status)."; exit 1; }
+
+      - name: Publish only the inspected tarball
+        working-directory: ${{ runner.temp }}/npm-release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ -n "$NODE_AUTH_TOKEN" ]]
+          sha256sum -c verified.sha256
+          npm publish ./verified.tgz --access public --ignore-scripts --registry=https://registry.npmjs.org --loglevel=error
