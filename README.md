@@ -48,11 +48,13 @@ On the newer CLI, component syntax lookup read **4,065 → 611** tokens (−85.0
 
 ## Examples
 
-**[Rollout report](examples/workflows/warehouse-rollout.md).** Put the key metrics and primary chart up front, with risks and actions close to the decisions they inform. **[Cross-file review](examples/workflows/queue-retry-review.md).** Quote the relevant lines from two files and put each finding next to the code it describes. Switch on the [report or review layout](docs/fork/artifact-layouts.md) without rewriting the draft.
+**Should Checkout v2 go live?** Completion improved, but refund lag missed its limit. This interactive report puts key metrics, a device comparison, release gates, options, and owners on one page. Open it to inspect the evidence and leave review notes.
 
-**TCP explainer.** Follow the handshake on the sequence diagram and open it for a closer look. [Download the standalone page](docs/demo/) or [view the dark screenshot](docs/images/readme-page-dark.png).
+[Download the offline report](docs/demo/checkout/) · [Read the Markdown that made it](examples/workflows/checkout-launch.en.md)
 
-![Rendered TCP explainer with an annotated introduction and a sequence diagram](docs/images/readme-page-light.png)
+[![Rendered Checkout v2 review: pilot decision, key metrics and device comparison](docs/images/readme-checkout.png)](docs/demo/checkout/)
+
+For a different use case, the [cross-file code review](examples/workflows/queue-retry-review.md) places findings next to the lines they describe. Switch between [report and review layouts](docs/fork/artifact-layouts.md) without rewriting the draft.
 
 ## Component gallery
 

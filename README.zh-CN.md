@@ -48,11 +48,13 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ## 示例
 
-**[上线报告](examples/workflows/warehouse-rollout.md)。** 关键指标和主图先亮相，风险和行动放在相关决策旁。**[跨文件代码审查](examples/workflows/queue-retry-review.md)。** 摘出两个文件的关键代码，把发现贴到对应行。不必重写草稿就能换成[报告或审查版式](docs/fork/artifact-layouts.md)。
+**结账新版能扩大灰度了吗？** 完成率提高了，但退款延迟没达标。这份交互报告把关键指标、设备对照图、发布门槛、备选方案和负责人放在同一页。打开成品可以继续看证据，也能收集评审批注。
 
-**TCP 讲解。** 用时序图跟着看握手过程，想看细节还能放大。[下载独立 HTML](docs/demo/)或[查看深色截图](docs/images/readme-page-dark-zh.png)。
+[下载可离线打开的报告](docs/demo/checkout/) · [查看生成它的 Markdown](examples/workflows/checkout-launch.md)
 
-![TCP 讲解成品，带引导说明与时序图](docs/images/readme-page-light-zh.png)
+[![结账新版发布评审的真实渲染图：试点结论、关键指标与对照图](docs/images/readme-checkout-zh.png)](docs/demo/checkout/)
+
+想看另一种用法？[跨文件代码审查](examples/workflows/queue-retry-review.md)把每条发现放到对应代码旁。[报告和审查版式](docs/fork/artifact-layouts.md)可以从同一份草稿切换。
 
 ## 组件画廊
 

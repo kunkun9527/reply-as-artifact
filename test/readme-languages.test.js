@@ -101,7 +101,7 @@ test('readme languages: both editions have the same structure, examples and link
   const [en, zh] = READMES.map((file) => splitFences(read(file)));
   assert.deepEqual(zh.code, en.code, 'code blocks');
   assert.deepEqual(inlineCode(zh.prose), inlineCode(en.prose), 'inline code spans');
-  const imageLocale = (target) => target.replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/video-artifact-tour(?:\.en)?\.md$/, 'examples/video-artifact-tour.md');
+  const imageLocale = (target) => target.replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/(video-artifact-tour|workflows\/checkout-launch)(?:\.en)?\.md$/, 'examples/$1.md');
   assert.deepEqual(linkTargets(zh.prose).map(imageLocale), linkTargets(en.prose).map(imageLocale), 'link targets');
   assert.deepEqual(headingLevels(zh.prose), headingLevels(en.prose), 'heading levels');
 });
@@ -157,7 +157,9 @@ test('README screenshots retain readable source sizes and stay within their PNG 
   }
   for (const file of READMES) {
     const contents = read(file);
-    assert.match(contents, /!\[.*\]\(docs\/images\/readme-page-light(?:-zh)?\.png\)/);
+    assert.match(contents, /!\[.*\]\(docs\/images\/readme-checkout(?:-zh)?\.png\)/);
+    assert.ok(linkTargets(contents).includes('docs/demo/checkout/'));
+    assert.doesNotMatch(contents.split(/<!-- gallery-table:start -->/)[0], /TCP explainer|TCP 讲解/);
     assert.doesNotMatch(contents, /<img[^>]+readme-(?:page|video)-[^>]+width="49%"/);
   }
 });
