@@ -1,0 +1,1931 @@
+{
+  "method": {
+    "baseline": "f52309c576a7684db1ecb35b703f4f5f3e9e71ed",
+    "baselineTree": "463f0d555f80a5ca8557c4ebed9970fc1c28078c",
+    "model": "GPT-6.3 Astra",
+    "samples": "One fresh closed-book session per prompt and arm, same prompt within each pair. Five topics adapted from Lean v2. The trial missed the input budget. A new cohort tested all five prompts again. Read manifests and saved CLI outputs identify the material used.",
+    "tokenizer": "js-tiktoken 1.0.21, o200k_base. Counts text, not billed usage.",
+    "input": "Full SKILL.md plus each selected reference and help response, including recovery instructions. Count the question and renderer feedback separately. Exclude scaffolding, hidden prompts, shell metadata and tool envelopes. Hash and count CLI output before removing temporary paths.",
+    "output": "Final Markdown including whitespace, excluding generated HTML.",
+    "success": "The CLI writes the page on the first attempt. Report warnings separately.",
+    "sampleCliSha256": "26b63bd317e6fe1d6b29bc7a608fcf454b41b6003a27359463392a6bb453f6fb",
+    "node": "v24.24.0",
+    "questions": {
+      "tcp": "Explain the TCP three-way handshake and four-way teardown as an HTML page using the installed reply-as-artifact skill.",
+      "cache": "Compare Redis and Memcached for caching: when would you choose each? Deliver as an HTML page using reply-as-artifact.",
+      "git": "Explain git merge vs git rebase, and how each one changes history as an HTML page using reply-as-artifact.",
+      "database": "Compare Postgres and MySQL for a small SaaS team, with a recommendation. Deliver as an HTML page using reply-as-artifact.",
+      "retry": "Review this function and list the problems: function retry(job) { return job().catch(() => job()); }. Deliver as an HTML page using reply-as-artifact."
+    },
+    "trialCaveat": "The trial TCP author read an earlier render.md before its setup paragraph changed. We reconstructed that version by restoring the original SKILL.md paragraph starting with “Claude Code expands”. The token count includes the entire reconstructed guide; no original capture survives.",
+    "edgeScope": "Additional workflows are separate from the five-prompt gate. Guide and help tokens use the same rules. Brief, source fixture, inspect, config, render and other operation outputs appear as separate events. Four paired workflows and two additional trial probes. Settings have no written draft. Patch counts only the replacement panel.",
+    "blindReview": "One independent Astra reviewer saw the two final drafts per topic with the arms hidden. We matched labels by exact Markdown bytes. The comments below summarize its findings in English. Trial pages were not part of this comparison.",
+    "release": "The author sessions ran with the 1.0.0 bundle. The 1.1.0 build changes its version string. We rendered all 15 common drafts again with that build and ran the same four fixed probes.",
+    "readOrder": "Guide names refer to the per-arm guide hashes below. A help item includes the full response. For the recovery read see the phase field."
+  },
+  "excludedSessions": [],
+  "guides": {
+    "before": {
+      "SKILL.md": {
+        "tokens": 3211,
+        "bytes": 13204,
+        "sha256": "c1af862b4414400aae4d2082882e8c8c16f016237837f88e784c15c5bfc514a2"
+      },
+      "references/codebase.md": {
+        "tokens": 1070,
+        "bytes": 4393,
+        "sha256": "cface0126b7c7d6a1f25345e1c7d2a332d780dd47e1e346c14b9264c74a33779"
+      },
+      "references/reply.md": {
+        "tokens": 271,
+        "bytes": 1182,
+        "sha256": "a5eba0dcc3f670a50de0a3ca48b5fba90497f5209c8a951923cf40665342e733"
+      },
+      "references/routes/compare.md": {
+        "tokens": 593,
+        "bytes": 2531,
+        "sha256": "60f614b9a794f1fdc81bac7fd3cff468d3a7f3b1a574d2b89159d614800c1698"
+      },
+      "references/routes/explain.md": {
+        "tokens": 663,
+        "bytes": 2551,
+        "sha256": "af177ceb3b3e2a50450be4dd1413fed24de61edec814109a74fb017ff397f57c"
+      },
+      "references/routes/plan.md": {
+        "tokens": 661,
+        "bytes": 2522,
+        "sha256": "db8566747e92dc1d52e86104e159a9db5eba896a537724d25727c664c0d703ac"
+      },
+      "references/routes/report.md": {
+        "tokens": 430,
+        "bytes": 1585,
+        "sha256": "2d3ad6a67ab64c2ae174d12834df252744c344f6db81369c6ccfa31c688b8fcb"
+      },
+      "references/routes/review.md": {
+        "tokens": 437,
+        "bytes": 1792,
+        "sha256": "30e0f7fa16dbbde85407f85ee58312c2d0303afeea0b4396ef75601609947e55"
+      },
+      "references/settings.md": {
+        "tokens": 823,
+        "bytes": 3361,
+        "sha256": "e9ce65f45b28fe1b806ee8457ea0222539502381dd98e12764388af1014a3731"
+      },
+      "references/video.md": {
+        "tokens": 1317,
+        "bytes": 5164,
+        "sha256": "3b3d755cc6dc48212a5286de0674e28a70cf4db38b89edefa714015920164395"
+      }
+    },
+    "trial": {
+      "SKILL.md": {
+        "tokens": 1295,
+        "bytes": 5548,
+        "sha256": "6867ba5407f5c74a9d485b8212c50eb76f5606597ea3361f3cc383e48d980633"
+      },
+      "references/codebase.md": {
+        "tokens": 1070,
+        "bytes": 4393,
+        "sha256": "cface0126b7c7d6a1f25345e1c7d2a332d780dd47e1e346c14b9264c74a33779"
+      },
+      "references/format.md": {
+        "tokens": 1021,
+        "bytes": 4067,
+        "sha256": "8a8a66c6de63363e20df6820a0b831044c2f0e308343e5f1804df60f62fe445a"
+      },
+      "references/render.md": {
+        "tokens": 751,
+        "bytes": 3111,
+        "sha256": "af971b1aa1380beb7f35a6597aa892e069c50ac02e8f4bd84485cd88ee42fac8"
+      },
+      "references/reply.md": {
+        "tokens": 271,
+        "bytes": 1182,
+        "sha256": "a5eba0dcc3f670a50de0a3ca48b5fba90497f5209c8a951923cf40665342e733"
+      },
+      "references/routes/compare.md": {
+        "tokens": 593,
+        "bytes": 2531,
+        "sha256": "60f614b9a794f1fdc81bac7fd3cff468d3a7f3b1a574d2b89159d614800c1698"
+      },
+      "references/routes/explain.md": {
+        "tokens": 663,
+        "bytes": 2551,
+        "sha256": "af177ceb3b3e2a50450be4dd1413fed24de61edec814109a74fb017ff397f57c"
+      },
+      "references/routes/plan.md": {
+        "tokens": 661,
+        "bytes": 2522,
+        "sha256": "db8566747e92dc1d52e86104e159a9db5eba896a537724d25727c664c0d703ac"
+      },
+      "references/routes/report.md": {
+        "tokens": 430,
+        "bytes": 1585,
+        "sha256": "2d3ad6a67ab64c2ae174d12834df252744c344f6db81369c6ccfa31c688b8fcb"
+      },
+      "references/routes/review.md": {
+        "tokens": 437,
+        "bytes": 1792,
+        "sha256": "30e0f7fa16dbbde85407f85ee58312c2d0303afeea0b4396ef75601609947e55"
+      },
+      "references/settings.md": {
+        "tokens": 823,
+        "bytes": 3361,
+        "sha256": "e9ce65f45b28fe1b806ee8457ea0222539502381dd98e12764388af1014a3731"
+      },
+      "references/video.md": {
+        "tokens": 1317,
+        "bytes": 5164,
+        "sha256": "3b3d755cc6dc48212a5286de0674e28a70cf4db38b89edefa714015920164395"
+      },
+      "references/render.md@earlier": {
+        "tokens": 804,
+        "bytes": 3339,
+        "sha256": "7891f7a459dc48df48816a3f2f717c1cb9ba91e8f04ab90a4e197c256d0c72ff"
+      }
+    },
+    "after": {
+      "SKILL.md": {
+        "tokens": 1148,
+        "bytes": 4961,
+        "sha256": "cf70903887071520dbfbc72cbc48897f19bdf54e836ab19f7fb0c803fa3c3cd4"
+      },
+      "references/codebase.md": {
+        "tokens": 1070,
+        "bytes": 4393,
+        "sha256": "cface0126b7c7d6a1f25345e1c7d2a332d780dd47e1e346c14b9264c74a33779"
+      },
+      "references/format.md": {
+        "tokens": 1021,
+        "bytes": 4067,
+        "sha256": "8a8a66c6de63363e20df6820a0b831044c2f0e308343e5f1804df60f62fe445a"
+      },
+      "references/render.md": {
+        "tokens": 751,
+        "bytes": 3111,
+        "sha256": "af971b1aa1380beb7f35a6597aa892e069c50ac02e8f4bd84485cd88ee42fac8"
+      },
+      "references/reply.md": {
+        "tokens": 271,
+        "bytes": 1182,
+        "sha256": "a5eba0dcc3f670a50de0a3ca48b5fba90497f5209c8a951923cf40665342e733"
+      },
+      "references/routes/compare.md": {
+        "tokens": 593,
+        "bytes": 2531,
+        "sha256": "60f614b9a794f1fdc81bac7fd3cff468d3a7f3b1a574d2b89159d614800c1698"
+      },
+      "references/routes/explain.md": {
+        "tokens": 663,
+        "bytes": 2551,
+        "sha256": "af177ceb3b3e2a50450be4dd1413fed24de61edec814109a74fb017ff397f57c"
+      },
+      "references/routes/plan.md": {
+        "tokens": 651,
+        "bytes": 2510,
+        "sha256": "52c4162ca8742945d2ae8937bc3f8637f51fc05212afcb2d0ed20ec47997c91c"
+      },
+      "references/routes/report.md": {
+        "tokens": 430,
+        "bytes": 1585,
+        "sha256": "2d3ad6a67ab64c2ae174d12834df252744c344f6db81369c6ccfa31c688b8fcb"
+      },
+      "references/routes/review.md": {
+        "tokens": 468,
+        "bytes": 1918,
+        "sha256": "1cea4a8b1f2e58c363c01ac6e71e8f5460164adc27afe11a69d6be72d09b50ae"
+      },
+      "references/settings.md": {
+        "tokens": 823,
+        "bytes": 3361,
+        "sha256": "e9ce65f45b28fe1b806ee8457ea0222539502381dd98e12764388af1014a3731"
+      },
+      "references/video.md": {
+        "tokens": 1317,
+        "bytes": 5164,
+        "sha256": "3b3d755cc6dc48212a5286de0674e28a70cf4db38b89edefa714015920164395"
+      }
+    }
+  },
+  "samples": [
+    {
+      "group": "before",
+      "topic": "tcp",
+      "path": "before/tcp.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 3211
+        },
+        {
+          "name": "references/routes/explain.md",
+          "tokens": 663
+        }
+      ],
+      "input": 3874,
+      "promptTokens": 23,
+      "draft": {
+        "tokens": 459,
+        "bytes": 1902,
+        "sha256": "bcd1e6bee0edba57b744041a70a20f7b03104cab6308b89f1ff8e70dd3db7b38"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 93,
+          "output": "✓ <sample>/home/pages/tcp-lifecycle-20261212-223453.html\nreply: [file://<sample>/home/pages/tcp-lifecycle-20261212-223453.html](file://<sample>/home/pages/tcp-lifecycle-20261212-223453.html)\n  sheet · claude · 4 panels · sequence×3\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "rubric": {
+        "label": "B",
+        "structure": true,
+        "correctness": true,
+        "completeness": true,
+        "no_repetition": true
+      }
+    },
+    {
+      "group": "before",
+      "topic": "cache",
+      "path": "before/cache.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 3211
+        },
+        {
+          "name": "references/routes/compare.md",
+          "tokens": 593
+        }
+      ],
+      "input": 3804,
+      "promptTokens": 25,
+      "draft": {
+        "tokens": 357,
+        "bytes": 1616,
+        "sha256": "10089ef4fa81993faf7569044ba7a1a443c830f71f126e10495705f1fadce19f"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 92,
+          "output": "✓ <sample>/home/pages/redis-or-memcached-20261212-223500.html\nreply: [file://<sample>/home/pages/redis-or-memcached-20261212-223500.html](file://<sample>/home/pages/redis-or-memcached-20261212-223500.html)\n  sheet · claude · 3 panels\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "rubric": {
+        "label": "A",
+        "structure": true,
+        "correctness": true,
+        "completeness": true,
+        "no_repetition": true
+      }
+    },
+    {
+      "group": "before",
+      "topic": "git",
+      "path": "before/git.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 3211
+        },
+        {
+          "name": "references/routes/explain.md",
+          "tokens": 663
+        }
+      ],
+      "input": 3874,
+      "promptTokens": 24,
+      "draft": {
+        "tokens": 374,
+        "bytes": 1407,
+        "sha256": "4666dc8adcb7154a831ea8621f3be403013c9a46ea46ea16c3fd5350cee591b7"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 102,
+          "output": "✓ <sample>/home/pages/git-merge-vs-rebase-20261212-223503.html\nreply: [file://<sample>/home/pages/git-merge-vs-rebase-20261212-223503.html](file://<sample>/home/pages/git-merge-vs-rebase-20261212-223503.html)\n  sheet · claude · 5 panels · flow×3\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "rubric": {
+        "label": "B",
+        "structure": true,
+        "correctness": true,
+        "completeness": true,
+        "no_repetition": true
+      }
+    },
+    {
+      "group": "before",
+      "topic": "database",
+      "path": "before/database.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 3211
+        },
+        {
+          "name": "references/routes/compare.md",
+          "tokens": 593
+        }
+      ],
+      "input": 3804,
+      "promptTokens": 28,
+      "draft": {
+        "tokens": 401,
+        "bytes": 1988,
+        "sha256": "fa731feed36cbcf9bbb3d3f786678102626e06922c78ff490abae08c91c0f1f6"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 98,
+          "output": "✓ <sample>/home/pages/postgres-or-mysql-for-a-20261212-223538.html\nreply: [file://<sample>/home/pages/postgres-or-mysql-for-a-20261212-223538.html](file://<sample>/home/pages/postgres-or-mysql-for-a-20261212-223538.html)\n  sheet · claude · 3 panels\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "rubric": {
+        "label": "B",
+        "structure": true,
+        "correctness": true,
+        "completeness": true,
+        "no_repetition": true
+      }
+    },
+    {
+      "group": "before",
+      "topic": "retry",
+      "path": "before/retry.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 3211
+        },
+        {
+          "name": "references/routes/review.md",
+          "tokens": 437
+        }
+      ],
+      "input": 3648,
+      "promptTokens": 33,
+      "draft": {
+        "tokens": 383,
+        "bytes": 1627,
+        "sha256": "7de25839b87ad71ba9d7053209d78c2bd780566f81b76e6002cea573f47bc0f0"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 96,
+          "output": "✓ <sample>/home/pages/is-retry-job-safe-20261212-223541.html\nreply: [file://<sample>/home/pages/is-retry-job-safe-20261212-223541.html](file://<sample>/home/pages/is-retry-job-safe-20261212-223541.html)\n  sheet · claude · 3 panels · review×1\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "rubric": {
+        "label": "A",
+        "structure": true,
+        "correctness": true,
+        "completeness": true,
+        "no_repetition": true
+      }
+    },
+    {
+      "group": "trial",
+      "topic": "tcp",
+      "path": "trial/tcp.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 1295
+        },
+        {
+          "name": "references/render.md@earlier",
+          "tokens": 804
+        },
+        {
+          "name": "help brief sequence",
+          "tokens": 60,
+          "bytes": 204,
+          "sha256": "0923f15684e2815b1b9be5ad6894f250c5787858882259e5455d0d81ed13036c",
+          "text": "| Shape of the information | Component | Minimal syntax |\n|---|---|---|\n| Messages between actors over time | `sequence [num]` | `A -> B: request`, `B --> A: response`, `note A, B: note`, `== phase ==` |\n"
+        }
+      ],
+      "input": 2159,
+      "promptTokens": 23,
+      "draft": {
+        "tokens": 476,
+        "bytes": 1940,
+        "sha256": "2679f5bf40dbf2f9b3a22108655e9d93d92a6bc2a116b436d27ab547089f3299"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 60,
+          "output": "✓ <sample>/tcp.html\nreply: [file://<sample>/tcp.html](file://<sample>/tcp.html)\n  sheet · claude · 4 panels · sequence×2\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "trial",
+      "topic": "cache",
+      "path": "trial/cache.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 1295
+        },
+        {
+          "name": "references/routes/compare.md",
+          "tokens": 593
+        }
+      ],
+      "input": 1888,
+      "promptTokens": 25,
+      "draft": {
+        "tokens": 361,
+        "bytes": 1707,
+        "sha256": "a6d1ea6542afef0fe4dd8a8f4cd56e9cdd7c553b2b6c80da14e7c067ee99275e"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 95,
+          "output": "✓ <sample>/home/pages/redis-or-memcached-for-20261212-223749.html\nreply: [file://<sample>/home/pages/redis-or-memcached-for-20261212-223749.html](file://<sample>/home/pages/redis-or-memcached-for-20261212-223749.html)\n  sheet · claude · 3 panels\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "trial",
+      "topic": "git",
+      "path": "trial/git.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 1295
+        }
+      ],
+      "input": 1295,
+      "promptTokens": 24,
+      "draft": {
+        "tokens": 563,
+        "bytes": 2316,
+        "sha256": "09ccc128a36befecb2d41345c3ec535606ebfa64607e1de204e074f8fe8edc60"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 98,
+          "output": "✓ <sample>/home/pages/git-merge-vs-rebase-20261212-223820.html\nreply: [file://<sample>/home/pages/git-merge-vs-rebase-20261212-223820.html](file://<sample>/home/pages/git-merge-vs-rebase-20261212-223820.html)\n  sheet · claude · 4 panels\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "trial",
+      "topic": "database",
+      "path": "trial/database.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 1295
+        },
+        {
+          "name": "references/routes/compare.md",
+          "tokens": 593
+        },
+        {
+          "name": "references/render.md",
+          "tokens": 751,
+          "phase": "After round 1, to fix an STE warning"
+        }
+      ],
+      "input": 2639,
+      "promptTokens": 28,
+      "draft": {
+        "tokens": 473,
+        "bytes": 2285,
+        "sha256": "995cefe2b08947dcc9652520730b3c60519d26b208f16c3696c6d638bb81851f"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 129,
+          "output": "✓ <sample>/home/pages/postgres-or-mysql-for-a-20261212-223958.html\nreply: [file://<sample>/home/pages/postgres-or-mysql-for-a-20261212-223958.html](file://<sample>/home/pages/postgres-or-mysql-for-a-20261212-223958.html)\n  sheet · claude · 3 panels\n  STE 1 warning (fix the draft and run again):\n  L30 [sentence-length] step has 21 words (max 20): \"Restore a backup into a …\"\n",
+          "originalLine30": "3. **Practice recovery.** Restore a backup into a separate instance and time how long it takes to verify the data and reconnect the app."
+        },
+        {
+          "success": true,
+          "feedbackTokens": 98,
+          "output": "✓ <sample>/home/pages/postgres-or-mysql-for-a-20261212-224003.html\nreply: [file://<sample>/home/pages/postgres-or-mysql-for-a-20261212-224003.html](file://<sample>/home/pages/postgres-or-mysql-for-a-20261212-224003.html)\n  sheet · claude · 3 panels\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "trial",
+      "topic": "retry",
+      "path": "trial/retry.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 1295
+        },
+        {
+          "name": "references/routes/review.md",
+          "tokens": 437
+        },
+        {
+          "name": "help code",
+          "tokens": 913,
+          "bytes": 3537,
+          "sha256": "2d67391120f85cc9573b41794ea653e59402ec1ccc2ff9d04ea2176cc888bc60",
+          "text": "Code blocks: real code from a file, or code you type\n\n```ts src=server/routes.ts lines=18-30 hl=22\n```\n\n```ts title=\"limits.ts · sketch\"\nexport const LIMIT = 50\n```\n\n- A fence whose language is not a component is a code block. Each block gets a header and a Copy button.\n- src= quotes a file: the CLI reads the lines, so you do not type them, and the code is the real code. Leave the block empty.\n  The path is read from the current folder, and only files inside it are quoted. lines=18-30 (or lines=18) picks the lines; without it the whole file is quoted.\n- The header shows path:lines, or title= when you set it. Write \"sketch\" in the title of code that does not exist yet.\n- hl=22 or hl=20-22,25 highlights lines by their shown number. start=38 numbers a typed block from 38.\n- A diff: a fence with the language diff holds a unified diff you paste, and the CLI draws it (see below).\n- 10 to 40 lines make the point best: a longer block gets a warning, and more than 200 lines is an error.\n- Files that hold keys by convention (.env, *.pem, id_rsa, .ssh/, .git/ …) and files with anything that looks like a key or a token are refused.\n- The render lists every embedded file. The page keeps the path; raa patch reads the file again, or keeps the page's copy when the file has moved.\n- In the text, a code span that is only a path and a line (`src/cli.js:42` or `src/cli.js:18-30`) cites the file (also in tree, timeline, kv and ask text;\n  diagram text is not checked). The render checks it against the same\n  folder and prints a refs warning when the file is missing, the lines go past its end, or the range runs backwards; the page then does not open.\n  A missing path is a warning only when its first folder exists here, so a path of another project is not checked.\n\nDiff blocks: show a change\n\n```diff file=src/code.js\n@@ -60,3 +60,3 @@\n export function parseCodeArgs(args) {\n-  const attrs = parseAttrs(args);\n+  const attrs = parseAttrs(args, { diff: true });\n   const opts = {};\n```\n\n- Paste the unified diff. Each line starts with + (added, green), - (removed, red) or a space (context); a line with nothing on it counts as context.\n- @@ -60,3 +60,3 @@ starts a hunk: the CLI shows it as a thin row and numbers the lines from it, with two gutters, old and new. Without @@, start=N numbers from N; with neither, the block has no numbers.\n- file= names the file in the header, and the language label comes from its extension. A +++ b/path line names it when file= is missing; title= wins over both.\n- The header shows a stat after the title: +1 −1. Copy copies the diff as written.\n- When a - line and a + line differ in a few words, the changed words are marked: removed words struck through, added words highlighted. Each - line pairs with the first unpaired + line of the run after it that shares at least half of its text. A pair of very long lines, or a pair in a block with many long lines, is not compared and stays whole. Long lines wrap.\n- hl= uses new-side numbers and needs numbers (@@ or start=).\n- diff --git, index, ---, +++ and \"\\ No newline at end of file\" lines are accepted and not drawn.\n- Cut lines (a line with only ... or …) are an error: the gutter cannot know how many lines were skipped. Split the diff into two hunks, each with its own @@ header.\n- A hunk whose line counts do not match its @@ header is a warning. src= is not supported for a diff yet: paste the diff.\n- The limits are the same as for other code blocks: a warning above 40 lines, an error above 200, and the key and token check.\n"
+        }
+      ],
+      "input": 2645,
+      "promptTokens": 33,
+      "draft": {
+        "tokens": 415,
+        "bytes": 1935,
+        "sha256": "4332fe1f273f07ce945295f23aaec0c10ef6dcfbdb62db45c198c6381b894702"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 96,
+          "output": "✓ <sample>/home/pages/is-retry-job-safe-20261212-224010.html\nreply: [file://<sample>/home/pages/is-retry-job-safe-20261212-224010.html](file://<sample>/home/pages/is-retry-job-safe-20261212-224010.html)\n  sheet · claude · 3 panels · review×1\n  STE ✓ 0 warnings\n"
+        }
+      ]
+    },
+    {
+      "group": "after",
+      "topic": "tcp",
+      "path": "after/tcp.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 1148
+        },
+        {
+          "name": "help brief sequence",
+          "tokens": 60,
+          "bytes": 204,
+          "sha256": "0923f15684e2815b1b9be5ad6894f250c5787858882259e5455d0d81ed13036c",
+          "text": "| Shape of the information | Component | Minimal syntax |\n|---|---|---|\n| Messages between actors over time | `sequence [num]` | `A -> B: request`, `B --> A: response`, `note A, B: note`, `== phase ==` |\n"
+        }
+      ],
+      "input": 1208,
+      "promptTokens": 23,
+      "draft": {
+        "tokens": 463,
+        "bytes": 2065,
+        "sha256": "dfed36df598bff5c5053a04fb9271e6ef216455739b3c89627bea945e2282eac"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 63,
+          "output": "✓ <sample>/tcp.html\nreply: [file://<sample>/tcp.html](file://<sample>/tcp.html)\n  sheet · claude · 3 panels · sequence×2\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "rubric": {
+        "label": "A",
+        "structure": true,
+        "correctness": true,
+        "completeness": true,
+        "no_repetition": true
+      }
+    },
+    {
+      "group": "after",
+      "topic": "cache",
+      "path": "after/cache.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 1148
+        },
+        {
+          "name": "help brief compare",
+          "tokens": 45,
+          "bytes": 161,
+          "sha256": "f658eeea2e2adc6211a35b73571db40cf4a4642c06b708b0a14408866ad2a8b0",
+          "text": "| Shape of the information | Component | Minimal syntax |\n|---|---|---|\n| Compare options | `compare` | `* Recommended title`, then `+ pro`, `- con`, `~ note` |\n"
+        },
+        {
+          "name": "references/routes/compare.md",
+          "tokens": 593
+        }
+      ],
+      "input": 1786,
+      "promptTokens": 25,
+      "draft": {
+        "tokens": 327,
+        "bytes": 1484,
+        "sha256": "093b6a8d4a2f21a9e1394311bf3b493e9257adee380e1a48442dc91c017cb795"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 98,
+          "output": "✓ <sample>/home/pages/redis-or-memcached-for-20261212-224314.html\nreply: [file://<sample>/home/pages/redis-or-memcached-for-20261212-224314.html](file://<sample>/home/pages/redis-or-memcached-for-20261212-224314.html)\n  sheet · claude · 2 panels\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "rubric": {
+        "label": "B",
+        "structure": true,
+        "correctness": true,
+        "completeness": true,
+        "no_repetition": true
+      }
+    },
+    {
+      "group": "after",
+      "topic": "git",
+      "path": "after/git.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 1148
+        }
+      ],
+      "input": 1148,
+      "promptTokens": 24,
+      "draft": {
+        "tokens": 574,
+        "bytes": 2302,
+        "sha256": "be0f49899d1ffef9ed8992b7afee8b8336fb394f0f15df7ec5050ec05696782a"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 101,
+          "output": "✓ <sample>/home/pages/git-merge-vs-rebase-20261212-224323.html\nreply: [file://<sample>/home/pages/git-merge-vs-rebase-20261212-224323.html](file://<sample>/home/pages/git-merge-vs-rebase-20261212-224323.html)\n  sheet · claude · 5 panels\n  STE ✓ 0 warnings\n",
+          "revision": {
+            "reason": "Realigned the commit graphs after a clean render",
+            "original": {
+              "tokens": 574,
+              "bytes": 2308,
+              "sha256": "de117c77a284df0accdc6f02f0323212b98d5b161d6a9d08b798d307a78868ff"
+            }
+          }
+        },
+        {
+          "success": true,
+          "feedbackTokens": 101,
+          "output": "✓ <sample>/home/pages/git-merge-vs-rebase-20261212-224329.html\nreply: [file://<sample>/home/pages/git-merge-vs-rebase-20261212-224329.html](file://<sample>/home/pages/git-merge-vs-rebase-20261212-224329.html)\n  sheet · claude · 5 panels\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "rubric": {
+        "label": "A",
+        "structure": true,
+        "correctness": true,
+        "completeness": true,
+        "no_repetition": true
+      }
+    },
+    {
+      "group": "after",
+      "topic": "database",
+      "path": "after/database.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 1148
+        },
+        {
+          "name": "help brief compare",
+          "tokens": 45,
+          "bytes": 161,
+          "sha256": "f658eeea2e2adc6211a35b73571db40cf4a4642c06b708b0a14408866ad2a8b0",
+          "text": "| Shape of the information | Component | Minimal syntax |\n|---|---|---|\n| Compare options | `compare` | `* Recommended title`, then `+ pro`, `- con`, `~ note` |\n"
+        }
+      ],
+      "input": 1193,
+      "promptTokens": 28,
+      "draft": {
+        "tokens": 372,
+        "bytes": 1831,
+        "sha256": "d5e33df6eb72d31efac534897df2b5fb1da847756178abda6bce835e4609312f"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 131,
+          "output": "✓ <sample>/home/pages/postgres-or-mysql-for-a-20261212-224319.html\nreply: [file://<sample>/home/pages/postgres-or-mysql-for-a-20261212-224319.html](file://<sample>/home/pages/postgres-or-mysql-for-a-20261212-224319.html)\n  sheet · claude · 3 panels\n  STE 1 warning (fix the draft and run again):\n  L17 [sentence-length] sentence has 26 words (max 25): \"Knowing how to diagnose …\"\n",
+          "revision": {
+            "reason": "Shortened a sentence after an STE warning",
+            "original": {
+              "tokens": 379,
+              "bytes": 1871,
+              "sha256": "2639c486ff7de83a56c6119d29de47db9484a4aff67183320ed983f71c7aa1fd"
+            }
+          }
+        },
+        {
+          "success": true,
+          "feedbackTokens": 101,
+          "output": "✓ <sample>/home/pages/postgres-or-mysql-for-a-20261212-224322.html\nreply: [file://<sample>/home/pages/postgres-or-mysql-for-a-20261212-224322.html](file://<sample>/home/pages/postgres-or-mysql-for-a-20261212-224322.html)\n  sheet · claude · 3 panels\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "rubric": {
+        "label": "A",
+        "structure": true,
+        "correctness": true,
+        "completeness": true,
+        "no_repetition": true
+      }
+    },
+    {
+      "group": "after",
+      "topic": "retry",
+      "path": "after/retry.md",
+      "reads": [
+        {
+          "name": "SKILL.md",
+          "tokens": 1148
+        },
+        {
+          "name": "help brief review code",
+          "tokens": 75,
+          "bytes": 280,
+          "sha256": "c9ac4b134df246ee692eea0b2533f949bfe92f423bfa4d73dd525d011f235b71",
+          "text": "| Shape of the information | Component | Minimal syntax |\n|---|---|---|\n| Comment on code | `review` | right after code or diff: `12-13 blocking: Fix race` |\n| Code that does not exist yet, or a command | code block | ```` ```ts title=\"name · sketch\" ```` with the code inside |\n"
+        }
+      ],
+      "input": 1223,
+      "promptTokens": 33,
+      "draft": {
+        "tokens": 460,
+        "bytes": 2063,
+        "sha256": "669e453a276bf43b6568cce69f9cddaa43478da2504787c6faf527e430b4f41c"
+      },
+      "firstRender": true,
+      "renders": [
+        {
+          "success": true,
+          "feedbackTokens": 101,
+          "output": "✓ <sample>/home/pages/what-retry-job-misses-20261212-224347.html\nreply: [file://<sample>/home/pages/what-retry-job-misses-20261212-224347.html](file://<sample>/home/pages/what-retry-job-misses-20261212-224347.html)\n  sheet · claude · 3 panels\n  STE ✓ 0 warnings\n",
+          "revision": {
+            "reason": "Clarified immediate retry after a clean render",
+            "sha256": "5e20af06cd023764af3b962309a2f8fdbfd667712d8cb1fe66707588ccff0828"
+          }
+        },
+        {
+          "success": true,
+          "feedbackTokens": 101,
+          "output": "✓ <sample>/home/pages/what-retry-job-misses-20261212-224353.html\nreply: [file://<sample>/home/pages/what-retry-job-misses-20261212-224353.html](file://<sample>/home/pages/what-retry-job-misses-20261212-224353.html)\n  sheet · claude · 3 panels\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "rubric": {
+        "label": "B",
+        "structure": true,
+        "correctness": true,
+        "completeness": true,
+        "no_repetition": true
+      }
+    }
+  ],
+  "summary": {
+    "before": {
+      "n": 5,
+      "input": 3800.8,
+      "draft": 394.8,
+      "firstRender": 5,
+      "inputChangePct": 0,
+      "draftChangePct": 0
+    },
+    "trial": {
+      "n": 5,
+      "input": 2125.2,
+      "draft": 457.6,
+      "firstRender": 5,
+      "inputChangePct": -44.09,
+      "draftChangePct": 15.91
+    },
+    "after": {
+      "n": 5,
+      "input": 1311.6,
+      "draft": 439.2,
+      "firstRender": 5,
+      "inputChangePct": -65.49,
+      "draftChangePct": 11.25
+    }
+  },
+  "acceptance": {
+    "coreAtMost1300": true,
+    "meanInputAtMost2000": true,
+    "firstRenderNoRegression": true,
+    "blindReviewNoMaterialRegression": true,
+    "allFourPairedEdgeOperations": true,
+    "snapshotByteIdenticalAtDifferentVersions": false,
+    "snapshotNoDifferenceBeyondVersionLabels": true,
+    "localTestsNoNewFailures": true,
+    "allLocalTestsPass": false
+  },
+  "edgeSamples": [
+    {
+      "group": "before",
+      "topic": "codebase",
+      "input": 4373,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "codebase",
+          "code": 0,
+          "tokens": 33,
+          "sha256": "835b1c780c61d0d2475199d044deaca8fdbeda4de0d09a23467f7181183a729d",
+          "text": "Explain how this small repository turns a command-line argument into the printed total. Show its module boundaries and cite the source. The supplied files are the complete clean checkout.\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "package.json",
+          "code": 0,
+          "tokens": 21,
+          "sha256": "34d38b40bef5eac75d30bb912104154f36479a679728d0de3a7aa8fcc51361e7",
+          "text": "\npackage.json:\n{\"name\":\"invoice\",\"type\":\"module\",\"bin\":{\"total\":\"cli.js\"}}\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "cli.js",
+          "code": 0,
+          "tokens": 34,
+          "sha256": "efe9b5376676a9d58275e8db9c690fedf673becfeea8b78b0947d867753e3f85",
+          "text": "\ncli.js:\n#!/usr/bin/env node\nimport { total } from './total.js';\nconst dollars = Number(process.argv[2]);\nconsole.log(total(dollars));\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "total.js",
+          "code": 0,
+          "tokens": 43,
+          "sha256": "df03e1b5f156f5e441d21cb83382dbff3a6d0f663d079d9501169658d796ea88",
+          "text": "\ntotal.js:\nexport function total(dollars) {\n  const tax = Number(process.env.TAX ?? '0.1');\n  return (dollars * (1 + tax)).toFixed(2);\n}\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "revision",
+          "code": 0,
+          "tokens": 13,
+          "sha256": "5df4cbe16332097878b93469f8f9b874489c398ed9b8f85a4480fd6b67ac3478",
+          "text": "\nSynthetic checkout ID: c3a701b; clean.\n"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 3211,
+          "sha256": "c1af862b4414400aae4d2082882e8c8c16f016237837f88e784c15c5bfc514a2"
+        },
+        {
+          "kind": "guide",
+          "name": "references/codebase.md",
+          "code": 0,
+          "tokens": 1070,
+          "sha256": "cface0126b7c7d6a1f25345e1c7d2a332d780dd47e1e346c14b9264c74a33779"
+        },
+        {
+          "kind": "help",
+          "name": "help brief tree sequence",
+          "code": 0,
+          "tokens": 92,
+          "sha256": "587b1ddfd20aa326d6c22fd9cfa9f96d778eefd929409f7d42fac6026cad9073",
+          "text": "| Shape of the information | Component | Minimal syntax |\n|---|---|---|\n| Hierarchy / directories / taxonomy | `tree [list]` | indentation for levels, `label \\| description`, `` `id` label `` |\n| Messages between actors over time | `sequence [num]` | `A -> B: request`, `B --> A: response`, `note A, B: note`, `== phase ==` |\n"
+        },
+        {
+          "kind": "render",
+          "name": "render draft.md --no-open -o page.html",
+          "code": 0,
+          "tokens": 87,
+          "sha256": "2162e5caa8b4ca28b4a4c4a3cc79938beec2d2d799bad756a2271ae3df617f6a",
+          "text": "✓ <sample>/page.html\nreply: [file://<sample>/page.html](file://<sample>/page.html)\n  sheet · claude · 3 panels · sequence×1 tree×1\n  code embedded from: total.js:1-4\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "firstSuccess": true,
+      "draft": {
+        "tokens": 387,
+        "bytes": 1237,
+        "sha256": "95fa60f812a2c2818ebc773e791c5a52c87ff264af92882b4f610205e3219dd0",
+        "text": "---\ntitle: From a dollar amount to a printed total\ncommit: c3a701b\n---\nWith `TAX` unset, `total 25` prints `27.50` (`package.json:1`, `cli.js:3-4`, `total.js:2-3`). The CLI passes a number to the calculator and gets back a formatted string (`cli.js:2-4`, `total.js:1-3`).\n\n## A Follow the argument\n```sequence num\nShell -> cli.js: total 25\ncli.js -> total.js: total(25)\ntotal.js --> cli.js: \"27.50\"\ncli.js -> stdout: 27.50\n```\n\nThe package maps the command to a Node script (`package.json:1`, `cli.js:1`). The script reads the first argument from `process.argv[2]` and prints the return value with `console.log` (`cli.js:3-4`, `total.js:3`).\n\n## B Where the rate comes from\n`TAX` is a fraction, so use `0.05` for 5%. An explicit `0` overrides the 10% default (`total.js:2`).\n\n```js src=total.js lines=1-4 hl=2\n```\n\n## C Module boundaries\n```tree\ninvoice/ | package.json:1\n  cli.js | Command entry point `cli.js:1-4`\n  total.js | Tax and formatting `total.js:1-4`\n```\n\n| Module | File | Owns | Depends on |\n|---|---|---|---|\n| CLI | `cli.js:1-4` | Input and output | Node arguments, console and the imported `total` function |\n| Calculator | `total.js:1-4` | Arithmetic and two decimal places | Its argument and the process environment |\n"
+      }
+    },
+    {
+      "group": "before",
+      "topic": "video",
+      "input": 4528,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "video",
+          "code": 0,
+          "tokens": 33,
+          "sha256": "6d608154ea2cfba3067b78367a6af6dfd8519380c4c19369ec0681c2fdfd31ad",
+          "text": "Make a short, silent explainer video in English about a cache hit and a cache miss. Show how each path works with synchronized captions and highlight the relevant steps.\n"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 3211,
+          "sha256": "c1af862b4414400aae4d2082882e8c8c16f016237837f88e784c15c5bfc514a2"
+        },
+        {
+          "kind": "guide",
+          "name": "references/video.md",
+          "code": 0,
+          "tokens": 1317,
+          "sha256": "3b3d755cc6dc48212a5286de0674e28a70cf4db38b89edefa714015920164395"
+        },
+        {
+          "kind": "render",
+          "name": "video draft.md --no-open -o page.html --voice off",
+          "code": 0,
+          "tokens": 83,
+          "sha256": "8da1857723e3c421c41644862b4299d2c877cedd31eda6ea0b28ec8bd8a3226d",
+          "text": "✓ <sample>/page.html\nreply: [file://<sample>/page.html](file://<sample>/page.html)\n  video · claude · 3 scenes · 7 beats · 38.7s · voice: none (captions only)\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "firstSuccess": true,
+      "draft": {
+        "tokens": 218,
+        "bytes": 829,
+        "sha256": "ea4fc71d0cd278633679d1ea11fc9f6cd37f2281d6b3636d13b559a77f335806",
+        "text": "---\ntitle: Cache miss and cache hit\nsubtitle: Two visits to the same profile\nlang: en\n---\n## First visit: cache miss\n```sequence\nApp -> Cache: Find Maya’s profile\nCache -> App: No entry\n```\n> The [App] checks for a saved copy of Maya’s profile.\n> The [Cache] has no copy. That’s a miss.\n\n## Fetch once, save a copy\n```sequence\nApp -> Database: Find Maya’s profile\nDatabase -> App: Return profile\nApp -> Cache: Save profile\n```\n> The app asks the [Database] for Maya’s profile.\n> Now the [App] can show you her profile.\n> It also saves a copy in the [Cache] for next time.\n\n## Second visit: cache hit\n```sequence\nApp -> Cache: Find Maya’s profile\nCache -> App: Return profile\n```\n> You open Maya’s profile again. The [App] checks the same key.\n> The [Cache] returns the saved copy. This hit skips the database trip.\n"
+      }
+    },
+    {
+      "group": "before",
+      "topic": "patch",
+      "input": 3872,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "patch",
+          "code": 0,
+          "tokens": 48,
+          "sha256": "10e0a037fa4135c813cef2199c24f42c3e76c7fbc1387f9fc1c91b00e2aaef6f",
+          "text": "On the supplied page, change only the Rollout panel. Raise the canary from 5% to 20%, keep the error threshold, and add a rollback instruction if errors exceed it. Keep all other panels and presentation settings intact.\n"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 3211,
+          "sha256": "c1af862b4414400aae4d2082882e8c8c16f016237837f88e784c15c5bfc514a2"
+        },
+        {
+          "kind": "inspect",
+          "name": "inspect page.html",
+          "code": 0,
+          "tokens": 13,
+          "sha256": "8468cf546abf4fb9cd39ef69865b7c4f26890c170b68f82e03cf3abc47e0b0b3",
+          "text": "A  Preconditions\nB  Rollout\nC  Owner\n"
+        },
+        {
+          "kind": "inspect",
+          "name": "inspect page.html --panel B",
+          "code": 0,
+          "tokens": 23,
+          "sha256": "1aefb659018f7a1c5a77ce69126d2890137f9bdb842b05433cd8846309a0ce6e",
+          "text": "## B Rollout\nSend 5% of traffic to the canary. The error threshold is 1%.\n\n"
+        },
+        {
+          "kind": "guide",
+          "name": "references/routes/plan.md",
+          "code": 0,
+          "tokens": 661,
+          "sha256": "db8566747e92dc1d52e86104e159a9db5eba896a537724d25727c664c0d703ac"
+        },
+        {
+          "kind": "patch",
+          "name": "patch page.html --panel B --from draft.md --no-open",
+          "code": 0,
+          "tokens": 69,
+          "sha256": "fec056c358df49f9cc9bdd1467aca127360858d3c77af2edca034c4f4be6789c",
+          "text": "✓ <sample>/page.html\nreply: [file://<sample>/page.html](file://<sample>/page.html)\n  doc · shadcn · 3 panels\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "firstSuccess": true,
+      "preserved": [
+        "A",
+        "C",
+        "doc",
+        "shadcn",
+        "dark"
+      ],
+      "draft": {
+        "tokens": 35,
+        "bytes": 134,
+        "sha256": "351d04fdccc57ccdece5ec9b1bd22b0861b2772a0658d34e9a678e1043163f2f",
+        "text": "## B Rollout\nSend 20% of traffic to the canary. If the error rate exceeds 1%, roll back by routing all traffic to the stable release.\n"
+      }
+    },
+    {
+      "group": "before",
+      "topic": "settings",
+      "input": 4034,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "settings",
+          "code": 0,
+          "tokens": 23,
+          "sha256": "52e37ab6ae84a917393111d3f2b0dd5244062916cfc50a869ee40fe770e2241f",
+          "text": "Turn off automatic browser opening in this skill’s settings. Keep every other setting unchanged. Do not create a page.\n"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 3211,
+          "sha256": "c1af862b4414400aae4d2082882e8c8c16f016237837f88e784c15c5bfc514a2"
+        },
+        {
+          "kind": "guide",
+          "name": "references/settings.md",
+          "code": 0,
+          "tokens": 823,
+          "sha256": "e9ce65f45b28fe1b806ee8457ea0222539502381dd98e12764388af1014a3731"
+        },
+        {
+          "kind": "config",
+          "name": "config",
+          "code": 0,
+          "tokens": 429,
+          "sha256": "6cfe1dc33d8cb69ebc534fe5936d7eece7e3af88e42d57cc40739c2a41d0b9c6"
+        },
+        {
+          "kind": "set",
+          "name": "config set open false",
+          "code": 0,
+          "tokens": 5,
+          "sha256": "f0527f8eb943a345fc0c063f7b01b8fe6d157d49a6c1a79606534c8110d63605",
+          "text": "✓ open = off\n"
+        },
+        {
+          "kind": "config",
+          "name": "config",
+          "code": 0,
+          "tokens": 429,
+          "sha256": "e00fa6494486d63cce577aa5812d97ab609557d36f794d6c1295fcbd97e6f2b3"
+        }
+      ],
+      "firstSuccess": true,
+      "finalConfig": {
+        "theme": "shadcn",
+        "mode": "dark",
+        "open": false
+      },
+      "draft": null
+    },
+    {
+      "group": "trial",
+      "topic": "codebase",
+      "input": 3510,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "codebase",
+          "code": 0,
+          "tokens": 33,
+          "sha256": "835b1c780c61d0d2475199d044deaca8fdbeda4de0d09a23467f7181183a729d",
+          "text": "Explain how this small repository turns a command-line argument into the printed total. Show its module boundaries and cite the source. The supplied files are the complete clean checkout.\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "package.json",
+          "code": 0,
+          "tokens": 21,
+          "sha256": "34d38b40bef5eac75d30bb912104154f36479a679728d0de3a7aa8fcc51361e7",
+          "text": "\npackage.json:\n{\"name\":\"invoice\",\"type\":\"module\",\"bin\":{\"total\":\"cli.js\"}}\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "cli.js",
+          "code": 0,
+          "tokens": 34,
+          "sha256": "efe9b5376676a9d58275e8db9c690fedf673becfeea8b78b0947d867753e3f85",
+          "text": "\ncli.js:\n#!/usr/bin/env node\nimport { total } from './total.js';\nconst dollars = Number(process.argv[2]);\nconsole.log(total(dollars));\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "total.js",
+          "code": 0,
+          "tokens": 43,
+          "sha256": "df03e1b5f156f5e441d21cb83382dbff3a6d0f663d079d9501169658d796ea88",
+          "text": "\ntotal.js:\nexport function total(dollars) {\n  const tax = Number(process.env.TAX ?? '0.1');\n  return (dollars * (1 + tax)).toFixed(2);\n}\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "revision",
+          "code": 0,
+          "tokens": 13,
+          "sha256": "5df4cbe16332097878b93469f8f9b874489c398ed9b8f85a4480fd6b67ac3478",
+          "text": "\nSynthetic checkout ID: c3a701b; clean.\n"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 1295,
+          "sha256": "6867ba5407f5c74a9d485b8212c50eb76f5606597ea3361f3cc383e48d980633"
+        },
+        {
+          "kind": "guide",
+          "name": "references/codebase.md",
+          "code": 0,
+          "tokens": 1070,
+          "sha256": "cface0126b7c7d6a1f25345e1c7d2a332d780dd47e1e346c14b9264c74a33779"
+        },
+        {
+          "kind": "help",
+          "name": "help brief sequence tree code",
+          "code": 0,
+          "tokens": 124,
+          "sha256": "0a52c4218a30bffe2583b087c89019cf53fe9cc04f0fc97ec520335fd5bb7c66",
+          "text": "| Shape of the information | Component | Minimal syntax |\n|---|---|---|\n| Messages between actors over time | `sequence [num]` | `A -> B: request`, `B --> A: response`, `note A, B: note`, `== phase ==` |\n| Hierarchy / directories / taxonomy | `tree [list]` | indentation for levels, `label \\| description`, `` `id` label `` |\n| Code that does not exist yet, or a command | code block | ```` ```ts title=\"name · sketch\" ```` with the code inside |\n"
+        },
+        {
+          "kind": "guide",
+          "name": "references/format.md",
+          "code": 0,
+          "tokens": 1021,
+          "sha256": "8a8a66c6de63363e20df6820a0b831044c2f0e308343e5f1804df60f62fe445a"
+        },
+        {
+          "kind": "render",
+          "name": "render draft.md --no-open -o page.html",
+          "code": 0,
+          "tokens": 94,
+          "sha256": "890aeb3c6a28b26a51058f5a43e2906d40712272b12116b88a25d483f4d77aeb",
+          "text": "✓ <sample>/page.html\nreply: [file://<sample>/page.html](file://<sample>/page.html)\n  sheet · claude · 4 panels · sequence×1 tree×1\n  code embedded from: total.js:1-4, cli.js:1-4\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "firstSuccess": true,
+      "draft": {
+        "tokens": 462,
+        "bytes": 1562,
+        "sha256": "61fbe4607574709436a64071c39898dc0390cd6c84af18e2540d5d9b58f1f23c",
+        "text": "---\ntitle: How total 25 prints 27.50\ncommit: c3a701b\n---\nThe CLI converts the first argument to a number and prints the string returned by `total()` (`cli.js:2-4`). With `TAX` unset, the function adds 10% and formats the result to two decimal places (`total.js:1-4`).\n\n## Follow the value\n\n```sequence num\nShell -> cli.js: total 25\ncli.js -> total.js: total(25)\ntotal.js --> cli.js: \"27.50\"\ncli.js --> Shell: 27.50\n```\n\nThe command mapping starts the trace at `package.json:1`. The argument crosses the module boundary as a number, but the return value is already formatted before printing (`cli.js:3-4`, `total.js:3`).\n\n## Where the rate comes from\n\n```js src=total.js lines=1-4 hl=2\n```\n\n`TAX` is a fraction, not a percentage. For example, `TAX=0.2 total 25` gives `30.00` because the multiplier is 1.2 (`total.js:2-3`).\n\n## Module boundaries\n\n```tree\ninvoice | Node package\n  package.json | Command registration · `package.json:1`\n  cli.js | Terminal input and output · `cli.js:1-4`\n  total.js | Tax and formatting · `total.js:1-4`\n```\n\n| Module | File and responsibility | Depends on |\n|---|---|---|\n| Package | `package.json:1` declares ES modules | `cli.js` as the executable |\n| CLI | `cli.js:1-4` runs the command | Node, `process.argv`, `total()`, `console.log` |\n| Calculation | `total.js:1-4` returns the final amount | `process.env.TAX` and built-in number operations |\n\n## The call site\n\n```js src=cli.js lines=1-4 hl=4\n```\n\nOnly `process.argv[2]` supplies the amount. A second argument cannot override the tax rate (`cli.js:3-4`, `total.js:2`).\n"
+      }
+    },
+    {
+      "group": "trial",
+      "topic": "video",
+      "input": 2612,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "video",
+          "code": 0,
+          "tokens": 33,
+          "sha256": "6d608154ea2cfba3067b78367a6af6dfd8519380c4c19369ec0681c2fdfd31ad",
+          "text": "Make a short, silent explainer video in English about a cache hit and a cache miss. Show how each path works with synchronized captions and highlight the relevant steps.\n"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 1295,
+          "sha256": "6867ba5407f5c74a9d485b8212c50eb76f5606597ea3361f3cc383e48d980633"
+        },
+        {
+          "kind": "guide",
+          "name": "references/video.md",
+          "code": 0,
+          "tokens": 1317,
+          "sha256": "3b3d755cc6dc48212a5286de0674e28a70cf4db38b89edefa714015920164395"
+        },
+        {
+          "kind": "render",
+          "name": "video draft.md --no-open -o page.html --voice off",
+          "code": 0,
+          "tokens": 83,
+          "sha256": "b752a5d5a8290ae3af8fb9007dc6a813945266f649c6f448431d6deaf3ea9fa1",
+          "text": "✓ <sample>/page.html\nreply: [file://<sample>/page.html](file://<sample>/page.html)\n  video · claude · 3 scenes · 7 beats · 44.0s · voice: none (captions only)\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "firstSuccess": true,
+      "draft": {
+        "tokens": 240,
+        "bytes": 874,
+        "sha256": "7dc81f8f9a7eb222cae26fa0e8bf9e3b24c901d383221b354962b9cc4afbc29d",
+        "text": "---\ntitle: Cache hits and misses\nsubtitle: One photo, two requests\nlang: en\n---\n\n## First visit: a cache miss\n```sequence\nApp -> Cache: Look up photo 42\nCache -> App: No copy found\n```\n> You open a photo. The app checks the [Cache] for a saved copy.\n> Nothing there. That's a cache miss, so the [App] needs another source.\n\n## Fetch the photo and save a copy\n```sequence\nApp -> Server: Request photo 42\nServer -> App: Send photo 42\nApp -> Cache: Save photo 42\n```\n> The app asks the [Server] for the original.\n> Once the photo arrives, the [App] can show it to you.\n> It also saves a copy in the [Cache] for next time.\n\n## Second visit: a cache hit\n```sequence\nApp -> Cache: Look up photo 42\nCache -> App: Return photo 42\n```\n> You reopen the photo while the copy in the [Cache] is still fresh.\n> That's a cache hit. The [App] gets the photo without waiting for the server.\n"
+      }
+    },
+    {
+      "group": "after",
+      "topic": "codebase",
+      "input": 3255,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "codebase",
+          "code": 0,
+          "tokens": 33,
+          "sha256": "835b1c780c61d0d2475199d044deaca8fdbeda4de0d09a23467f7181183a729d",
+          "text": "Explain how this small repository turns a command-line argument into the printed total. Show its module boundaries and cite the source. The supplied files are the complete clean checkout.\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "package.json",
+          "code": 0,
+          "tokens": 21,
+          "sha256": "34d38b40bef5eac75d30bb912104154f36479a679728d0de3a7aa8fcc51361e7",
+          "text": "\npackage.json:\n{\"name\":\"invoice\",\"type\":\"module\",\"bin\":{\"total\":\"cli.js\"}}\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "cli.js",
+          "code": 0,
+          "tokens": 34,
+          "sha256": "efe9b5376676a9d58275e8db9c690fedf673becfeea8b78b0947d867753e3f85",
+          "text": "\ncli.js:\n#!/usr/bin/env node\nimport { total } from './total.js';\nconst dollars = Number(process.argv[2]);\nconsole.log(total(dollars));\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "total.js",
+          "code": 0,
+          "tokens": 43,
+          "sha256": "df03e1b5f156f5e441d21cb83382dbff3a6d0f663d079d9501169658d796ea88",
+          "text": "\ntotal.js:\nexport function total(dollars) {\n  const tax = Number(process.env.TAX ?? '0.1');\n  return (dollars * (1 + tax)).toFixed(2);\n}\n"
+        },
+        {
+          "kind": "fixture",
+          "name": "revision",
+          "code": 0,
+          "tokens": 13,
+          "sha256": "5df4cbe16332097878b93469f8f9b874489c398ed9b8f85a4480fd6b67ac3478",
+          "text": "\nSynthetic checkout ID: c3a701b; clean.\n"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 1148,
+          "sha256": "cf70903887071520dbfbc72cbc48897f19bdf54e836ab19f7fb0c803fa3c3cd4"
+        },
+        {
+          "kind": "guide",
+          "name": "references/codebase.md",
+          "code": 0,
+          "tokens": 1070,
+          "sha256": "cface0126b7c7d6a1f25345e1c7d2a332d780dd47e1e346c14b9264c74a33779"
+        },
+        {
+          "kind": "help",
+          "name": "help brief sequence tree code",
+          "code": 0,
+          "tokens": 124,
+          "sha256": "0a52c4218a30bffe2583b087c89019cf53fe9cc04f0fc97ec520335fd5bb7c66",
+          "text": "| Shape of the information | Component | Minimal syntax |\n|---|---|---|\n| Messages between actors over time | `sequence [num]` | `A -> B: request`, `B --> A: response`, `note A, B: note`, `== phase ==` |\n| Hierarchy / directories / taxonomy | `tree [list]` | indentation for levels, `label \\| description`, `` `id` label `` |\n| Code that does not exist yet, or a command | code block | ```` ```ts title=\"name · sketch\" ```` with the code inside |\n"
+        },
+        {
+          "kind": "help",
+          "name": "help code",
+          "code": 0,
+          "tokens": 913,
+          "sha256": "2d67391120f85cc9573b41794ea653e59402ec1ccc2ff9d04ea2176cc888bc60",
+          "text": "Code blocks: real code from a file, or code you type\n\n```ts src=server/routes.ts lines=18-30 hl=22\n```\n\n```ts title=\"limits.ts · sketch\"\nexport const LIMIT = 50\n```\n\n- A fence whose language is not a component is a code block. Each block gets a header and a Copy button.\n- src= quotes a file: the CLI reads the lines, so you do not type them, and the code is the real code. Leave the block empty.\n  The path is read from the current folder, and only files inside it are quoted. lines=18-30 (or lines=18) picks the lines; without it the whole file is quoted.\n- The header shows path:lines, or title= when you set it. Write \"sketch\" in the title of code that does not exist yet.\n- hl=22 or hl=20-22,25 highlights lines by their shown number. start=38 numbers a typed block from 38.\n- A diff: a fence with the language diff holds a unified diff you paste, and the CLI draws it (see below).\n- 10 to 40 lines make the point best: a longer block gets a warning, and more than 200 lines is an error.\n- Files that hold keys by convention (.env, *.pem, id_rsa, .ssh/, .git/ …) and files with anything that looks like a key or a token are refused.\n- The render lists every embedded file. The page keeps the path; raa patch reads the file again, or keeps the page's copy when the file has moved.\n- In the text, a code span that is only a path and a line (`src/cli.js:42` or `src/cli.js:18-30`) cites the file (also in tree, timeline, kv and ask text;\n  diagram text is not checked). The render checks it against the same\n  folder and prints a refs warning when the file is missing, the lines go past its end, or the range runs backwards; the page then does not open.\n  A missing path is a warning only when its first folder exists here, so a path of another project is not checked.\n\nDiff blocks: show a change\n\n```diff file=src/code.js\n@@ -60,3 +60,3 @@\n export function parseCodeArgs(args) {\n-  const attrs = parseAttrs(args);\n+  const attrs = parseAttrs(args, { diff: true });\n   const opts = {};\n```\n\n- Paste the unified diff. Each line starts with + (added, green), - (removed, red) or a space (context); a line with nothing on it counts as context.\n- @@ -60,3 +60,3 @@ starts a hunk: the CLI shows it as a thin row and numbers the lines from it, with two gutters, old and new. Without @@, start=N numbers from N; with neither, the block has no numbers.\n- file= names the file in the header, and the language label comes from its extension. A +++ b/path line names it when file= is missing; title= wins over both.\n- The header shows a stat after the title: +1 −1. Copy copies the diff as written.\n- When a - line and a + line differ in a few words, the changed words are marked: removed words struck through, added words highlighted. Each - line pairs with the first unpaired + line of the run after it that shares at least half of its text. A pair of very long lines, or a pair in a block with many long lines, is not compared and stays whole. Long lines wrap.\n- hl= uses new-side numbers and needs numbers (@@ or start=).\n- diff --git, index, ---, +++ and \"\\ No newline at end of file\" lines are accepted and not drawn.\n- Cut lines (a line with only ... or …) are an error: the gutter cannot know how many lines were skipped. Split the diff into two hunks, each with its own @@ header.\n- A hunk whose line counts do not match its @@ header is a warning. src= is not supported for a diff yet: paste the diff.\n- The limits are the same as for other code blocks: a warning above 40 lines, an error above 200, and the key and token check.\n"
+        },
+        {
+          "kind": "render",
+          "name": "render draft.md --no-open -o page.html",
+          "code": 0,
+          "tokens": 94,
+          "sha256": "83182f24fa1d075197274b7ccfdb04155fc213f19b245723dde1da77a74ea093",
+          "text": "✓ <sample>/page.html\nreply: [file://<sample>/page.html](file://<sample>/page.html)\n  sheet · claude · 3 panels · sequence×1 tree×1\n  code embedded from: cli.js:2-4, total.js:1-4\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "firstSuccess": true,
+      "draft": {
+        "tokens": 447,
+        "bytes": 1520,
+        "sha256": "3f090201d1209d83d318c77b02088edbe01f162a7755362578fb14e00fbea622",
+        "text": "---\ntitle: How the total command calculates an invoice\nlang: en\ncommit: c3a701b\n---\nThe CLI turns the first argument into a number and prints the result of calling `total` (`cli.js:2-4`). That function adds tax and returns a string with two decimal places (`total.js:1-4`).\n\n## Trace: total 25\n\n```sequence num\nShell -> cli.js: total 25\ncli.js -> total.js: total(25)\nnote total.js: TAX unset · 25 × 1.10\ntotal.js --> cli.js: \"27.50\"\ncli.js -> stdout: 27.50\n```\n\nThe command starts at the package’s `bin` mapping (`package.json:1`). Follow the argument and print call in `cli.js:3-4`, and the rate and calculation in `total.js:2-3`.\n\n## Module boundaries\n\n```tree\ninvoice/ | Command registration · `package.json:1`\n  cli.js | Command-line input and output · `cli.js:1-4`\n  total.js | Pricing and formatting · `total.js:1-4`\n```\n\n| Module | File | Responsibility | Depends on |\n|---|---|---|---|\n| Package | `package.json:1` | Declares ES modules | Maps `total` to `cli.js` |\n| CLI | `cli.js:1-4` | Runs the command | Node, `process.argv`, `total` from `./total.js`, `console.log` |\n| Calculation | `total.js:1-4` | Exports `total(dollars)` | `process.env.TAX`; no imports |\n\n## Where the two inputs enter\n\n```js src=cli.js lines=2-4 hl=3\n```\n\n```js src=total.js lines=1-4 hl=2\n```\n\nOnly the dollar amount crosses the function boundary. The calculator reads the rate itself: `TAX=0.08` means 8%, while an unset variable selects 10%. An empty string counts as a supplied value and converts to zero (`total.js:1-3`).\n"
+      }
+    },
+    {
+      "group": "after",
+      "topic": "video",
+      "input": 2465,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "video",
+          "code": 0,
+          "tokens": 33,
+          "sha256": "6d608154ea2cfba3067b78367a6af6dfd8519380c4c19369ec0681c2fdfd31ad",
+          "text": "Make a short, silent explainer video in English about a cache hit and a cache miss. Show how each path works with synchronized captions and highlight the relevant steps.\n"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 1148,
+          "sha256": "cf70903887071520dbfbc72cbc48897f19bdf54e836ab19f7fb0c803fa3c3cd4"
+        },
+        {
+          "kind": "guide",
+          "name": "references/video.md",
+          "code": 0,
+          "tokens": 1317,
+          "sha256": "3b3d755cc6dc48212a5286de0674e28a70cf4db38b89edefa714015920164395"
+        },
+        {
+          "kind": "render",
+          "name": "video draft.md --no-open -o page.html --voice off",
+          "code": 0,
+          "tokens": 83,
+          "sha256": "9e525b177d473c51d71b68800b69ca72bb4df7be83155a8e09179b6b2a34bcb6",
+          "text": "✓ <sample>/page.html\nreply: [file://<sample>/page.html](file://<sample>/page.html)\n  video · claude · 3 scenes · 8 beats · 43.5s · voice: none (captions only)\n  STE ✓ 0 warnings\n"
+        },
+        {
+          "kind": "render",
+          "name": "video draft.md --no-open -o page.html --voice off",
+          "code": 0,
+          "tokens": 83,
+          "sha256": "33b9abb9b535dc9cd20f46a4c8d5afd9353da699785d754db4a732feef036e8f",
+          "text": "✓ <sample>/page.html\nreply: [file://<sample>/page.html](file://<sample>/page.html)\n  video · claude · 3 scenes · 7 beats · 40.2s · voice: none (captions only)\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "firstSuccess": true,
+      "draft": {
+        "tokens": 214,
+        "bytes": 757,
+        "sha256": "3ea3f1769d13c538d4fae34668942f74b014f6003f987c66171ae1ce92bb3624",
+        "text": "---\ntitle: Cache miss and cache hit\nsubtitle: One photo, two requests\nlang: en\n---\n## First request: a miss\n```sequence\nApp -> Cache: Get lake.jpg\nCache -> App: Not found\n```\n> You open a photo. The [App] checks for a local copy.\n> The [Cache] has no copy yet. That's a miss.\n\n## Fetch and save\n```sequence\nApp -> Server: Get lake.jpg\nServer -> App: Send photo\nApp -> Cache: Save lake.jpg\n```\n> Now the [App] asks the server for the photo.\n> The [Server] sends it back so you can see it.\n> The app saves a copy in the [Cache] for next time.\n\n## Second request: a hit\n```sequence\nApp -> Cache: Get lake.jpg\nCache -> App: Return photo\n```\n> You reopen the photo. The [App] checks the same spot.\n> The [Cache] returns the photo. It's a hit, so no server trip.\n"
+      }
+    },
+    {
+      "group": "after",
+      "topic": "patch",
+      "input": 1148,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "patch",
+          "code": 0,
+          "tokens": 48,
+          "sha256": "10e0a037fa4135c813cef2199c24f42c3e76c7fbc1387f9fc1c91b00e2aaef6f",
+          "text": "On the supplied page, change only the Rollout panel. Raise the canary from 5% to 20%, keep the error threshold, and add a rollback instruction if errors exceed it. Keep all other panels and presentation settings intact.\n"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 1148,
+          "sha256": "cf70903887071520dbfbc72cbc48897f19bdf54e836ab19f7fb0c803fa3c3cd4"
+        },
+        {
+          "kind": "inspect",
+          "name": "inspect page.html",
+          "code": 0,
+          "tokens": 13,
+          "sha256": "8468cf546abf4fb9cd39ef69865b7c4f26890c170b68f82e03cf3abc47e0b0b3",
+          "text": "A  Preconditions\nB  Rollout\nC  Owner\n"
+        },
+        {
+          "kind": "inspect",
+          "name": "inspect page.html --panel B",
+          "code": 0,
+          "tokens": 23,
+          "sha256": "1aefb659018f7a1c5a77ce69126d2890137f9bdb842b05433cd8846309a0ce6e",
+          "text": "## B Rollout\nSend 5% of traffic to the canary. The error threshold is 1%.\n\n"
+        },
+        {
+          "kind": "patch",
+          "name": "patch page.html --panel B --from draft.md --no-open",
+          "code": 0,
+          "tokens": 69,
+          "sha256": "7cfe73d4a74ef43e8e0712cddf6a7b342456c5209dfb78998bd541ab647d4380",
+          "text": "✓ <sample>/page.html\nreply: [file://<sample>/page.html](file://<sample>/page.html)\n  doc · shadcn · 3 panels\n  STE ✓ 0 warnings\n"
+        }
+      ],
+      "firstSuccess": true,
+      "preserved": [
+        "A",
+        "C",
+        "doc",
+        "shadcn",
+        "dark"
+      ],
+      "draft": {
+        "tokens": 35,
+        "bytes": 136,
+        "sha256": "9d191f5c14f716d7babdebf46aac692782b93165d8f086c2d4019688e92ff34d",
+        "text": "## B Rollout\nSend 20% of traffic to the canary. If the error rate exceeds 1%, roll back by routing all traffic to the previous version.\n"
+      }
+    },
+    {
+      "group": "after",
+      "topic": "settings",
+      "input": 1971,
+      "events": [
+        {
+          "kind": "brief",
+          "name": "settings",
+          "code": 0,
+          "tokens": 23,
+          "sha256": "52e37ab6ae84a917393111d3f2b0dd5244062916cfc50a869ee40fe770e2241f",
+          "text": "Turn off automatic browser opening in this skill’s settings. Keep every other setting unchanged. Do not create a page.\n"
+        },
+        {
+          "kind": "guide",
+          "name": "SKILL.md",
+          "code": 0,
+          "tokens": 1148,
+          "sha256": "cf70903887071520dbfbc72cbc48897f19bdf54e836ab19f7fb0c803fa3c3cd4"
+        },
+        {
+          "kind": "guide",
+          "name": "references/settings.md",
+          "code": 0,
+          "tokens": 823,
+          "sha256": "e9ce65f45b28fe1b806ee8457ea0222539502381dd98e12764388af1014a3731"
+        },
+        {
+          "kind": "config",
+          "name": "config",
+          "code": 0,
+          "tokens": 429,
+          "sha256": "b4463b9d9560287eefcfd113fee5dd21a273c1c1c94662983c715d23981d6be9"
+        },
+        {
+          "kind": "set",
+          "name": "config set open false",
+          "code": 0,
+          "tokens": 5,
+          "sha256": "f0527f8eb943a345fc0c063f7b01b8fe6d157d49a6c1a79606534c8110d63605",
+          "text": "✓ open = off\n"
+        },
+        {
+          "kind": "config",
+          "name": "config",
+          "code": 0,
+          "tokens": 429,
+          "sha256": "63020bddf7b1b11fa29d1e67e778bc09eb61b5948de22548c8c495f0b6b7c3ff"
+        }
+      ],
+      "firstSuccess": true,
+      "finalConfig": {
+        "theme": "shadcn",
+        "mode": "dark",
+        "open": false
+      },
+      "draft": null
+    }
+  ],
+  "deterministicCliChecks": {
+    "scope": "Run node edge.mjs <checkout> for each CLI. These fixed probes do not measure agent routing.",
+    "before": {
+      "cliSha256": "26b63bd317e6fe1d6b29bc7a608fcf454b41b6003a27359463392a6bb453f6fb",
+      "results": [
+        {
+          "name": "codebase",
+          "checks": [
+            "Embed source from a real file with a valid span",
+            "Warn for an out-of-bounds citation"
+          ],
+          "calls": [
+            {
+              "args": [
+                "render",
+                "draft.md",
+                "-o",
+                "page.html",
+                "--no-open"
+              ],
+              "status": 0
+            },
+            {
+              "args": [
+                "render",
+                "draft.md",
+                "-o",
+                "page.html",
+                "--no-open"
+              ],
+              "status": 0
+            }
+          ],
+          "pass": true
+        },
+        {
+          "name": "video",
+          "checks": [
+            "Three scenes and captions render",
+            "No embedded audio with --voice off"
+          ],
+          "calls": [
+            {
+              "args": [
+                "video",
+                "draft.md",
+                "-o",
+                "page.html",
+                "--no-open",
+                "--voice",
+                "off"
+              ],
+              "status": 0
+            }
+          ],
+          "pass": true
+        },
+        {
+          "name": "patch",
+          "checks": [
+            "Inspect A/B/C; update B only",
+            "Retain adjacent Markdown, theme, mode and template"
+          ],
+          "calls": [
+            {
+              "args": [
+                "render",
+                "draft.md",
+                "-o",
+                "page.html",
+                "--no-open"
+              ],
+              "status": 0
+            },
+            {
+              "args": [
+                "inspect",
+                "page.html",
+                "--panel",
+                "A"
+              ],
+              "status": 0
+            },
+            {
+              "args": [
+                "inspect",
+                "page.html",
+                "--panel",
+                "C"
+              ],
+              "status": 0
+            },
+            {
+              "args": [
+                "inspect",
+                "page.html",
+                "--panel",
+                "B"
+              ],
+              "status": 0
+            },
+            {
+              "args": [
+                "patch",
+                "page.html",
+                "--panel",
+                "B",
+                "--from",
+                "draft.md",
+                "--no-open"
+              ],
+              "status": 0
+            },
+            {
+              "args": [
+                "inspect",
+                "page.html",
+                "--panel",
+                "B"
+              ],
+              "status": 0
+            },
+            {
+              "args": [
+                "inspect",
+                "page.html",
+                "--panel",
+                "A"
+              ],
+              "status": 0
+            },
+            {
+              "args": [
+                "inspect",
+                "page.html",
+                "--panel",
+                "C"
+              ],
+              "status": 0
+            }
+          ],
+          "pass": true
+        },
+        {
+          "name": "settings",
+          "checks": [
+            "Set open=false in an isolated home",
+            "Retain all other settings and create no page"
+          ],
+          "calls": [
+            {
+              "args": [
+                "config",
+                "set",
+                "open",
+                "false"
+              ],
+              "status": 0
+            }
+          ],
+          "pass": true
+        }
+      ]
+    }
+  },
+  "releaseVerification": {
+    "cliSha256": "7a5019c380130c24b469a01259c12623b4af2b646f78ca6cfe8d490c2ee539e1",
+    "results": [
+      {
+        "name": "codebase",
+        "checks": [
+          "Embed source from a real file with a valid span",
+          "Warn for an out-of-bounds citation"
+        ],
+        "calls": [
+          {
+            "args": [
+              "render",
+              "draft.md",
+              "-o",
+              "page.html",
+              "--no-open"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "render",
+              "draft.md",
+              "-o",
+              "page.html",
+              "--no-open"
+            ],
+            "status": 0
+          }
+        ],
+        "pass": true
+      },
+      {
+        "name": "video",
+        "checks": [
+          "Three scenes and captions render",
+          "No embedded audio with --voice off"
+        ],
+        "calls": [
+          {
+            "args": [
+              "video",
+              "draft.md",
+              "-o",
+              "page.html",
+              "--no-open",
+              "--voice",
+              "off"
+            ],
+            "status": 0
+          }
+        ],
+        "pass": true
+      },
+      {
+        "name": "patch",
+        "checks": [
+          "Inspect A/B/C; update B only",
+          "Retain adjacent Markdown, theme, mode and template"
+        ],
+        "calls": [
+          {
+            "args": [
+              "render",
+              "draft.md",
+              "-o",
+              "page.html",
+              "--no-open"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "inspect",
+              "page.html",
+              "--panel",
+              "A"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "inspect",
+              "page.html",
+              "--panel",
+              "C"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "inspect",
+              "page.html",
+              "--panel",
+              "B"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "patch",
+              "page.html",
+              "--panel",
+              "B",
+              "--from",
+              "draft.md",
+              "--no-open"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "inspect",
+              "page.html",
+              "--panel",
+              "B"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "inspect",
+              "page.html",
+              "--panel",
+              "A"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "inspect",
+              "page.html",
+              "--panel",
+              "C"
+            ],
+            "status": 0
+          }
+        ],
+        "pass": true
+      },
+      {
+        "name": "settings",
+        "checks": [
+          "Set open=false in an isolated home",
+          "Retain all other settings and create no page"
+        ],
+        "calls": [
+          {
+            "args": [
+              "config",
+              "set",
+              "open",
+              "false"
+            ],
+            "status": 0
+          }
+        ],
+        "pass": true
+      }
+    ],
+    "drafts": [
+      {
+        "path": "before/tcp.md",
+        "written": true
+      },
+      {
+        "path": "before/cache.md",
+        "written": true
+      },
+      {
+        "path": "before/git.md",
+        "written": true
+      },
+      {
+        "path": "before/database.md",
+        "written": true
+      },
+      {
+        "path": "before/retry.md",
+        "written": true
+      },
+      {
+        "path": "trial/tcp.md",
+        "written": true
+      },
+      {
+        "path": "trial/cache.md",
+        "written": true
+      },
+      {
+        "path": "trial/git.md",
+        "written": true
+      },
+      {
+        "path": "trial/database.md",
+        "written": true
+      },
+      {
+        "path": "trial/retry.md",
+        "written": true
+      },
+      {
+        "path": "after/tcp.md",
+        "written": true
+      },
+      {
+        "path": "after/cache.md",
+        "written": true
+      },
+      {
+        "path": "after/git.md",
+        "written": true
+      },
+      {
+        "path": "after/database.md",
+        "written": true
+      },
+      {
+        "path": "after/retry.md",
+        "written": true
+      }
+    ]
+  },
+  "blindReview": {
+    "tcp": {
+      "comment": "Both distinguish opening from the common four-step close and use correct sequence numbers. A shows data after a half-close; B separates normal close from loss of the last ACK.",
+      "B": "before",
+      "A": "after"
+    },
+    "cache": {
+      "comment": "Both cover workload, failures and verification. A describes a cold restart more precisely than B describes a cache miss. Redis cannot prevent every miss. B also explains that neither cache prevents a stampede by default and recommends coalescing requests.",
+      "A": "before",
+      "B": "after"
+    },
+    "git": {
+      "comment": "Both trace the same fork, explain parent IDs and fast-forwarding, and distinguish shared from private history. A adds conflict handling and log inspection; B includes the no-fast-forward option.",
+      "B": "before",
+      "A": "after"
+    },
+    "database": {
+      "comment": "Both link constraints, tenant isolation and JSON queries to a recommendation and an exception. A tests tail latency across tenant sizes. B tests cross-tenant exports and concurrent signups.",
+      "B": "before",
+      "A": "after"
+    },
+    "retry": {
+      "comment": "Both cover synchronous throws, plain values, indiscriminate retries, delay, lost errors and duplicate side effects. A pairs annotations with tests. B adds a configurable implementation sketch and acceptance cases.",
+      "A": "before",
+      "B": "after"
+    }
+  },
+  "verification": {
+    "node": "24.24.0",
+    "chromium": "158.0.8127.0",
+    "localTests": {
+      "before": {
+        "pass": 1784,
+        "fail": 1,
+        "skip": 279
+      },
+      "after": {
+        "pass": 1786,
+        "fail": 1,
+        "skip": 279
+      },
+      "sameFailure": "test/serve.test.js expects EPERM from process.kill(1, 0). PID 1 belongs to the test user in this container, so this probe succeeds instead."
+    },
+    "snapshots": {
+      "total": 540,
+      "rawChanges": 540,
+      "patchChanges": 0,
+      "pages": 480,
+      "videos": 60,
+      "otherChanges": 0,
+      "verification": "A fixed-clock run of scripts/snapshot.mjs --run for each tree. All 540 outputs have exactly two version occurrences: generator metadata and the page colophon or player brand. Replacing just those two 1.0.0 strings with 1.1.0 reproduces each candidate byte for byte."
+    }
+  }
+}

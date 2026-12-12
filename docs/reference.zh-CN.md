@@ -581,7 +581,9 @@ raa theme remove <name>         # 删除一个主题文件
 
 ## Skill 路线指南与渲染输出
 
-安装后的 skill 先读核心 `SKILL.md`，再按回答选一条路线：原理解释、方案对比、审查诊断、数据汇报、计划重构或代码库。回答横跨两类时最多读两份。路线没有列出的组件写法用 `raa help <组件>` 查。读者贴回页面回复时，skill 按 `references/reply.md` 处理。
+先读 `SKILL.md`。普通 Markdown 表格可以直接写。要放指标卡和图表，`raa help brief stats chart` 只列这两种写法；需要图表示例再查 `raa help chart`。拿不准怎么组织内容时，再读 `references/routes/` 里对应的指南。只有任务横跨两类时才读第二份，最多读两份。
+
+需要排版细节或准备嵌入文件时，先读 `references/` 下的 `format.md`。只在用户指定输出位置或写入失败时用 `-o`。环境配置失败或命令行提示不足以解决问题时，再看 `render.md`。讲解代码库、制作视频、调整设置或处理读者贴回的页面回复，分别看 `codebase.md`、`video.md`、`settings.md` 和 `reply.md`。只改一个面板时，用 `raa inspect` 和 `raa patch`，不用重写整页。
 
 `raa render` 会自动修正只有一种正确写法的问题，每处打印 `fixed: L<行号> <原文> → <新文>`。页面保存修正后的草稿。完整清单见 `raa help format`。需要判断的错误和警告仍会给出修改建议。
 
