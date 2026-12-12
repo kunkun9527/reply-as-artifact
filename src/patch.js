@@ -1,7 +1,9 @@
 // Replace one ## panel in the source draft. page.js readPage recovers the source from the page; the CLI writes back over the original path.
 
-import { parseDoc } from './parse.js';
+import { parseDoc, hasExplicitPanelId } from './parse.js';
 
+const OUTLINE_ROWS = 32;
+const OUTLINE_TITLE_CHARS = 72;
 const ATTR_BLOCK = /\s*\{([^{}]*)\}\s*$/;
 
 export class PatchError extends Error {
@@ -47,17 +49,51 @@ function asSinglePanelMarkdown(replacement) {
   return { text, looksLikeHeading };
 }
 
-export function replacePanel(source, query, replacement, onReplace) {
-  const doc = parseDoc(source);
+function panelRange(doc, query) {
   const panel = findPanel(doc, query);
-  const idx = doc.panels.indexOf(panel);
+  const next = doc.panels[doc.panels.indexOf(panel) + 1];
+  return { start: panel.line - 1, end: next ? next.line - 1 : undefined };
+}
+
+// An outline contains only panel labels. A long title cannot take over the response or introduce terminal control codes.
+export function outlinePanels(source, options) {
+  const { panels } = parseDoc(source, options);
+  if (!panels.length) return 'No ## panels.';
+  const listed = panels.slice(0, OUTLINE_ROWS);
+  const rows = listed.map((panel) => {
+    const clean = panel.title.replace(/[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/gu, ' ');
+    const chars = [...clean];
+    const title = chars.length > OUTLINE_TITLE_CHARS ? chars.slice(0, OUTLINE_TITLE_CHARS).join('') + '…' : clean;
+    return `${panel.id}${hasExplicitPanelId(panel) ? '' : '*'}  ${title}`;
+  });
+  if (listed.length < panels.length) rows.push(`… ${panels.length - listed.length} more panels`);
+  if (listed.some((panel) => !hasExplicitPanelId(panel))) rows.push('* automatic ID');
+  return rows.join('\n');
+}
+
+// Scan separators in the original text, not normalized or reconstructed Markdown. The parser's line numbering
+// uses the same CRLF/CR/LF boundaries; this preserves fence syntax, whitespace, and the final newline (if any).
+export function extractPanel(source, query, options) {
+  const { start, end } = panelRange(parseDoc(source, options), query);
+  let begin = 0;
+  let line = 0;
+  for (const separator of source.matchAll(/\r\n|\r|\n/g)) {
+    ++line;
+    const offset = separator.index + separator[0].length;
+    if (line === start) begin = offset;
+    if (line === end) return source.slice(begin, offset);
+    if (end === undefined && line >= start) break;
+  }
+  return source.slice(begin);
+}
+
+export function replacePanel(source, query, replacement, onReplace) {
+  const { start, end } = panelRange(parseDoc(source), query);
   const lines = String(source).replace(/\r\n?/g, '\n').split('\n');
-  const start = panel.line - 1;
-  const end = doc.panels[idx + 1] ? doc.panels[idx + 1].line - 1 : lines.length;
 
   const { text, looksLikeHeading } = asSinglePanelMarkdown(replacement);
   const section = looksLikeHeading ? text : `${lines[start]}\n${text.replace(/^\n+/, '')}`;
   const newLines = section.replace(/\n$/, '').split('\n');
   onReplace?.({ first: start + 1, last: start + newLines.length });
-  return [...lines.slice(0, start), ...newLines, ...lines.slice(end)].join('\n');
+  return [...lines.slice(0, start), ...newLines, ...lines.slice(end ?? lines.length)].join('\n');
 }

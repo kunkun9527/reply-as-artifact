@@ -1,7 +1,7 @@
 import { COMPONENTS, RAW_LANGS } from './components/index.js';
 
 const isReview = (block) => block.type === 'fence' && block.lang === 'review';
-const isCode = (block) => block.type === 'fence' && !COMPONENTS.has(block.lang) && !RAW_LANGS.has(block.lang);
+export const isCode = (block) => block.type === 'fence' && !COMPONENTS.has(block.lang) && !RAW_LANGS.has(block.lang);
 
 // Pair the actual neighbors before a layout can move code or other blocks. Unpaired reviews keep their existing draft positions
 // and report themselves in the renderer.

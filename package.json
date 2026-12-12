@@ -13,6 +13,7 @@
     "index.js",
     "bin",
     "src",
+    "scripts/component-syntax.json",
     "skills",
     "examples",
     "cordis.patch.yml",

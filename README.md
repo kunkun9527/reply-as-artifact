@@ -155,6 +155,8 @@ node skills/answer-me-with-html/scripts/am.mjs render draft.md --no-open -o answ
 node skills/answer-me-with-html/scripts/am.mjs help format
 ```
 
+Choose an opt-in [report or review layout](docs/fork/artifact-layouts.md) for the same Markdown, [read and revise one panel](docs/fork/panel-inspect.md) without loading the full draft, or use [brief component help](docs/fork/brief-component-help.md) for a quick syntax reminder.
+
 ### Always-on mode
 
 Paste this rule into your agent's global instructions to get a page with substantive replies:

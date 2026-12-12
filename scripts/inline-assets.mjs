@@ -15,6 +15,7 @@ export const inlineAssets = {
       loader: 'js',
       contents: [
         `export const VERSION = ${JSON.stringify(JSON.parse(read('../package.json')).version)};`,
+        `export const COMPONENT_SYNTAX = ${JSON.stringify(JSON.parse(read('../scripts/component-syntax.json')))};`,
         `export const BASE_CSS = ${JSON.stringify(read('../src/themes/base.css'))};`,
         `export const RUNTIME_JS = ${JSON.stringify(composeRuntime((file) => read(`../src/runtime/${file}`)))};`,
         `export const FOLD_JS = ${JSON.stringify(read('../src/runtime/fold.js'))};`,
@@ -24,6 +25,7 @@ export const inlineAssets = {
         `export const TABLE_JS = ${JSON.stringify(read('../src/runtime/table.js'))};`,
         `export const TABLE_CSS = ${JSON.stringify(read('../src/themes/table.css'))};`,
         `export const REVIEW_CSS = ${JSON.stringify(read('../src/themes/review.css'))};`,
+        `export const PRESET_CSS = ${JSON.stringify(read('../src/themes/preset.css'))};`,
         `export const COMPARE_CSS = ${JSON.stringify(read('../src/themes/compare.css'))};`,
         `export const DIFF_CSS = ${JSON.stringify(read('../src/themes/diff.css'))};`,
         `export const DELTA_CSS = ${JSON.stringify(read('../src/themes/delta.css'))};`,

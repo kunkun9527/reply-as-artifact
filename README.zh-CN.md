@@ -155,6 +155,8 @@ node skills/answer-me-with-html/scripts/am.mjs render draft.md --no-open -o answ
 node skills/answer-me-with-html/scripts/am.mjs help format
 ```
 
+同一份 Markdown 可以选用[报告或审查版式](docs/fork/artifact-layouts.md)。修改时可以[只读、只改一个面板](docs/fork/panel-inspect.md)，忘了写法则查[组件速查](docs/fork/brief-component-help.md)。
+
 ### 高频模式
 
 把这段话放进 Agent 的全局规则。该出页面的回答就不用每次再叮嘱：

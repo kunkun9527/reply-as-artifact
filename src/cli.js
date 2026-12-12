@@ -1,8 +1,8 @@
-// am CLI: render / patch / video / export / lint / theme / list / help. main() takes injected streams and environment variables, for testing.
+// am CLI: render / patch / inspect / video / export / lint / theme / list / help. main() takes injected streams and environment variables, for testing.
 
 import { parseArgs } from 'node:util';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, statSync, chmodSync, openSync, closeSync } from 'node:fs';
-import { VERSION } from './assets.js';
+import { VERSION, COMPONENT_SYNTAX } from './assets.js';
 import { join, resolve, relative, isAbsolute, dirname, basename, extname, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -28,7 +28,7 @@ import { amHome, pagesDir, readConfig, setConfig, resetConfig, configChoices, CO
 import { ensureHome, tempHome, checkedTempHome, UnsafeTempHome } from './home.js';
 import { hasCommand, renameOver, isDenied } from './sys.js';
 import { loadMath } from './math-load.js';
-import { replacePanel, PatchError } from './patch.js';
+import { replacePanel, outlinePanels, extractPanel, PatchError } from './patch.js';
 import { readState } from './state.js';
 import { readPage } from './page.js';
 import { readEmbeddedImages } from './images.js';
@@ -47,6 +47,7 @@ Usage:
                       [--template sheet|doc] [--style off|80|strict] [--mode auto|light|dark]
   am patch  <html> --panel <title> [file|-] [--from file] [--theme …] [--no-open]
                                                   replace one ## panel of an existing page and overwrite that HTML in place
+  am inspect <html> [--panel <ID-or-title>]      list panels, or print only one panel’s original Markdown
   am video  <file|->  [-o <file>] [--voice auto|elevenlabs|local|cmd|system|off | --audio-map <file.json>]
                       [--mp4] [--webm] [--no-open] [--theme ${['auto', ...themeNames('video')].join('|')}] [--mode light|dark]
                                                   render a video draft into a 3b1b-style explainer video player page (--mp4 / --webm also save a video file)
@@ -60,7 +61,8 @@ Usage:
   am theme add <name> [--use] [--force]           install a theme from the catalog (answer-me-with-html.com/themes/); --use makes it the default
   am theme list [--remote] | update [name] | remove <name>  show, update or delete the themes in your themes folder
   am list                                         list templates, themes and components
-  am help [component|format|code|image|video|patch|theme|export]  show component syntax / page draft format / code block / image syntax / video draft format / patch / theme / export usage
+  am help [component|format|code|image|video|patch|inspect|theme|export]  show component syntax / page draft format / code block / image syntax / video draft format / patch / inspect / theme / export usage
+  am help brief <component> [component ...]  print only the requested compact syntax rows
 
 - After writing a page, copy the reply: link as the last line of the response. Follow next: if printed.
 - A file argument of - reads from stdin (good for heredoc: am render - <<'EOF' ... EOF).
@@ -74,6 +76,7 @@ const FORMAT = `Draft format (extended Markdown)
 
 ---
 template: sheet        # sheet: blueprint board (default, multi-panel grid) | doc: linear explainer (one column + contents)
+# layout: report       # optional report | review; implies doc, omit to keep the default layout
 theme: auto            # auto (default): claude for pages | claude | blueprint | shadcn | paper; switchable in the page
 title: Page title      # or use "# Title" as the first line of the body
 subtitle: Subtitle     # optional
@@ -299,6 +302,8 @@ export async function main(argv, io = {}) {
 
   if (opts.version) return print(VERSION), 0;
   if (opts.help || !cmd) return print(USAGE), 0;
+  if (cmd === 'inspect') return cmdInspect(arg, rest, opts, { print, fail, io });
+  if (cmd === 'help' && arg === 'brief') return cmdBriefHelp(rest, { print, fail });
 
   // The built-in themes plus the user's theme files, read once per command.
   const themes = loadThemes(amHome(env));
@@ -535,6 +540,15 @@ Usage:
 - Keeps the page's template, theme, light/dark mode and STE style (recorded on the page's root tag when it was made). Later config changes do not apply to patched pages; to change them add --theme / --mode / --style.
 - If the panel is not found, or the page has no #am-source, the exit code is non-zero and the file is not changed.`;
 
+const INSPECT_HELP = `Read a rendered page without changing it
+
+  am inspect <page.html>                  list panel IDs and titles (* means automatic ID)
+  am inspect <page.html> --panel <ID-or-title>  print that ## panel’s original Markdown
+
+- The outline contains at most 32 panels and shortens long titles. If you know the ID or full title, you can inspect any panel.
+- Use the same ID or unambiguous title with am patch. Explicit IDs survive panel renames; automatic IDs can move when panels change.
+- Does not render, launch a browser, or write a file.`;
+
 const THEME_HELP = `Install a ready-made theme from the catalog at answer-me-with-html.com/themes/
 
 am theme add <name> [--use] [--force]
@@ -586,6 +600,36 @@ am theme check <name|file.json> [--no-open]
   and diagram text on its fill (node, highlighted node, actor, note, edge label) when the theme sets a diagram token for it. A width, radius or shadow token with a bad value is an error.
 - Warns about external resources in css, video.css and token values (url() or image-set() to http(s) or //, @import, @font-face, backslash escapes).
 - Exits with 1 when there is an error. Without errors it renders two specimen pages (light, dark) with every component.`;
+
+function cmdInspect(htmlArg, rest, opts, { print, fail, io }) {
+  if (!htmlArg || htmlArg === '-' || rest.length || Object.keys(opts).some((key) => key !== 'panel') || opts.panel?.trim() === '') {
+    fail('✗ Usage: am inspect <page.html> [--panel <ID-or-title>]');
+    return 2;
+  }
+  let html;
+  try {
+    html = readFileSync(resolve(io.cwd ?? process.cwd(), htmlArg), 'utf8');
+  } catch (e) {
+    fail(`✗ Cannot read the HTML: ${e.message}`);
+    return 2;
+  }
+  const { source } = readPage(html);
+  if (source == null) {
+    fail('✗ The page has no #am-source, so the source draft cannot be recovered');
+    return 1;
+  }
+  // This only reads the source, so finding panels does not require the original theme or the user’s settings.
+  const choices = { theme: [frontmatterValue(source, 'theme') ?? 'auto'] };
+  try {
+    if (opts.panel === undefined) print(outlinePanels(source, { choices }));
+    else (io.stdout ?? process.stdout).write(extractPanel(source, opts.panel, { choices }));
+  } catch (e) {
+    if (!(e instanceof PatchError)) return reportError(e, fail);
+    fail(`✗ ${e.message}`);
+    return 1;
+  }
+  return 0;
+}
 
 async function cmdPatch(htmlArg, fromArg, opts, ctx) {
   const { fail, io } = ctx;
@@ -1270,6 +1314,27 @@ function cmdTheme(action, target, opts, ctx) {
   return 0;
 }
 
+// Use the same short rows projected into the skill guides, not the longer component examples.
+function cmdBriefHelp(names, { print, fail }) {
+  if (!names.length) {
+    fail('✗ Usage: am help brief <component> [component ...]');
+    return 2;
+  }
+  const aliases = new Map([['task', 'tasks'], ['tag', 'tasks'], ['risk', 'tasks'], ['table-options', 'tableOptions']]);
+  const requested = new Set();
+  for (const name of names) {
+    const id = aliases.get(name) ?? name;
+    if (!Object.hasOwn(COMPONENT_SYNTAX, id)) {
+      fail(`✗ No brief syntax for "${name}". Run am list or use am help <component> for full help.`);
+      return 2;
+    }
+    requested.add(id);
+  }
+  print(['| Shape of the information | Component | Minimal syntax |', '|---|---|---|',
+    ...[...requested].map((id) => COMPONENT_SYNTAX[id])].join('\n'));
+  return 0;
+}
+
 function cmdHelp(name, { print, fail }) {
   if (!name) return print(USAGE), 0;
   if (Object.hasOwn(DRAFT_HELP, name)) return print(DRAFT_HELP[name]), 0;
@@ -1279,12 +1344,13 @@ function cmdHelp(name, { print, fail }) {
   if (name === 'video') return print(VIDEO_FORMAT), 0;
   if (name === 'export') return print(EXPORT_HELP), 0;
   if (name === 'patch') return print(PATCH_HELP), 0;
+  if (name === 'inspect') return print(INSPECT_HELP), 0;
   if (name === 'theme') return print(THEME_HELP), 0;
   if (name === 'explorer') return print(EXPLORER_HELP), 0;
   if (name === 'html' || name === 'svg') return print(RAW_HELP.replace(/LANG/g, name)), 0;
   const comp = COMPONENTS.get(name);
   if (!comp) {
-    fail(`✗ No component named "${name}". Available: ${[...COMPONENTS.keys()].join(', ')}, html, svg, format, code, image, video, export, patch, theme, explorer, task, tag, risk, fold, tabs`);
+    fail(`✗ No component named "${name}". Available: ${[...COMPONENTS.keys()].join(', ')}, html, svg, format, code, image, video, export, patch, inspect, theme, explorer, task, tag, risk, fold, tabs`);
     return 2;
   }
   print(`${comp.name} — ${comp.summary}\n\n${comp.syntax}\n\nExample:\n${comp.specimen ?? comp.example}`);

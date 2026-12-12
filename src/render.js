@@ -4,13 +4,14 @@ import { parseDocLoose, ParseError, raiseAll, applyOverrides, frontmatterLine, C
 import { md, collectHtmlNotes, reportSyntaxLocations } from './markdown.js';
 import { COMPONENTS, RAW_LANGS, ComponentError } from './components/index.js';
 import { TEMPLATES } from './templates/index.js';
+import { presetDoc } from './templates/preset.js';
 import { pageCss } from './themes/index.js';
 import { BUILTIN, AUTO, pickTheme } from './themes/registry.js';
 import { lintDoc } from './lint/ste.js';
 import { esc } from './svg/text.js';
 import { scaleSvgBoxes } from './svg/shapes.js';
 import { SCALE } from './themes/type-scale.js';
-import { VERSION, RUNTIME_JS, FOLD_JS, FOLD_CSS, TABS_JS, TABS_CSS, TABLE_JS, DELTA_JS, IMAGE_LIGHTBOX_JS, STEPS_JS, EXPLORER_JS, UPDATE_JS, CLOSE_AFTER_JS } from './assets.js';
+import { VERSION, RUNTIME_JS, FOLD_JS, FOLD_CSS, TABS_JS, TABS_CSS, TABLE_JS, PRESET_CSS, DELTA_JS, IMAGE_LIGHTBOX_JS, STEPS_JS, EXPLORER_JS, UPDATE_JS, CLOSE_AFTER_JS } from './assets.js';
 import { rootTag, rootCarrierAttrs, sourceTag } from './page.js';
 import { resolveLanguage } from './language.js';
 import { inlineImages, remoteImages, ImageError, IMAGE_EXAMPLE } from './images.js';
@@ -57,6 +58,10 @@ export function renderDoc(source, overrides = {}, defaults = {}, { themes = BUIL
   const choices = { theme: themes.choices('page') };
   const { doc: parsed, errors, notes } = parseDocLoose(source, { defaults, choices });
   const meta = applyOverrides(parsed.meta, overrides, { ...CHOICES, ...choices });
+  if (meta.layout && meta.template !== 'doc') {
+    if (meta.template === 'sheet' && !overrides.template && !frontmatterLine(source, 'template')) meta.template = 'doc';
+    else throw new ParseError('layout: review and layout: report need template: doc', frontmatterLine(source, 'layout'));
+  }
   if (meta.template === 'video') throw new ParseError('template: video is a video draft; render it with am video', 0);
   const problem = themes.problem(meta.theme, 'page');
   if (problem) throw new ParseError(problem, 0);
@@ -99,7 +104,8 @@ export function renderDoc(source, overrides = {}, defaults = {}, { themes = BUIL
     ? levels.map((level) => withReviewMeta({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === undefined ? {} : { meta: level.attrs.meta }, parent: level.parent }, () => renderLevel(level, ctx, host, draftError)))
     : doc.panels.map((p) => withReviewMeta(p, () => renderReadingPanel(p.blocks, ctx, host, renderPanel, p.title)));
   raiseAll(errors);
-  const page = TEMPLATES[doc.meta.template]({ meta: doc.meta, introHtml, panels, ui, language, explicitOutline: Boolean(frontmatterLine(source, 'outline')) });
+  const template = doc.meta.layout ? presetDoc : TEMPLATES[doc.meta.template];
+  const page = template({ meta: doc.meta, introHtml, panels, ui, language, explicitOutline: Boolean(frontmatterLine(source, 'outline')) });
   // A right-to-left page isolates each run of text with no right-to-left letter as left to right (src/bidi.js).
   const body = language.dir === 'rtl' ? isolateLtrRuns(page) : page;
   const html = shell({ meta: doc.meta, language, body, source, embedded: themes.embedFor(doc.meta.theme, 'page'), update, closeAfter, commentsOpen, colophon, scale });
@@ -433,7 +439,7 @@ ${cspMeta([script], { live: true })}
 <meta name="generator" content="Answer me with HTML ${VERSION}">
 <title>${esc(meta.title || 'Answer me with HTML')}</title>
 <style>
-${pageCss(embedded, { compare: body.includes('class="am-compare"'), review: body.includes(' data-am-review>'), diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}${hasFolds ? `\n${FOLD_CSS}` : ''}${hasTabs ? `\n${TABS_CSS}` : ''}
+${pageCss(embedded, { compare: body.includes('class="am-compare"'), review: body.includes(' data-am-review>'), diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}${hasFolds ? `\n${FOLD_CSS}` : ''}${hasTabs ? `\n${TABS_CSS}` : ''}${meta.layout ? `\n${PRESET_CSS}` : ''}
 </style>
 </head>
 <body>

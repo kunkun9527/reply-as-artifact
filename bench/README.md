@@ -282,3 +282,17 @@ All-sample mean draft size: 412.8 before and 389.7 after (-5.60%). The arithmeti
 The primary repetition review passed 11/15; the independent blind review passed 4/15. After resolving 11 disagreements using the exact evidence and the same rubric, the final result is 10/15. The five repeats cover storage mechanics (cache batch 1), restart recovery (cache batch 2), tenant isolation testing (database batch 1), timing a restore (database batch 2), and conditional uniqueness (database batch 3). The comparison edit improves the boundary in the guide but does not eliminate repetition in these samples.
 
 [The drafts, paired judgements, disagreements and exact excerpts](results/lean-2026-12-v4/) preserve all results.
+
+## Artifact workflow: scoped reads (2026-12)
+
+Run `npm run build`, install `js-tiktoken` outside the repository, and pass its absolute ESM entry path to `node bench/artifact-workflow.mjs`. This counts actual CLI output and source text with `o200k_base`, not Claude billing. No model was called.
+
+| Operation | Baseline | Scoped read | Difference |
+| --- | ---: | ---: | ---: |
+| Syntax lookup, five matched pairs of components | 4,065 | 611 | −85.0% |
+| Edit TCP panel B | 368 | 94 | −74.5% |
+| Edit warehouse-report panel D | 803 | 166 | −79.3% |
+| Edit queue-review panel C | 559 | 118 | −78.9% |
+| **Three panel reads combined** | **1,730** | **378** | **−78.2%** |
+
+The help baseline is the existing full help per component. Brief help replaces it when a syntax reminder is enough. The edit baseline is reading the full embedded Markdown, not the generated HTML. The scoped edit includes both the outline and the selected Markdown. These comparisons do not measure whole-session input, draft output, cache usage, or first-pass quality.

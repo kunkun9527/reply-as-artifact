@@ -8,6 +8,7 @@ import { composeFontCss, FONT_NAMES } from './themes/font-css.js';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 export const VERSION = JSON.parse(read('../package.json')).version;
+export const COMPONENT_SYNTAX = JSON.parse(read('../scripts/component-syntax.json'));
 export const BASE_CSS = read('./themes/base.css');
 export const RUNTIME_JS = composeRuntime((file) => read(`./runtime/${file}`));
 export const FOLD_JS = read('./runtime/fold.js');
@@ -17,6 +18,7 @@ export const TABS_CSS = read('./themes/tabs.css');
 export const TABLE_JS = read('./runtime/table.js');
 export const TABLE_CSS = read('./themes/table.css');
 export const REVIEW_CSS = read('./themes/review.css');
+export const PRESET_CSS = read('./themes/preset.css');
 export const COMPARE_CSS = read('./themes/compare.css');
 export const DIFF_CSS = read('./themes/diff.css');
 export const DELTA_CSS = read('./themes/delta.css');

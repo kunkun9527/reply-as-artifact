@@ -13,6 +13,7 @@ export const VIDEO_THEMES = Object.freeze(themeNames('video'));
 // themeChoices: the theme names a draft may give (the CLI adds the user's themes).
 export function parseVideo(source, { defaults = {}, themeChoices = VIDEO_THEMES } = {}) {
   const doc = parseDoc(source, { defaults: { ...defaults, template: 'video' }, choices: { theme: themeChoices } });
+  if (doc.meta.layout) throw new ParseError('layout: review and layout: report are for document pages; use am render', frontmatterLine(source, 'layout'));
   if (doc.meta.template === 'explorer') throw new ParseError('template: explorer is a page draft; render it with am render', frontmatterLine(source, 'template'));
   const intro = splitNarration(doc.intro);
   const scenes = doc.panels.map((p) => {

@@ -34,6 +34,7 @@ import { readFileSync as readFileSync11, writeFileSync as writeFileSync8, mkdirS
 
 // src/assets.js
 var VERSION = "0.6.4";
+var COMPONENT_SYNTAX = { "flow": "| What connects to what, architecture, decision branches | `flow [LR]` | `A -> B: label`, `A --> C` dashed, `A -> B & C` fan-out, `A <-> B` two-way, `Name \\| subtitle` second line (a subtitle with `:` or `&` goes in brackets: `[Cache \\| TTL: 60 s]`), `{decision?}` `(start)` `[(database)]`, `*emphasis`, `group name: A, B`, no node IDs: `{OK?}`, not `B{OK?}` |", "state": "| A state machine: states and the events between them, a connection lifecycle, a protocol handshake | `state [LR]` | `[*] -> Idle`, `Idle -> Open: connect()`, `Open -> Open: retransmit` (self-transition), `Open -> [*]` |", "er": "| A data model: entities, their columns and the relations between them | `er [LR]` | entity at column 0, indented `name [type] [PK\\|FK\\|UK]` fields, `user_id FK -> User`, `User 1--* Order: places` |", "class": "| Classes, code interfaces and their relationships | `class [LR]` | declare `class User` and `interface Store`, indent `+id: string` or `+save(): void`, then `User ..> Store: uses` |", "api": "| HTTP/RPC contracts or one requirement changing several endpoints | `api` | `GET /users/{id}` or `RPC users.UserService/GetUser`, sections `path`, `query`, `headers`, `request [Type]`, `response STATUS [Type]`, indented `id string required` or `email string optional`; multiple endpoints per block; `+` / `-` / `~` markers on endpoints, sections or fields |", "sequence": "| Messages between actors over time | `sequence [num]` | `A -> B: request`, `B --> A: response`, `note A, B: note`, `== phase ==` |", "tree": "| Hierarchy / directories / taxonomy | `tree [list]` | indentation for levels, `label \\| description`, `` `id` label `` |", "timeline": "| History / phases | `timeline [v]` | `time \\| title \\| description`, `*` highlights |", "limits": "| Values and limits | `limits` | `label \\| 13 / 20 \\| unit`, limit only: `label \\| max 20` |", "chart": "| Numbers to compare across items (bars), over time (a line) or as shares of a whole (a pie) | `chart bar [horizontal] \\| line \\| pie [unit=ms]` | optional `\\| p50 \\| p95` line that names the series, then `label \\| 12 \\| 40`, `*` highlights a row; pie takes one number per row |", "annot": "| Word-by-word comments on one sentence | `annot` | `# heading \\| right note`, `[span]{note}`, `[wrong word]{!red note}`, `> footnote` |", "kv": "| Metadata / title block | `kv [cols=2]` | `key: value`, `* wide cell: value` |", "callout": "| Conclusion / warning | `callout <info\\|ok\\|warn\\|err> title` | Markdown body |", "ask": "| A decision the user must make before you go on | `ask [multi] [cards]` | question line, then `* suggested option \\| note`, `- other option`; an option may take an indented `:::flow` \u2026 `:::` preview, drawn as the card canvas |", "table": "| Multi-dimension comparison, can / cannot list | Markdown table | write ok / no / warn in the status column |", "stats": "| Key numbers | `stats` | `*14 \\| PRs merged \\| +3`; 1\u20136 rows |", "tasks": "| Tasks, labels and risk | Markdown | `- [ ] Task \\| Owner \\| Due`, `[[Ready]]`, `risk:high` in a cell |", "fold": "| Optional detail | `{fold}` | `### Details {fold open}` |", "tabs": "| Switch views | `{tabs}` / `{tab}` | `{tabs}` after code fences, or consecutive `### Name {tab}` |", "compare": "| Compare options | `compare` | `* Recommended title`, then `+ pro`, `- con`, `~ note` |", "review": "| Comment on code | `review` | right after code or diff: `12-13 blocking: Fix race` |", "image": "| What a real screen, photo or render looks like, as an existing file | image | `![what it shows](/absolute/path.png)` alone on a line |", "quote": "| Code that exists in the project | code block that quotes the file | ```` ```ts src=path/to/file.ts lines=18-30 hl=22 ```` and an empty block |", "steps": "| Walk a reader through a diagram step by step, with an explanation per step, or link it to code lines | `steps` | in a panel with one `flow`, `state` or `tree`: `Item: explanation`; or add one code block and write `Item 12-15: note`; the item is the diagram's text, written without a colon |", "changes": "| A plan, refactor or PR summary that changes structure | `flow`, `state`, `tree`, `er` or `api` with change markers | start a line with `+ ` added, `- ` removed, `~ ` changed (a node, field, entity, state, endpoint or section only): `+ A -> B`, `- A -> B`, `~ Node`, tree `+ file.js`, `- dir/`, er `+ Coupon`, `  + phone string`, `+ User 1--* Coupon` |", "diff": "| A change to code | diff block | ```` ```diff file=path/to/file.ts ```` and the unified diff inside |", "code": '| Code that does not exist yet, or a command | code block | ```` ```ts title="name \xB7 sketch" ```` with the code inside |', "math": "| Math in text | inline or display math | `$x^2$` inline; `$$` on its own line before and after a block. `\\$` is a literal dollar sign. No math in diagrams or video. |", "tableOptions": "| Sort or filter a table | table options | After the table: `{table sort}`, `{table filter}`, or `{table sort filter}` |" };
 var BASE_CSS = `/* Answer me with HTML base \u2014 uses theme variables only, never hard-coded colors (theme tokens and decorations: themes/{name}.js). Exception: the var() fallbacks of diagrams (flow / sequence) equal the blueprint light tokens, guarded by a test. */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -829,6 +830,7 @@ var TABLE_CSS = `.am-table-controls { margin: 0 0 8px; }
 }
 `;
 var REVIEW_CSS = '/* Grid rows keep a note beside the first code row it covers. Notes live outside .am-ln so Copy and am patch still read only code. */\n.am-codeblock[data-am-review] { container: am-review / inline-size; }\n.am-codeblock[data-am-review] > .am-code > code { min-width: 0; }\n.am-review-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 34%); align-items: start; }\n.am-review-row > .am-ln { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }\n.am-review-row[data-review-tone] > .am-ln { border-inline-start: 3px solid var(--am-review-tone); }\n[data-review-tone="blocking"] { --am-review-tone: var(--err); }\n[data-review-tone="nit"] { --am-review-tone: var(--warn); }\n[data-review-tone="nice"] { --am-review-tone: var(--ok); }\n[data-review-tone="question"] { --am-review-tone: var(--accent); }\n.am-review-notes { display: grid; gap: 4px; margin: 0 8px 5px; white-space: normal; text-align: start; }\n.am-review-note { padding: 6px 9px; border: 1px solid var(--line-2); border-inline-start: 3px solid var(--am-review-tone); border-radius: 6px; background: var(--paper); color: var(--ink); font: var(--am-fs-text)/1.4 var(--font-sans); overflow-wrap: anywhere; }\n.am-review-label { display: block; color: var(--am-review-tone); margin-block-end: 2px; font: var(--am-fs-fine)/1.3 var(--font-mono); }\n@container am-review (max-width: 600px) {\n  .am-review-row { display: block; }\n  .am-review-notes { margin-block: 4px 8px; }\n}\n@media (max-width: 700px), print {\n  .am-review-row { display: block; }\n  .am-review-notes { margin-block: 4px 8px; }\n}\n@media print { .am-review-row { break-inside: avoid; } }\n';
+var PRESET_CSS = '/* Presets are optional. Layout changes are screen-only; paper keeps the ordinary reading order. */\n@media screen and (min-width: 1040px) {\n  html[data-theme] .am-doc[data-layout="report"] { max-width: 1060px; }\n  html[data-theme] .am-doc[data-layout="review"] { max-width: 1180px; }\n  .am-doc[data-layout="review"] .am-doc-body {\n    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: 28px 20px; align-items: start;\n  }\n  html[data-theme] .am-doc[data-layout="review"] .am-doc-body > .am-panel {\n    grid-column: 1 / -1; margin-block-start: 0; min-width: 0;\n  }\n  html[data-theme] .am-doc[data-layout="review"] .am-doc-body > [data-review-side="code"] { grid-column: 1; }\n  html[data-theme] .am-doc[data-layout="review"] .am-doc-body > [data-review-side="notes"] { grid-column: 2; }\n  html[data-theme] .am-doc[data-layout="review"] [data-review-side="notes"] {\n    background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--radius);\n  }\n  html[data-theme] .am-doc[data-layout="review"] [data-review-side="notes"] > .am-panel-head { padding-inline: 14px; }\n  html[data-theme] .am-doc[data-layout="review"] [data-review-side="notes"] > .am-panel-body { padding: 14px; }\n  .am-doc[data-layout="review"] [data-review-side="notes"] > .am-panel-head > .am-panel-id { margin-inline-start: 0; }\n\n  /* Long explanations stay readable even though evidence and charts have more room. */\n  .am-doc[data-layout] .am-intro > p,\n  .am-doc[data-layout] .am-panel-body > .am-md > :is(p, ul, ol, blockquote) { max-width: 76ch; }\n}\n\n/* The full side outline needs room outside the wider body. Use the compact outline until that room exists. */\n@media screen and (min-width: 1250px) and (max-width: 1499px) {\n  html[data-theme] .am-doc[data-layout] .am-toc > .am-outline { display: block; }\n  html[data-theme] .am-doc[data-layout] .am-toc > .am-contents { display: none; }\n}\n\n@media screen and (min-width: 761px) {\n  .am-doc[data-layout="report"] [data-report-focus~="metrics"] .am-stats {\n    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));\n  }\n}\n\n@media screen {\n  html[data-theme] .am-doc[data-layout="report"] [data-report-focus] {\n    background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--radius);\n  }\n  html[data-theme] .am-doc[data-layout="report"] [data-report-focus] > .am-panel-head {\n    padding-inline: 14px; border-block-start: 2px solid var(--accent);\n    border-start-start-radius: inherit; border-start-end-radius: inherit;\n  }\n  html[data-theme] .am-doc[data-layout="report"] [data-report-focus] > .am-panel-head > .am-panel-id {\n    margin-inline-start: 0;\n  }\n  html[data-theme] .am-doc[data-layout="report"] [data-report-focus] > .am-panel-body { padding: 14px; }\n  .am-doc[data-layout="report"] [data-report-focus~="metrics"] .am-stat-value {\n    font-size: clamp(var(--am-fs-section), calc(3vw * var(--am-scale, 1)), var(--am-fs-title-compact));\n  }\n}\n';
 var COMPARE_CSS = "/* Comparison cards are self-contained; all palette colors follow the active page theme. */\n.am-compare { margin-block: 12px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(160px, calc((100% - (var(--am-compare-count) - 1) * 12px) / var(--am-compare-count)))), 1fr)); }\n.am-compare-option { min-width: 0; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); overflow-wrap: anywhere; transition: border-color 140ms ease, background-color 140ms ease; }\n.am-compare-option--preferred { border-color: var(--accent); }\n.am-compare-option h3 { margin: 0 0 5px; font: 500 var(--am-fs-heading)/1.25 var(--head-font, var(--font-sans)); color: var(--ink); }\n.am-compare-recommended, .am-compare-label { display: inline-block; margin: 0 5px 5px 0; padding: 2px 7px; border-radius: 999px; font: var(--am-fs-fine)/1.45 var(--font-mono); }\n.am-compare-recommended { color: var(--accent); background: var(--accent-bg); }\n.am-compare-label { color: var(--ink-2); background: var(--fill); }\n.am-compare-points { list-style: none; margin: 7px 0; padding: 0; }\n.am-compare-points li { display: flex; align-items: baseline; gap: 7px; margin-block: 3px; }\n.am-compare-mark { flex: none; width: 1em; color: var(--ink-2); }\n.am-compare-pro .am-compare-mark { color: var(--ok); }\n.am-compare-con .am-compare-mark { color: var(--err); }\n.am-compare-description > :first-child { margin-block-start: 6px; }\n.am-compare-description > :last-child { margin-block-end: 6px; }\n.am-compare-preview { margin-block-start: 8px; }\n@media (max-width: 700px) { .am-compare { grid-template-columns: minmax(0, 1fr); } }\n@media (prefers-reduced-motion: reduce), print { .am-compare-option { transition: none; } }\n@media print { .am-compare-option { break-inside: avoid; } }\n";
 var DIFF_CSS = "/* Diff block (only on pages that have one): red and green lines, a hunk row, and two gutters, old and new, drawn from data-o / data-n.\n   The hues are fixed and mixed into the theme's own --fill and --ink, so they read as green and red in every theme, light and dark. */\n.am-codeblock--diff { --diff-add: #1f9d4d; --diff-del: #d1344a; }\n.am-code-stat { display: inline-flex; gap: 6px; flex: none; font: var(--am-fs-small)/1.3 var(--font-mono); }\n.am-code-stat-add { color: color-mix(in srgb, var(--diff-add) 75%, var(--ink)); }\n.am-code-stat-del { color: color-mix(in srgb, var(--diff-del) 75%, var(--ink)); }\n.am-code--diff .am-ln { display: flex; padding: 0 14px 0 0; }\n.am-code--diff:not(.am-code--dnum) .am-ln { padding-left: 14px; }\n.am-code--dnum .am-ln::before, .am-code--dnum .am-ln::after {\n  flex: none; box-sizing: content-box; width: 3.5ch; padding: 0 6px; text-align: right; color: var(--ink-3);\n  user-select: none; -webkit-user-select: none;\n}\n.am-code--dnum .am-ln::before { content: attr(data-o); order: -2; }\n.am-code--dnum .am-ln::after { content: attr(data-n); order: -1; margin-right: 10px; }\n.am-ln--add { background: color-mix(in srgb, var(--diff-add) 14%, var(--fill)); }\n.am-ln--del { background: color-mix(in srgb, var(--diff-del) 14%, var(--fill)); }\n.am-ln--add::before, .am-ln--add::after { background: color-mix(in srgb, var(--diff-add) 28%, var(--fill)); }\n.am-ln--del::before, .am-ln--del::after { background: color-mix(in srgb, var(--diff-del) 28%, var(--fill)); }\n.am-code--diff .am-ln--hl { box-shadow: none; }\n.am-code--diff .am-ln--hl::before { box-shadow: inset 3px 0 0 var(--accent); }\n.am-code--diff .am-ln--ctx.am-ln--hl { background: var(--accent-bg); }\n.am-code--diff .am-ln--hunk { display: block; min-height: 0; padding: 1px 14px; font-size: var(--am-fs-fine); color: var(--ink-3); background: color-mix(in srgb, var(--accent) 8%, var(--fill)); }\n.am-code--dnum .am-ln--hunk::before, .am-code--dnum .am-ln--hunk::after { content: none; }\n.am-code--diff .am-ln--meta { display: none; }\n/* Long lines wrap, so a change at the end of a long prose line is on screen. A row with word marks keeps its text in .am-ln-text. */\n.am-code--diff code { min-width: 0; }\n.am-code--diff .am-ln { white-space: pre-wrap; overflow-wrap: anywhere; }\n.am-code--dnum .am-ln::before, .am-code--dnum .am-ln::after { white-space: pre; }\n.am-ln-text { flex: 1 1 auto; min-width: 0; }\n/* Word marks: the words that changed inside a - / + pair. */\n.am-code--diff del, .am-code--diff ins { color: var(--ink); border-radius: 2px; }\n.am-code--diff del {\n  background: color-mix(in srgb, var(--diff-del) 34%, var(--fill));\n  text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--diff-del) 80%, var(--ink));\n}\n.am-code--diff ins { background: color-mix(in srgb, var(--diff-add) 34%, var(--fill)); text-decoration: none; }\n/* Forced colors (high contrast) drop backgrounds, so added words get an underline there. */\n@media (forced-colors: active) { .am-code--diff ins { text-decoration: underline; } }\n";
 var DELTA_CSS = `/* Change markers (only on pages that have one). Only the Changes view (.am-view-changes) draws change styling: colors, strike-through, faded items
@@ -11082,7 +11084,8 @@ var CHOICES = Object.freeze({
   theme: [AUTO, ...themeNames("page")],
   style: ["off", "80", "strict"],
   mode: ["auto", "light", "dark"],
-  outline: ["left", "right"]
+  outline: ["left", "right"],
+  layout: ["review", "report"]
 });
 function applyOverrides(meta, overrides, choices = CHOICES) {
   const set = Object.entries(overrides).filter(([, v2]) => v2 !== void 0);
@@ -11146,7 +11149,7 @@ function frontmatterLine(source, key) {
   const found = lines.slice(1, end === -1 ? 1 : end).map((l3, i) => stripLineComment(l3).trim().match(FRONT_ENTRY)?.[1] === key ? i + 2 : 0).filter(Boolean);
   return found.at(-1) ?? 0;
 }
-var KNOWN_KEYS = /* @__PURE__ */ new Set([...Object.keys(DEFAULT_META), "subtitle", "lang", "file", "eyebrow"]);
+var KNOWN_KEYS = /* @__PURE__ */ new Set([...Object.keys(DEFAULT_META), "subtitle", "lang", "file", "eyebrow", "layout"]);
 var HEX_COLOR = /^#(?=[0-9]*[a-f])(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 function parseFrontmatter(lines, base, allowed, notes) {
   if (lines[0]?.trim() !== "---") return { meta: { ...base }, bodyStart: 0 };
@@ -11346,6 +11349,9 @@ function parseHeading(text2) {
   const idMatch = rest.match(PANEL_ID);
   return idMatch ? { id: idMatch[1], title: idMatch[2].trim(), attrs } : { id: null, title: rest.trim(), attrs };
 }
+function hasExplicitPanelId(panel) {
+  return parseHeading(panel.heading.replace(/^##\s+/, "")).id !== null;
+}
 function extractTitle(intro, meta) {
   if (meta.title || intro[0]?.type !== "md") return intro;
   const [first, ...rest] = intro;
@@ -11449,7 +11455,7 @@ function panelHtml(panel, { cols = 3, grid = true, hints = {}, attrs: extra = ""
 ${head}<div class="am-panel-body">${panel.html}</div>
 </section>`;
 }
-var RESERVED = /* @__PURE__ */ new Set(["template", "theme", "style", "mode", "cols", "title", "subtitle", "lang", "outline", "file", "eyebrow"]);
+var RESERVED = /* @__PURE__ */ new Set(["template", "theme", "style", "mode", "cols", "title", "subtitle", "lang", "outline", "file", "eyebrow", "layout"]);
 function headHtml(meta, introHtml, language = {}) {
   const extras = Object.entries(meta).filter(([k, v2]) => !RESERVED.has(k) && v2 !== "");
   const names2 = language.metaKeys ?? {};
@@ -11550,6 +11556,52 @@ var explorer = (page) => {
 
 // src/templates/index.js
 var TEMPLATES = { sheet, doc, explorer };
+
+// src/review-blocks.js
+var isReview = (block2) => block2.type === "fence" && block2.lang === "review";
+var isCode = (block2) => block2.type === "fence" && !COMPONENTS.has(block2.lang) && !RAW_LANGS.has(block2.lang);
+function bindReviews(blocks) {
+  if (!blocks.some(isReview)) return blocks;
+  const out = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const block2 = blocks[i];
+    if (isCode(block2) && blocks[i + 1] && isReview(blocks[i + 1])) out.push({ ...block2, review: blocks[++i] });
+    else out.push(block2);
+  }
+  return out;
+}
+
+// src/templates/preset.js
+function reviewPairs(panels) {
+  const sides = /* @__PURE__ */ new Map();
+  for (let i = 0; i + 1 < panels.length; i++) {
+    const code = panels[i];
+    const notes = panels[i + 1];
+    const codeOnly = code.blocks.length && code.blocks.every(isCode);
+    const proseOnly = notes.blocks.length && notes.blocks.every((b2) => b2.type === "md");
+    if (!codeOnly || !proseOnly || code.attrs.bare || notes.attrs.bare) continue;
+    sides.set(code.id, "code");
+    sides.set(notes.id, "notes");
+    i++;
+  }
+  return (panel) => sides.has(panel.id) ? ` data-review-side="${sides.get(panel.id)}"` : "";
+}
+function reportFocus(panels) {
+  const first = (kind2) => panels.find((p) => p.blocks.some((b2) => b2.type === "fence" && b2.lang === kind2))?.id;
+  const metrics = first("stats");
+  const chart = first("chart");
+  return ({ id }) => {
+    const focus = [id === metrics ? "metrics" : "", id === chart ? "chart" : ""].filter(Boolean);
+    return focus.length ? ` data-report-focus="${focus.join(" ")}"` : "";
+  };
+}
+function presetDoc(data) {
+  const preset = data.meta.layout;
+  return doc(data, {
+    mainAttrs: ` data-layout="${preset}"`,
+    panelAttrs: preset === "review" ? reviewPairs(data.panels) : reportFocus(data.panels)
+  });
+}
 
 // src/themes/index.js
 var block = (selector, vars) => `${selector} {
@@ -12697,7 +12749,7 @@ function foldSettings(rest) {
   return { where, open: openFlags.length === 1 };
 }
 var toMarkdown = (block2) => ({ type: "md", text: block2.text, line: block2.line });
-var isCode = (block2) => block2?.type === "fence" && !COMPONENTS.has(block2.lang) && !RAW_LANGS.has(block2.lang);
+var isCode2 = (block2) => block2?.type === "fence" && !COMPONENTS.has(block2.lang) && !RAW_LANGS.has(block2.lang);
 var tabsProblem = (ctx, host, message, line, code) => problem(ctx, host, "tabs: " + message, line, "tabs", code ? CODE_TABS_EXAMPLE : SECTION_TABS_EXAMPLE);
 function checkReadingPlacement(blocks, ctx, host, reason2) {
   for (const b2 of blocks.flatMap((b3) => b3.type === "md" && READING_MARK.test(b3.text) ? splitMarkdown(b3) : [])) {
@@ -12731,7 +12783,7 @@ function renderWithCodeTabs(blocks, ctx, host, renderPanel2, panelTitle) {
       continue;
     }
     let first = bucket.length;
-    while (first > 0 && isCode(bucket[first - 1])) first--;
+    while (first > 0 && isCode2(bucket[first - 1])) first--;
     if (block2.text !== "{tabs}" || bucket.length - first < 2 || bucket.length - first > 6) {
       tabsProblem(ctx, host, "write {tabs} alone right after 2\u20136 consecutive code blocks", block2.line, true);
       continue;
@@ -12811,20 +12863,6 @@ function renderReadingPanel(blocks, ctx, host, renderPanel2, panelTitle) {
   flush();
   flushTabs();
   return output.filter(Boolean).join("\n");
-}
-
-// src/review-blocks.js
-var isReview = (block2) => block2.type === "fence" && block2.lang === "review";
-var isCode2 = (block2) => block2.type === "fence" && !COMPONENTS.has(block2.lang) && !RAW_LANGS.has(block2.lang);
-function bindReviews(blocks) {
-  if (!blocks.some(isReview)) return blocks;
-  const out = [];
-  for (let i = 0; i < blocks.length; i++) {
-    const block2 = blocks[i];
-    if (isCode2(block2) && blocks[i + 1] && isReview(blocks[i + 1])) out.push({ ...block2, review: blocks[++i] });
-    else out.push(block2);
-  }
-  return out;
 }
 
 // src/steps-panel.js
@@ -13190,6 +13228,10 @@ function renderDoc(source, overrides = {}, defaults2 = {}, { themes: themes2 = B
   const choices = { theme: themes2.choices("page") };
   const { doc: parsed, errors, notes } = parseDocLoose(source, { defaults: defaults2, choices });
   const meta = applyOverrides(parsed.meta, overrides, { ...CHOICES, ...choices });
+  if (meta.layout && meta.template !== "doc") {
+    if (meta.template === "sheet" && !overrides.template && !frontmatterLine(source, "template")) meta.template = "doc";
+    else throw new ParseError("layout: review and layout: report need template: doc", frontmatterLine(source, "layout"));
+  }
   if (meta.template === "video") throw new ParseError("template: video is a video draft; render it with am video", 0);
   const problem2 = themes2.problem(meta.theme, "page");
   if (problem2) throw new ParseError(problem2, 0);
@@ -13225,7 +13267,8 @@ function renderDoc(source, overrides = {}, defaults2 = {}, { themes: themes2 = B
   };
   const panels = explorer2 ? levels.map((level) => withReviewMeta({ id: level.id, title: level.title, line: level.line, attrs: level.attrs.meta === void 0 ? {} : { meta: level.attrs.meta }, parent: level.parent }, () => renderLevel(level, ctx, host, draftError))) : doc2.panels.map((p) => withReviewMeta(p, () => renderReadingPanel(p.blocks, ctx, host, renderPanel, p.title)));
   raiseAll(errors);
-  const page = TEMPLATES[doc2.meta.template]({ meta: doc2.meta, introHtml, panels, ui, language, explicitOutline: Boolean(frontmatterLine(source, "outline")) });
+  const template = doc2.meta.layout ? presetDoc : TEMPLATES[doc2.meta.template];
+  const page = template({ meta: doc2.meta, introHtml, panels, ui, language, explicitOutline: Boolean(frontmatterLine(source, "outline")) });
   const body = language.dir === "rtl" ? isolateLtrRuns(page) : page;
   const html = shell({ meta: doc2.meta, language, body, source, embedded: themes2.embedFor(doc2.meta.theme, "page"), update: update2, closeAfter, commentsOpen, colophon: colophon2, scale });
   return { html, warnings, stats, meta: doc2.meta, language };
@@ -13500,7 +13543,8 @@ ${cspMeta([script], { live: true })}
 <style>
 ${pageCss(embedded, { compare: body.includes('class="am-compare"'), review: body.includes(" data-am-review>"), diff: body.includes('class="am-codeblock am-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === "rtl", math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update2), closeAfter, scale })}${hasFolds ? `
 ${FOLD_CSS}` : ""}${hasTabs ? `
-${TABS_CSS}` : ""}
+${TABS_CSS}` : ""}${meta.layout ? `
+${PRESET_CSS}` : ""}
 </style>
 </head>
 <body>
@@ -14262,6 +14306,7 @@ var FOCUS = /\[([^\]\n]+)\]/g;
 var VIDEO_THEMES = Object.freeze(themeNames("video"));
 function parseVideo(source, { defaults: defaults2 = {}, themeChoices = VIDEO_THEMES } = {}) {
   const doc2 = parseDoc(source, { defaults: { ...defaults2, template: "video" }, choices: { theme: themeChoices } });
+  if (doc2.meta.layout) throw new ParseError("layout: review and layout: report are for document pages; use am render", frontmatterLine(source, "layout"));
   if (doc2.meta.template === "explorer") throw new ParseError("template: explorer is a page draft; render it with am render", frontmatterLine(source, "template"));
   const intro = splitNarration(doc2.intro);
   const scenes = doc2.panels.map((p) => {
@@ -15891,6 +15936,8 @@ async function loadMath(source) {
 }
 
 // src/patch.js
+var OUTLINE_ROWS = 32;
+var OUTLINE_TITLE_CHARS = 72;
 var ATTR_BLOCK2 = /\s*\{([^{}]*)\}\s*$/;
 var PatchError = class extends Error {
   constructor(message) {
@@ -15931,19 +15978,47 @@ ${text2}`);
   if (doc2.panels.length !== 1) throw new PatchError("The new panel draft must contain exactly one ## panel");
   return { text: text2, looksLikeHeading };
 }
-function replacePanel(source, query, replacement, onReplace) {
-  const doc2 = parseDoc(source);
+function panelRange(doc2, query) {
   const panel = findPanel(doc2, query);
-  const idx = doc2.panels.indexOf(panel);
+  const next = doc2.panels[doc2.panels.indexOf(panel) + 1];
+  return { start: panel.line - 1, end: next ? next.line - 1 : void 0 };
+}
+function outlinePanels(source, options) {
+  const { panels } = parseDoc(source, options);
+  if (!panels.length) return "No ## panels.";
+  const listed = panels.slice(0, OUTLINE_ROWS);
+  const rows = listed.map((panel) => {
+    const clean3 = panel.title.replace(/[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/gu, " ");
+    const chars = [...clean3];
+    const title = chars.length > OUTLINE_TITLE_CHARS ? chars.slice(0, OUTLINE_TITLE_CHARS).join("") + "\u2026" : clean3;
+    return `${panel.id}${hasExplicitPanelId(panel) ? "" : "*"}  ${title}`;
+  });
+  if (listed.length < panels.length) rows.push(`\u2026 ${panels.length - listed.length} more panels`);
+  if (listed.some((panel) => !hasExplicitPanelId(panel))) rows.push("* automatic ID");
+  return rows.join("\n");
+}
+function extractPanel(source, query, options) {
+  const { start, end } = panelRange(parseDoc(source, options), query);
+  let begin = 0;
+  let line = 0;
+  for (const separator of source.matchAll(/\r\n|\r|\n/g)) {
+    ++line;
+    const offset = separator.index + separator[0].length;
+    if (line === start) begin = offset;
+    if (line === end) return source.slice(begin, offset);
+    if (end === void 0 && line >= start) break;
+  }
+  return source.slice(begin);
+}
+function replacePanel(source, query, replacement, onReplace) {
+  const { start, end } = panelRange(parseDoc(source), query);
   const lines = String(source).replace(/\r\n?/g, "\n").split("\n");
-  const start = panel.line - 1;
-  const end = doc2.panels[idx + 1] ? doc2.panels[idx + 1].line - 1 : lines.length;
   const { text: text2, looksLikeHeading } = asSinglePanelMarkdown(replacement);
   const section = looksLikeHeading ? text2 : `${lines[start]}
 ${text2.replace(/^\n+/, "")}`;
   const newLines = section.replace(/\n$/, "").split("\n");
   onReplace?.({ first: start + 1, last: start + newLines.length });
-  return [...lines.slice(0, start), ...newLines, ...lines.slice(end)].join("\n");
+  return [...lines.slice(0, start), ...newLines, ...lines.slice(end ?? lines.length)].join("\n");
 }
 
 // src/serve.js
@@ -16566,6 +16641,7 @@ Usage:
                       [--template sheet|doc] [--style off|80|strict] [--mode auto|light|dark]
   am patch  <html> --panel <title> [file|-] [--from file] [--theme \u2026] [--no-open]
                                                   replace one ## panel of an existing page and overwrite that HTML in place
+  am inspect <html> [--panel <ID-or-title>]      list panels, or print only one panel\u2019s original Markdown
   am video  <file|->  [-o <file>] [--voice auto|elevenlabs|local|cmd|system|off | --audio-map <file.json>]
                       [--mp4] [--webm] [--no-open] [--theme ${["auto", ...themeNames("video")].join("|")}] [--mode light|dark]
                                                   render a video draft into a 3b1b-style explainer video player page (--mp4 / --webm also save a video file)
@@ -16579,7 +16655,8 @@ Usage:
   am theme add <name> [--use] [--force]           install a theme from the catalog (answer-me-with-html.com/themes/); --use makes it the default
   am theme list [--remote] | update [name] | remove <name>  show, update or delete the themes in your themes folder
   am list                                         list templates, themes and components
-  am help [component|format|code|image|video|patch|theme|export]  show component syntax / page draft format / code block / image syntax / video draft format / patch / theme / export usage
+  am help [component|format|code|image|video|patch|inspect|theme|export]  show component syntax / page draft format / code block / image syntax / video draft format / patch / inspect / theme / export usage
+  am help brief <component> [component ...]  print only the requested compact syntax rows
 
 - After writing a page, copy the reply: link as the last line of the response. Follow next: if printed.
 - A file argument of - reads from stdin (good for heredoc: am render - <<'EOF' ... EOF).
@@ -16592,6 +16669,7 @@ var FORMAT = `Draft format (extended Markdown)
 
 ---
 template: sheet        # sheet: blueprint board (default, multi-panel grid) | doc: linear explainer (one column + contents)
+# layout: report       # optional report | review; implies doc, omit to keep the default layout
 theme: auto            # auto (default): claude for pages | claude | blueprint | shadcn | paper; switchable in the page
 title: Page title      # or use "# Title" as the first line of the body
 subtitle: Subtitle     # optional
@@ -16812,6 +16890,8 @@ ${USAGE}`);
   const { values: opts, positionals: [cmd, arg, ...rest] } = parsed;
   if (opts.version) return print(VERSION), 0;
   if (opts.help || !cmd) return print(USAGE), 0;
+  if (cmd === "inspect") return cmdInspect(arg, rest, opts, { print, fail, io });
+  if (cmd === "help" && arg === "brief") return cmdBriefHelp(rest, { print, fail });
   const themes2 = loadThemes(amHome(env));
   const ctx = { print, fail, env, io, themes: themes2 };
   switch (cmd) {
@@ -17018,6 +17098,14 @@ Usage:
 - Renders again with the current renderer and overwrites the same HTML path; it writes no new timestamped file.
 - Keeps the page's template, theme, light/dark mode and STE style (recorded on the page's root tag when it was made). Later config changes do not apply to patched pages; to change them add --theme / --mode / --style.
 - If the panel is not found, or the page has no #am-source, the exit code is non-zero and the file is not changed.`;
+var INSPECT_HELP = `Read a rendered page without changing it
+
+  am inspect <page.html>                  list panel IDs and titles (* means automatic ID)
+  am inspect <page.html> --panel <ID-or-title>  print that ## panel\u2019s original Markdown
+
+- The outline contains at most 32 panels and shortens long titles. If you know the ID or full title, you can inspect any panel.
+- Use the same ID or unambiguous title with am patch. Explicit IDs survive panel renames; automatic IDs can move when panels change.
+- Does not render, launch a browser, or write a file.`;
 var THEME_HELP = `Install a ready-made theme from the catalog at answer-me-with-html.com/themes/
 
 am theme add <name> [--use] [--force]
@@ -17069,6 +17157,34 @@ am theme check <name|file.json> [--no-open]
   and diagram text on its fill (node, highlighted node, actor, note, edge label) when the theme sets a diagram token for it. A width, radius or shadow token with a bad value is an error.
 - Warns about external resources in css, video.css and token values (url() or image-set() to http(s) or //, @import, @font-face, backslash escapes).
 - Exits with 1 when there is an error. Without errors it renders two specimen pages (light, dark) with every component.`;
+function cmdInspect(htmlArg, rest, opts, { print, fail, io }) {
+  if (!htmlArg || htmlArg === "-" || rest.length || Object.keys(opts).some((key) => key !== "panel") || opts.panel?.trim() === "") {
+    fail("\u2717 Usage: am inspect <page.html> [--panel <ID-or-title>]");
+    return 2;
+  }
+  let html;
+  try {
+    html = readFileSync11(resolve8(io.cwd ?? process.cwd(), htmlArg), "utf8");
+  } catch (e) {
+    fail(`\u2717 Cannot read the HTML: ${e.message}`);
+    return 2;
+  }
+  const { source } = readPage(html);
+  if (source == null) {
+    fail("\u2717 The page has no #am-source, so the source draft cannot be recovered");
+    return 1;
+  }
+  const choices = { theme: [frontmatterValue(source, "theme") ?? "auto"] };
+  try {
+    if (opts.panel === void 0) print(outlinePanels(source, { choices }));
+    else (io.stdout ?? process.stdout).write(extractPanel(source, opts.panel, { choices }));
+  } catch (e) {
+    if (!(e instanceof PatchError)) return reportError(e, fail);
+    fail(`\u2717 ${e.message}`);
+    return 1;
+  }
+  return 0;
+}
 async function cmdPatch(htmlArg, fromArg, opts, ctx) {
   const { fail, io } = ctx;
   if (!htmlArg || htmlArg === "-") {
@@ -17664,6 +17780,28 @@ function cmdTheme(action, target, opts, ctx) {
   if (shouldOpen(opts, env, config.values)) files.forEach((f2) => (io.open ?? openFile)(f2));
   return 0;
 }
+function cmdBriefHelp(names2, { print, fail }) {
+  if (!names2.length) {
+    fail("\u2717 Usage: am help brief <component> [component ...]");
+    return 2;
+  }
+  const aliases = /* @__PURE__ */ new Map([["task", "tasks"], ["tag", "tasks"], ["risk", "tasks"], ["table-options", "tableOptions"]]);
+  const requested = /* @__PURE__ */ new Set();
+  for (const name2 of names2) {
+    const id = aliases.get(name2) ?? name2;
+    if (!Object.hasOwn(COMPONENT_SYNTAX, id)) {
+      fail(`\u2717 No brief syntax for "${name2}". Run am list or use am help <component> for full help.`);
+      return 2;
+    }
+    requested.add(id);
+  }
+  print([
+    "| Shape of the information | Component | Minimal syntax |",
+    "|---|---|---|",
+    ...[...requested].map((id) => COMPONENT_SYNTAX[id])
+  ].join("\n"));
+  return 0;
+}
 function cmdHelp(name2, { print, fail }) {
   if (!name2) return print(USAGE), 0;
   if (Object.hasOwn(DRAFT_HELP, name2)) return print(DRAFT_HELP[name2]), 0;
@@ -17673,12 +17811,13 @@ function cmdHelp(name2, { print, fail }) {
   if (name2 === "video") return print(VIDEO_FORMAT), 0;
   if (name2 === "export") return print(EXPORT_HELP), 0;
   if (name2 === "patch") return print(PATCH_HELP), 0;
+  if (name2 === "inspect") return print(INSPECT_HELP), 0;
   if (name2 === "theme") return print(THEME_HELP), 0;
   if (name2 === "explorer") return print(EXPLORER_HELP), 0;
   if (name2 === "html" || name2 === "svg") return print(RAW_HELP.replace(/LANG/g, name2)), 0;
   const comp = COMPONENTS.get(name2);
   if (!comp) {
-    fail(`\u2717 No component named "${name2}". Available: ${[...COMPONENTS.keys()].join(", ")}, html, svg, format, code, image, video, export, patch, theme, explorer, task, tag, risk, fold, tabs`);
+    fail(`\u2717 No component named "${name2}". Available: ${[...COMPONENTS.keys()].join(", ")}, html, svg, format, code, image, video, export, patch, inspect, theme, explorer, task, tag, risk, fold, tabs`);
     return 2;
   }
   print(`${comp.name} \u2014 ${comp.summary}
