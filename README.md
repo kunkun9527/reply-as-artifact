@@ -4,10 +4,25 @@
 
 Turn a short Markdown draft into a single HTML page with diagrams, charts, code, and room for reader feedback.
 
-<p>
-  <img src="docs/images/readme-page-light.png" alt="TCP explainer in the light Claude theme" width="49%">
-  <img src="docs/images/readme-page-dark.png" alt="TCP explainer in the dark Claude theme" width="49%">
-</p>
+[Open the interactive TCP example](docs/demo/) · [Quick start](#quick-start)
+
+![TCP handshake explainer in the light Claude theme](docs/images/readme-page-light.png)
+
+[View the dark theme](docs/images/readme-page-dark.png)
+
+## Quick start
+
+Install the skill, then ask your agent: **Explain the TCP handshake as an HTML page.**
+
+```bash
+npx -y skills add kunkun9527/answer-me-with-html -g -y
+```
+
+Already have the repository? Run the bundled CLI from its root and open `tcp.html`. This route needs Node.js 20 or newer, not a global `am` command.
+
+```bash
+node skills/answer-me-with-html/scripts/am.mjs render examples/tcp.en.md --no-open -o tcp.html
+```
 
 ## Why Markdown?
 
@@ -83,10 +98,9 @@ The [gallery draft](docs/fork/samples/all-components.md) contains every example 
 
 A video draft adds narration lines to the visuals. The player reveals the scene step by step, highlights named elements as the narration reaches them, and lets viewers jump between chapters. The HTML plays offline. See the [video guide](docs/video.md) for voice and export settings.
 
-<p>
-  <img src="docs/images/readme-video-title.png" alt="Title frame from the TCP explainer" width="49%">
-  <img src="docs/images/readme-video-sequence.png" alt="TCP sequence frame with a highlighted server and a subtitle" width="49%">
-</p>
+![TCP sequence frame with a highlighted server and a subtitle](docs/images/readme-video-sequence.png)
+
+[View the video title card](docs/images/readme-video-title.png)
 
 ```bash
 am video examples/video-tcp.en.md --voice off --no-open -o tcp-video.html
@@ -116,13 +130,12 @@ For guided setup, give your agent the [install guide](INSTALL.md).
 
 ### Manual install
 
-Clone the repository and run the CLI directly:
+Clone the repository and run the bundled CLI directly. You do not need to install dependencies for this example.
 
 ```bash
 git clone https://github.com/kunkun9527/answer-me-with-html.git
 cd answer-me-with-html
-npm ci
-node bin/am.js render examples/tcp.en.md --no-open -o tcp.html
+node skills/answer-me-with-html/scripts/am.mjs render examples/tcp.en.md --no-open -o tcp.html
 ```
 
 ## Use it
@@ -130,8 +143,8 @@ node bin/am.js render examples/tcp.en.md --no-open -o tcp.html
 Ask your agent to explain a topic as an HTML page, or edit a Markdown draft and render it yourself. The page includes controls for switching themes, adding comments, copying the draft, and exporting an image.
 
 ```bash
-am render draft.md --no-open -o answer.html
-am help format
+node skills/answer-me-with-html/scripts/am.mjs render draft.md --no-open -o answer.html
+node skills/answer-me-with-html/scripts/am.mjs help format
 ```
 
 ### Always-on mode
@@ -152,13 +165,14 @@ npx -y skills update answer-me-with-html -y
 
 ## Development
 
-Run the tests after you install dependencies. Build the bundled CLI from source, compare output against the baseline, and regenerate the README PNGs with Node.js 22 or newer and Chrome.
+Run the tests after you install dependencies. Build the bundled CLI from source, compare output against the baseline, and regenerate the demo and README PNGs with Node.js 22 or newer and Chrome.
 
 ```bash
 npm ci
 npm run build
 npm test
 npm run snapshot
+node scripts/readme-demo.mjs
 node scripts/readme-shots.mjs
 ```
 

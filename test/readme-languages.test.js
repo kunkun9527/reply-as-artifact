@@ -137,3 +137,27 @@ test('readme languages: target parsing covers quoted titles and single-quoted HT
   const targets = linkTargets('![Logo](docs/logo.svg "Logo")\n<img src=\'docs/images/example.png\'>');
   assert.deepEqual(targets, ['docs/logo.svg', 'docs/images/example.png']);
 });
+
+test('README screenshots retain readable source sizes and stay within their PNG budgets', () => {
+  const readme = read('README.md');
+  const paths = linkTargets(readme).filter((p) => /^docs\/images\/readme-.+\.png$/.test(p));
+  for (const p of paths) {
+    const png = readFileSync(`${ROOT}/${p}`);
+    assert.equal(png.toString('ascii', 12, 16), 'IHDR', p);
+    const dimensions = [png.readUInt32BE(16), png.readUInt32BE(20)];
+    if (p.includes('readme-video-')) assert.deepEqual(dimensions, [1920, 1080], p);
+    else assert.ok(dimensions[0] >= 1600, `${p} should be captured at 2×`);
+    assert.ok(png.length <= 300_000, `${p} exceeds 300 KB`);
+    if (p.includes('readme-page-') || p.includes('readme-video-')) {
+      const localized = p.replace(/\.png$/, '-zh.png');
+      const zh = readFileSync(`${ROOT}/${localized}`);
+      assert.equal(zh.readUInt32BE(16), dimensions[0], localized);
+      assert.ok(zh.length <= 300_000, `${localized} exceeds 300 KB`);
+    }
+  }
+  for (const file of READMES) {
+    const contents = read(file);
+    assert.match(contents, /!\[.*\]\(docs\/images\/readme-page-light(?:-zh)?\.png\)/);
+    assert.doesNotMatch(contents, /<img[^>]+readme-(?:page|video)-[^>]+width="49%"/);
+  }
+});

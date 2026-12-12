@@ -4,10 +4,25 @@
 
 写一份短 Markdown，就能生成一张带图表、代码和批注功能的 HTML 页面。
 
-<p>
-  <img src="docs/images/readme-page-light-zh.png" alt="Claude 浅色主题下的 TCP 讲解页" width="49%">
-  <img src="docs/images/readme-page-dark-zh.png" alt="Claude 深色主题下的 TCP 讲解页" width="49%">
-</p>
+[打开可交互的 TCP 示例](docs/demo/) · [快速开始](#快速开始)
+
+![Claude 浅色主题下的 TCP 握手讲解](docs/images/readme-page-light-zh.png)
+
+[查看深色主题](docs/images/readme-page-dark-zh.png)
+
+## 快速开始
+
+装好 skill 后，对 Agent 说：**用一页 HTML 讲解 TCP 三次握手。**
+
+```bash
+npx -y skills add kunkun9527/answer-me-with-html -g -y
+```
+
+已经克隆仓库？在仓库根目录运行以下命令，再打开 `tcp.html`。只需 Node.js 20 或更新版本，无需全局安装 `am`。
+
+```bash
+node skills/answer-me-with-html/scripts/am.mjs render examples/tcp.en.md --no-open -o tcp.html
+```
 
 ## 为什么用 Markdown？
 
@@ -83,10 +98,9 @@
 
 给画面加上旁白，播放器就会按节奏展开内容、点亮讲到的元素。读者可以跳到任意章节，一个 HTML 文件就能离线播放。配音与视频导出见[视频指南](docs/video.md)。
 
-<p>
-  <img src="docs/images/readme-video-title-zh.png" alt="TCP 讲解视频的标题卡" width="49%">
-  <img src="docs/images/readme-video-sequence-zh.png" alt="带服务器高亮和字幕的 TCP 时序画面" width="49%">
-</p>
+![带服务器高亮和字幕的 TCP 时序画面](docs/images/readme-video-sequence-zh.png)
+
+[查看视频标题卡](docs/images/readme-video-title-zh.png)
 
 ```bash
 am video examples/video-tcp.en.md --voice off --no-open -o tcp-video.html
@@ -116,13 +130,12 @@ npx -y skills add kunkun9527/answer-me-with-html -g -y -a claude-code
 
 ### 手动安装
 
-克隆仓库后，直接运行命令行工具：
+克隆仓库后，直接运行自带的命令行工具。试这个例子不用安装依赖。
 
 ```bash
 git clone https://github.com/kunkun9527/answer-me-with-html.git
 cd answer-me-with-html
-npm ci
-node bin/am.js render examples/tcp.en.md --no-open -o tcp.html
+node skills/answer-me-with-html/scripts/am.mjs render examples/tcp.en.md --no-open -o tcp.html
 ```
 
 ## 使用方法
@@ -130,8 +143,8 @@ node bin/am.js render examples/tcp.en.md --no-open -o tcp.html
 可以直接让 Agent 用网页讲一个主题，也可以自己改 Markdown 草稿再渲染。页面里能切换主题、写批注、复制草稿、导出图片。
 
 ```bash
-am render draft.md --no-open -o answer.html
-am help format
+node skills/answer-me-with-html/scripts/am.mjs render draft.md --no-open -o answer.html
+node skills/answer-me-with-html/scripts/am.mjs help format
 ```
 
 ### 高频模式
@@ -159,6 +172,7 @@ npm ci
 npm run build
 npm test
 npm run snapshot
+node scripts/readme-demo.mjs
 node scripts/readme-shots.mjs
 ```
 
