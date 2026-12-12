@@ -166,7 +166,7 @@ test('README opens with the product and reserves the upstream credit for its lic
   for (const file of READMES) {
     const { prose } = splitFences(read(file));
     const firstImage = prose.match(/!\[[^\n]+\]\(([^)]+)\)/)?.[1];
-    assert.equal(firstImage, 'docs/images/readme-hero.svg', file);
+    assert.equal(firstImage, file.endsWith('zh-CN.md') ? 'docs/images/readme-hero-zh.svg' : 'docs/images/readme-hero.svg', file);
     const comparison = prose.match(/docs\/images\/readme-token-comparison(?:-zh)?\.svg/);
     assert.ok(comparison && comparison.index < prose.indexOf('docs/demo/'), file);
     const license = prose.lastIndexOf('\n## ');

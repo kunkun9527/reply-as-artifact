@@ -1,50 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="390" viewBox="0 0 1120 390" role="img" aria-labelledby="title desc">
-  <title id="title">From a Markdown draft to an artifact</title>
-  <desc id="desc">A short rollout draft becomes an editorial page with metrics, a chart, and an annotated decision.</desc>
-  <defs>
-    <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#f9f2e8"/><stop offset="1" stop-color="#e9d5bf"/></linearGradient>
-    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M0 25V0h25" fill="none" stroke="#c5a98b" stroke-opacity=".27"/></pattern>
-    <linearGradient id="chart" x2="0" y2="1"><stop stop-color="#b76547" stop-opacity=".3"/><stop offset="1" stop-color="#b76547" stop-opacity=".03"/></linearGradient>
-    <clipPath id="frame"><rect x="1" y="1" width="1118" height="388" rx="25"/></clipPath>
-  </defs>
-  <g clip-path="url(#frame)">
-    <rect width="1120" height="390" fill="url(#paper)"/>
-    <path fill="url(#grid)" d="M0 0h1120v390H0z"/>
-    <circle cx="1074" cy="12" r="255" fill="#fff7ed" opacity=".32"/>
-    <path d="M0 326c198-66 365 18 577-11S941 219 1120 287v103H0z" fill="#e5c7ac" opacity=".32"/>
-    <rect x="78" y="94" width="385" height="234" rx="16" fill="#534236" opacity=".12"/>
-    <rect x="70" y="85" width="385" height="234" rx="16" fill="#302727"/>
-    <path d="M70 135h385" stroke="#65534b"/>
-    <g fill="#b79f90"><circle cx="92" cy="110" r="3.2"/><circle cx="105" cy="110" r="3.2"/><circle cx="118" cy="110" r="3.2"/></g>
-    <g font-family="ui-monospace,Consolas,monospace">
-      <text x="137" y="115" font-size="14" fill="#e0cbbe">rollout.md</text>
-      <text x="93" y="170" font-size="20" fill="#fff2e7"><tspan fill="#e8a787">#</tspan> Release outlook</text>
-      <text x="93" y="209" font-size="17" fill="#e8a787">##</text><text x="130" y="209" font-size="17" fill="#fff2e7">Rollout readiness</text>
-      <text x="93" y="243" font-size="15" fill="#ded0c4">Checks passed <tspan fill="#edb799">18 / 20</tspan></text>
-      <path d="M94 268h165m-165 20h130" stroke="#92756b" fill="none" stroke-width="5" stroke-linecap="round"/>
-    </g>
-    <circle cx="499" cy="202" r="24" fill="#a64630"/>
-    <path d="M490 202h17m-7-7 7 7-7 7" fill="none" stroke="#fff8f0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="550" y="40" width="506" height="322" rx="18" fill="#544236" opacity=".15"/>
-    <rect x="538" y="30" width="506" height="322" rx="18" fill="#fff9ef" stroke="#bfa38b"/>
-    <path d="M538 70h506" stroke="#e2d1bf"/>
-    <text x="562" y="55" fill="#775749" font-size="13" font-family="ui-monospace,Consolas,monospace">rollout.html</text>
-    <rect x="930" y="44" width="90" height="14" rx="7" fill="#ead8c2"/>
-    <path d="M943 51h43" stroke="#a2775f" stroke-width="2" stroke-linecap="round"/>
-    <text x="560" y="111" font-family="Georgia,serif" font-size="33" fill="#302727">Release outlook</text>
-    <path d="M562 129h200" stroke="#c0a48d" stroke-width="3" stroke-linecap="round"/>
-    <rect x="560" y="151" width="134" height="104" rx="10" fill="#f7ebe0" stroke="#e6d3c0"/>
-    <text x="574" y="195" fill="#47312c" font-family="Georgia,serif" font-size="31">18 / 20</text>
-    <text x="574" y="221" fill="#805844" font-family="Arial,sans-serif" font-size="13">Checks passed</text>
-    <rect x="706" y="151" width="314" height="104" rx="10" fill="#fffdf7" stroke="#e6d3c0"/>
-    <path d="M724 219h278m-278-26h278m-278-26h278" stroke="#efe5db"/>
-    <path d="M730 224l43-9 43 2 43-29 44 10 43-16 45-14v68H730z" fill="url(#chart)"/>
-    <path d="M730 224l43-9 43 2 43-29 44 10 43-16 45-14" stroke="#a64630" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="991" cy="168" r="4.4" fill="#a64630"/>
-    <rect x="560" y="270" width="460" height="57" rx="10" fill="#eeeae0"/>
-    <path d="M575 289h18v12h-9l-4 4v-4h-5z" fill="none" stroke="#647061" stroke-width="1.6" stroke-linejoin="round"/>
-    <text x="604" y="304" font-family="Georgia,serif" font-size="17" fill="#455041">Next decision</text>
-    <path d="M733 298h172" stroke="#a3a997" stroke-width="4" stroke-linecap="round"/>
-  </g>
-  <rect x=".5" y=".5" width="1119" height="389" rx="25" fill="none" stroke="#bfa48a"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="370" viewBox="0 0 1080 370" role="img" aria-labelledby="title desc">
+<title id="title">From Markdown to a page worth sharing</title><desc id="desc">Three stages: a short Markdown draft, a rendered chart, and a standalone HTML page with a review note.</desc>
+<defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fcf3e8"/><stop offset="1" stop-color="#e9d5c1"/></linearGradient><pattern id="dot" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b89e86" opacity=".32"/></pattern><clipPath id="bounds"><rect x="1" y="1" width="1078" height="368" rx="24"/></clipPath></defs>
+<g clip-path="url(#bounds)" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<rect width="1080" height="370" fill="url(#paper)"/><rect width="1080" height="370" fill="url(#dot)"/>
+<text x="35" y="45" font-size="14" font-weight="700" fill="#8f4534">HOW IT WORKS</text>
+<text x="35" y="91" font-size="36" font-weight="740" fill="#362c28">From Markdown to a page worth sharing</text>
+<rect x="34" y="120" width="322" height="219" rx="16" fill="#fffaf3" stroke="#d7bea9"/>
+<circle cx="64" cy="151" r="14" fill="#a54c36"/>
+<text x="59" y="156" font-size="14" font-weight="750" fill="#fff9f2">1</text>
+<text x="88" y="158" font-size="23" font-weight="700" fill="#362c28">Write the draft</text>
+<text x="51" y="315" font-size="16" font-weight="500" fill="#624a40">Keep the source short.</text>
+<path d="M360 232h14m-5-4 5 4-5 4" stroke="#a54c36" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="379" y="120" width="322" height="219" rx="16" fill="#fffaf3" stroke="#d7bea9"/>
+<circle cx="409" cy="151" r="14" fill="#a54c36"/>
+<text x="404" y="156" font-size="14" font-weight="750" fill="#fff9f2">2</text>
+<text x="433" y="158" font-size="23" font-weight="700" fill="#362c28">Render the page</text>
+<text x="396" y="315" font-size="16" font-weight="500" fill="#624a40">Turn facts into visuals.</text>
+<path d="M705 232h14m-5-4 5 4-5 4" stroke="#a54c36" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="724" y="120" width="322" height="219" rx="16" fill="#fffaf3" stroke="#d7bea9"/>
+<circle cx="754" cy="151" r="14" fill="#a54c36"/>
+<text x="749" y="156" font-size="14" font-weight="750" fill="#fff9f2">3</text>
+<text x="778" y="158" font-size="23" font-weight="700" fill="#362c28">Open and share</text>
+<text x="741" y="315" font-size="16" font-weight="500" fill="#624a40">One HTML file, even offline.</text>
+<rect x="53" y="177" width="284" height="107" rx="9" fill="#362b2a"/>
+<text x="67" y="205" font-size="12" font-weight="600" fill="#dcb5a1">draft.md</text>
+<text x="67" y="232" font-size="19" font-weight="700" fill="#fff4e8"># Rollout plan</text>
+<text x="67" y="259" font-size="15" font-weight="500" fill="#e7c9b6">Ready: 18 / 20</text>
+<rect x="398" y="177" width="284" height="107" rx="9" fill="#fffdf9" stroke="#ead8c9"/>
+<text x="414" y="202" font-size="15" font-weight="700" fill="#362c28">Adoption</text>
+<path d="M414 259h250M414 231h250" stroke="#e8dcd1"/><path d="M421 259l45-10 49 1 44-22 44 7 56-22v48H421z" fill="#f3ded0"/><path d="M421 259l45-10 49 1 44-22 44 7 56-22" fill="none" stroke="#a54c36" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="743" y="177" width="284" height="107" rx="9" fill="#fffdf9" stroke="#ead8c9"/>
+<text x="759" y="202" font-size="15" font-weight="700" fill="#362c28">artifact.html</text>
+<rect x="946" y="185" width="67" height="23" rx="11" fill="#e6e8d9"/>
+<text x="952" y="201" font-size="10" font-weight="750" fill="#4f5948">OFFLINE</text>
+<rect x="758" y="218" width="251" height="46" rx="7" fill="#f4ece2"/><path d="M770 232h13v10h-6l-4 4v-4h-3z" fill="none" stroke="#a54c36" stroke-width="1.5"/>
+<text x="794" y="245" font-size="15" font-weight="600" fill="#362c28">Review note</text>
+</g><rect x=".5" y=".5" width="1079" height="369" rx="24" fill="none" stroke="#c6a991"/></svg>

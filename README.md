@@ -2,15 +2,15 @@
 
 [简体中文](README.zh-CN.md)
 
-**Give the answer a page of its own.**
+**Turn an AI answer into an interactive page you can open, annotate, and share.**
 
-A rollout plan you can review. A comparison you can decide from. A code review with each finding beside its line. Reply as Artifact turns an AI-written Markdown draft into an interactive HTML page you can open, mark up, and share.
+Keep the numbers behind a recommendation, the trade-offs between options, or code findings beside their lines. The agent writes a short Markdown draft. Reply as Artifact draws the visuals and builds the page.
 
-[Install the skill](#install) · [Explore the examples](#examples) · [See the token comparison](#less-text-for-the-model-to-write)
+[Install the skill](#install) · [Watch a generated video](#themes-and-motion) · [Browse the components](#component-gallery) · [Compare tokens and cost](#less-text-for-the-model-to-write)
 
-![A Markdown draft on the left and the finished artifact on the right, with a chart, a diagram, and review notes](docs/images/readme-hero.svg)
+![The workflow: write a Markdown draft, render its chart, and share a standalone HTML page](docs/images/readme-hero.svg)
 
-The agent writes the substance. The renderer draws the diagrams, lays out the page, and packs the result into one file. Download the file and open it in your browser, even offline.
+Open the finished file in a browser. It works offline.
 
 ## Install
 
