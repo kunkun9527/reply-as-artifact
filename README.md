@@ -92,7 +92,7 @@ Start with a Markdown table and add a risk label in a cell, such as `risk:med St
 
 ![Risk table with low, medium, and high markers](docs/images/readme-table.png)
 
-The [gallery draft](docs/fork/samples/all-components.md) contains every example above. The [syntax reference](docs/reference.md) lists the rest of the components and options.
+The [gallery draft](docs/fork/samples/all-components.md) contains every example above. The [end-to-end examples](examples/workflows/) show a rollout report and a code review that follows a change across two files. The [syntax reference](docs/reference.md) lists the rest of the components and options.
 
 ## Explainer videos
 

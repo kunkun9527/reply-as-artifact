@@ -92,7 +92,7 @@ node skills/answer-me-with-html/scripts/am.mjs render examples/tcp.en.md --no-op
 
 ![用低中高三种颜色标记风险的表格](docs/images/readme-table.png)
 
-[画廊草稿](docs/fork/samples/all-components.md)收录了上面的全部例子。[语法手册](docs/reference.md)还有其他组件和选项。
+[画廊草稿](docs/fork/samples/all-components.md)收录了上面的全部例子。[完整示例](examples/workflows/)包含一份上线报告和一份跨文件代码审查。[语法手册](docs/reference.md)还有其他组件和选项。
 
 ## 讲解视频
 
