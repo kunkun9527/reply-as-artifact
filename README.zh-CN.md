@@ -66,20 +66,20 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 <table>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#stats">指标卡</a></strong> · <code>stats</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#stats"><img src="docs/images/gallery/stats.png" width="400" alt="指标卡"></a><br>把关键数字和变化并排放在一条里。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#chart">条形图、折线图和饼图</a></strong> · <code>chart</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#chart"><img src="docs/images/gallery/chart.png" width="400" alt="条形图、折线图和饼图"></a><br>按项目对比、看时间趋势或展示占比。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#stats">指标卡</a></strong> · <code>stats</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#stats"><img src="docs/images/gallery/stats-zh.png" width="400" alt="指标卡"></a><br>把关键数字和变化并排放在一条里。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#chart">条形图、折线图和饼图</a></strong> · <code>chart</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#chart"><img src="docs/images/gallery/chart-zh.png" width="400" alt="条形图、折线图和饼图"></a><br>按项目对比、看时间趋势或展示占比。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#limits">限值条</a></strong> · <code>limits</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#limits"><img src="docs/images/gallery/limits.png" width="400" alt="限值条"></a><br>把实测值和上限放在同一把尺上。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#kv">键值信息格</a></strong> · <code>kv</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#kv"><img src="docs/images/gallery/kv.png" width="400" alt="键值信息格"></a><br>把元数据和简短事实排成紧凑的信息格。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#limits">限值条</a></strong> · <code>limits</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#limits"><img src="docs/images/gallery/limits-zh.png" width="400" alt="限值条"></a><br>把实测值和上限放在同一把尺上。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#kv">键值信息格</a></strong> · <code>kv</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#kv"><img src="docs/images/gallery/kv-zh.png" width="400" alt="键值信息格"></a><br>把元数据和简短事实排成紧凑的信息格。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#table">表格</a></strong> · <code>table</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#table"><img src="docs/images/gallery/table.png" width="400" alt="表格"></a><br>按列对照结构化信息。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#tableoptions">可排序、可筛选的表格</a></strong> · <code>tableOptions</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#tableoptions"><img src="docs/images/gallery/tableOptions.png" width="400" alt="可排序、可筛选的表格"></a><br>读者可以按列排序，也可以筛行，无需修改草稿。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#table">表格</a></strong> · <code>table</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#table"><img src="docs/images/gallery/table-zh.png" width="400" alt="表格"></a><br>按列对照结构化信息。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#tableoptions">可排序、可筛选的表格</a></strong> · <code>tableOptions</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#tableoptions"><img src="docs/images/gallery/tableOptions-zh.png" width="400" alt="可排序、可筛选的表格"></a><br>读者可以按列排序，也可以筛行，无需修改草稿。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#compare">对比卡</a></strong> · <code>compare</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#compare"><img src="docs/images/gallery/compare.png" width="400" alt="对比卡"></a><br>把推荐方案和其他选项的取舍摆在一起。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#ask">读者选择</a></strong> · <code>ask</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#ask"><img src="docs/images/gallery/ask.png" width="400" alt="读者选择"></a><br>让读者选一个方案，用 Reply 收回答案。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#compare">对比卡</a></strong> · <code>compare</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#compare"><img src="docs/images/gallery/compare-zh.png" width="400" alt="对比卡"></a><br>把推荐方案和其他选项的取舍摆在一起。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#ask">读者选择</a></strong> · <code>ask</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#ask"><img src="docs/images/gallery/ask-zh.png" width="400" alt="读者选择"></a><br>让读者选一个方案，用 Reply 收回答案。</td>
 </tr>
 </table>
 
@@ -87,24 +87,24 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 <table>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#sequence">时序图</a></strong> · <code>sequence</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#sequence"><img src="docs/images/gallery/sequence.png" width="400" alt="时序图"></a><br>按顺序跟踪参与者之间的消息。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#flow">流程图与架构图</a></strong> · <code>flow</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#flow"><img src="docs/images/gallery/flow.png" width="400" alt="流程图与架构图"></a><br>表示依赖、分支和方向，不用手摆坐标。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#sequence">时序图</a></strong> · <code>sequence</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#sequence"><img src="docs/images/gallery/sequence-zh.png" width="400" alt="时序图"></a><br>按顺序跟踪参与者之间的消息。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#flow">流程图与架构图</a></strong> · <code>flow</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#flow"><img src="docs/images/gallery/flow-zh.png" width="400" alt="流程图与架构图"></a><br>表示依赖、分支和方向，不用手摆坐标。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#state">状态图</a></strong> · <code>state</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#state"><img src="docs/images/gallery/state.png" width="400" alt="状态图"></a><br>标出哪些事件会让系统在状态之间切换。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#tree">树与层级图</a></strong> · <code>tree</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#tree"><img src="docs/images/gallery/tree.png" width="400" alt="树与层级图"></a><br>展示目录、分类树或组织层级。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#state">状态图</a></strong> · <code>state</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#state"><img src="docs/images/gallery/state-zh.png" width="400" alt="状态图"></a><br>标出哪些事件会让系统在状态之间切换。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#tree">树与层级图</a></strong> · <code>tree</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#tree"><img src="docs/images/gallery/tree-zh.png" width="400" alt="树与层级图"></a><br>展示目录、分类树或组织层级。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#timeline">时间线</a></strong> · <code>timeline</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#timeline"><img src="docs/images/gallery/timeline.png" width="400" alt="时间线"></a><br>按先后排出阶段和里程碑。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#er">实体关系图</a></strong> · <code>er</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#er"><img src="docs/images/gallery/er.png" width="400" alt="实体关系图"></a><br>同时展示实体、字段和关系基数。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#timeline">时间线</a></strong> · <code>timeline</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#timeline"><img src="docs/images/gallery/timeline-zh.png" width="400" alt="时间线"></a><br>按先后排出阶段和里程碑。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#er">实体关系图</a></strong> · <code>er</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#er"><img src="docs/images/gallery/er-zh.png" width="400" alt="实体关系图"></a><br>同时展示实体、字段和关系基数。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#class">UML 类图</a></strong> · <code>class</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#class"><img src="docs/images/gallery/class.png" width="400" alt="UML 类图"></a><br>呈现接口、方法和类之间的关系。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#api">API 与 RPC 契约</a></strong> · <code>api</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#api"><img src="docs/images/gallery/api.png" width="400" alt="API 与 RPC 契约"></a><br>列出端点、参数、请求与响应结构。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#class">UML 类图</a></strong> · <code>class</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#class"><img src="docs/images/gallery/class-zh.png" width="400" alt="UML 类图"></a><br>呈现接口、方法和类之间的关系。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#api">API 与 RPC 契约</a></strong> · <code>api</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#api"><img src="docs/images/gallery/api-zh.png" width="400" alt="API 与 RPC 契约"></a><br>列出端点、参数、请求与响应结构。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#steps">分步讲解</a></strong> · <code>steps</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#steps"><img src="docs/images/gallery/steps.png" width="400" alt="分步讲解"></a><br>按图里的节点逐步讲，有需要时关联代码行。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#changes">图中的变更标记</a></strong> · <code>changes</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#changes"><img src="docs/images/gallery/changes.png" width="400" alt="图中的变更标记"></a><br>在支持的图里标记新增、删除和改动。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#steps">分步讲解</a></strong> · <code>steps</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#steps"><img src="docs/images/gallery/steps-zh.png" width="400" alt="分步讲解"></a><br>按图里的节点逐步讲，有需要时关联代码行。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#changes">图中的变更标记</a></strong> · <code>changes</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#changes"><img src="docs/images/gallery/changes-zh.png" width="400" alt="图中的变更标记"></a><br>在支持的图里标记新增、删除和改动。</td>
 </tr>
 </table>
 
@@ -112,20 +112,20 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 <table>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#code">代码与命令</a></strong> · <code>code</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#code"><img src="docs/images/gallery/code.png" width="400" alt="代码与命令"></a><br>用语言高亮显示可运行的代码和终端命令。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#quote">源文件摘录</a></strong> · <code>quote</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#quote"><img src="docs/images/gallery/quote.png" width="400" alt="源文件摘录"></a><br>直接摘出真实文件的行，不让模型重抄。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#code">代码与命令</a></strong> · <code>code</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#code"><img src="docs/images/gallery/code-zh.png" width="400" alt="代码与命令"></a><br>用语言高亮显示可运行的代码和终端命令。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#quote">源文件摘录</a></strong> · <code>quote</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#quote"><img src="docs/images/gallery/quote-zh.png" width="400" alt="源文件摘录"></a><br>直接摘出真实文件的行，不让模型重抄。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#diff">代码差异</a></strong> · <code>diff</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#diff"><img src="docs/images/gallery/diff.png" width="400" alt="代码差异"></a><br>连同上下文查看新增与删除。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#review">逐行代码审查</a></strong> · <code>review</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#review"><img src="docs/images/gallery/review.png" width="400" alt="逐行代码审查"></a><br>把发现贴到对应的行或变更块旁边。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#diff">代码差异</a></strong> · <code>diff</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#diff"><img src="docs/images/gallery/diff-zh.png" width="400" alt="代码差异"></a><br>连同上下文查看新增与删除。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#review">逐行代码审查</a></strong> · <code>review</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#review"><img src="docs/images/gallery/review-zh.png" width="400" alt="逐行代码审查"></a><br>把发现贴到对应的行或变更块旁边。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#annot">逐词旁注</a></strong> · <code>annot</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#annot"><img src="docs/images/gallery/annot.png" width="400" alt="逐词旁注"></a><br>直接解释一个词句的意思，或指出为什么要改。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#image">图片</a></strong> · <code>image</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#image"><img src="docs/images/gallery/image.png" width="400" alt="图片"></a><br>把已有截图或插图放进页面，并加上说明。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#annot">逐词旁注</a></strong> · <code>annot</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#annot"><img src="docs/images/gallery/annot-zh.png" width="400" alt="逐词旁注"></a><br>直接解释一个词句的意思，或指出为什么要改。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#image">图片</a></strong> · <code>image</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#image"><img src="docs/images/gallery/image-zh.png" width="400" alt="图片"></a><br>把已有截图或插图放进页面，并加上说明。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#math">公式</a></strong> · <code>math</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#math"><img src="docs/images/gallery/math.png" width="400" alt="公式"></a><br>在正文里写行内公式或独立公式。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#html-svg">自定义 HTML 或 SVG</a></strong> · <code>html/svg</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#html-svg"><img src="docs/images/gallery/html-svg.png" width="400" alt="自定义 HTML 或 SVG"></a><br>内置组件不合适时可嵌入自定义标记；内嵌 HTML 脚本不会运行。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#math">公式</a></strong> · <code>math</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#math"><img src="docs/images/gallery/math-zh.png" width="400" alt="公式"></a><br>在正文里写行内公式或独立公式。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#html-svg">自定义 HTML 或 SVG</a></strong> · <code>html/svg</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#html-svg"><img src="docs/images/gallery/html-svg-zh.png" width="400" alt="自定义 HTML 或 SVG"></a><br>内置组件不合适时可嵌入自定义标记；内嵌 HTML 脚本不会运行。</td>
 </tr>
 </table>
 
@@ -133,16 +133,16 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 <table>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#callout">结论与提示框</a></strong> · <code>callout</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#callout"><img src="docs/images/gallery/callout.png" width="400" alt="结论与提示框"></a><br>把结论、说明或警告从正文里提出来。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#tabs">标签页</a></strong> · <code>tabs</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#tabs"><img src="docs/images/gallery/tabs.png" width="400" alt="标签页"></a><br>在相关小节或不同代码视图之间切换。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#callout">结论与提示框</a></strong> · <code>callout</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#callout"><img src="docs/images/gallery/callout-zh.png" width="400" alt="结论与提示框"></a><br>把结论、说明或警告从正文里提出来。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#tabs">标签页</a></strong> · <code>tabs</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#tabs"><img src="docs/images/gallery/tabs-zh.png" width="400" alt="标签页"></a><br>在相关小节或不同代码视图之间切换。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#fold">折叠小节</a></strong> · <code>fold</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#fold"><img src="docs/images/gallery/fold.png" width="400" alt="折叠小节"></a><br>收起背景和细节，保留需要时展开的入口。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#task">任务清单</a></strong> · <code>task</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#task"><img src="docs/images/gallery/task.png" width="400" alt="任务清单"></a><br>把待办、负责人和日期写在一起。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#fold">折叠小节</a></strong> · <code>fold</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#fold"><img src="docs/images/gallery/fold-zh.png" width="400" alt="折叠小节"></a><br>收起背景和细节，保留需要时展开的入口。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#task">任务清单</a></strong> · <code>task</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#task"><img src="docs/images/gallery/task-zh.png" width="400" alt="任务清单"></a><br>把待办、负责人和日期写在一起。</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#tag">行内标签</a></strong> · <code>tag</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#tag"><img src="docs/images/gallery/tag.png" width="400" alt="行内标签"></a><br>直接在相关文字旁标明状态。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#risk">风险标记</a></strong> · <code>risk</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#risk"><img src="docs/images/gallery/risk.png" width="400" alt="风险标记"></a><br>在表格单元格里直接标出风险等级。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#tag">行内标签</a></strong> · <code>tag</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#tag"><img src="docs/images/gallery/tag-zh.png" width="400" alt="行内标签"></a><br>直接在相关文字旁标明状态。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#risk">风险标记</a></strong> · <code>risk</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#risk"><img src="docs/images/gallery/risk-zh.png" width="400" alt="风险标记"></a><br>在表格单元格里直接标出风险等级。</td>
 </tr>
 </table>
 
@@ -160,9 +160,9 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 在页面工具栏切换浅色和深色。默认是 Claude 风格，也能选 Blueprint、shadcn、Paper，或写一份自己的[主题文件](docs/reference.md#your-own-theme)。
 
-想做一段按节奏推进的讲解，就给[视频草稿](docs/video.md)加上旁白。播放器逐段揭示画面，并高亮正在讲的部分。
+**视频演示：一次结账灰度如何做决定。** 六幕依次展示流程图、时序图、柱形图、限值条、状态图和时间线。看节点如何跨幕移动、图表如何随字幕出现，以及超限值如何获得聚焦。[视频写法](docs/video.zh-CN.md)。
 
-[![实际生成的讲解视频：流程图逐步出现，字幕随画面推进](docs/readme-media/artifact-tour-zh.gif)](docs/readme-media/artifact-tour-zh.mp4)
+[![实际生成的讲解视频：流程转场、图表逐步揭示、状态聚焦](docs/readme-media/artifact-tour-zh.gif)](docs/readme-media/artifact-tour-zh.mp4)
 
 [播放或下载 MP4](docs/readme-media/artifact-tour-zh.mp4) · [查看生成视频的 Markdown](examples/video-artifact-tour.md)
 

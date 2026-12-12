@@ -160,9 +160,9 @@ Use [brief help](docs/fork/brief-component-help.md) for a syntax reminder, and t
 
 Switch between light and dark in the page toolbar. Claude is the default look; choose Blueprint, shadcn, or Paper, or create a [theme file](docs/reference.md#your-own-theme).
 
-For a timed explanation, add narration to a [video draft](docs/video.md). The player reveals each scene in order and highlights the part the narration is describing.
+**Video demo: deciding whether to expand the checkout pilot.** Six scenes use a flowchart, sequence diagram, bar chart, limit bars, state diagram, and timeline. Watch nodes move across a transition, charts build with the captions, and a missed gate come into focus. [Video draft format](docs/video.md).
 
-[![Generated explainer: the diagram builds step by step with timed captions](docs/readme-media/artifact-tour.gif)](docs/readme-media/artifact-tour.mp4)
+[![Generated explainer: diagram transition, chart reveal, and state focus](docs/readme-media/artifact-tour.gif)](docs/readme-media/artifact-tour.mp4)
 
 [Play or download MP4](docs/readme-media/artifact-tour.mp4) · [See the Markdown that made it](examples/video-artifact-tour.en.md)
 

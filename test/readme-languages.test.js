@@ -101,7 +101,7 @@ test('readme languages: both editions have the same structure, examples and link
   const [en, zh] = READMES.map((file) => splitFences(read(file)));
   assert.deepEqual(zh.code, en.code, 'code blocks');
   assert.deepEqual(inlineCode(zh.prose), inlineCode(en.prose), 'inline code spans');
-  const imageLocale = (target) => target.replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/(video-artifact-tour|workflows\/checkout-launch)(?:\.en)?\.md$/, 'examples/$1.md');
+  const imageLocale = (target) => target.replace(/^docs\/video\.zh-CN\.md$/, 'docs/video.md').replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/(video-artifact-tour|workflows\/checkout-launch)(?:\.en)?\.md$/, 'examples/$1.md');
   assert.deepEqual(linkTargets(zh.prose).map(imageLocale), linkTargets(en.prose).map(imageLocale), 'link targets');
   assert.deepEqual(headingLevels(zh.prose), headingLevels(en.prose), 'heading levels');
 });
@@ -179,6 +179,7 @@ test('README opens with the product and reserves the upstream credit for its lic
 });
 
 test('the gallery shows four two-column tables with a linked preview and description for every component', () => {
+  const screenshots = new Set();
   const checks = Object.keys(JSON.parse(read('scripts/component-syntax.json')))
     .flatMap((key) => key === 'tasks' ? ['task', 'tag', 'risk'] : [key]).concat('html/svg').sort();
   for (const [lang, file] of READMES.entries()) {
@@ -198,18 +199,21 @@ test('the gallery shows four two-column tables with a linked preview and descrip
     const keys = rows.map(r => r.match(/<code>([^<]+)<\/code>/)[1]);
     assert.deepEqual([...keys].sort(), checks, file);
     assert.doesNotMatch(body, /<details>/i, file);
-    const screenshots = new Set();
     for (const [i, id] of keys.entries()) {
       const key = id.replace('/', '-');
-      const path = `docs/images/gallery/${key}.png`;
+      const image = `${key}${lang ? '-zh' : ''}.png`;
+      const fixture = `${lang ? 'zh-CN/' : ''}${key}.md`;
+      const path = `docs/images/gallery/${image}`;
       const anchor = `docs/fork/samples/gallery/${gallery}#${key.toLowerCase()}`;
       const row = rows[i];
       assert.ok(row.includes(`href="${anchor}"><img src="${path}" width="400"`), row);
       assert.ok(row.startsWith(`<strong><a href="${anchor}">`), row);
       assert.match(row, /<\/code><br><a [^>]+><img [^>]+><\/a><br>[^<]{10,}$/, row);
       const block = details.split(`\n## ${key}\n\n`)[1]?.split('\n## ')[0];
-      assert.ok(block?.includes(`](../../../images/gallery/${key}.png)`), id);
-      const expected = read(`docs/fork/samples/gallery/${key}.md`).trim();
+      assert.ok(block?.includes(`](../../../images/gallery/${image})`), id);
+      assert.ok(block?.includes(`](${fixture})`), id);
+      const expected = read(`docs/fork/samples/gallery/${fixture}`).trim();
+      if (lang) assert.match(expected, /\p{Script=Han}/u, id);
       assert.equal(block.match(/^`{4,}markdown\n([\s\S]+?)\n`{4,}$/m)?.[1], expected, id);
       const png = readFileSync(`${ROOT}/${path}`);
       assert.equal(png.toString('ascii', 12, 16), 'IHDR', path);
