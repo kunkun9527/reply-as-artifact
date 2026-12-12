@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="850" height="408" viewBox="0 0 850 408" role="img" aria-labelledby="title desc">
-<title id="title">模型读了多少，写了多少</title><desc id="desc">读取: 直接写 HTML 104.8, 上游 skill 8,692.7, Reply as Artifact 4,521.7. 写出: 直接写 HTML 1,376.7, 上游 skill 383.7, Reply as Artifact 399.5</desc>
+<title id="title">模型读了多少，写了多少</title><desc id="desc">读取: 直接写 HTML 104.8, answer-me-with-html 8,692.7, Reply as Artifact 4,521.7. 写出: 直接写 HTML 1,376.7, answer-me-with-html 383.7, Reply as Artifact 399.5</desc>
 <rect x="0.5" y="0.5" width="849" height="407" fill="#f4e7d8" rx="24" stroke="#cfb69f"/>
 <g fill="#392b28" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
 <text x="28" y="49" font-size="31" font-weight="700">模型读了多少，写了多少</text>
@@ -7,7 +7,7 @@
 <rect x="30" y="104" width="12" height="12" fill="#998675" rx="3"/>
 <text x="50" y="116" font-size="17" font-weight="600">直接写 HTML</text>
 <rect x="275" y="104" width="12" height="12" fill="#b6704e" rx="3"/>
-<text x="295" y="116" font-size="17" font-weight="600">上游 skill</text>
+<text x="295" y="116" font-size="17" font-weight="600">answer-me-with-html</text>
 <rect x="520" y="104" width="12" height="12" fill="#9a462f" rx="3"/>
 <text x="540" y="116" font-size="17" font-weight="600">Reply as Artifact</text>
 <rect x="24" y="137" width="397" height="249" fill="#fffaf3" rx="15" stroke="#dfcbb8"/>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="850" height="408" viewBox="0 0 850 408" role="img" aria-labelledby="title desc">
-<title id="title">What it costs per task</title><desc id="desc">No cache: Direct HTML $0.0280, Original skill $0.0424, Reply as Artifact $0.0261. Cache write: Direct HTML $0.0280, Original skill $0.0510, Reply as Artifact $0.0305. Follow-up hit: Direct HTML $0.0280, Original skill $0.0098, Reply as Artifact $0.0093</desc>
+<title id="title">What it costs per task</title><desc id="desc">No cache: Direct HTML $0.0280, answer-me-with-html $0.0424, Reply as Artifact $0.0261. Cache write: Direct HTML $0.0280, answer-me-with-html $0.0510, Reply as Artifact $0.0305. Follow-up hit: Direct HTML $0.0280, answer-me-with-html $0.0098, Reply as Artifact $0.0093</desc>
 <rect x="0.5" y="0.5" width="849" height="407" fill="#f4e7d8" rx="24" stroke="#cfb69f"/>
 <g fill="#392b28" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
 <text x="28" y="49" font-size="31" font-weight="700">What it costs per task</text>
@@ -7,7 +7,7 @@
 <rect x="30" y="104" width="12" height="12" fill="#998675" rx="3"/>
 <text x="50" y="116" font-size="17" font-weight="600">Direct HTML</text>
 <rect x="275" y="104" width="12" height="12" fill="#b6704e" rx="3"/>
-<text x="295" y="116" font-size="17" font-weight="600">Original skill</text>
+<text x="295" y="116" font-size="17" font-weight="600">answer-me-with-html</text>
 <rect x="520" y="104" width="12" height="12" fill="#9a462f" rx="3"/>
 <text x="540" y="116" font-size="17" font-weight="600">Reply as Artifact</text>
 <rect x="24" y="137" width="262" height="249" fill="#fffaf3" rx="15" stroke="#dfcbb8"/>

@@ -252,3 +252,16 @@ test('README links to both the generated video and its source in each language',
     assert.equal(readFileSync(`${ROOT}/${media}.mp4`).toString('ascii', 4, 8), 'ftyp', file);
   }
 });
+
+test('the video showcase and scoped editing precede the component gallery', () => {
+  const paths = [
+    ['README.md', ['Video showcase', 'Change one part, keep the rest', 'Component gallery']],
+    ['README.zh-CN.md', ['视频案例', '只改一处，其余保留', '组件画廊']],
+  ];
+  for (const [file, expected] of paths) {
+    const headings = [...read(file).matchAll(/^## (.+)$/gm)].map(match => match[1]);
+    const start = headings.indexOf(expected[0]);
+    assert.ok(start >= 0, file);
+    assert.deepEqual(headings.slice(start, start + 3), expected, file);
+  }
+});

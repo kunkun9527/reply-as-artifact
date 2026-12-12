@@ -18,7 +18,7 @@ const fmtTokens = n => n.toLocaleString('en-US', { minimumFractionDigits: 1, max
 const fmtUsd = n => '$' + n.toFixed(4);
 const strings = {
   en: {
-    labels: ['Direct HTML', 'Original skill', 'Reply as Artifact'],
+    labels: ['Direct HTML', 'answer-me-with-html', 'Reply as Artifact'],
     token: ['What the model reads and writes', 'AVERAGE TOKENS · SIX TASKS · 18 ISOLATED SESSIONS', ['Input', 'Output']],
     cost: ['What it costs per task', 'CLAUDE OPUS 5.5 · STANDARD API · USD ESTIMATE', ['No cache', 'Cache write', 'Follow-up hit']],
   },

@@ -6,7 +6,7 @@
 
 报告里的关键数字、方案之间的取舍、代码行旁的问题，都可以放在同一页。Agent 写简短的 Markdown，Reply as Artifact 负责画图、排版和交互。
 
-[安装 skill](#安装) · [看实际生成的短片](#主题与动效) · [浏览组件](#组件画廊) · [比较 Token 和费用](#模型少写多少)
+[安装 skill](#安装) · [看实际生成的短片](#视频案例) · [浏览组件](#组件画廊) · [比较 Token 和费用](#模型少写多少)
 
 ![工作流程：写 Markdown 草稿、渲染图表、分享可离线打开的 HTML](docs/images/readme-hero-zh.svg)
 
@@ -28,9 +28,9 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 **同样六道题，三组各自在隔离会话重跑。** 覆盖普通看板、长文档、架构浏览和字幕视频，另测报告与审查版式。
 
-![三组对照，平均读取和输出 Token。直接写 HTML 104.8 / 1,376.7，上游 8,692.7 / 383.7，本项目 4,521.7 / 399.5](docs/images/readme-token-comparison-zh.svg)
+![三组对照，平均读取和输出 Token。直接写 HTML 104.8 / 1,376.7，answer-me-with-html 8,692.7 / 383.7，本项目 4,521.7 / 399.5](docs/images/readme-token-comparison-zh.svg)
 
-相比上游，本项目**少读 48.0%**，草稿**多写 4.1%**。相比直接写 HTML，本项目**少写 71.0%**，但首次还要读 skill。
+相比 answer-me-with-html，本项目**少读 48.0%**，草稿**多写 4.1%**。相比直接写 HTML，本项目**少写 71.0%**，但首次还要读 skill。
 
 读取包括题目、实际读到的说明和命令帮助；写出只算模型写的 HTML 或 Markdown。按 `o200k_base` 统计，不是 Claude 账单，也不把工具渲染出来的 HTML 算成模型输出。[逐题读写数据、18 份样本和验证记录](bench/results/artifact-2026-12/README.md)。
 
@@ -38,7 +38,7 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 按 [Claude Opus 5.5 的标准 API 费率](https://www.anthropic.com/claude-opus-5-5)，每百万 Token：**普通输入 $4，输出 $20，写入 5 分钟缓存 $5，命中后读取 $0.20**。每个输出 Token 的单价是普通输入的 **5 倍**。图中用六道题的平均用量估算每次任务的美元成本。
 
-![Opus 5.5 每次任务估算：直接写 HTML 三种情况均为 $0.0280；上游为 $0.0424、$0.0510、$0.0098；本项目为 $0.0261、$0.0305、$0.0093](docs/images/readme-api-cost-zh.svg)
+![Opus 5.5 每次任务估算：直接写 HTML 三种情况均为 $0.0280；answer-me-with-html 为 $0.0424、$0.0510、$0.0098；本项目为 $0.0261、$0.0305、$0.0093](docs/images/readme-api-cost-zh.svg)
 
 即使不走缓存，本项目虽然多读，估算费用仍比直接写 HTML **低约 7%**；可复用输入全命中时，**低约 67%**。续用不是免费：只有未变、未过期且符合条件的[提示前缀](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)按折扣价计费，新输入和新输出照常付费。续用情形假设实测的说明书和帮助内容全部命中，题目与输出规模不变。这是按实测文本量套用费率，不是 Opus 实跑账单，也没有测实际命中率。[计算方式与假设](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost)。
 
@@ -55,6 +55,22 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 [![结账新版发布评审的真实渲染图：试点结论、关键指标与对照图](docs/images/readme-checkout-zh.png)](docs/demo/checkout/)
 
 想看另一种用法？[跨文件代码审查](examples/workflows/queue-retry-review.md)把每条发现放到对应代码旁。[报告和审查版式](docs/fork/artifact-layouts.md)可以从同一份草稿切换。
+
+## 视频案例
+
+**视频演示：一次结账灰度如何做决定。** 六幕依次展示流程图、时序图、柱形图、限值条、状态图和时间线。看节点如何跨幕移动、图表如何随字幕出现，以及超限值如何获得聚焦。[视频写法](docs/video.zh-CN.md)。
+
+[![实际生成的讲解视频：流程转场、图表逐步揭示、状态聚焦](docs/readme-media/artifact-tour-zh.gif)](docs/readme-media/artifact-tour-zh.mp4)
+
+[播放或下载 MP4](docs/readme-media/artifact-tour-zh.mp4) · [查看生成视频的 Markdown](examples/video-artifact-tour.md)
+
+## 只改一处，其余保留
+
+页面自带 Markdown 草稿。读者可以用 Reply 按钮收集批注和选项，再发回 Agent。小改动时，[只读、只替换一个面板](docs/fork/panel-inspect.md)，不用重新生成整份草稿。
+
+> 只改 B 面板，更新发布条件，其他面板原样保留。
+
+忘了写法可以用[组件速查](docs/fork/brief-component-help.md)，想看完整示例再翻语法手册。
 
 ## 组件画廊
 
@@ -148,25 +164,9 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 <!-- gallery-table:end -->
 
-## 只改一处，其余保留
-
-页面自带 Markdown 草稿。读者可以用 Reply 按钮收集批注和选项，再发回 Agent。小改动时，[只读、只替换一个面板](docs/fork/panel-inspect.md)，不用重新生成整份草稿。
-
-> 只改 B 面板，更新发布条件，其他面板原样保留。
-
-忘了写法可以用[组件速查](docs/fork/brief-component-help.md)，想看完整示例再翻语法手册。
-
-## 主题与动效
+## 设置
 
 在页面工具栏切换浅色和深色。默认是 Claude 风格，也能选 Blueprint、shadcn、Paper，或写一份自己的[主题文件](docs/reference.md#your-own-theme)。
-
-**视频演示：一次结账灰度如何做决定。** 六幕依次展示流程图、时序图、柱形图、限值条、状态图和时间线。看节点如何跨幕移动、图表如何随字幕出现，以及超限值如何获得聚焦。[视频写法](docs/video.zh-CN.md)。
-
-[![实际生成的讲解视频：流程转场、图表逐步揭示、状态聚焦](docs/readme-media/artifact-tour-zh.gif)](docs/readme-media/artifact-tour-zh.mp4)
-
-[播放或下载 MP4](docs/readme-media/artifact-tour-zh.mp4) · [查看生成视频的 Markdown](examples/video-artifact-tour.md)
-
-## 设置
 
 想换默认主题，或者只让这一页用深色，直接告诉 Agent。想从终端运行，请看[自带的 CLI 入口](INSTALL.md#run-the-bundled-cli)：安装 skill 不会同时安装全局命令。更新方式也写在[安装指南](INSTALL.md)里。
 

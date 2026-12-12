@@ -6,7 +6,7 @@
 
 Keep the numbers behind a recommendation, the trade-offs between options, or code findings beside their lines. The agent writes a short Markdown draft. Reply as Artifact draws the visuals and builds the page.
 
-[Install the skill](#install) · [Watch a generated video](#themes-and-motion) · [Browse the components](#component-gallery) · [Compare tokens and cost](#less-text-for-the-model-to-write)
+[Install the skill](#install) · [Watch a generated video](#video-showcase) · [Browse the components](#component-gallery) · [Compare tokens and cost](#less-text-for-the-model-to-write)
 
 ![The workflow: write a Markdown draft, render its chart, and share a standalone HTML page](docs/images/readme-hero.svg)
 
@@ -28,9 +28,9 @@ Then ask your agent: **“Turn this rollout plan into an HTML artifact. Show wha
 
 **Six matched tasks, three approaches, fresh contexts.** The study covers the board, document, architecture explorer, and captioned video formats, plus a report and a code review.
 
-![Mean read and written tokens: direct HTML 104.8 / 1,376.7, original skill 8,692.7 / 383.7, Reply as Artifact 4,521.7 / 399.5](docs/images/readme-token-comparison.svg)
+![Mean read and written tokens: direct HTML 104.8 / 1,376.7, answer-me-with-html 8,692.7 / 383.7, Reply as Artifact 4,521.7 / 399.5](docs/images/readme-token-comparison.svg)
 
-Against the original skill, Reply as Artifact reads **48.0% less** and writes **4.1% more**. Against direct HTML, it writes **71.0% less** but reads the skill first.
+Against answer-me-with-html, Reply as Artifact reads **48.0% less** and writes **4.1% more**. Against direct HTML, it writes **71.0% less** but reads the skill first.
 
 Read counts the prompt and the guide or command help actually read. Written counts only the HTML or Markdown the model authored. These are `o200k_base` text counts, not Claude billing or renderer output. [See every task, all 18 samples, and validation notes](bench/results/artifact-2026-12/README.md).
 
@@ -38,7 +38,7 @@ Read counts the prompt and the guide or command help actually read. Written coun
 
 At [Claude Opus 5.5 standard API rates](https://www.anthropic.com/claude-opus-5-5), one million tokens cost **$4 to read at full price, $20 to write, $5 to write into the five-minute cache, and $0.20 to read from cache**. Output costs **5×** regular input per token. The chart estimates USD per task from the six-task averages.
 
-![Estimated Opus 5.5 cost per task: direct HTML $0.0280 in all three scenarios; original skill $0.0424, $0.0510, $0.0098; Reply as Artifact $0.0261, $0.0305, $0.0093](docs/images/readme-api-cost.svg)
+![Estimated Opus 5.5 cost per task: direct HTML $0.0280 in all three scenarios; answer-me-with-html $0.0424, $0.0510, $0.0098; Reply as Artifact $0.0261, $0.0305, $0.0093](docs/images/readme-api-cost.svg)
 
 Without caching, Reply as Artifact costs about **7% less than direct HTML** in this estimate despite reading more. On a full hit it costs about **67% less**. Only an unchanged, eligible [prompt prefix](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) gets the discount; new input and output still cost their normal rates. The follow-up scenario assumes that all measured guide and help text hits the cache and that the task and output stay the same size. This is pricing applied to the measured text, not an Opus run or a measured hit rate. [Calculation and assumptions](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost).
 
@@ -55,6 +55,22 @@ On the newer CLI, component syntax lookup read **4,065 → 611** tokens (−85.0
 [![Rendered Checkout v2 review: pilot decision, key metrics and device comparison](docs/images/readme-checkout.png)](docs/demo/checkout/)
 
 For a different use case, the [cross-file code review](examples/workflows/queue-retry-review.md) places findings next to the lines they describe. Switch between [report and review layouts](docs/fork/artifact-layouts.md) without rewriting the draft.
+
+## Video showcase
+
+**Video demo: deciding whether to expand the checkout pilot.** Six scenes use a flowchart, sequence diagram, bar chart, limit bars, state diagram, and timeline. Watch nodes move across a transition, charts build with the captions, and a missed gate come into focus. [Video draft format](docs/video.md).
+
+[![Generated explainer: diagram transition, chart reveal, and state focus](docs/readme-media/artifact-tour.gif)](docs/readme-media/artifact-tour.mp4)
+
+[Play or download MP4](docs/readme-media/artifact-tour.mp4) · [See the Markdown that made it](examples/video-artifact-tour.en.md)
+
+## Change one part, keep the rest
+
+Each page carries its Markdown draft. Use the built-in Reply button to collect comments and choices, then send them back to your agent. For a small revision, [inspect and replace one panel](docs/fork/panel-inspect.md) instead of regenerating the whole draft.
+
+> Revise panel B only. Update the rollout criteria and leave every other panel as it was.
+
+Use [brief help](docs/fork/brief-component-help.md) for a syntax reminder, and the full reference for worked examples.
 
 ## Component gallery
 
@@ -148,25 +164,9 @@ Select an image or component name to see the full-size render, usage notes, and 
 
 <!-- gallery-table:end -->
 
-## Change one part, keep the rest
-
-Each page carries its Markdown draft. Use the built-in Reply button to collect comments and choices, then send them back to your agent. For a small revision, [inspect and replace one panel](docs/fork/panel-inspect.md) instead of regenerating the whole draft.
-
-> Revise panel B only. Update the rollout criteria and leave every other panel as it was.
-
-Use [brief help](docs/fork/brief-component-help.md) for a syntax reminder, and the full reference for worked examples.
-
-## Themes and motion
+## Settings
 
 Switch between light and dark in the page toolbar. Claude is the default look; choose Blueprint, shadcn, or Paper, or create a [theme file](docs/reference.md#your-own-theme).
-
-**Video demo: deciding whether to expand the checkout pilot.** Six scenes use a flowchart, sequence diagram, bar chart, limit bars, state diagram, and timeline. Watch nodes move across a transition, charts build with the captions, and a missed gate come into focus. [Video draft format](docs/video.md).
-
-[![Generated explainer: diagram transition, chart reveal, and state focus](docs/readme-media/artifact-tour.gif)](docs/readme-media/artifact-tour.mp4)
-
-[Play or download MP4](docs/readme-media/artifact-tour.mp4) · [See the Markdown that made it](examples/video-artifact-tour.en.md)
-
-## Settings
 
 Ask your agent to change the default theme or to render one page in dark mode. For terminal use, see the [bundled CLI entry point](INSTALL.md#run-the-bundled-cli): installing the skill does not install a global executable. The [installation guide](INSTALL.md) also explains how to update.
 
