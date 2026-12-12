@@ -3,14 +3,24 @@
 // 1. npx skills add <repo> -l recognizes the skill (fails here when the YAML header is broken, see PR #2);
 // 2. install once for real with a temporary HOME, then render a page with the installed am.mjs;
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, readdirSync, statSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readdirSync, statSync, readFileSync, mkdirSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const home = mkdtempSync(join(tmpdir(), 'am-smoke-'));
-const env = { ...process.env, HOME: home, AM_HOME: join(home, '.answer-me-with-html'), AM_NO_UPDATE_CHECK: '1', NO_COLOR: '1' };
+const isolated = (h) => ({
+  ...process.env,
+  HOME: h,
+  XDG_CONFIG_HOME: join(h, '.config'),
+  XDG_DATA_HOME: join(h, '.local', 'share'),
+  XDG_STATE_HOME: join(h, '.local', 'state'),
+  AM_HOME: join(h, '.answer-me-with-html'),
+  AM_NO_UPDATE_CHECK: '1',
+  NO_COLOR: '1',
+});
+const env = isolated(home);
 const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', env, stdio: ['pipe', 'pipe', 'pipe'], ...opts });
 const step = (name) => process.stdout.write(`\n▶ ${name}\n`);
 const strip = (s) => s.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '');
@@ -46,42 +56,49 @@ function guideBlocks() {
 }
 
 function runGuide() {
-  const blocks = guideBlocks();
-  const block = (h) => {
-    const b = blocks.find((x) => x.heading.startsWith(h));
-    if (!b) throw new Error(`INSTALL.md has no bash block under "${h}"`);
-    return b.code;
-  };
-  const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
-
-  // One fresh HOME per scenario, so nothing leaks between agents.
-  const scenario = (name) => {
-    const h = mkdtempSync(join(tmpdir(), `am-guide-${name}-`));
-    const e = { ...env, HOME: h, AM_HOME: join(h, '.answer-me-with-html') };
-    const bash = (code, { allowFail = false } = {}) => {
-      const cmd = code.replaceAll(GUIDE_SOURCE, ROOT).replaceAll('<your agent name>', name);
-      try { return strip(execFileSync('bash', ['-c', cmd], { encoding: 'utf8', env: e, stdio: ['pipe', 'pipe', 'pipe'] })); }
-      catch (err) { if (allowFail) return strip(String(err.stdout ?? '')); throw err; }
-    };
-    return { h, bash };
-  };
-
-  for (const agent of ['claude-code', 'codex', 'cursor']) {
-    step(`INSTALL.md, skill route, agent "${agent}"`);
-    const { h, bash } = scenario(agent);
-    bash(block('Step 1'));
-    if (/answer-me-with-html/.test(bash(block('Step 2'), { allowFail: true }))) throw new Error('Step 2 found an install in a fresh HOME');
-    bash(block('Skill install'));
-    if (!bash(block('Step 4')).includes(version)) throw new Error(`Step 4 did not print ${version}`);
-    const am = find(h, 'am.mjs');
-    if (!am) throw new Error('am.mjs not found after the guide installed the skill');
-    const page = execFileSync(process.execPath, [am, 'render', '-', '--no-open'], { encoding: 'utf8', env: { ...env, HOME: h, AM_HOME: join(h, '.answer-me-with-html') }, input: '## A 标题\n文字\n' });
-    if (!/^✓ /m.test(page)) throw new Error(`the guide's skill install cannot render a page:\n${page}`);
-    if (!/answer-me-with-html/.test(bash(block('Step 2'), { allowFail: true }))) throw new Error('Step 2 did not find the install it just made');
-    process.stdout.write(`✓ ${agent}: install, version check and render work\n`);
-    rmSync(h, { recursive: true, force: true });
+  const guide = guideBlocks();
+  const installs = guide.filter(b => b.heading === 'Install the skill').map(b => b.code);
+  const generic = `npx -y skills add ${GUIDE_SOURCE} -g -y`;
+  const example = `${generic} -a claude-code`;
+  if (!installs.includes(generic) || !installs.includes(example)) {
+    throw new Error('INSTALL.md must show both the default install and the Claude Code example');
   }
-
+  const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+  const render = (am, e) => {
+    const actual = execFileSync(process.execPath, [am, '--version'], { encoding: 'utf8', env: e }).trim();
+    if (actual !== version) throw new Error(`Expected ${version}, got ${actual}`);
+    const page = execFileSync(process.execPath, [am, 'render', '-', '--no-open'], {
+      encoding: 'utf8', env: e, input: '## B Pilot results\nThe first rollout gate is ready.\n',
+    });
+    if (!/^✓ /m.test(page)) throw new Error(`The installed bundle cannot render a page:\n${page}`);
+  };
+  const scenario = (agent, work) => {
+    const h = mkdtempSync(join(tmpdir(), `am-guide-${agent}-`));
+    try { work(h, isolated(h)); }
+    finally { rmSync(h, { recursive: true, force: true }); }
+  };
+  for (const agent of ['claude-code', 'codex', 'cursor']) {
+    step(`INSTALL.md, installer route, agent "${agent}"`);
+    scenario(agent, (h, e) => {
+      if (find(h, 'am.mjs')) throw new Error('An install unexpectedly exists in a fresh HOME');
+      const documented = agent === 'claude-code' ? example : `${generic} -a ${agent}`;
+      const args = documented.split(' ').slice(1).map(arg => arg === GUIDE_SOURCE ? ROOT : arg);
+      // Use the documented install flags, with a physical copy for isolation.
+      sh('npx', [...args, '--copy'], { env: e });
+      const am = find(h, 'am.mjs');
+      if (!am) throw new Error('am.mjs not found after the documented install');
+      render(am, e);
+      process.stdout.write(`✓ ${agent}: install, version check and render work\n`);
+    });
+  }
+  step('INSTALL.md, manual copy route');
+  scenario('manual', (h, e) => {
+    const target = join(h, '.claude', 'skills', 'answer-me-with-html');
+    mkdirSync(join(h, '.claude', 'skills'), { recursive: true });
+    cpSync(join(ROOT, 'skills', 'answer-me-with-html'), target, { recursive: true });
+    render(join(target, 'scripts', 'am.mjs'), e);
+    process.stdout.write('✓ manual: copied bundle can render without an installer\n');
+  });
 }
 
 try {
@@ -103,7 +120,7 @@ try {
 
   runGuide();
 } catch (e) {
-  process.stderr.write(`✗ ${e.stderr ? strip(String(e.stderr)) : ''}${e.message}\n`);
+  process.stderr.write(`✗ ${e.stdout ? strip(String(e.stdout)) : ''}${e.stderr ? strip(String(e.stderr)) : ''}${e.message}\n`);
   process.exitCode = 1;
 } finally {
   rmSync(home, { recursive: true, force: true });
