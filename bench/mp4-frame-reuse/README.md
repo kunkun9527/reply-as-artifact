@@ -70,6 +70,17 @@ Cloud test computer: Linux x86-64, AMD EPYC 9V74 with 9 available logical CPUs, 
 - **Complete byte-level frame-input oracle:** 0 differences for the TCP 1,605-frame input JPEG stream and for the dense 554-frame input JPEG stream, against the fresh-screenshot choice at every temporal sample in the same target. This tests *all* eligible frames, not a subset or SSIM approximation. See [TCP](results/raa-reuse-tcp-oracle.json) and [dense](results/raa-reuse-dense-oracle.json).
 - A real separate voiced fixture supplied three synthetic WAV clips via the existing offline audio map. Authenticated reuse retained 118/242 frames and captured 124. Both output MP4s, native decoded 242 video / 174 audio hashes and timing, ffprobe stream metadata, SRT/VTT and three mov_text cue times were checked. No single/unpaired wall time in that verification entered the performance medians.
 
+## Windows lab check
+
+Windows 10 workstation (Xeon W-2225, 8 logical CPUs), Node 22.20.0, Chrome 159.0.8154.59, FFmpeg 9.1, run with [`lab-windows.sh`](lab-windows.sh) in a foreground SSH session (the same launcher exits before the DevTools handshake under pueue on that machine). Three AB/BA/AB rounds:
+
+| Draft | Reuse | Before → after median | Time reduction |
+|---|---:|---:|---:|
+| TCP English, 1,605 frames | 1,200 | 81.900 → 29.225 s | 64.32% |
+| Animation pressure, 554 frames | 51 | 31.195 → 28.780 s | 7.74% |
+
+Both byte-level frame-input oracles reported 0 differences; frame counts, timestamps, audio, soft subtitles and SRT/VTT matched. Independent re-exports again differed only around the third TCP scene fade (old/old: decoded frames 1133–1249) and at one dense frame seen in both arms. Two candidate runs also differed at frames 1131–1132; a feed trace showed those frames were fresh screenshots, not reused JPEGs, so this is the same run-to-run raster variance rather than a stale reuse.
+
 ## Limits and existing mismatches
 
-MP4 and WebM sample the same pose clock, but not the same compositor/raster/codec, so there was already no cross-format pixel-equivalence guarantee. The existing header comment in `src/runtime/video-export.js` refers to the CLI as `--mp4` even though that encoder is for `--webm`. This file and its hash-pinned browser script are untouched. The older claim that MP4 takes about 1.3× the video length is removed from help and bilingual video docs because timing is content- and machine-dependent. No release note/version was written into the historical release ledger. Real Windows Edge, macOS and restored-font variations remain to be validated with the commands above. No hardware encoders, higher FPS, or browser architecture changes were implemented.
+MP4 and WebM sample the same pose clock, but not the same compositor/raster/codec, so there was already no cross-format pixel-equivalence guarantee. The existing header comment in `src/runtime/video-export.js` refers to the CLI as `--mp4` even though that encoder is for `--webm`. This file and its hash-pinned browser script are untouched. The older claim that MP4 takes about 1.3× the video length is removed from help and bilingual video docs because timing is content- and machine-dependent. No release note/version was written into the historical release ledger. Windows Edge, macOS and restored-font variations remain to be validated with the commands above. No hardware encoders, higher FPS, or browser architecture changes were implemented.
