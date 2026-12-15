@@ -17442,7 +17442,7 @@ Client -> Server: ACK
   Example: raa video draft.md --audio-map lines.json
 - Output goes to ~/.reply-as-artifact/videos/. The player carries a chapter strip (a chip jumps into that scene), a
   speed button (0.5x to 2x) and an export button that saves the same video through the browser, without a terminal.
-- --mp4 also saves a 1080p .mp4 next to the page (H.264 + AAC; needs ffmpeg; about 1.3 times the video length).
+- --mp4 also saves a 1080p .mp4 next to the page (H.264 + AAC; needs ffmpeg; time depends on the motion and your machine).
   --srt / --vtt write cue files; --soft-subtitles embeds a selectable track in --mp4.
   --no-burn-subtitles hides the picture captions. --narration-rate 0.75 slows the estimated beats (use --voice off for silent dubbing).
   --webm saves a 1080p .webm that the page encodes itself (VP9 + Opus; no ffmpeg; the time follows how much of the page moves).
@@ -18014,7 +18014,7 @@ async function buildVideo(src, voice, opts, config, { fail, env, io, themes: the
     onProgress: (msg) => fail(`  ${msg}`),
     themes: themes2
   });
-  return { ...result, voiceName: voiceSummary(provider, result.captionsOnly) };
+  return Object.assign(result, { voiceName: voiceSummary(provider, result.captionsOnly) });
 }
 function narrationCache(home) {
   try {
@@ -18030,11 +18030,11 @@ function voiceSummary(provider, captionsOnly = []) {
   if (!captionsOnly.length) return provider.name;
   return `${provider.name} (no ${captionsOnly.map((c) => c.language).join(", ")} voice installed: captions only for those lines)`;
 }
-async function exportVideo(file, rendered, format, { print, fail, env }, subtitles) {
+async function exportVideo(file, rendered, format, { print, fail, env, io }, subtitles) {
   const out = `${file.replace(/\.html?$/i, "")}.${format}`;
   const started = Date.now();
   try {
-    if (format === "mp4") await exportMp4(file, out, { wav: rendered.wav, rendered, subtitles, env, onProgress: (i, n) => fail(`  Exporting MP4: frame ${i}/${n}`) });
+    if (format === "mp4") await (io.exportMp4 ?? exportMp4)(file, out, { wav: rendered.wav, rendered, subtitles, env, onProgress: (i, n) => fail(`  Exporting MP4: frame ${i}/${n}`) });
     else await exportWebm(file, out, { env, onProgress: (i, n) => fail(`  Exporting WebM: frame ${i}/${n}`) });
   } catch (e) {
     if (!(e instanceof ExportError)) throw e;

@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { main } from '../src/cli.js';
 import { renderVideo } from '../src/video/render.js';
 import { BUILTIN } from '../src/themes/registry.js';
 import { createMp4FrameCache, installMp4PoseReader, markMp4Reuse, mp4BlocksHaveStaticResources, mp4ReuseSource } from '../src/video/mp4-reuse.js';
@@ -131,4 +135,26 @@ test('video rendering marks the stock result and does not trust an identically n
     const unsafe = await renderVideo(draft.replace('A safe scene.', body));
     assert.equal(mp4ReuseSource(unsafe), undefined);
   }
+});
+
+
+test('CLI forwards the original certified generated video to the MP4 exporter', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'raa-cli-mp4-proof-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  let calls = 0;
+  const stdout = { write() {} };
+  const code = await main(['video', '-', '--voice', 'off', '--no-open', '--mp4', '-o', 'video.html'], {
+    cwd,
+    stdin: '---\ntitle: Proof\n---\n## Scene\nA static note.\n> Spoken line.\n',
+    env: { RAA_HOME: cwd, RAA_NO_UPDATE_CHECK: '1' },
+    stdout, stderr: stdout,
+    async exportMp4(file, output, { rendered }) {
+      calls++;
+      assert.equal(mp4ReuseSource(rendered), readFileSync(file, 'utf8'), 'the CLI keeps the renderer’s exact source certificate');
+      assert.equal(output, join(cwd, 'video.mp4'));
+      assert.equal(rendered.wav, null);
+    },
+  });
+  assert.equal(code, 0);
+  assert.equal(calls, 1);
 });
