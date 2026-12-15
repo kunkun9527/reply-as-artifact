@@ -169,8 +169,9 @@ test('README opens with the product and reserves the upstream credit for its lic
     const { prose } = splitFences(read(file));
     const firstImage = prose.match(/!\[[^\n]+\]\(([^)]+)\)/)?.[1];
     assert.equal(firstImage, file.endsWith('zh-CN.md') ? 'docs/images/readme-workflow-zh.gif' : 'docs/images/readme-workflow.gif', file);
+    // Finished pages come first; the token and cost evidence follows them.
     const comparison = prose.match(/docs\/images\/readme-api-cost(?:-zh)?\.svg/);
-    assert.ok(comparison && comparison.index < prose.indexOf('docs/demo/'), file);
+    assert.ok(comparison && prose.indexOf('docs/demo/') >= 0 && prose.indexOf('docs/demo/') < comparison.index, file);
     const license = prose.lastIndexOf('\n## ');
     const credit = 'https://github.com/QingYunA/answer-me-with-html';
     assert.equal(prose.split(credit).length - 1, 1, file);
@@ -243,7 +244,8 @@ test('the README comparison uses reproducible, localized SVGs without duplicatin
   execFileSync(process.execPath, ['scripts/readme-benchmark-charts.mjs', '--check'], { cwd: ROOT });
   for (const [index, file] of READMES.entries()) {
     const suffix = index ? '-zh' : '';
-    const section = read(file).split(/^## /m)[2];
+    const section = read(file).split(/^## /m).find((s) => /^(Less text for the model to write|模型少写多少)\n/.test(s));
+    assert.ok(section, file);
     assert.equal([...section.matchAll(/<img |!\[/g)].length, 2, file);
     assert.ok(section.includes(`docs/images/readme-token-comparison${suffix}.svg`), file);
     assert.ok(section.includes(`docs/images/readme-api-cost${suffix}.svg`), file);
@@ -270,15 +272,13 @@ test('README links directly to the narrated MP4 and its source in each language'
   }
 });
 
-test('the video showcase and scoped editing precede the component gallery', () => {
+test('the README shows finished pages and video first, then install, editing, the gallery and the evidence', () => {
   const paths = [
-    ['README.md', ['Video showcase', 'Change one part, keep the rest', 'Component gallery']],
-    ['README.zh-CN.md', ['视频案例', '只改一处，其余保留', '组件画廊']],
+    ['README.md', ['See it in action', 'Video showcase', 'Install', 'Change one part, keep the rest', 'Component gallery', 'Less text for the model to write']],
+    ['README.zh-CN.md', ['成品展示', '视频案例', '安装', '只改一处，其余保留', '组件画廊', '模型少写多少']],
   ];
   for (const [file, expected] of paths) {
     const headings = [...read(file).matchAll(/^## (.+)$/gm)].map(match => match[1]);
-    const start = headings.indexOf(expected[0]);
-    assert.ok(start >= 0, file);
-    assert.deepEqual(headings.slice(start, start + 3), expected, file);
+    assert.deepEqual(headings.slice(0, expected.length), expected, file);
   }
 });

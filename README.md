@@ -4,7 +4,7 @@
 
 <div align="center">
 
-**Turn an AI answer into an offline HTML page you can open, use and reply to.**
+**Your agent answers with a page you can click, annotate and reply to, not a wall of text.**
 
 <a href="https://www.npmjs.com/package/reply-as-artifact"><img src="https://img.shields.io/npm/v/reply-as-artifact?color=c2410c" alt="npm version"></a>
 <a href="https://github.com/kunkun9527/reply-as-artifact/actions/workflows/ci.yml"><img src="https://github.com/kunkun9527/reply-as-artifact/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
@@ -12,43 +12,17 @@
 <img src="https://img.shields.io/badge/HTML-offline-5465be" alt="Offline HTML">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6b7280" alt="MIT license"></a>
 
-[Install](#install) · [Tokens and cost](#less-text-for-the-model-to-write) · [Three workflows](#three-workflows) · [Video](#video-showcase) · [Component gallery](#component-gallery)
+[Examples](#see-it-in-action) · [Video](#video-showcase) · [Install](#install) · [Component gallery](#component-gallery) · [Tokens and cost](#less-text-for-the-model-to-write)
 
 </div>
 
 ![Demo: ask, render an artifact, select an option, and prepare the reply for your agent](docs/images/readme-workflow.gif)
 
-The agent writes a short Markdown draft. Reply as Artifact draws the visuals, lays out the page and wires up the interactions: key numbers, trade-offs, clickable prototypes and review notes beside the code lines they describe. Readers choose, rate and annotate on the page, then press **Reply** to send everything back to the agent at once.
+<p align="center"><b>One offline HTML file</b> · <b>35 components</b> · <b><a href="#less-text-for-the-model-to-write">71% less writing than raw HTML</a></b> · <b>Narrated explainer videos</b></p>
 
-The result is a single HTML file. It needs only a browser and works offline.
+Your agent writes a short Markdown draft. Reply as Artifact draws the visuals, lays out the page and wires up the interactions. Readers choose, annotate and press **Reply** to send everything back at once.
 
-## Install
-
-The bundled renderer needs **Node.js 20 or newer**. The latest installer used below needs **Node.js 22.20.0 or newer**.
-
-```bash
-npx -y skills add kunkun9527/reply-as-artifact -g -y
-```
-
-**Without `npx`:** Download the repository ZIP and copy the complete skill folder into your agent’s skills directory. The renderer is already bundled. [Manual installation](INSTALL.md#install-without-npx)
-
-Then ask your agent: **“Turn this rollout plan into an HTML artifact. Show what ships first and what could block it.”** For host-specific setup, see the [installation guide](INSTALL.md).
-
-## Less text for the model to write
-
-**The agent writes Markdown, not HTML.** The renderer produces the diagrams, styles and interaction scripts, so none of that costs model output tokens.
-
-In a five-question test, version 1.1 cut average instruction reads from 3,800.8 to 1,311.6 tokens (−65.49%), and all five drafts rendered on the first try. A replay of the same paths with the interactive components measured 1,304.6; the reorganized core with its reading map measures 1,371.6. [Drafts and checks](bench/README.md#on-demand-skill-reads-2026-12) · [Interactive replay](bench/README.md#interactive-spec-fixed-path-replay--固定路径复测) · [Reorganization replay](bench/README.md#skill-reorganization-fixed-path-replay--技能重排复测)
-
-![Mean read and written tokens: direct HTML 104.8 / 1,376.7, answer-me-with-html 8,692.7 / 383.7, Reply as Artifact 4,521.7 / 399.5](docs/images/readme-token-comparison.svg)
-
-Six tasks, three approaches, fresh contexts each time (data from before the 1.1 changes): Reply as Artifact wrote **71.0% less** than direct HTML but read the skill first, and read **48.0% less** than answer-me-with-html. These are `o200k_base` text counts, not billing. [All 18 samples and validation notes](bench/results/artifact-2026-12/README.md)
-
-![Estimated Opus 5.5 cost per task: direct HTML $0.0280 in all three scenarios; answer-me-with-html $0.0424, $0.0510, $0.0098; Reply as Artifact $0.0261, $0.0305, $0.0093](docs/images/readme-api-cost.svg)
-
-Applying [Claude Opus 5.5 standard API rates](https://www.anthropic.com/claude-opus-5-5) to that text: about **7% cheaper** than direct HTML without caching, and about **67% cheaper** when all reusable guide text hits the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). This is an estimate, not a measured bill or hit rate. [Calculation and assumptions](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost)
-
-## Three workflows
+## See it in action
 
 One checkout feature, from agreeing on requirements to reviewing code to deciding whether to expand: the agent can turn each step into a page.
 
@@ -94,6 +68,18 @@ A cross-file review follows a job from the broker to the ledger. Each finding si
 **[Open or download the narrated MP4](docs/readme-media/artifact-tour.mp4)** · about 1 minute
 
 [Read the Markdown](examples/video-artifact-tour.en.md) · [Video format and voice settings](docs/video.md#choose-an-online-voice)
+
+## Install
+
+The bundled renderer needs **Node.js 20 or newer**. The latest installer used below needs **Node.js 22.20.0 or newer**.
+
+```bash
+npx -y skills add kunkun9527/reply-as-artifact -g -y
+```
+
+**Without `npx`:** Download the repository ZIP and copy the complete skill folder into your agent’s skills directory. The renderer is already bundled. [Manual installation](INSTALL.md#install-without-npx)
+
+Then ask your agent: **“Turn this rollout plan into an HTML artifact. Show what ships first and what could block it.”** For host-specific setup, see the [installation guide](INSTALL.md).
 
 ## Change one part, keep the rest
 
@@ -215,6 +201,20 @@ Use [brief help](docs/fork/brief-component-help.md) for a syntax reminder, and t
 </table>
 
 <!-- gallery-table:end -->
+
+## Less text for the model to write
+
+**The agent writes Markdown, not HTML.** The renderer produces the diagrams, styles and interaction scripts, so none of that costs model output tokens.
+
+In a five-question test, version 1.1 cut average instruction reads from 3,800.8 to 1,311.6 tokens (−65.49%), and all five drafts rendered on the first try. A replay of the same paths with the interactive components measured 1,304.6; the reorganized core with its reading map measures 1,371.6. [Drafts and checks](bench/README.md#on-demand-skill-reads-2026-12) · [Interactive replay](bench/README.md#interactive-spec-fixed-path-replay--固定路径复测) · [Reorganization replay](bench/README.md#skill-reorganization-fixed-path-replay--技能重排复测)
+
+![Mean read and written tokens: direct HTML 104.8 / 1,376.7, answer-me-with-html 8,692.7 / 383.7, Reply as Artifact 4,521.7 / 399.5](docs/images/readme-token-comparison.svg)
+
+Six tasks, three approaches, fresh contexts each time (data from before the 1.1 changes): Reply as Artifact wrote **71.0% less** than direct HTML but read the skill first, and read **48.0% less** than answer-me-with-html. These are `o200k_base` text counts, not billing. [All 18 samples and validation notes](bench/results/artifact-2026-12/README.md)
+
+![Estimated Opus 5.5 cost per task: direct HTML $0.0280 in all three scenarios; answer-me-with-html $0.0424, $0.0510, $0.0098; Reply as Artifact $0.0261, $0.0305, $0.0093](docs/images/readme-api-cost.svg)
+
+Applying [Claude Opus 5.5 standard API rates](https://www.anthropic.com/claude-opus-5-5) to that text: about **7% cheaper** than direct HTML without caching, and about **67% cheaper** when all reusable guide text hits the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). This is an estimate, not a measured bill or hit rate. [Calculation and assumptions](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost)
 
 ## Settings
 

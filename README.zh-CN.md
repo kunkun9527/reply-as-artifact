@@ -4,7 +4,7 @@
 
 <div align="center">
 
-**让 AI 的回答变成一页能打开、能操作、能回复的离线 HTML。**
+**让 Agent 用一页能点、能批注、能回复的网页回答你，而不是一大段文字。**
 
 <a href="https://www.npmjs.com/package/reply-as-artifact"><img src="https://img.shields.io/npm/v/reply-as-artifact?color=c2410c" alt="npm 版本"></a>
 <a href="https://github.com/kunkun9527/reply-as-artifact/actions/workflows/ci.yml"><img src="https://github.com/kunkun9527/reply-as-artifact/actions/workflows/ci.yml/badge.svg" alt="CI 状态"></a>
@@ -12,43 +12,17 @@
 <img src="https://img.shields.io/badge/HTML-offline-5465be" alt="离线 HTML">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6b7280" alt="MIT 许可证"></a>
 
-[安装](#安装) · [Token 与费用](#模型少写多少) · [三个场景](#三个场景) · [视频案例](#视频案例) · [组件画廊](#组件画廊)
+[成品展示](#成品展示) · [视频案例](#视频案例) · [安装](#安装) · [组件画廊](#组件画廊) · [Token 与费用](#模型少写多少)
 
 </div>
 
 ![演示：提问、生成页面、点选并生成可回传的选择与批注](docs/images/readme-workflow-zh.gif)
 
-Agent 只写一份简短的 Markdown 草稿，Reply as Artifact 负责画图、排版和交互：关键数字、方案取舍、能点的原型、贴在代码行旁的审查意见，都放在同一页。读者在页面上选择、打分、批注，再点**回复**，把结果一次性发回 Agent。
+<p align="center"><b>单个离线 HTML 文件</b> · <b>35 种组件</b> · <b><a href="#模型少写多少">比直接写 HTML 少写 71%</a></b> · <b>带配音的讲解视频</b></p>
 
-成品是单个 HTML 文件，只需浏览器，下载后离线也能打开。
+Agent 只写一份简短的 Markdown 草稿，画图、排版和交互都由 Reply as Artifact 完成。读者在页面上选择、批注，再点**回复**，把结果一次性发回 Agent。
 
-## 安装
-
-渲染器最低支持 **Node.js 20**。用下面的命令安装时，最新版安装器最低要求 **Node.js 22.20.0**。
-
-```bash
-npx -y skills add kunkun9527/reply-as-artifact -g -y
-```
-
-**不用 `npx`：** 从仓库下载 ZIP，把完整的 skill 文件夹复制到 Agent 的 skills 目录，直接使用内置渲染器。[手动安装步骤](INSTALL.md#install-without-npx)
-
-装好后试着对 Agent 说：**“把这份上线计划做成一页 HTML，标出先发什么、哪些风险会卡住发布。”** 各宿主的配置方法见[安装指南](INSTALL.md)。
-
-## 模型少写多少
-
-**Agent 写 Markdown，不写 HTML。** 画图、样式和交互脚本都由渲染器生成，不占模型的输出 Token。
-
-1.1 版五道题实测，平均读取的说明从 3,800.8 降到 1,311.6 Token（−65.49%），五份草稿都一次渲染成功；加入交互组件后按同样路径复测为 1,304.6；核心指引重排并加入阅读地图后为 1,371.6。[逐题草稿与验收](bench/README.md#on-demand-skill-reads-2026-12) · [交互组件复测](bench/README.md#interactive-spec-fixed-path-replay--固定路径复测) · [重排复测](bench/README.md#skill-reorganization-fixed-path-replay--技能重排复测)
-
-![三组对照，平均读取和输出 Token。直接写 HTML 104.8 / 1,376.7，answer-me-with-html 8,692.7 / 383.7，本项目 4,521.7 / 399.5](docs/images/readme-token-comparison-zh.svg)
-
-六道题、三种写法、每次独立会话（数据来自 1.1 版精简前）：相比直接写 HTML，本项目**少写 71.0%**，但首次要先读 skill；相比 answer-me-with-html，**少读 48.0%**。按 `o200k_base` 统计文本量，不是账单。[18 份样本与验证记录](bench/results/artifact-2026-12/README.md)
-
-![Opus 5.5 每次任务估算：直接写 HTML 三种情况均为 $0.0280；answer-me-with-html 为 $0.0424、$0.0510、$0.0098；本项目为 $0.0261、$0.0305、$0.0093](docs/images/readme-api-cost-zh.svg)
-
-按 [Claude Opus 5.5 标准 API 费率](https://www.anthropic.com/claude-opus-5-5)套用上述文本量估算：不走缓存时比直接写 HTML **低约 7%**，可复用的说明全部命中[提示缓存](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)时**低约 67%**。这是估算，不是实跑账单，也没有测实际命中率。[计算方式与假设](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost)
-
-## 三个场景
+## 成品展示
 
 同一个结账功能，从对齐需求、审查代码到决定是否放量，每一步都能让 Agent 做成一页。
 
@@ -94,6 +68,18 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 **[打开或下载带配音的 MP4](docs/readme-media/artifact-tour-zh.mp4)** · 约 70 秒
 
 [查看 Markdown 草稿](examples/video-artifact-tour.md) · [视频写法和音色设置](docs/video.zh-CN.md#选择在线配音)
+
+## 安装
+
+渲染器最低支持 **Node.js 20**。用下面的命令安装时，最新版安装器最低要求 **Node.js 22.20.0**。
+
+```bash
+npx -y skills add kunkun9527/reply-as-artifact -g -y
+```
+
+**不用 `npx`：** 从仓库下载 ZIP，把完整的 skill 文件夹复制到 Agent 的 skills 目录，直接使用内置渲染器。[手动安装步骤](INSTALL.md#install-without-npx)
+
+装好后试着对 Agent 说：**“把这份上线计划做成一页 HTML，标出先发什么、哪些风险会卡住发布。”** 各宿主的配置方法见[安装指南](INSTALL.md)。
 
 ## 只改一处，其余保留
 
@@ -215,6 +201,20 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 </table>
 
 <!-- gallery-table:end -->
+
+## 模型少写多少
+
+**Agent 写 Markdown，不写 HTML。** 画图、样式和交互脚本都由渲染器生成，不占模型的输出 Token。
+
+1.1 版五道题实测，平均读取的说明从 3,800.8 降到 1,311.6 Token（−65.49%），五份草稿都一次渲染成功；加入交互组件后按同样路径复测为 1,304.6；核心指引重排并加入阅读地图后为 1,371.6。[逐题草稿与验收](bench/README.md#on-demand-skill-reads-2026-12) · [交互组件复测](bench/README.md#interactive-spec-fixed-path-replay--固定路径复测) · [重排复测](bench/README.md#skill-reorganization-fixed-path-replay--技能重排复测)
+
+![三组对照，平均读取和输出 Token。直接写 HTML 104.8 / 1,376.7，answer-me-with-html 8,692.7 / 383.7，本项目 4,521.7 / 399.5](docs/images/readme-token-comparison-zh.svg)
+
+六道题、三种写法、每次独立会话（数据来自 1.1 版精简前）：相比直接写 HTML，本项目**少写 71.0%**，但首次要先读 skill；相比 answer-me-with-html，**少读 48.0%**。按 `o200k_base` 统计文本量，不是账单。[18 份样本与验证记录](bench/results/artifact-2026-12/README.md)
+
+![Opus 5.5 每次任务估算：直接写 HTML 三种情况均为 $0.0280；answer-me-with-html 为 $0.0424、$0.0510、$0.0098；本项目为 $0.0261、$0.0305、$0.0093](docs/images/readme-api-cost-zh.svg)
+
+按 [Claude Opus 5.5 标准 API 费率](https://www.anthropic.com/claude-opus-5-5)套用上述文本量估算：不走缓存时比直接写 HTML **低约 7%**，可复用的说明全部命中[提示缓存](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)时**低约 67%**。这是估算，不是实跑账单，也没有测实际命中率。[计算方式与假设](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost)
 
 ## 设置
 
