@@ -145,6 +145,56 @@
 ```
 ````
 
+## mockup
+
+**可点原型** · 走一遍流程，并批注屏幕上的具体元素。
+
+![可点原型的实际渲染效果](../../../images/gallery/mockup-zh.png)
+
+**Markdown 草稿** · [原始文件](zh-CN/mockup.md)
+
+````markdown
+```mockup
+# 首页
+欢迎
+继续 -> 完成
+# 完成
+返回 -> 首页
+```
+````
+
+## interview
+
+**采访表单** · 收集排序、评分与有条件的追问答案。
+
+![采访表单的实际渲染效果](../../../images/gallery/interview-zh.png)
+
+**Markdown 草稿** · [原始文件](zh-CN/interview.md)
+
+````markdown
+```interview
+multi 范围？ | 网页 | API
+if 1=API: text 哪个？
+rank 优先项 | 成本 | 速度
+rate 难易程度？
+```
+````
+
+## what-if
+
+**假设推演** · 拖动输入滑块，立即查看公式结果。
+
+![假设推演的实际渲染效果](../../../images/gallery/what-if-zh.png)
+
+**Markdown 草稿** · [原始文件](zh-CN/what-if.md)
+
+````markdown
+```what-if
+units: 1..10 = 4
+成本 = units * 20
+```
+````
+
 ## sequence
 
 **时序图** · 按顺序跟踪参与者之间的消息。

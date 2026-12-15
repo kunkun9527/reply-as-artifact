@@ -2,9 +2,9 @@
 <html lang="zh-CN" data-theme="claude" data-mode="auto" data-style="80">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hsBeJx+OzOhzJ3I4inZoZvgY9gSFpfq4/1JvB9ARpj4=' 'sha256-JYNSycyooUmkFsCTOfV2Vf+235QNbumfmV2Raop765Q='; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EV/9tzfyMUaOtUuePX14ROMgHJGdpA/9QX7U55HywHU=' 'sha256-JYNSycyooUmkFsCTOfV2Vf+235QNbumfmV2Raop765Q='; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="Reply as Artifact 1.0.0">
+<meta name="generator" content="Reply as Artifact 1.1.0">
 <title>结账新版能扩大灰度了吗？</title>
 <style>
 html[data-theme="blueprint"], html[data-theme="blueprint"][data-mode="light"] {
@@ -1449,6 +1449,17 @@ html[data-theme="claude"] .raa-md a:hover, html[data-theme="claude"] .raa-panel 
 [data-raa-exporting] .raa-fold::details-content { transition: none; }
 [data-raa-exporting] .raa-fold summary::before { transition: none; }
 [data-raa-exporting] .raa-fold::details-content { content-visibility: visible; height: auto; overflow: visible; }
+.raa-diagram-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .35em; margin-block: .35em; }
+.raa-tree-toggle { margin-inline-start: .35em; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: .2em; cursor: pointer; }
+.raa-diagram-trigger { cursor: pointer; }
+.raa-diagram-trigger:focus-visible { outline: 2px solid currentColor; }
+@media screen {
+  html:not([data-raa-exporting]) [data-raa-diagram-hidden] { display: none !important; }
+  html:not([data-raa-exporting]) [data-raa-diagram-dim] { opacity: .25; }
+  html:not([data-raa-exporting]) [data-raa-diagram-selected] { filter: drop-shadow(0 0 2px currentColor); }
+}
+[data-raa-exporting] :is(.raa-diagram-tools, .raa-tree-toggle) { display: none; }
+@media print { .raa-diagram-tools, .raa-tree-toggle { display: none; } }
 
 /* Presets are optional. Layout changes are screen-only; paper keeps the ordinary reading order. */
 @media screen and (min-width: 1040px) {
@@ -1506,11 +1517,11 @@ html[data-theme="claude"] .raa-md a:hover, html[data-theme="claude"] .raa-panel 
 </style>
 </head>
 <body>
-<div class="raa-toolbar" data-raa-root-lang="zh-CN" data-raa-root-theme="claude" data-raa-root-mode="auto" data-raa-root-style="80">
+<div class="raa-toolbar" data-raa-root-lang="zh-CN" data-raa-root-theme="claude" data-raa-root-mode="auto" data-raa-root-style="80" data-raa-diagram-ui="{&quot;reset&quot;:&quot;重置&quot;,&quot;previous&quot;:&quot;上一步&quot;,&quot;play&quot;:&quot;逐步播放&quot;,&quot;next&quot;:&quot;下一步&quot;,&quot;choose&quot;:&quot;选择起始状态&quot;,&quot;initial&quot;:&quot;起始状态&quot;,&quot;final&quot;:&quot;结束状态&quot;}">
 <label class="raa-pick">主题<select data-raa="theme"><option value="blueprint">图纸</option><option value="shadcn">卡片</option><option value="paper">纸张</option><option value="claude" selected>Claude</option></select></label>
 <label class="raa-pick">明暗<select data-raa="mode"><option value="auto" selected>跟随系统</option><option value="light">亮</option><option value="dark">暗</option></select></label>
 <button class="raa-btn" type="button" data-raa="scale-down" data-min="0.8" data-max="1.5" data-step="0.05" aria-label="缩小文字" title="缩小文字" hidden>A−</button><button class="raa-btn" type="button" data-raa="scale-up" data-min="0.8" data-max="1.5" data-step="0.05" aria-label="放大文字" title="放大文字" hidden>A+</button>
-<button class="raa-btn raa-btn--reply" type="button" data-raa="reply" data-ui="{&quot;button&quot;:&quot;回复&quot;,&quot;comment&quot;:&quot;评论&quot;,&quot;commentHint&quot;:&quot;对这个面板的意见&quot;,&quot;title&quot;:&quot;你的回复&quot;,&quot;hint&quot;:&quot;复制后粘贴回和 Agent 的对话，它会按你的选择和意见继续。&quot;,&quot;copy&quot;:&quot;复制回复&quot;,&quot;copyFailed&quot;:&quot;复制失败 — 请按 Cmd/Ctrl+C&quot;,&quot;close&quot;:&quot;关闭&quot;,&quot;suggested&quot;:&quot;建议&quot;,&quot;empty&quot;:&quot;先选择选项，或在面板上写评论。&quot;,&quot;decisions&quot;:&quot;决定&quot;,&quot;comments&quot;:&quot;评论&quot;,&quot;confirmed&quot;:&quot;确认了建议&quot;,&quot;untouched&quot;:&quot;未作答，建议&quot;,&quot;was&quot;:&quot;原为&quot;,&quot;typed&quot;:&quot;以 \&quot;&gt;\&quot; 开头的行是读者输入的文字。&quot;,&quot;raw&quot;:&quot;查看将复制的文本&quot;,&quot;preview&quot;:&quot;预览&quot;,&quot;count&quot;:{&quot;answered&quot;:&quot;已作答 {n} 项&quot;,&quot;comments&quot;:&quot;评论 {n} 条&quot;,&quot;remarks&quot;:&quot;标注 {n} 处&quot;},&quot;done&quot;:&quot;已复制 ✓&quot;,&quot;remarks&quot;:&quot;标注&quot;,&quot;kinds&quot;:{&quot;suggestion&quot;:&quot;建议&quot;,&quot;keep&quot;:&quot;保留&quot;,&quot;question&quot;:&quot;疑问&quot;,&quot;concern&quot;:&quot;关注&quot;}}">回复</button>
+<button class="raa-btn raa-btn--reply" type="button" data-raa="reply" data-ui="{&quot;interview&quot;:&quot;访谈&quot;,&quot;rankHint&quot;:&quot;按优先级依次选择，再点一次取消。&quot;,&quot;button&quot;:&quot;回复&quot;,&quot;comment&quot;:&quot;评论&quot;,&quot;commentHint&quot;:&quot;对这个面板的意见&quot;,&quot;title&quot;:&quot;你的回复&quot;,&quot;hint&quot;:&quot;复制后粘贴回和 Agent 的对话，它会按你的选择和意见继续。&quot;,&quot;copy&quot;:&quot;复制回复&quot;,&quot;copyFailed&quot;:&quot;复制失败 — 请按 Cmd/Ctrl+C&quot;,&quot;close&quot;:&quot;关闭&quot;,&quot;suggested&quot;:&quot;建议&quot;,&quot;empty&quot;:&quot;先选择选项，或在面板上写评论。&quot;,&quot;decisions&quot;:&quot;决定&quot;,&quot;comments&quot;:&quot;评论&quot;,&quot;confirmed&quot;:&quot;确认了建议&quot;,&quot;untouched&quot;:&quot;未作答，建议&quot;,&quot;was&quot;:&quot;原为&quot;,&quot;typed&quot;:&quot;以 \&quot;&gt;\&quot; 开头的行是读者输入的文字。&quot;,&quot;raw&quot;:&quot;查看将复制的文本&quot;,&quot;preview&quot;:&quot;预览&quot;,&quot;count&quot;:{&quot;answered&quot;:&quot;已作答 {n} 项&quot;,&quot;comments&quot;:&quot;评论 {n} 条&quot;,&quot;remarks&quot;:&quot;标注 {n} 处&quot;},&quot;done&quot;:&quot;已复制 ✓&quot;,&quot;remarks&quot;:&quot;标注&quot;,&quot;kinds&quot;:{&quot;suggestion&quot;:&quot;建议&quot;,&quot;keep&quot;:&quot;保留&quot;,&quot;question&quot;:&quot;疑问&quot;,&quot;concern&quot;:&quot;关注&quot;}}">回复</button>
 <button class="raa-btn raa-btn--remark" type="button" data-raa="remark" data-ui="{&quot;button&quot;:&quot;标注&quot;,&quot;need&quot;:&quot;选择标签后才能保存&quot;,&quot;hint&quot;:&quot;批注（可选）&quot;,&quot;save&quot;:&quot;保存&quot;,&quot;remove&quot;:&quot;删除&quot;,&quot;clear&quot;:&quot;清除所有标注&quot;,&quot;clearConfirm&quot;:&quot;再次点击以清除 {n} 条标注&quot;,&quot;section&quot;:&quot;标注&quot;,&quot;kinds&quot;:{&quot;suggestion&quot;:&quot;建议&quot;,&quot;keep&quot;:&quot;保留&quot;,&quot;question&quot;:&quot;疑问&quot;,&quot;concern&quot;:&quot;关注&quot;}}">标注</button>
 <button class="raa-btn" type="button" data-raa="copy" data-done="已复制 ✓" data-failed="复制失败">复制源稿</button>
 <button class="raa-btn raa-btn--export" type="button" data-raa="export" popovertarget="raa-export" aria-haspopup="menu" aria-expanded="false" aria-controls="raa-export" hidden>导出</button>
@@ -1521,7 +1532,7 @@ html[data-theme="claude"] .raa-md a:hover, html[data-theme="claude"] .raa-panel 
 <button class="raa-export-item" type="button" role="menuitem" data-export="pdf" aria-describedby="raa-export-pdf-note"><span>保存为 PDF</span><small class="raa-export-note" id="raa-export-pdf-note" aria-hidden="true"></small></button>
 </div>
 <main class="raa-doc" data-layout="report">
-<header class="raa-head"><p class="raa-colophon">Generated by <a href="https://github.com/kunkun9527/reply-as-artifact" target="_blank" rel="noopener">Reply as Artifact</a> 1.0.0 · 2026-12-12 17:37 · <a href="https://github.com/kunkun9527/reply-as-artifact" target="_blank" rel="noopener">★ Star on GitHub</a></p><p class="raa-eyebrow">发布评审 / 10% 灰度 / 合成数据</p><h1>结账新版能扩大灰度了吗？</h1><p class="raa-sub">一份用来决定是否扩大试点的发布评审</p><div class="raa-intro raa-md"><div class="raa-md"><p><strong>决定：先停在 10%。</strong> 更多用户完成了结账，但退款入账耗时 42 秒，高于 30 秒上限。先重放积压退款，确认延迟恢复后再扩大灰度。</p>
+<header class="raa-head"><p class="raa-colophon">Generated by <a href="https://github.com/kunkun9527/reply-as-artifact" target="_blank" rel="noopener">Reply as Artifact</a> 1.1.0 · 2026-12-15 20:53 · <a href="https://github.com/kunkun9527/reply-as-artifact" target="_blank" rel="noopener">★ Star on GitHub</a></p><p class="raa-eyebrow">发布评审 / 10% 灰度 / 合成数据</p><h1>结账新版能扩大灰度了吗？</h1><p class="raa-sub">一份用来决定是否扩大试点的发布评审</p><div class="raa-intro raa-md"><div class="raa-md"><p><strong>决定：先停在 10%。</strong> 更多用户完成了结账，但退款入账耗时 42 秒，高于 30 秒上限。先重放积压退款，确认延迟恢复后再扩大灰度。</p>
 </div></div></header>
 <div class="raa-doc-layout raa-doc-layout--rail-end">
 <nav class="raa-toc" aria-label="目录" data-side="end" data-flow="in"><details class="raa-outline"><summary aria-label="目录"><span class="raa-ticks" aria-hidden="true"><i class="raa-tick" data-id="A" data-title="A · 试点概况"></i><i class="raa-tick" data-id="B" data-title="B · 哪些设备上的结账表现变好了"></i><i class="raa-tick" data-id="C" data-title="C · 发布门槛"></i><i class="raa-tick" data-id="D" data-title="D · 两个可行方案"></i><i class="raa-tick" data-id="E" data-title="E · 下一步谁负责"></i><i class="raa-tick" data-id="F" data-title="F · 决策时间线"></i><i class="raa-tick" data-id="G" data-title="G · 统计口径"></i></span></summary><ol class="raa-outline-list"><li><a href="#panel-A">A · 试点概况</a></li><li><a href="#panel-B">B · 哪些设备上的结账表现变好了</a></li><li><a href="#panel-C">C · 发布门槛</a></li><li><a href="#panel-D">D · 两个可行方案</a></li><li><a href="#panel-E">E · 下一步谁负责</a></li><li><a href="#panel-F">F · 决策时间线</a></li><li><a href="#panel-G">G · 统计口径</a></li></ol></details><div class="raa-contents"><p>目录</p><ol><li><a href="#panel-A">A · 试点概况</a></li><li><a href="#panel-B">B · 哪些设备上的结账表现变好了</a></li><li><a href="#panel-C">C · 发布门槛</a></li><li><a href="#panel-D">D · 两个可行方案</a></li><li><a href="#panel-E">E · 下一步谁负责</a></li><li><a href="#panel-F">F · 决策时间线</a></li><li><a href="#panel-G">G · 统计口径</a></li></ol></div></nav>
@@ -1532,7 +1543,7 @@ html[data-theme="claude"] .raa-md a:hover, html[data-theme="claude"] .raa-panel 
 </section>
 <section class="raa-panel" id="panel-B" data-report-focus="chart">
 <header class="raa-panel-head"><span class="raa-panel-id">B</span><h2>哪些设备上的结账表现变好了</h2></header>
-<div class="raa-panel-body"><figure class="raa-diagram raa-chart"><svg viewBox="0 0 508 156" width="508" height="156" role="img" aria-label="图表：移动端、桌面端" xmlns="http://www.w3.org/2000/svg"><rect class="raa-ch-sw raa-ch-s1" x="8" y="10" width="10" height="10" rx="2"/><text class="raa-ch-leg" x="24" y="15" dominant-baseline="central">基线</text><rect class="raa-ch-sw raa-ch-s2" x="66" y="10" width="10" height="10" rx="2"/><text class="raa-ch-leg" x="82" y="15" dominant-baseline="central">试点</text><line class="raa-ch-zero" x1="52" y1="36" x2="52" y2="126"/><text class="raa-ch-tick" x="52" y="140" text-anchor="middle">0%</text><line class="raa-ch-grid" x1="157" y1="36" x2="157" y2="126"/><text class="raa-ch-tick" x="157" y="140" text-anchor="middle">20%</text><line class="raa-ch-grid" x1="262" y1="36" x2="262" y2="126"/><text class="raa-ch-tick" x="262" y="140" text-anchor="middle">40%</text><line class="raa-ch-grid" x1="367" y1="36" x2="367" y2="126"/><text class="raa-ch-tick" x="367" y="140" text-anchor="middle">60%</text><line class="raa-ch-grid" x1="472" y1="36" x2="472" y2="126"/><text class="raa-ch-tick" x="472" y="140" text-anchor="middle">80%</text><g data-step="0" class="raa-ch-row"><rect class="raa-ch-bar raa-ch-s1" x="52" y="42" width="362.3" height="15" rx="2"/><text class="raa-ch-val" x="418.3" y="49.5" text-anchor="start" dominant-baseline="central">69%</text><rect class="raa-ch-bar raa-ch-s2" x="52" y="60" width="375.9" height="15" rx="2"/><text class="raa-ch-val" x="431.9" y="67.5" text-anchor="start" dominant-baseline="central">71.6%</text><text class="raa-ch-cat" x="44" y="58.5" text-anchor="end" dominant-baseline="central">移动端</text></g><g data-step="1" class="raa-ch-row"><rect class="raa-ch-bar raa-ch-s1" x="52" y="87" width="409" height="15" rx="2"/><text class="raa-ch-val" x="465" y="94.5" text-anchor="start" dominant-baseline="central">77.9%</text><rect class="raa-ch-bar raa-ch-s2" x="52" y="105" width="411.6" height="15" rx="2"/><text class="raa-ch-val" x="467.6" y="112.5" text-anchor="start" dominant-baseline="central">78.4%</text><text class="raa-ch-cat" x="44" y="103.5" text-anchor="end" dominant-baseline="central">桌面端</text></g></svg><details class="raa-ch-data"><summary>数据</summary><div class="raa-table-wrap"><table><thead><tr><td></td><th scope="col">基线</th><th scope="col">试点</th></tr></thead><tbody><tr><th scope="row">移动端</th><td dir="ltr">69%</td><td dir="ltr">71.6%</td></tr><tr><th scope="row">桌面端</th><td dir="ltr">77.9%</td><td dir="ltr">78.4%</td></tr></tbody></table></div></details></figure>
+<div class="raa-panel-body"><figure class="raa-diagram raa-chart"><svg viewBox="0 0 508 156" width="508" height="156" role="img" aria-label="图表：移动端、桌面端" xmlns="http://www.w3.org/2000/svg"><g data-raa-legend="raa-ch-s1"><rect class="raa-ch-sw raa-ch-s1" x="8" y="10" width="10" height="10" rx="2"/><text class="raa-ch-leg" x="24" y="15" dominant-baseline="central">基线</text></g><g data-raa-legend="raa-ch-s2"><rect class="raa-ch-sw raa-ch-s2" x="66" y="10" width="10" height="10" rx="2"/><text class="raa-ch-leg" x="82" y="15" dominant-baseline="central">试点</text></g><line class="raa-ch-zero" x1="52" y1="36" x2="52" y2="126"/><text class="raa-ch-tick" x="52" y="140" text-anchor="middle">0%</text><line class="raa-ch-grid" x1="157" y1="36" x2="157" y2="126"/><text class="raa-ch-tick" x="157" y="140" text-anchor="middle">20%</text><line class="raa-ch-grid" x1="262" y1="36" x2="262" y2="126"/><text class="raa-ch-tick" x="262" y="140" text-anchor="middle">40%</text><line class="raa-ch-grid" x1="367" y1="36" x2="367" y2="126"/><text class="raa-ch-tick" x="367" y="140" text-anchor="middle">60%</text><line class="raa-ch-grid" x1="472" y1="36" x2="472" y2="126"/><text class="raa-ch-tick" x="472" y="140" text-anchor="middle">80%</text><g data-step="0" class="raa-ch-row"><rect class="raa-ch-bar raa-ch-s1" x="52" y="42" width="362.3" height="15" rx="2"><title>69%</title></rect><text class="raa-ch-val" x="418.3" y="49.5" text-anchor="start" dominant-baseline="central" data-raa-chart-series="raa-ch-s1">69%</text><rect class="raa-ch-bar raa-ch-s2" x="52" y="60" width="375.9" height="15" rx="2"><title>71.6%</title></rect><text class="raa-ch-val" x="431.9" y="67.5" text-anchor="start" dominant-baseline="central" data-raa-chart-series="raa-ch-s2">71.6%</text><text class="raa-ch-cat" x="44" y="58.5" text-anchor="end" dominant-baseline="central">移动端</text></g><g data-step="1" class="raa-ch-row"><rect class="raa-ch-bar raa-ch-s1" x="52" y="87" width="409" height="15" rx="2"><title>77.9%</title></rect><text class="raa-ch-val" x="465" y="94.5" text-anchor="start" dominant-baseline="central" data-raa-chart-series="raa-ch-s1">77.9%</text><rect class="raa-ch-bar raa-ch-s2" x="52" y="105" width="411.6" height="15" rx="2"><title>78.4%</title></rect><text class="raa-ch-val" x="467.6" y="112.5" text-anchor="start" dominant-baseline="central" data-raa-chart-series="raa-ch-s2">78.4%</text><text class="raa-ch-cat" x="44" y="103.5" text-anchor="end" dominant-baseline="central">桌面端</text></g></svg><details class="raa-ch-data"><summary>数据</summary><div class="raa-table-wrap"><table><thead><tr><td></td><th scope="col">基线</th><th scope="col">试点</th></tr></thead><tbody><tr><th scope="row">移动端</th><td dir="ltr">69%</td><td dir="ltr">71.6%</td></tr><tr><th scope="row">桌面端</th><td dir="ltr">77.9%</td><td dir="ltr">78.4%</td></tr></tbody></table></div></details></figure>
 <div class="raa-md"><p>图表按设备展示结账发起后完成下单的比例。首页数字汇总 8,420 次结账发起，不是两根柱子的均值。退款事件另行统计。</p>
 </div></div>
 </section>
@@ -1963,6 +1974,15 @@ const textWithMath = (node) => (node.nodeType === 3 ? nodeText(node) : [...node.
       clone.querySelectorAll('[data-link]').forEach((el) => {
         for (const attr of ['data-link', 'tabindex', 'role', 'aria-label']) el.removeAttribute(attr);
       });
+      // The viewer is a static enlargement, not a second set of active controls.
+      for (const el of clone.querySelectorAll('.raa-diagram-trigger, [data-raa-diagram-dim], [data-raa-diagram-hidden], [data-raa-diagram-selected]')) {
+        if (el.classList.contains('raa-diagram-trigger')) {
+          for (const attr of ['tabindex', 'role', 'aria-label', 'aria-pressed', 'aria-disabled']) el.removeAttribute(attr);
+          el.classList.remove('raa-diagram-trigger');
+        }
+        for (const attr of ['data-raa-diagram-dim', 'data-raa-diagram-hidden', 'data-raa-diagram-selected']) el.removeAttribute(attr);
+      }
+      if (svg.querySelector('.raa-diagram-trigger')) clone.setAttribute('role', 'img');
       clone.querySelectorAll('[data-ends]').forEach((el) => el.removeAttribute('data-ends'));
       const defElements = clone.querySelectorAll('[id]');
       if (defElements.length) {
@@ -2111,7 +2131,7 @@ const textWithMath = (node) => (node.nodeType === 3 ? nodeText(node) : [...node.
 // remarks: [{ panel, quote, kind, note }], where quote is the start of the marked block and kind is a key of ui.kinds.
 // Comment and remark text is quoted line by line, so text the reader typed cannot pass as part of the structure.
 // rtl: the page reads right to left, so the arrow before each answer points left, the way the text runs.
-function replyText({ title, decisions, comments, remarks = [], ui, rtl = false }) {
+function replyText({ title, decisions, answers = [], comments, remarks = [], ui, rtl = false }) {
   const arrow = rtl ? '←' : '→';
   const out = [`# Re: ${title}`];
   if (decisions.length) {
@@ -2128,6 +2148,10 @@ function replyText({ title, decisions, comments, remarks = [], ui, rtl = false }
   }
   const written = comments.filter((c) => c.text.trim());
   const quoted = (text) => (text.trim() ? text.trim().split('\n').map((l) => `  > ${l}`) : []);
+  if (answers.length) {
+    out.push('', `## ${ui.interview}`);
+    for (const a of answers) out.push(`- **${a.panel} · ${a.title}**`, ...quoted(a.text));
+  }
   if (written.length) {
     out.push('', `## ${ui.comments}`);
     for (const c of written) out.push(`- **${c.panel} · ${c.title}**`, ...quoted(c.text));
@@ -2139,7 +2163,7 @@ function replyText({ title, decisions, comments, remarks = [], ui, rtl = false }
       out.push(`- **${label}** "${r.quote}"`, ...quoted(r.note));
     }
   }
-  if (written.length || remarks.some((r) => r.note.trim())) out.push('', `_${ui.typed}_`);
+  if (written.length || answers.length || remarks.some((r) => r.note.trim())) out.push('', `_${ui.typed}_`);
   return `${out.join('\n')}\n`;
 }
 
@@ -2267,6 +2291,7 @@ if (replyBtn) {
   };
   const save = () => {
     const state = {
+      interviews: interviews.save(),
       asks: Object.fromEntries(asks.map((a) => [keyOf(a), { picked: picked(a), touched: touched.has(a) }])),
       comments: Object.fromEntries([...boxes].map(([id, box]) => [id, box.value]).filter(([, text]) => text.trim())),
     };
@@ -2286,6 +2311,9 @@ if (replyBtn) {
   };
 
   const saved = load();
+  const interviews = typeof bindInterviews === 'function'
+    ? bindInterviews(saved.interviews, panelOf, () => { save(); refreshBar(); })
+    : { answers: () => [], save: () => undefined };
   for (const ask of asks) {
     const inputs = inputsOf(ask);
     const state = saved.asks?.[keyOf(ask)];
@@ -2307,7 +2335,7 @@ if (replyBtn) {
     // In cards the whole card looks clickable, so a click on its preview picks the option too. A control in the drawing is not the answer; an image with the viewer opens the viewer instead.
     ask.addEventListener('click', (e) => {
       if (!ask.classList.contains('raa-ask--cards')) return;
-      if (!e.target.closest?.('.raa-ask-preview') || e.target.closest('input, button, a, select, textarea, summary, label')) return;
+      if (!e.target.closest?.('.raa-ask-preview') || e.target.closest('input, button, a, select, textarea, summary, label, [data-raa-mockup]')) return;
       const input = e.target.closest('.raa-ask-card')?.querySelector('input');
       if (!input) return;
       const wasPicked = input.checked;
@@ -2373,9 +2401,10 @@ if (replyBtn) {
     }));
     const comments = [...boxes].map(([id, box]) => ({ panel: id, title: panelOf(box).title, text: box.value }));
     const remarks = window.__amRemarkData?.() ?? [];
-    const empty = !decisions.length && !comments.some((c) => c.text.trim()) && !remarks.length;
+    const answers = interviews.answers();
+    const empty = !answers.length && !decisions.length && !comments.some((c) => c.text.trim()) && !remarks.length;
     const title = textOf(document.querySelector('.raa-head h1')) ?? document.title;
-    return empty ? '' : replyText({ title, decisions, comments, remarks, ui, rtl: document.documentElement.dir === 'rtl' });
+    return empty ? '' : replyText({ title, decisions, comments, remarks, answers, ui, rtl: document.documentElement.dir === 'rtl' });
   };
 
   // The text goes through the clipboard API; a page the browser treats as insecure (file://) falls back to selecting a temporary
@@ -2449,7 +2478,7 @@ if (replyBtn) {
   // The bar shows only the counts that are above zero, and only once there is any input at all.
   refreshBar = () => {
     const counts = {
-      answered: touched.size,
+      answered: touched.size + interviews.answers().length,
       comments: [...boxes.values()].filter((box) => box.value.trim()).length,
       remarks: (window.__amRemarkData?.() ?? []).length,
     };
@@ -2541,10 +2570,10 @@ function occurrenceKeys(bases) {
   // The one definition of a block a reader can mark: the content under <main>. The page and panel titles are left out, because the
   // reply reads them as text; a panel has its Comment button.
   // A $$ block on its own is a div; a $$ formula inside a sentence is a span of its paragraph.
-  const BLOCK = 'main :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table,dd,dt,figure,div.raa-math-block):not(.raa-head *, .raa-panel-head *, .raa-toc *)';
+  const BLOCK = 'main :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table,dd,dt,figure,div.raa-math-block,[data-raa-mock-remark]):not(.raa-head *, .raa-panel-head *, .raa-toc *)';
   // A click on these does what it always did.
   const LIVE = '.raa-remark-pop, .raa-toolbar, a, button, input, textarea, select, label';
-  const blockAt = (target) => (target.closest(LIVE) ? null : target.closest(BLOCK));
+  const blockAt = (target) => (target.closest('[data-raa-mock-remark]') ?? (target.closest(LIVE) ? null : target.closest(BLOCK)));
 
   const WJ = new RegExp(String.fromCharCode(0x2060), 'g'); // word joiners of a right-to-left page (src/bidi.js); not part of the draft's text
   // A narrow horizontal timeline shows its date and title inline (src/themes/base.css). They stay parts of their own, so a block key
@@ -2559,6 +2588,7 @@ function occurrenceKeys(bases) {
   // "2026" and "Ship" together), and the note chip is not part of it. A formula is one box and reads as the TeX the draft wrote
   // (src/runtime/math-text.js), not as the MathML tokens.
   const blockText = (el) => {
+    if (el.hasAttribute('data-raa-mock-remark')) return el.dataset.raaMockRemark;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let text = '';
     let last = null;
@@ -3800,6 +3830,181 @@ if (panels.length > 1) {
   addEventListener('afterprint', close);
   addEventListener('raa:present', open);
   addEventListener('raa:restore', close);
+})();
+// The source drawing remains intact. Interactive styles apply only on screen and never in image exports.
+(() => {
+  const all = (root, sel) => [...root.querySelectorAll(sel)];
+  const show = (node, enabled) => node.toggleAttribute('data-raa-diagram-hidden', !enabled);
+  const quiet = (node, dim) => node.toggleAttribute('data-raa-diagram-dim', dim);
+  const labels = document.querySelector('.raa-toolbar[data-raa-diagram-ui]');
+  if (!labels) return;
+  const words = JSON.parse(labels.dataset.raaDiagramUi);
+  const linked = (el) => Boolean(el.closest('.raa-explorer') || el.querySelector('[data-link], [data-drill]'));
+  function button(parent, caption, action) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'raa-btn';
+    el.textContent = caption;
+    el.addEventListener('click', action);
+    parent.append(el);
+    return el;
+  }
+  function controls(figure) {
+    const el = document.createElement('div');
+    el.className = 'raa-diagram-tools';
+    el.setAttribute('data-export-skip', '');
+    figure.after(el);
+    return el;
+  }
+  function activate(node, action, caption) {
+    node.setAttribute('tabindex', '0');
+    if (caption) node.setAttribute('aria-label', caption);
+    node.setAttribute('role', 'button');
+    node.classList.add('raa-diagram-trigger');
+    node.addEventListener('click', action);
+    node.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault();
+      if (!ev.repeat) action();
+    });
+  }
+
+  for (const figure of all(document, '.raa-flow, .raa-state')) {
+    if (linked(figure)) continue;
+    const nodes = all(figure, '[data-raa-graph-node]');
+    const edges = all(figure, '[data-raa-graph-from]').map((edge) => {
+      if (edge.tagName.toLowerCase() !== 'path') return edge;
+      const group = edge.parentElement;
+      for (const name of ['data-raa-graph-from', 'data-raa-graph-to']) group.setAttribute(name, edge.getAttribute(name));
+      return group;
+    });
+    const visible = (n) => getComputedStyle(n).display !== 'none';
+    const ends = (e) => [e.dataset.raaGraphFrom, e.dataset.raaGraphTo];
+    const key = (n) => n.dataset.raaGraphNode;
+    if (!nodes.length || !edges.length) continue;
+    figure.querySelector('svg[role=img]')?.setAttribute('role', 'group');
+    const bar = controls(figure);
+    if (figure.classList.contains('raa-state')) {
+      const status = document.createElement('span');
+      status.setAttribute('aria-live', 'polite');
+      let current, path;
+      const reset = () => {
+        current = nodes.find((n) => n.classList.contains('raa-node--initial') && visible(n));
+        path = new Set();
+        draw();
+      };
+      function draw() {
+        for (const n of nodes) n.toggleAttribute('data-raa-diagram-selected', n === current);
+        for (const e of edges) {
+          const possible = Boolean(current && ends(e)[0] === key(current));
+          e.toggleAttribute('data-raa-diagram-selected', path.has(e));
+          quiet(e, Boolean(current && !possible && !path.has(e)));
+          e.setAttribute('aria-disabled', String(!possible));
+          e.setAttribute('tabindex', possible ? '0' : '-1');
+        }
+        status.textContent = current ? (current.dataset.key || (current.classList.contains('raa-node--initial') ? words.initial : words.final)) : words.choose;
+      }
+      button(bar, words.reset, reset);
+      bar.append(status);
+      for (const n of nodes) activate(n, () => { current = n; path.clear(); draw(); }, n.dataset.key || n.classList.contains('raa-node--initial') && words.initial || words.final);
+      for (const e of edges) activate(e, () => {
+        const [from, to] = ends(e);
+        if (!current || key(current) !== from) return;
+        const next = nodes.find((n) => key(n) === to && visible(n));
+        if (next) { path.add(e); current = next; draw(); next.focus(); }
+      }, e.dataset.raaGraphEvent);
+      reset();
+    } else {
+      let current;
+      function draw() {
+        const found = new Set(current ? [key(current)] : []);
+        const related = new Set();
+        // Walk downstream and upstream independently; don't walk sideways through a common ancestor.
+        if (current) for (const backward of [false, true]) {
+          const visited = new Set(), stack = [key(current)];
+          while (stack.length) {
+            const id = stack.pop();
+            if (visited.has(id)) continue;
+            visited.add(id);
+            found.add(id);
+            for (const e of edges) {
+              if (!visible(e)) continue;
+              const [from, to] = backward ? ends(e).reverse() : ends(e);
+              if (from === id || e.querySelector('[marker-start]') && to === id) {
+                related.add(e);
+                stack.push(from === id ? to : from);
+              }
+            }
+          }
+        }
+        for (const n of nodes) {
+          quiet(n, Boolean(current && !found.has(key(n))));
+          n.toggleAttribute('data-raa-diagram-selected', n === current);
+          n.setAttribute('aria-pressed', String(n === current));
+        }
+        for (const e of edges) quiet(e, Boolean(current && !related.has(e)));
+      }
+      button(bar, words.reset, () => { current = null; draw(); });
+      for (const n of nodes) activate(n, () => { current = current === n ? null : n; draw(); }, n.dataset.key);
+      draw();
+    }
+    figure.addEventListener('raa:diagram-view', () => bar.querySelector('button').click());
+  }
+
+  for (const figure of all(document, '.raa-seq')) {
+    const steps = all(figure, 'svg > [data-step]');
+    if (!steps.length) continue;
+    const bar = controls(figure);
+    const status = document.createElement('span');
+    status.setAttribute('aria-live', 'polite');
+    let index = steps.length;
+    const draw = () => {
+      steps.forEach((step, i) => show(step, i < index));
+      status.textContent = `${index} / ${steps.length}`;
+    };
+    button(bar, words.play, () => { index = 1; draw(); });
+    button(bar, words.previous, () => { index = Math.max(index - 1, 1); draw(); });
+    button(bar, words.next, () => { index = Math.min(index + 1, steps.length); draw(); });
+    button(bar, words.reset, () => { index = steps.length; draw(); });
+    bar.append(status);
+    draw();
+  }
+
+  for (const tree of all(document, '.raa-tree')) {
+    if (linked(tree)) continue;
+    for (const parent of all(tree, 'li, .raa-tree-col, .raa-tree-root')) {
+      const target = parent.matches('.raa-tree-root') ? parent.nextElementSibling : [...parent.children].find((child) => child.matches('ul'));
+      const label = [...parent.children].find((child) => child.matches('.raa-tree-label, .raa-tree-box'));
+      if (!target?.matches('ul, .raa-tree-cols') || !label) continue;
+      const toggle = button(label, '−', () => {
+        const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.textContent = expanded ? '−' : '+';
+        show(target, expanded);
+      });
+      toggle.className = 'raa-tree-toggle';
+      toggle.setAttribute('data-export-skip', '');
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-label', label.textContent.slice(0, -1).trim());
+    }
+  }
+
+  for (const figure of all(document, '.raa-chart')) {
+    if (linked(figure)) continue;
+    if (figure.querySelector('[data-raa-legend]')) figure.querySelector('svg[role=img]')?.setAttribute('role', 'group');
+    for (const node of all(figure, '[data-raa-legend]')) {
+      const cls = node.dataset.raaLegend;
+      const marks = all(figure, '.raa-ch-bar, .raa-ch-line, .raa-ch-dot, .raa-ch-val, .raa-ch-slice').filter((mark) => mark.classList.contains(cls) || mark.dataset.raaChartSeries === cls);
+      if (!marks.length) continue;
+      node.setAttribute('aria-pressed', 'true');
+      activate(node, () => {
+        const enabled = node.getAttribute('aria-pressed') !== 'true';
+        node.setAttribute('aria-pressed', String(enabled));
+        marks.forEach((mark) => show(mark, enabled));
+        quiet(node, !enabled);
+      }, node.textContent.trim());
+    }
+  }
 })();
 </script>
 </body>

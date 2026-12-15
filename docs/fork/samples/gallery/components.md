@@ -145,6 +145,56 @@ What should happen after the next 15-minute check?
 ```
 ````
 
+## mockup
+
+**Clickable prototypes** · Try a flow and annotate a specific screen element.
+
+![Rendered example: Clickable prototypes](../../../images/gallery/mockup.png)
+
+**Markdown draft** · [Source file](mockup.md)
+
+````markdown
+```mockup
+# Home
+Welcome
+Continue -> Done
+# Done
+Back -> Home
+```
+````
+
+## interview
+
+**Interviews** · Collect ranked choices, scores and conditional follow-up answers.
+
+![Rendered example: Interviews](../../../images/gallery/interview.png)
+
+**Markdown draft** · [Source file](interview.md)
+
+````markdown
+```interview
+multi Scope? | Web | API
+if 1=API: text Which?
+rank Priority | Cost | Speed
+rate Ease?
+```
+````
+
+## what-if
+
+**What-if sliders** · Change input values and see the formula result immediately.
+
+![Rendered example: What-if sliders](../../../images/gallery/what-if.png)
+
+**Markdown draft** · [Source file](what-if.md)
+
+````markdown
+```what-if
+units: 1..10 = 4
+Cost = units * 20
+```
+````
+
 ## sequence
 
 **Sequence diagrams** · Follow messages between participants in order.

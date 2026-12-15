@@ -1,6 +1,6 @@
 # Contributing
 
-Setup and test commands are in the README's [Development](README.md#development) section.
+Setup and test commands are in the README's [Development](README.md#develop) section.
 
 ## Ground rules
 
@@ -15,7 +15,7 @@ Setup and test commands are in the README's [Development](README.md#development)
 - **Refactors keep the HTML byte-identical.** `npm run snapshot [ref]` renders every render / video / patch combination with a fixed clock and compares them with `ref` (default `origin/main`). Any difference must be intended and called out in the PR. On a PR, the CI `test (ubuntu-latest, 22)` job runs the same comparison against the base and shows it in its job summary.
 - **The repository speaks English; the product speaks the reader's language.** Skill and command instructions, CLI output, comments and test names are English. Viewer-facing page and video UI is localized (zh / en / ja / he / tr); the English `README.md` and Simplified Chinese `README.zh-CN.md` share their structure, code blocks and assets. Chinese stays where it is the subject (writing-check word lists, Chinese fixtures and examples). `test/language.test.js` enforces the source-language rule and does not read README files. `test/readme-languages.test.js` checks English and Simplified Chinese README parity.
 - End a JavaScript line with `// lang-ok: <reason>` only when its Chinese is input the code accepts or a known gap with an open issue (name the issue in the reason); exempt larger legitimate blocks in `EXCEPTIONS` in `test/language.test.js`.
-- Keep large or personal files (videos, GIFs, `docs/social/`) out of git.
+- Keep large or personal files (videos, GIFs, `docs/social/`) out of git. The scripted README demonstrations below are the exception.
 
 ## Pull requests
 

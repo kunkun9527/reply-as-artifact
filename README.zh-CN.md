@@ -9,7 +9,7 @@
 <img src="https://img.shields.io/badge/HTML-offline-5465be" alt="Offline HTML">
 </div>
 
-![演示：提问、生成页面、点选并回传选择和批注](docs/images/readme-workflow-zh.gif)
+![演示：提问、生成页面、点选并生成可回传的选择与批注](docs/images/readme-workflow-zh.gif)
 
 [安装](#安装) · [视频案例](#视频案例) · [组件画廊](#组件画廊)
 
@@ -29,9 +29,11 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ![六项配对任务的成本估算：充分命中缓存时，Reply as Artifact 约为每次 0.0093 美元；直接写 HTML 约为 0.0280 美元](docs/images/readme-api-cost-zh.svg)
 
-这组早期样本中，充分命中缓存的估算成本比直接写 HTML 低约 67%；这不是实测账单。[完整样本、token 与按需读取测试](bench/README.md)。
+重跑五条固定读取路径，平均每页读取 **1,304.6 个指令 token**；图中六个早期任务的成本是估算值，不是实测账单。[完整样本、token 与按需读取测试](bench/README.md)。
 
 ## 示例
+
+**准备做新产品？** 试着说：“先采访我，问清结账流程，写出验收条件，再给我两个能点的方案。” 在原型上批注并选好方案，把**回复**粘贴给 Agent，再请它[把确认的流程拆成任务](skills/reply-as-artifact/references/routes/spec.md)。
 
 | 纯文字 | 可批注、可交互的页面 |
 | --- | --- |
@@ -53,7 +55,7 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 **同一个页面，四种主题**
 
-![Claude、Blueprint、shadcn 和 Paper 主题](docs/images/theme-sheet-zh.png)
+![Claude、Blueprint、卡片（shadcn）和 Paper 主题](docs/images/theme-sheet-zh.png)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-page-dark-zh.png">
@@ -103,6 +105,14 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 <tr>
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#compare">对比卡</a></strong> · <code>compare</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#compare"><img src="docs/images/gallery/compare-zh.png" width="400" alt="对比卡"></a><br>把推荐方案和其他选项的取舍摆在一起。</td>
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#ask">读者选择</a></strong> · <code>ask</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#ask"><img src="docs/images/gallery/ask-zh.png" width="400" alt="读者选择"></a><br>让读者选一个方案，用 Reply 收回答案。</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#mockup">可点原型</a></strong> · <code>mockup</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#mockup"><img src="docs/images/gallery/mockup-zh.png" width="400" alt="可点原型"></a><br>走一遍流程，并批注屏幕上的具体元素。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#interview">采访表单</a></strong> · <code>interview</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#interview"><img src="docs/images/gallery/interview-zh.png" width="400" alt="采访表单"></a><br>收集排序、评分与有条件的追问答案。</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#what-if">假设推演</a></strong> · <code>what-if</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#what-if"><img src="docs/images/gallery/what-if-zh.png" width="400" alt="假设推演"></a><br>拖动输入滑块，立即查看公式结果。</td>
+<td width="50%"></td>
 </tr>
 </table>
 </details>

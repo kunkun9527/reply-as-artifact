@@ -9,7 +9,7 @@
 <img src="https://img.shields.io/badge/HTML-offline-5465be" alt="Offline HTML">
 </div>
 
-![Demo: ask, render an artifact, select an option, and send the choice and comment back](docs/images/readme-workflow.gif)
+![Demo: ask, render an artifact, select an option, and prepare the reply for your agent](docs/images/readme-workflow.gif)
 
 [Install](#install) · [Video showcase](#video-showcase) · [Component gallery](#component-gallery)
 
@@ -29,9 +29,11 @@ Then ask your agent: **“Turn this rollout plan into an HTML artifact. Show wha
 
 ![Illustrative cost for six matched tasks: $0.0093 for Reply as Artifact with a full cache hit vs $0.0280 for direct HTML](docs/images/readme-api-cost.svg)
 
-In this earlier sample, estimated cost with a full cache hit was about 67% below direct HTML; these are not measured API charges. [Samples, token counts, and scoped-read benchmarks](bench/README.md).
+Five fixed reading paths averaged **1,304.6 instruction tokens** per page; the earlier six-task chart estimates cost, not actual charges. [Samples, token counts, and scoped-read benchmarks](bench/README.md).
 
 ## Examples
+
+**Starting a new product?** Try “Interview me about checkout, write acceptance checks, then show me two clickable designs.” Annotate the screen, choose a design, and paste **Reply** into the agent before asking it to [split the approved flow into tasks](skills/reply-as-artifact/references/routes/spec.md).
 
 | Plain text | An interactive, annotatable page |
 | --- | --- |
@@ -53,7 +55,7 @@ For a different use case, the [cross-file code review](examples/workflows/queue-
 
 **One page, four themes**
 
-![Claude, Blueprint, shadcn and Paper themes](docs/images/theme-sheet.png)
+![Claude, Blueprint, Cards (shadcn) and Paper themes](docs/images/theme-sheet.png)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-page-dark.png">
@@ -103,6 +105,14 @@ Select an image or component name to see the full-size render, usage notes, and 
 <tr>
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#compare">Option cards</a></strong> · <code>compare</code><br><a href="docs/fork/samples/gallery/components.md#compare"><img src="docs/images/gallery/compare.png" width="400" alt="Option cards"></a><br>Give a recommendation and put each alternative’s trade-offs next to it.</td>
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#ask">Reader decisions</a></strong> · <code>ask</code><br><a href="docs/fork/samples/gallery/components.md#ask"><img src="docs/images/gallery/ask.png" width="400" alt="Reader decisions"></a><br>Ask the reader to pick an option; Reply collects the answer.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#mockup">Clickable prototypes</a></strong> · <code>mockup</code><br><a href="docs/fork/samples/gallery/components.md#mockup"><img src="docs/images/gallery/mockup.png" width="400" alt="Clickable prototypes"></a><br>Try a flow and annotate a specific screen element.</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#interview">Interviews</a></strong> · <code>interview</code><br><a href="docs/fork/samples/gallery/components.md#interview"><img src="docs/images/gallery/interview.png" width="400" alt="Interviews"></a><br>Collect ranked choices, scores and conditional follow-up answers.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#what-if">What-if sliders</a></strong> · <code>what-if</code><br><a href="docs/fork/samples/gallery/components.md#what-if"><img src="docs/images/gallery/what-if.png" width="400" alt="What-if sliders"></a><br>Change input values and see the formula result immediately.</td>
+<td width="50%"></td>
 </tr>
 </table>
 </details>
