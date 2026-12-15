@@ -93,7 +93,9 @@ if (replyBtn) {
   };
 
   const saved = load();
-  const interviews = bindInterviews(saved.interviews, panelOf, () => { save(); refreshBar(); });
+  const interviews = typeof bindInterviews === 'function'
+    ? bindInterviews(saved.interviews, panelOf, () => { save(); refreshBar(); })
+    : { answers: () => [], save: () => undefined };
   for (const ask of asks) {
     const inputs = inputsOf(ask);
     const state = saved.asks?.[keyOf(ask)];
@@ -184,7 +186,7 @@ if (replyBtn) {
     const answers = interviews.answers();
     const empty = !answers.length && !decisions.length && !comments.some((c) => c.text.trim()) && !remarks.length;
     const title = textOf(document.querySelector('.raa-head h1')) ?? document.title;
-    return empty ? '' : replyText({ title, answers, decisions, comments, remarks, ui, rtl: document.documentElement.dir === 'rtl' });
+    return empty ? '' : replyText({ title, decisions, comments, remarks, answers, ui, rtl: document.documentElement.dir === 'rtl' });
   };
 
   // The text goes through the clipboard API; a page the browser treats as insecure (file://) falls back to selecting a temporary

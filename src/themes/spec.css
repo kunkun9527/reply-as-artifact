@@ -1,0 +1,26 @@
+/* Mockup remains an all-screen wireframe without scripts or in print. */
+.raa-mockup { display: grid; gap: .75em; margin-block: .75em; }
+.raa-mock-screen { min-width: 0; padding: .75em; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--fill); }
+.raa-mock-screen h3 { margin-block: 0 .5em; }
+.raa-mock-el { margin-block: .25em; padding: .35em .55em; border: 1px dashed var(--line-2); border-radius: .25em; overflow-wrap: anywhere; }
+.raa-mock-el button { color: var(--ink); background: var(--fill); border: 1px solid var(--accent); border-radius: .25em; padding: .25em .5em; font: inherit; cursor: pointer; }
+.raa-mock-to { color: var(--ink-2); }
+@media screen { .raa-mockup--live .raa-mock-to { display: none; } }
+@media print { .raa-mockup--live .raa-mock-screen[hidden] { display: block !important; } }
+
+.raa-interview fieldset { border: 1px solid var(--line-2); border-radius: var(--radius); min-width: 0; margin: 10px 0; padding: 10px 12px; }
+.raa-interview legend { font-weight: 600; padding: 0 4px; }
+.raa-interview fieldset > div { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.raa-interview small { display: block; color: var(--ink-2); margin-bottom: 6px; }
+.raa-interview label { cursor: pointer; }
+.raa-interview input { accent-color: var(--accent); }
+.raa-interview input[type="text"] { width: 100%; padding: 6px; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--ink); background: var(--paper); font: inherit; }
+.raa-interview button { white-space: normal; }
+.raa-interview button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+.raa-scenario { margin-block: 10px; font-variant-numeric: tabular-nums; }
+.raa-scenario label, .raa-scenario > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; overflow-wrap: anywhere; }
+.raa-scenario > div { border-top: 1px solid var(--line-2); }
+.raa-scenario input { flex: 1 1 6em; min-width: 0; accent-color: var(--accent); }
+.raa-scenario code { font-size: var(--raa-fs-small); color: var(--ink-2); }
+.raa-scenario output { color: var(--accent); font-size: var(--raa-fs-heading); font-weight: 600; }

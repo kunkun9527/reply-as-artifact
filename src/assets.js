@@ -1,7 +1,7 @@
 // Static assets needed at run time, in one place. In development they are read from disk; when bundling (scripts/build.mjs) the whole module is replaced by inline strings,
 // so the bundle skills/reply-as-artifact/scripts/raa.mjs depends on no external files.
 import { readdirSync, readFileSync } from 'node:fs';
-import { composeRuntime, composeExplorer, unexport } from './runtime/compose.js';
+import { composeRuntime, composeSpec, composeExplorer, unexport } from './runtime/compose.js';
 import { composeMathCss } from './themes/math-css.js';
 import { composeFontCss, FONT_NAMES } from './themes/font-css.js';
 
@@ -13,6 +13,8 @@ export const CATALOG_THEME_FILES = Object.fromEntries(readdirSync(new URL('../ma
 export const COMPONENT_SYNTAX = JSON.parse(read('../scripts/component-syntax.json'));
 export const BASE_CSS = read('./themes/base.css');
 export const RUNTIME_JS = composeRuntime((file) => read(`./runtime/${file}`));
+export const SPEC_CSS = read('./themes/spec.css');
+export const SPEC_JS = composeSpec((file) => read(`./runtime/${file}`));
 export const FOLD_JS = read('./runtime/fold.js');
 export const FOLD_CSS = read('./themes/fold.css');
 export const TABS_JS = read('./runtime/tabs.js');

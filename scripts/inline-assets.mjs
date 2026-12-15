@@ -1,7 +1,7 @@
 // esbuild plugin shared by the CLI bundle (scripts/build.mjs) and the website's browser engine (site/build.mjs).
 // It replaces src/assets.js with inline strings, removing the runtime dependency on files on disk.
 import { readdirSync, readFileSync } from 'node:fs';
-import { composeRuntime, composeExplorer, unexport } from '../src/runtime/compose.js';
+import { composeRuntime, composeSpec, composeExplorer, unexport } from '../src/runtime/compose.js';
 import { composeMathCss } from '../src/themes/math-css.js';
 import { composeFontCss, FONT_NAMES } from '../src/themes/font-css.js';
 
@@ -20,6 +20,8 @@ export const inlineAssets = {
         `export const COMPONENT_SYNTAX = ${JSON.stringify(JSON.parse(read('../scripts/component-syntax.json')))};`,
         `export const BASE_CSS = ${JSON.stringify(read('../src/themes/base.css'))};`,
         `export const RUNTIME_JS = ${JSON.stringify(composeRuntime((file) => read(`../src/runtime/${file}`)))};`,
+        `export const SPEC_CSS = ${JSON.stringify(read('../src/themes/spec.css'))};`,
+        `export const SPEC_JS = ${JSON.stringify(composeSpec((file) => read(`../src/runtime/${file}`)))};`,
         `export const FOLD_JS = ${JSON.stringify(read('../src/runtime/fold.js'))};`,
         `export const FOLD_CSS = ${JSON.stringify(read('../src/themes/fold.css'))};`,
         `export const TABS_JS = ${JSON.stringify(read('../src/runtime/tabs.js'))};`,
