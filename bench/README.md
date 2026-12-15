@@ -339,3 +339,39 @@ node bench/video-perf.mjs /path/to/before /path/to/after /path/to/new-results
 The four existing sample drafts run in AB, BA and AB order with captions only. `raw.json` records each arm and `summary.json` gives medians for HTML rendering, MP4 encoding and WebM encoding, plus page bytes and frame counts. The benchmark starts each export in a new headless player and measures it separately from HTML rendering; it does not measure TTS or command startup. The optional FPS argument defaults to 30; for a shorter diagnostic, pass e.g. `12 examples/video-tcp.en.md`. This edits only the player data of the temporary HTML used for benchmark exports, keeps 1920×1080 and the full timeline, and does not change the measured page size or production output. Do not compare results measured at different FPS. Set `RAA_PERF_MODES=` for HTML only. For best comparisons, close other encoders or tests before starting.
 
 **视频渲染与编码测速：** 在同一台机器的两个检出目录分别安装依赖，使用 Node 22+、Chrome/Chromium 和 ffmpeg，按上面的命令运行（输出目录必须不存在）。四个现有示例各跑 AB、BA、AB 三轮，无配音；原始数据在 `raw.json`，中位数、页体积、帧数见 `summary.json`。可选参数 `12 examples/video-tcp.en.md` 仅修改临时测速页的帧率，不改 1920×1080、原始页体积、完整时间轴或生产默认值。不要跨帧率比较速度；尽量避免并行的编码和测试。
+
+## Interactive spec: fixed-path replay / 固定路径复测
+
+This is a paired measurement of instruction size, **not** another agent trial. With
+the December B read lists held fixed, the two built CLIs render the same five
+hash-checked drafts and run the four CLI probes. Counts use js-tiktoken 1.0.21,
+`o200k_base`; they don't estimate billing, new draft quality, or how often
+agents choose a guide. The earlier tables above describe historical releases.
+
+| Input | Base a6973f4 | With interactive pages |
+| --- | ---: | ---: |
+| Core skill | 1,148 | 1,141 |
+| TCP, cache, Git, database, retry | 1,208 / 1,786 / 1,148 / 1,193 / 1,223 | 1,201 / 1,779 / 1,141 / 1,186 / 1,216 |
+| Mean instruction read | 1,311.6 | 1,304.6 |
+| Mean archived draft | 439.2 | 439.2 |
+| Tour, video, edit, settings | 3,255 / 2,465 / 1,148 / 1,971 | 3,248 / 2,401 / 1,141 / 1,964 |
+| Five syntax pairs, full / brief | 4,065 / 611 | 4,065 / 611 |
+| Three edits, full / scoped | 1,730 / 378 | 1,730 / 378 |
+
+The optional spec route costs 411 tokens. A single `raa help brief mockup interview what-if`
+returns 162 tokens, versus 59 + 99 + 86 = 244 tokens for three full help calls.
+Neither extra read is part of the five-page mean.
+
+From the candidate root, after `npm ci` and `npm run build` in **both** checkouts:
+
+```sh
+before=/path/to/baseline
+deps=$(mktemp -d)
+npm install --prefix "$deps" js-tiktoken@1.0.21
+enc="$deps/node_modules/js-tiktoken/dist/index.js"
+node bench/reading-replay.mjs "$enc" "$before" .
+node "$before/bench/artifact-workflow.mjs" "$enc"
+node bench/artifact-workflow.mjs "$enc"
+```
+
+复用上方 12 月 B 组的读取路径和草稿。两个版本均实际读取文件、调用帮助、渲染 5 份归档草稿并执行 4 项边界操作。核心指引从 1,148 降到 1,141，五条固定路径平均从 1,311.6 降到 1,304.6。三种新组件合查简明帮助为 162，分查完整帮助共 244；仅按需读的规格指南为 411。这不是新一轮盲测，不代表真实账单，也不能说明模型选择路径或草稿质量有变化。

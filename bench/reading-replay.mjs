@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -51,8 +51,15 @@ const output = checkouts.map(checkout => {
       return { topic, reads, instructionTokens: sum(reads.map(r => r.tokens)), historicalInstructionTokens: input };
     });
     const edgeProbes = JSON.parse(execFileSync(process.execPath, [join(archive, 'edge.mjs'), root], { encoding: 'utf8', env }));
+    const route = 'references/routes/spec.md';
+    const ids = ['mockup', 'interview', 'what-if'];
+    const spec = existsSync(join(skill, route)) ? {
+      guide: tokens(readGuide(route)),
+      brief: tokens(run('help', 'brief', ...ids)),
+      full: ids.map(id => ({ id, tokens: tokens(run('help', id)) })),
+    } : null;
     return {
-      checkout: root, coreTokens: tokens(readGuide('SKILL.md')), pages, edgeReads, edgeProbes,
+      checkout: root, spec, coreTokens: tokens(readGuide('SKILL.md')), pages, edgeReads, edgeProbes,
       meanInstructionTokens: mean(pages.map(p => p.instructionTokens)), meanDraftTokens: mean(pages.map(p => p.draftTokens)),
       rendered: pages.length,
     };
