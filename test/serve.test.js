@@ -314,10 +314,21 @@ test('serve.json from before the boot (a reused pid) is stale: no link, and serv
   }
 });
 
-test('serve.json of a pid that belongs to another user (a reused pid) is stale: no link, and serve starts', { skip: isWin && 'pid 1 is not another user on Windows' }, async () => {
+test('serve.json of a pid that belongs to another user (a reused pid) is stale: no link, and serve starts', { skip: isWin && 'pid 1 is not another user on Windows' }, async (t) => {
+  // Some rootless containers own pid 1. When that happens, inject precisely the
+  // missing OS condition, without changing the server or the link assertions.
+  let owned = false;
+  try { process.kill(1, 0); owned = true; } catch (e) { assert.equal(e.code, 'EPERM'); }
+  if (owned) {
+    const kill = process.kill;
+    t.mock.method(process, 'kill', (pid, signal) => {
+      if (pid === 1 && signal === 0) throw Object.assign(new Error('Operation not permitted'), { code: 'EPERM' });
+      return kill.call(process, pid, signal);
+    });
+  }
   const dir = mkdtempSync(join(tmpdir(), 'raa-serve-eperm-'));
   try {
-    // pid 1 is init / launchd: alive, but not ours, so process.kill(1, 0) gives EPERM.
+    // The stale pid is alive, but belongs to another user.
     writeFileSync(join(dir, 'serve.json'), JSON.stringify({ pid: 1, port: srv.port, secret: 'abc', startedAt: Date.now() }));
     assert.doesNotMatch(await render({ RAA_HOME: dir }), /link:/);
     const fresh = await startServer({ home: dir, port: 0 });
