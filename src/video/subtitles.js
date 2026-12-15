@@ -1,3 +1,5 @@
+import { esc } from '../svg/text.js';
+
 // Serialize the exact beat boundaries used by the player; no second duration estimate.
 export function serializeSubtitles(timeline, format) {
   if (format !== 'srt' && format !== 'vtt') throw new TypeError('Expected srt or vtt subtitles');
@@ -10,7 +12,8 @@ export function serializeSubtitles(timeline, format) {
   };
   const beats = [timeline.title, ...timeline.scenes].flatMap((s) => s.beats);
   return (vtt ? 'WEBVTT\n\n' : '') + beats.map((b, i) => {
-    const text = vtt ? b.text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') : b.text;
+    // Cue text uses WebVTT's ampersand and angle bracket escapes, not HTML attribute quotes.
+    const text = vtt ? esc(b.text).replaceAll('&quot;', '"').replaceAll('&#39;', "'") : b.text;
     return [String(i + 1), stamp(b.start) + ' --> ' + stamp(b.end), text].join('\n');
   }).join('\n\n') + '\n';
 }

@@ -1006,3 +1006,11 @@ test('e2e: silent MP4 has a selectable subtitle track with matching cues', { ski
   const cues = execFileSync('ffmpeg', ['-v', 'error', '-i', mp4, '-map', '0:s:0', '-f', 'srt', '-'], { encoding: 'utf8' });
   assert.equal(cues.trim(), readFileSync(join(dir, 'silent-cues.srt'), 'utf8').trim());
 });
+
+test('WebVTT escapes cue delimiters but keeps literal narration quotes', async () => {
+  const { serializeSubtitles } = await import('../src/video/subtitles.js');
+  const text = `"A" & 'B' --> <i>X</i>`;
+  const timeline = { title: { beats: [{ text, start: 3599.999, end: 3600.001 }] }, scenes: [] };
+  assert.equal(serializeSubtitles(timeline, 'vtt'), `WEBVTT\n\n1\n00:59:59.999 --> 01:00:00.001\n"A" &amp; 'B' --&gt; &lt;i&gt;X&lt;/i&gt;\n`);
+  assert.ok(serializeSubtitles(timeline, 'srt').includes(text));
+});
