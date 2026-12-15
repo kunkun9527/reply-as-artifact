@@ -186,11 +186,13 @@ test('the gallery shows four two-column tables with a linked preview and descrip
     const readme = read(file);
     const body = readme.split('<!-- gallery-table:start -->')[1].split('<!-- gallery-table:end -->')[0];
     const groups = [...body.matchAll(/<table>([\s\S]*?)<\/table>/g)];
-    assert.deepEqual(groups.map(group => [...group[1].matchAll(/<td /g)].length), [8, 10, 8, 6], file);
+    const catalog = JSON.parse(read('docs/fork/samples/gallery/catalog.json'));
+    const counts = [...Map.groupBy(catalog, x => x.group).values()].map(items => Math.ceil(items.length / 2) * 2);
+    assert.deepEqual(groups.map(group => [...group[1].matchAll(/<td /g)].length), counts, file);
     const rows = groups.flatMap(group => [...group[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)])
       .flatMap(row => {
         const cells = [...row[1].matchAll(/<td width="50%" valign="top">(.*?)<\/td>/g)].map(cell => cell[1]);
-        assert.equal(cells.length, 2, file);
+        assert.equal(cells.length + [...row[1].matchAll(/<td width="50%"><\/td>/g)].length, 2, file);
         return cells;
       });
 

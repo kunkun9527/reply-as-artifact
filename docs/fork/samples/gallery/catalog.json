@@ -96,6 +96,42 @@
     "group": 0
   },
   {
+    "id": "mockup",
+    "en": {
+      "title": "Clickable prototypes",
+      "description": "Try a flow and annotate a specific screen element."
+    },
+    "zh": {
+      "title": "可点原型",
+      "description": "走一遍流程，并批注屏幕上的具体元素。"
+    },
+    "group": 0
+  },
+  {
+    "id": "interview",
+    "en": {
+      "title": "Interviews",
+      "description": "Collect ranked choices, scores and conditional follow-up answers."
+    },
+    "zh": {
+      "title": "采访表单",
+      "description": "收集排序、评分与有条件的追问答案。"
+    },
+    "group": 0
+  },
+  {
+    "id": "what-if",
+    "en": {
+      "title": "What-if sliders",
+      "description": "Change input values and see the formula result immediately."
+    },
+    "zh": {
+      "title": "假设推演",
+      "description": "拖动输入滑块，立即查看公式结果。"
+    },
+    "group": 0
+  },
+  {
     "id": "sequence",
     "en": {
       "title": "Sequence diagrams",
