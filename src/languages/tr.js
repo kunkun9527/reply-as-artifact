@@ -5,6 +5,7 @@ export default {
   language: 'tr',
   voice: { say: 'tr_TR', espeak: 'tr' },
   ui: {
+    diagramControls: { reset: "Sıfırla", previous: "Önceki", play: "Adım adım oynat", next: "Sonraki", choose: "Başlangıç durumunu seç", initial: "Başlangıç durumu", final: "Bitiş durumu" },
     remark: {
       button: 'İşaretle', need: 'Kaydetmek için bir etiket seçin',
       hint: 'İsteğe bağlı not', save: 'Kaydet', remove: 'Kaldır', clear: 'Tüm işaretleri temizle', clearConfirm: '{n} işareti temizlemek için tekrar tıklayın',

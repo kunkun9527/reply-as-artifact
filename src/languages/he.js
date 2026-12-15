@@ -10,6 +10,7 @@ export default {
     serif: '"Noto Serif Hebrew", "Frank Ruehl CLM", David, "Times New Roman"',
   },
   ui: {
+    diagramControls: { reset: "איפוס", previous: "הקודם", play: "הצגה שלב אחר שלב", next: "הבא", choose: "בחירת מצב התחלתי", initial: "מצב התחלתי", final: "מצב סופי" },
     remark: {
       button: 'סימון', need: 'בחרו תגית כדי לשמור',
       hint: 'הערה (אופציונלי)', save: 'שמירה', remove: 'הסרה', clear: 'ניקוי כל הסימונים', clearConfirm: 'לחצו שוב כדי לנקות {n} סימונים',

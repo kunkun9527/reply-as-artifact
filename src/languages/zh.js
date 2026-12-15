@@ -6,6 +6,7 @@ export default {
   script: 'Hans',
   voice: { say: 'zh_CN', espeak: 'cmn' },
   ui: {
+    diagramControls: { reset: "重置", previous: "上一步", play: "逐步播放", next: "下一步", choose: "选择起始状态", initial: "起始状态", final: "结束状态" },
     remark: {
       button: '标注', need: '选择标签后才能保存',
       hint: '批注（可选）', save: '保存', remove: '删除', clear: '清除所有标注', clearConfirm: '再次点击以清除 {n} 条标注',

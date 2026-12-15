@@ -4,6 +4,7 @@ export default {
   language: 'en',
   voice: { say: 'en_US', espeak: 'en-us' },
   ui: {
+    diagramControls: { reset: "Reset", previous: "Previous", play: "Play step by step", next: "Next", choose: "Choose an initial state", initial: "Initial state", final: "Final state" },
     remark: {
       button: 'Remark', need: 'Pick a tag to save',
       hint: 'Optional note', save: 'Save', remove: 'Remove', clear: 'Clear all remarks', clearConfirm: 'Click again to clear {n}',

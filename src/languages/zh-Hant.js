@@ -11,6 +11,7 @@ export default {
     serif: '"Songti TC", "PMingLiU", "MingLiU", "Noto Serif CJK TC", "Noto Serif TC", "Source Han Serif TC", "Songti SC"',
   },
   ui: {
+    diagramControls: { reset: "重設", previous: "上一步", play: "逐步播放", next: "下一步", choose: "選擇起始狀態", initial: "起始狀態", final: "結束狀態" },
     remark: {
       button: '標註', need: '選擇標籤後才能儲存',
       hint: '批註（可選）', save: '儲存', remove: '刪除', clear: '清除所有標註', clearConfirm: '再次點擊以清除 {n} 處標註',

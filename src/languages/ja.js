@@ -12,6 +12,7 @@ export default {
     serif: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", "Songti SC"',
   },
   ui: {
+    diagramControls: { reset: "リセット", previous: "前へ", play: "ステップ再生", next: "次へ", choose: "初期状態を選択", initial: "初期状態", final: "終了状態" },
     remark: {
       button: '注記', need: '保存するにはタグを選択',
       hint: 'メモ（任意）', save: '保存', remove: '削除', clear: '注記をすべて消去', clearConfirm: 'もう一度クリックして {n} 件の注記を消去',

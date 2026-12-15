@@ -262,6 +262,15 @@
       clone.querySelectorAll('[data-link]').forEach((el) => {
         for (const attr of ['data-link', 'tabindex', 'role', 'aria-label']) el.removeAttribute(attr);
       });
+      // The viewer is a static enlargement, not a second set of active controls.
+      for (const el of clone.querySelectorAll('.raa-diagram-trigger, [data-raa-diagram-dim], [data-raa-diagram-hidden], [data-raa-diagram-selected]')) {
+        if (el.classList.contains('raa-diagram-trigger')) {
+          for (const attr of ['tabindex', 'role', 'aria-label', 'aria-pressed', 'aria-disabled']) el.removeAttribute(attr);
+          el.classList.remove('raa-diagram-trigger');
+        }
+        for (const attr of ['data-raa-diagram-dim', 'data-raa-diagram-hidden', 'data-raa-diagram-selected']) el.removeAttribute(attr);
+      }
+      if (svg.querySelector('.raa-diagram-trigger')) clone.setAttribute('role', 'img');
       clone.querySelectorAll('[data-ends]').forEach((el) => el.removeAttribute('data-ends'));
       const defElements = clone.querySelectorAll('[id]');
       if (defElements.length) {

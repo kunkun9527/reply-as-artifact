@@ -62,12 +62,13 @@ export function drawPie(data, { unit = '', dir = 'ltr', label, video, interactiv
     const first = mid - ((lines[i].length - 1) * LH) / 2;
     const parts = [];
     const arc = video ? ` data-amv-arc="${[X(cx), cy, R, R_IN, turn, span, rtl ? -1 : 1].join(' ')}"` : '';
-    if (span > 0) parts.push(`<path class="raa-ch-slice raa-ch-s${i + 1}"${arc} d="${slice(turn, turn + span)}"${interactive ? `><title>${esc(row.label)}: ${esc(shown[i])}</title></path>` : "/>"}`);
+    const sliceParts = [];
+    if (span > 0) sliceParts.push(`<path class="raa-ch-slice raa-ch-s${i + 1}"${arc} d="${slice(turn, turn + span)}"${interactive ? `><title>${esc(row.label)}: ${esc(shown[i])}</title></path>` : "/>"}`);
     parts.push(`<rect class="raa-ch-sw raa-ch-s${i + 1}" x="${f(rtl ? W - lx - 10 : lx)}" y="${f(mid - 5)}" width="10" height="10" rx="2"/>`);
     parts.push(...lines[i].map((l, j) => text('raa-ch-leg', X(lx + SW), first + j * LH, l, dir, ' dominant-baseline="central"')));
     parts.push(text('raa-ch-num', X(valueX), mid, shown[i], dir, ' text-anchor="end" dominant-baseline="central"'));
     if (!asShares) parts.push(text('raa-ch-num', X(shareX), mid, shares[i], dir, ' text-anchor="end" dominant-baseline="central"'));
-    body.push(stepGroup(i, `raa-ch-row${anyHi ? (row.hi ? ' is-hi' : ' is-dim') : ''}`, tooltip(row.label, lines[i].join(' ')), parts.join('')));
+    body.push(stepGroup(i, `raa-ch-row${anyHi ? (row.hi ? ' is-hi' : ' is-dim') : ''}`, tooltip(row.label, lines[i].join(' ')), sliceParts.join('') + (interactive ? `<g data-raa-legend="raa-ch-s${i + 1}">${parts.join('')}</g>` : parts.join(''))));
     turn += span;
     top += heights[i];
   }

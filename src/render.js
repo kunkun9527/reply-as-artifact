@@ -446,7 +446,7 @@ ${pageCss(embedded, { compare: body.includes('class="raa-compare"'), review: bod
 </style>
 </head>
 <body>
-<div class="raa-toolbar"${rootCarrierAttrs(root)}${imageAttrs}>
+<div class="raa-toolbar"${rootCarrierAttrs(root)}${imageAttrs}${diagramTools ? ` data-raa-diagram-ui="${esc(JSON.stringify(ui.diagramControls))}"` : ""}>
 ${notice.button}${pick('theme', ui.theme, embedded.map((t) => [t.name, t.label[labelKey]]), meta.theme)}
 ${pick('mode', ui.modeLabel, Object.entries(ui.mode), meta.mode)}
 ${scaleButtons(ui)}

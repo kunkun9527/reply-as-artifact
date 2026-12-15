@@ -3,8 +3,10 @@
   const all = (root, sel) => [...root.querySelectorAll(sel)];
   const show = (node, enabled) => node.toggleAttribute('data-raa-diagram-hidden', !enabled);
   const quiet = (node, dim) => node.toggleAttribute('data-raa-diagram-dim', dim);
-  const cn = document.documentElement.lang.toLowerCase().startsWith('zh');
-  const words = cn ? ['重置', '上一步', '逐步播放', '下一步', '选择起始状态'] : ['Reset', 'Previous', 'Play step by step', 'Next', 'Choose an initial state'];
+  const labels = document.querySelector('.raa-toolbar[data-raa-diagram-ui]');
+  if (!labels) return;
+  const words = JSON.parse(labels.dataset.raaDiagramUi);
+  const linked = (el) => Boolean(el.closest('.raa-explorer') || el.querySelector('[data-link], [data-drill]'));
   function button(parent, caption, action) {
     const el = document.createElement('button');
     el.type = 'button';
@@ -35,13 +37,14 @@
   }
 
   for (const figure of all(document, '.raa-flow, .raa-state')) {
-    if (figure.closest('.raa-explorer') || figure.querySelector('[data-drill]')) continue;
+    if (linked(figure)) continue;
     const nodes = all(figure, '[data-raa-graph-node]');
     const edges = all(figure, '[data-raa-graph-from]');
     const visible = (n) => getComputedStyle(n).display !== 'none';
     const ends = (e) => [e.dataset.raaGraphFrom, e.dataset.raaGraphTo];
     const key = (n) => n.dataset.raaGraphNode;
     if (!nodes.length || !edges.length) continue;
+    figure.querySelector('svg[role=img]')?.setAttribute('role', 'group');
     const bar = controls(figure);
     if (figure.classList.contains('raa-state')) {
       const status = document.createElement('span');
@@ -61,11 +64,11 @@
           e.setAttribute('aria-disabled', String(!possible));
           e.setAttribute('tabindex', possible ? '0' : '-1');
         }
-        status.textContent = current ? (current.dataset.key || (cn ? '起止' : 'Start / end')) : words[4];
+        status.textContent = current ? (current.dataset.key || (current.classList.contains('raa-node--initial') ? words.initial : words.final)) : words.choose;
       }
-      button(bar, words[0], reset);
+      button(bar, words.reset, reset);
       bar.append(status);
-      for (const n of nodes) activate(n, () => { current = n; path.clear(); draw(); }, n.dataset.key || n.classList.contains('raa-node--initial') && (cn ? '开始' : 'Start') || (cn ? '结束' : 'End'));
+      for (const n of nodes) activate(n, () => { current = n; path.clear(); draw(); }, n.dataset.key || n.classList.contains('raa-node--initial') && words.initial || words.final);
       for (const e of edges) activate(e, () => {
         const [from, to] = ends(e);
         if (!current || key(current) !== from) return;
@@ -103,7 +106,7 @@
         }
         for (const e of edges) quiet(e, Boolean(current && !related.has(e)));
       }
-      button(bar, words[0], () => { current = null; draw(); });
+      button(bar, words.reset, () => { current = null; draw(); });
       for (const n of nodes) activate(n, () => { current = current === n ? null : n; draw(); }, n.dataset.key);
       draw();
     }
@@ -121,15 +124,16 @@
       steps.forEach((step, i) => show(step, i < index));
       status.textContent = `${index} / ${steps.length}`;
     };
-    button(bar, words[2], () => { index = 1; draw(); });
-    button(bar, words[1], () => { index = Math.max(index - 1, 1); draw(); });
-    button(bar, words[3], () => { index = Math.min(index + 1, steps.length); draw(); });
-    button(bar, words[0], () => { index = steps.length; draw(); });
+    button(bar, words.play, () => { index = 1; draw(); });
+    button(bar, words.previous, () => { index = Math.max(index - 1, 1); draw(); });
+    button(bar, words.next, () => { index = Math.min(index + 1, steps.length); draw(); });
+    button(bar, words.reset, () => { index = steps.length; draw(); });
     bar.append(status);
     draw();
   }
 
   for (const tree of all(document, '.raa-tree')) {
+    if (linked(tree)) continue;
     for (const parent of all(tree, 'li, .raa-tree-col, .raa-tree-root')) {
       const target = parent.matches('.raa-tree-root') ? parent.nextElementSibling : [...parent.children].find((child) => child.matches('ul'));
       const label = [...parent.children].find((child) => child.matches('.raa-tree-label, .raa-tree-box'));
@@ -148,6 +152,8 @@
   }
 
   for (const figure of all(document, '.raa-chart')) {
+    if (linked(figure)) continue;
+    if (figure.querySelector('[data-raa-legend]')) figure.querySelector('svg[role=img]')?.setAttribute('role', 'group');
     for (const node of all(figure, '[data-raa-legend]')) {
       const cls = node.dataset.raaLegend;
       const marks = all(figure, '.raa-ch-bar, .raa-ch-line, .raa-ch-dot, .raa-ch-val, .raa-ch-slice').filter((mark) => mark.classList.contains(cls) || mark.dataset.raaChartSeries === cls);
