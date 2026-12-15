@@ -50,4 +50,3 @@ export default {
       }).join('') + '</section>').join('') + '</div>';
   },
 };
-

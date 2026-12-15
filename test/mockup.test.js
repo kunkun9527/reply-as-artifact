@@ -20,4 +20,3 @@ test('mockup provides all screens in static markup, safe text, and normal ask pr
     ...rows.split('\n').map(line => '  ' + line), '  :::', '- B', '```'].join('\n');
   assert.match(renderDoc(doc).html, /class="raa-ask-preview"><div class="raa-mockup"/);
 });
-
