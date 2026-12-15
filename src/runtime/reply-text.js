@@ -4,7 +4,7 @@
 // remarks: [{ panel, quote, kind, note }], where quote is the start of the marked block and kind is a key of ui.kinds.
 // Comment and remark text is quoted line by line, so text the reader typed cannot pass as part of the structure.
 // rtl: the page reads right to left, so the arrow before each answer points left, the way the text runs.
-export function replyText({ title, decisions, comments, remarks = [], ui, rtl = false }) {
+export function replyText({ title, decisions, answers = [], comments, remarks = [], ui, rtl = false }) {
   const arrow = rtl ? '←' : '→';
   const out = [`# Re: ${title}`];
   if (decisions.length) {
@@ -21,6 +21,10 @@ export function replyText({ title, decisions, comments, remarks = [], ui, rtl = 
   }
   const written = comments.filter((c) => c.text.trim());
   const quoted = (text) => (text.trim() ? text.trim().split('\n').map((l) => `  > ${l}`) : []);
+  if (answers.length) {
+    out.push('', `## ${ui.interview}`);
+    for (const a of answers) out.push(`- **${a.panel} · ${a.title}**`, ...quoted(a.text));
+  }
   if (written.length) {
     out.push('', `## ${ui.comments}`);
     for (const c of written) out.push(`- **${c.panel} · ${c.title}**`, ...quoted(c.text));
@@ -32,6 +36,6 @@ export function replyText({ title, decisions, comments, remarks = [], ui, rtl = 
       out.push(`- **${label}** "${r.quote}"`, ...quoted(r.note));
     }
   }
-  if (written.length || remarks.some((r) => r.note.trim())) out.push('', `_${ui.typed}_`);
+  if (written.length || answers.length || remarks.some((r) => r.note.trim())) out.push('', `_${ui.typed}_`);
   return `${out.join('\n')}\n`;
 }

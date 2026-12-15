@@ -25,6 +25,7 @@ export default {
     update: { button: 'New version {version}', current: 'You have {current}. Found when this page was made.', whatsNew: "What's new:", run: 'Run in a terminal:', agent: 'Or tell your agent:', agentText: 'Update reply-as-artifact', notes: "See what's new" },
     live: { updated: 'Page updated', reload: 'Reload' },
     reply: {
+      interview: 'Interview', rankHint: 'Pick in order. Pick again to remove.',
       button: 'Reply', comment: 'Comment', commentHint: 'Your comment on this panel', title: 'Your reply',
       hint: 'Copy it and paste it into your chat with the agent; it continues from your choices and comments.', copy: 'Copy reply', copyFailed: 'Copy failed — press Cmd/Ctrl+C', close: 'Close', suggested: 'suggested',
       empty: 'Pick options, or comment on a panel first.', decisions: 'Decisions', comments: 'Comments',

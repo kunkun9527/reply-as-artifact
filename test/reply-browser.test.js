@@ -581,3 +581,41 @@ test('reply: a malformed saved answer does not break a served page', { skip: SKI
     await srv.close();
   }
 });
+
+test('interview: ordered picks, follow-ups, restoration and hidden answer removal', { skip: SKIP }, async () => {
+  const draft = join(tmp, 'interview.md');
+  const path = join(tmp, 'interview.html');
+  writeFileSync(draft, ['---', 'title: Spec', 'lang: en', '---', '## A Details', '```interview',
+    'multi Scope | Web | API', 'if 1=API: text Endpoint?', 'rank Priority | Cost | Speed', 'rate Quality',
+    'if 2=/v1: text Nested?', '```'].join('\n'));
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', draft, '-o', path, '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: join(tmp, 'home') }, stdio: 'pipe',
+  });
+  await load(path);
+  assert.equal(await evaluate("document.querySelectorAll('.raa-interview fieldset[hidden]').length"), 2);
+  await evaluate(`(() => {
+    const [scope, endpoint, rank, rate] = document.querySelectorAll('.raa-interview fieldset');
+    scope.querySelectorAll('input').forEach(i => i.click());
+    const field = endpoint.querySelector('input');
+    field.value = '/v1'; field.dispatchEvent(new Event('input', { bubbles: true }));
+    const [cost, speed] = rank.querySelectorAll('button');
+    speed.click(); cost.click(); cost.click(); cost.click();
+    rate.querySelector('input[value="5"]').click();
+  })()`);
+  await load(path);
+  const read = () => evaluate(`(() => {
+    document.querySelector('[data-raa="reply"]').click();
+    const sheet = document.querySelector('dialog.raa-reply');
+    sheet.close();
+    return sheet.querySelector('textarea').value;
+  })()`);
+  assert.equal(await evaluate("document.querySelectorAll('.raa-interview fieldset[hidden]').length"), 0);
+  const reply = await read();
+  assert.match(reply, /  > Web\n  > API/);
+  assert.match(reply, /  > \/v1/);
+  assert.match(reply, /  > 1\. Speed\n  > 2\. Cost/);
+  assert.match(reply, /  > 5/);
+  await evaluate("document.querySelector('input[value=API]').click()");
+  assert.equal(await evaluate("document.querySelectorAll('.raa-interview fieldset[hidden]').length"), 2);
+  assert.doesNotMatch(await read(), /Endpoint|Nested|\/v1/);
+});

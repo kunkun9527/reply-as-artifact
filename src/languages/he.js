@@ -31,6 +31,7 @@ export default {
     update: { button: 'גרסה חדשה {version}', current: 'הגרסה שלכם {current}. הגרסה החדשה נמצאה כשהדף נוצר.', whatsNew: 'מה חדש בגרסה:', run: 'הריצו בטרמינל:', agent: 'או בקשו מה-Agent:', agentText: 'עדכן את reply-as-artifact', notes: 'מה חדש' },
     live: { updated: 'הדף עודכן', reload: 'רענון' },
     reply: {
+      interview: 'ראיון', rankHint: 'לבחור לפי הסדר. בחירה חוזרת מסירה את הפריט.',
       button: 'תגובה', comment: 'הערה', commentHint: 'ההערה שלך על החלק הזה', title: 'התגובה שלך',
       hint: 'העתיקו והדביקו בשיחה עם הסוכן; הוא ימשיך לפי הבחירות וההערות שלכם.', copy: 'העתקת התגובה', copyFailed: 'ההעתקה נכשלה — הקישו Cmd/Ctrl+C', close: 'סגירה', suggested: 'מומלץ',
       empty: 'קודם בחרו אפשרות או כתבו הערה על אחד החלקים.', decisions: 'החלטות', comments: 'הערות',

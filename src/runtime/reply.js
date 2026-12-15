@@ -73,6 +73,7 @@ if (replyBtn) {
   };
   const save = () => {
     const state = {
+      interviews: interviews.save(),
       asks: Object.fromEntries(asks.map((a) => [keyOf(a), { picked: picked(a), touched: touched.has(a) }])),
       comments: Object.fromEntries([...boxes].map(([id, box]) => [id, box.value]).filter(([, text]) => text.trim())),
     };
@@ -92,6 +93,7 @@ if (replyBtn) {
   };
 
   const saved = load();
+  const interviews = bindInterviews(saved.interviews, panelOf, () => { save(); refreshBar(); });
   for (const ask of asks) {
     const inputs = inputsOf(ask);
     const state = saved.asks?.[keyOf(ask)];
@@ -179,9 +181,10 @@ if (replyBtn) {
     }));
     const comments = [...boxes].map(([id, box]) => ({ panel: id, title: panelOf(box).title, text: box.value }));
     const remarks = window.__amRemarkData?.() ?? [];
-    const empty = !decisions.length && !comments.some((c) => c.text.trim()) && !remarks.length;
+    const answers = interviews.answers();
+    const empty = !answers.length && !decisions.length && !comments.some((c) => c.text.trim()) && !remarks.length;
     const title = textOf(document.querySelector('.raa-head h1')) ?? document.title;
-    return empty ? '' : replyText({ title, decisions, comments, remarks, ui, rtl: document.documentElement.dir === 'rtl' });
+    return empty ? '' : replyText({ title, answers, decisions, comments, remarks, ui, rtl: document.documentElement.dir === 'rtl' });
   };
 
   // The text goes through the clipboard API; a page the browser treats as insecure (file://) falls back to selecting a temporary
@@ -255,7 +258,7 @@ if (replyBtn) {
   // The bar shows only the counts that are above zero, and only once there is any input at all.
   refreshBar = () => {
     const counts = {
-      answered: touched.size,
+      answered: touched.size + interviews.answers().length,
       comments: [...boxes.values()].filter((box) => box.value.trim()).length,
       remarks: (window.__amRemarkData?.() ?? []).length,
     };

@@ -18,6 +18,7 @@ export default {
     update: { button: 'Yeni sürüm {version}', current: 'Sizdeki sürüm {current}. Yeni sürüm bu sayfa oluşturulurken bulundu.', whatsNew: 'Yenilikler:', run: 'Terminalde çalıştırın:', agent: 'Ya da Agent’a söyleyin:', agentText: 'reply-as-artifact’i güncelle', notes: 'Yenilikleri gör' },
     live: { updated: 'Sayfa güncellendi', reload: 'Yeniden yükle' },
     reply: {
+      interview: 'Görüşme', rankHint: 'Sırayla seçin. Kaldırmak için tekrar seçin.',
       button: 'Yanıtla', comment: 'Yorum', commentHint: 'Bu panel hakkındaki yorumunuz', title: 'Yanıtınız',
       hint: 'Kopyalayıp Agent ile sohbetinize yapıştırın; seçimleriniz ve yorumlarınızdan devam eder.', copy: 'Yanıtı kopyala', copyFailed: 'Kopyalanamadı — Cmd/Ctrl+C tuşlarına basın', close: 'Kapat', suggested: 'önerilen',
       empty: 'Önce seçenekleri işaretleyin ya da bir panele yorum yazın.', decisions: 'Kararlar', comments: 'Yorumlar',

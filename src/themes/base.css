@@ -775,3 +775,13 @@ table.raa-mark { background: none; }
 .raa-mock-to { color: var(--ink-2); }
 @media screen { .raa-mockup--live .raa-mock-to { display: none; } }
 @media print { .raa-mockup--live .raa-mock-screen[hidden] { display: block !important; } }
+
+.raa-interview fieldset { border: 1px solid var(--line-2); border-radius: var(--radius); min-width: 0; margin: 10px 0; padding: 10px 12px; }
+.raa-interview legend { font-weight: 600; padding: 0 4px; }
+.raa-interview fieldset > div { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.raa-interview small { display: block; color: var(--ink-2); margin-bottom: 6px; }
+.raa-interview label { cursor: pointer; }
+.raa-interview input { accent-color: var(--accent); }
+.raa-interview input[type="text"] { width: 100%; padding: 6px; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--ink); background: var(--paper); font: inherit; }
+.raa-interview button { white-space: normal; }
+.raa-interview button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
