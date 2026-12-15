@@ -30,7 +30,7 @@ var init_temml = __esm({
 
 // src/cli.js
 import { parseArgs } from "node:util";
-import { readFileSync as readFileSync11, writeFileSync as writeFileSync8, mkdirSync as mkdirSync6, existsSync as existsSync8, rmSync as rmSync7, statSync as statSync7, chmodSync as chmodSync2, openSync as openSync2, closeSync as closeSync2 } from "node:fs";
+import { readFileSync as readFileSync12, writeFileSync as writeFileSync8, mkdirSync as mkdirSync6, existsSync as existsSync8, rmSync as rmSync8, statSync as statSync7, chmodSync as chmodSync2, openSync as openSync2, closeSync as closeSync2 } from "node:fs";
 
 // src/assets.js
 var VERSION = "2.0.0";
@@ -14798,6 +14798,96 @@ function buildTimeline(video, durations) {
 var allBeats = (video) => [...video.introBeats, ...video.scenes.flatMap((s) => s.beats)];
 var round3 = (x) => Math.round(x * 1e3) / 1e3;
 
+// src/video/mp4-reuse.js
+var generated = /* @__PURE__ */ new WeakMap();
+var REVIEWED = /* @__PURE__ */ new Set(["flow", "sequence", "state", "tree", "chart", "stats", "limits", "timeline", "code", "callout", "kv"]);
+function mp4BlocksHaveStaticResources(video) {
+  return [...video.intro, ...video.scenes.flatMap((scene2) => scene2.blocks)].every((block2) => (
+    // Markdown can carry raw HTML and images, including images inside components.
+    // Reject conservatively even when the characters are only illustrative.
+    !/<|!\[/.test(block2.text) && (block2.type === "md" || block2.type === "fence" && REVIEWED.has(block2.lang))
+  ));
+}
+function markMp4Reuse(result, eligible) {
+  if (eligible === true && typeof result?.html === "string") generated.set(result, result.html);
+  return result;
+}
+function mp4ReuseSource(result) {
+  return generated.get(result);
+}
+function installMp4PoseReader() {
+  const root = document.documentElement;
+  const stage = document.querySelector(".amv-viewport > .amv-stage");
+  const controls = document.querySelectorAll(".amv-controls, .amv-chapters");
+  const fonts = document.fonts;
+  const box = stage?.getBoundingClientRect();
+  if (!stage || !root.hasAttribute("data-export") || controls.length !== 2 || [...controls].some((el) => getComputedStyle(el).display !== "none") || box.x !== 0 || box.y !== 0 || box.width !== 1920 || box.height !== 1080 || !fonts || fonts.status !== "loaded" || typeof document.getAnimations !== "function" || // SVG SMIL and animated media can change pixels without mutating their DOM.
+  stage.querySelector("img, image, picture, canvas, video, audio, iframe, frame, object, embed, use, animate, animateMotion, animateTransform, set, discard, foreignObject, input, textarea, select, [contenteditable], style, link")) return false;
+  let previous;
+  let invalid = false;
+  const view = () => [
+    window.innerWidth,
+    window.innerHeight,
+    window.devicePixelRatio,
+    window.scrollX,
+    window.scrollY,
+    window.visualViewport?.scale,
+    window.visualViewport?.offsetLeft,
+    window.visualViewport?.offsetTop,
+    document.visibilityState,
+    ...[
+      "forced-colors: active",
+      "prefers-contrast: more",
+      "prefers-contrast: less",
+      "prefers-color-scheme: dark",
+      "prefers-reduced-motion: reduce"
+    ].map((query) => window.matchMedia("(" + query + ")").matches)
+  ].join(",");
+  const initialView = view();
+  const invalidate = () => {
+    invalid = true;
+  };
+  for (const event of ["loading", "loadingdone", "loadingerror"]) fonts.addEventListener(event, invalidate);
+  window.addEventListener("resize", invalidate);
+  window.addEventListener("scroll", invalidate);
+  const sheetChanges = new MutationObserver(invalidate);
+  sheetChanges.observe(document.head, { subtree: true, childList: true, attributes: true, characterData: true });
+  window.__raaMp4Pose = (time) => {
+    window.render(time);
+    try {
+      if (invalid || sheetChanges.takeRecords().length || !root.hasAttribute("data-export") || fonts.status !== "loaded" || view() !== initialView || !stage.isConnected) {
+        invalidate();
+        return null;
+      }
+      if (document.getAnimations().length) {
+        previous = void 0;
+        return null;
+      }
+      const pose = root.getAttribute("lang") + "\n" + root.getAttribute("dir") + "\n" + root.getAttribute("style") + "\n" + root.dataset.theme + "\n" + root.dataset.mode + "\n" + stage.outerHTML;
+      const same = pose === previous;
+      previous = pose;
+      return same;
+    } catch {
+      invalidate();
+      return null;
+    }
+  };
+  return true;
+}
+function createMp4FrameCache() {
+  let last = null;
+  let witnessed = false;
+  return {
+    get(same) {
+      return same === true && witnessed ? last : null;
+    },
+    set(same, bytes) {
+      witnessed = same === true && Buffer.isBuffer(bytes) && Boolean(last?.equals(bytes));
+      last = Buffer.isBuffer(bytes) ? bytes : null;
+    }
+  };
+}
+
 // src/video/tts.js
 import { spawn, spawnSync as spawnSync2 } from "node:child_process";
 import { createHash as createHash2 } from "node:crypto";
@@ -15468,8 +15558,12 @@ async function renderVideo(source, { provider = null, cacheDir, defaults: defaul
   const errors = [];
   const scenesHtml = renderScenes(video, meta, timeline, { seq: 0, stats, errors, ui: language.ui, dir: language.dir, video: true }, language.videoUi);
   raiseAll(errors);
-  const html = shell2({ meta, language, scenesHtml, narrationRate, burnSubtitles, data: playerData(video, meta, timeline, burnSubtitles), wav: wav2, voice: wav2 ? provider.voice : void 0, source, embedded: themes2.embedFor(meta.theme, "video") });
-  return { html, wav: wav2, warnings, stats, meta, language, duration: timeline.duration, beats: beats.length, captionsOnly, timeline };
+  const embedded = themes2.embedFor(meta.theme, "video");
+  const html = shell2({ meta, language, scenesHtml, narrationRate, burnSubtitles, data: playerData(video, meta, timeline, burnSubtitles), wav: wav2, voice: wav2 ? provider.voice : void 0, source, embedded });
+  return markMp4Reuse(
+    { html, wav: wav2, warnings, stats, meta, language, duration: timeline.duration, beats: beats.length, captionsOnly, timeline },
+    embedded.every((theme) => theme === getTheme(theme.name)) && mp4BlocksHaveStaticResources(video)
+  );
 }
 async function voiceBeats(beats, provider, cacheDir, onProgress, languageOf, narrationRate) {
   if (!provider) return { clips: null, captionsOnly: [], durations: beats.map((b2) => estimateSeconds(b2.text) / narrationRate) };
@@ -15612,7 +15706,8 @@ function serializeSubtitles(timeline, format) {
 
 // src/video/export.js
 import { spawn as spawn3 } from "node:child_process";
-import { writeFileSync as writeFileSync5 } from "node:fs";
+import { mkdtempSync as mkdtempSync3, readFileSync as readFileSync9, rmSync as rmSync5, writeFileSync as writeFileSync5 } from "node:fs";
+import { tmpdir as tmpdir4 } from "node:os";
 import { join as join10 } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -15817,13 +15912,35 @@ async function openPlayer(htmlFile, { env, startTimeoutMs }) {
     throw e;
   }
 }
-async function exportMp4(htmlFile, mp4File, { wav: wav2, subtitles, env = process.env, onProgress = () => {
+async function exportMp4(htmlFile, mp4File, { wav: wav2, subtitles, rendered, env = process.env, onProgress = () => {
 }, startTimeoutMs = CHROME_START_TIMEOUT_MS2 } = {}) {
   if (typeof WebSocket === "undefined") throw new ExportError("MP4 export needs Node.js 22 or later (built-in WebSocket)");
   if (!hasCommand("ffmpeg")) throw new ExportError("MP4 export needs ffmpeg: on macOS run brew install ffmpeg; on Linux install it with the package manager");
-  const player = await openPlayer(htmlFile, { env, startTimeoutMs });
+  const proof = env.RAA_DISABLE_MP4_FRAME_REUSE === "1" ? void 0 : mp4ReuseSource(rendered);
+  let path = htmlFile;
+  let copyDir;
+  if (proof !== void 0) {
+    try {
+      if (readFileSync9(htmlFile, "utf8") === proof) {
+        copyDir = mkdtempSync3(join10(tmpdir4(), "raa-mp4-source-"));
+        const exact = join10(copyDir, "video.html");
+        writeFileSync5(exact, proof);
+        path = exact;
+      }
+    } catch {
+    }
+  }
+  let player;
   try {
+    player = await openPlayer(path, { env, startTimeoutMs });
     const { info, evaluate, screenshot, tmp } = player;
+    let canProve = false;
+    if (path !== htmlFile) {
+      try {
+        canProve = await evaluate("(" + installMp4PoseReader.toString() + ")()") === true;
+      } catch {
+      }
+    }
     const wavFile = wav2 ? join10(tmp, "voice.wav") : null;
     if (wav2) writeFileSync5(wavFile, wav2);
     const subsFile = subtitles ? join10(tmp, "subtitles.vtt") : null;
@@ -15876,11 +15993,31 @@ async function exportMp4(htmlFile, mp4File, { wav: wav2, subtitles, env = proces
     done.catch(() => {
     });
     const frames = Math.ceil(info.duration * info.fps);
+    const cache = createMp4FrameCache();
+    let captured = 0;
+    let reused = 0;
     for (let i = 0; i < frames && !exited; i++) {
-      await evaluate(`render(${i / info.fps})`);
-      const data = await screenshot();
+      const time = i / info.fps;
+      let same = false;
+      if (canProve) {
+        try {
+          const proof2 = await evaluate(`window.__raaMp4Pose(${time})`);
+          same = proof2 === true;
+          if (proof2 !== true && proof2 !== false) canProve = false;
+        } catch {
+          canProve = false;
+          await evaluate(`render(${time})`);
+        }
+      } else await evaluate(`render(${time})`);
+      let bytes = cache.get(same);
+      if (bytes) reused++;
+      else {
+        bytes = Buffer.from(await screenshot(), "base64");
+        captured++;
+        cache.set(same, bytes);
+      }
       if (exited) break;
-      if (!ffmpeg.stdin.write(Buffer.from(data, "base64"))) {
+      if (!ffmpeg.stdin.write(bytes)) {
         await Promise.race([new Promise((r) => ffmpeg.stdin.once("drain", r)), done.catch(() => {
         })]);
       }
@@ -15888,9 +16025,18 @@ async function exportMp4(htmlFile, mp4File, { wav: wav2, subtitles, env = proces
     }
     if (!exited) ffmpeg.stdin.end();
     await done;
-    return { frames, duration: info.duration };
+    return { frames, duration: info.duration, captured, reused };
   } finally {
-    await player.close();
+    try {
+      await player?.close();
+    } finally {
+      if (copyDir) {
+        try {
+          rmSync5(copyDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
+        } catch {
+        }
+      }
+    }
   }
 }
 async function exportWebm(htmlFile, webmFile, { env = process.env, onProgress = () => {
@@ -16192,7 +16338,7 @@ var sameDirectory = (a, b2) => {
 var isPath = (value) => value.includes("/") || value.includes("\\");
 
 // src/housekeeping.js
-import { readdirSync as readdirSync3, lstatSync as lstatSync4, rmSync as rmSync5, readFileSync as readFileSync9 } from "node:fs";
+import { readdirSync as readdirSync3, lstatSync as lstatSync4, rmSync as rmSync6, readFileSync as readFileSync10 } from "node:fs";
 import { join as join12, basename as basename4, resolve as resolve6, relative as relative3, isAbsolute as isAbsolute5, sep as sep4 } from "node:path";
 
 // src/update.js
@@ -16352,14 +16498,14 @@ function clean2(home, { days = CLEAN.days, all = false, dryRun = false, now = Da
     if (!f2.path.endsWith(".json")) return f2.mtime < now - HOUR;
     if (all || f2.mtime < cutoff) return true;
     try {
-      const file = JSON.parse(readFileSync9(f2.path, "utf8"))?.file;
+      const file = JSON.parse(readFileSync10(f2.path, "utf8"))?.file;
       return typeof file !== "string" || gone.has(join12(pages, file)) || !lstatSync4(join12(pages, file)).isFile();
     } catch {
       return true;
     }
   });
   if (!dryRun) {
-    for (const f2 of [...victims, ...states]) rmSync5(f2.path, { force: true });
+    for (const f2 of [...victims, ...states]) rmSync6(f2.path, { force: true });
     writeState(home, { lastClean: now, lastCleanHint: null });
   }
   return { files: victims.length + states.length, bytes: sum(victims) + sum(states) };
@@ -16493,7 +16639,7 @@ import { connect as connect2, isIP } from "node:net";
 import { spawnSync as spawnSync3 } from "node:child_process";
 import { networkInterfaces, uptime } from "node:os";
 import { createHmac, createHash as createHash3, randomBytes, timingSafeEqual } from "node:crypto";
-import { readFileSync as readFileSync10, writeFileSync as writeFileSync7, renameSync as renameSync5, rmSync as rmSync6, mkdirSync as mkdirSync5, watch, lstatSync as lstatSync5, existsSync as existsSync7, openSync, fstatSync, closeSync, linkSync, constants as fsConstants } from "node:fs";
+import { readFileSync as readFileSync11, writeFileSync as writeFileSync7, renameSync as renameSync5, rmSync as rmSync7, mkdirSync as mkdirSync5, watch, lstatSync as lstatSync5, existsSync as existsSync7, openSync, fstatSync, closeSync, linkSync, constants as fsConstants } from "node:fs";
 import { lstat, realpath, readFile, stat } from "node:fs/promises";
 import { join as join13, resolve as resolve7, dirname as dirname4, basename as basename5, sep as sep5 } from "node:path";
 var DEFAULT_PORT = 8765;
@@ -16599,7 +16745,7 @@ function loadSecret(secretFile) {
       const mode = fstatSync(fd);
       if (!mode.isFile()) throw new ServeError("--secret-file must be a regular file");
       if (process.platform !== "win32" && mode.mode & 36) throw new ServeError("--secret-file must not be readable by group or others");
-      const secret = readFileSync10(fd, "utf8");
+      const secret = readFileSync11(fd, "utf8");
       if (!SECRET_PATTERN.test(secret)) throw new ServeError("--secret-file must contain exactly 64 lowercase hex characters");
       return secret;
     } finally {
@@ -16623,7 +16769,7 @@ function loadSecret(secretFile) {
       if (writeError instanceof ServeError) throw writeError;
       throw new ServeError(`Cannot create --secret-file: ${writeError.message}`);
     } finally {
-      rmSync6(tmp, { force: true });
+      rmSync7(tmp, { force: true });
     }
   }
 }
@@ -16659,7 +16805,7 @@ var BOOT_SLACK_MS = 5e3;
 var bootedBefore = (startedAt) => startedAt < Date.now() - uptime() * 1e3 - BOOT_SLACK_MS;
 function readServeInfo(home) {
   try {
-    const info = JSON.parse(readFileSync10(infoPath(home), "utf8"));
+    const info = JSON.parse(readFileSync11(infoPath(home), "utf8"));
     const validBase = info?.baseUrl === void 0 || typeof info.baseUrl === "string" && publicUrlOrigin(info.baseUrl) === info.baseUrl;
     const ok = info && Number.isInteger(info.port) && typeof info.secret === "string" && info.secret.length > 0 && Number.isFinite(info.startedAt) && !bootedBefore(info.startedAt) && alive(info.pid) && validBase;
     const host = isIP(info.host) ? info.host : void 0;
@@ -16684,18 +16830,18 @@ function writeInfo(home, info) {
   ensureHome(home);
   const tmp = `${infoPath(home)}.${process.pid}.tmp`;
   try {
-    rmSync6(tmp, { force: true });
+    rmSync7(tmp, { force: true });
     writeFileSync7(tmp, `${JSON.stringify(info)}
 `, { mode: 384, flag: "wx" });
     renameSync5(tmp, infoPath(home));
   } finally {
-    rmSync6(tmp, { force: true });
+    rmSync7(tmp, { force: true });
   }
 }
 function removeInfo(home, secret, port) {
   try {
-    const info = JSON.parse(readFileSync10(infoPath(home), "utf8"));
-    if (info.secret === secret && info.port === port) rmSync6(infoPath(home), { force: true });
+    const info = JSON.parse(readFileSync11(infoPath(home), "utf8"));
+    if (info.secret === secret && info.port === port) rmSync7(infoPath(home), { force: true });
   } catch {
   }
 }
@@ -16718,7 +16864,7 @@ async function pageVersion(home, file, pages = resolve7(home, "pages")) {
 var stateFile = (home, token) => join13(home, STATE_DIR, `${createHash3("sha256").update(token).digest("hex")}.json`);
 function readState2(home, token) {
   try {
-    const record2 = JSON.parse(readFileSync10(stateFile(home, token), "utf8"));
+    const record2 = JSON.parse(readFileSync11(stateFile(home, token), "utf8"));
     return record2 && typeof record2 === "object" ? record2 : null;
   } catch {
     return null;
@@ -16734,7 +16880,7 @@ function writeState2(home, token, record2) {
 `, { mode: 384, flag: "wx" });
     renameSync5(tmp, path);
   } finally {
-    rmSync6(tmp, { force: true });
+    rmSync7(tmp, { force: true });
   }
 }
 function restorable(record2, version) {
@@ -17410,7 +17556,7 @@ async function withSource(arg, io, fail, fn2) {
   const cwd = io.cwd ?? process.cwd();
   let src;
   try {
-    src = arg === "-" ? await readStream(io.stdin ?? process.stdin) : readFileSync11(resolve8(cwd, arg), "utf8");
+    src = arg === "-" ? await readStream(io.stdin ?? process.stdin) : readFileSync12(resolve8(cwd, arg), "utf8");
   } catch (e) {
     fail(`\u2717 Cannot read the draft: ${e.message}`);
     return 2;
@@ -17519,7 +17665,7 @@ function keepDraft(result, src, from, ctx) {
     if (saved) ctx.print(`  draft: ${saved}`);
   } else if (from?.file && !warned && isKeptDraft(from.file, ctx)) {
     try {
-      rmSync7(from.file, { force: true });
+      rmSync8(from.file, { force: true });
     } catch (e) {
       ctx.fail(`! Kept the draft ${from.file} (${e.code ?? e.message})`);
     }
@@ -17640,7 +17786,7 @@ function cmdInspect(htmlArg, rest, opts, { print, fail, io }) {
   }
   let html;
   try {
-    html = readFileSync11(resolve8(io.cwd ?? process.cwd(), htmlArg), "utf8");
+    html = readFileSync12(resolve8(io.cwd ?? process.cwd(), htmlArg), "utf8");
   } catch (e) {
     fail(`\u2717 Cannot read the HTML: ${e.message}`);
     return 2;
@@ -17675,7 +17821,7 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
   const file = resolve8(cwd, htmlArg);
   let html;
   try {
-    html = readFileSync11(file, "utf8");
+    html = readFileSync12(file, "utf8");
   } catch (e) {
     fail(`\u2717 Cannot read the HTML: ${e.message}`);
     return 2;
@@ -17689,7 +17835,7 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
   const from = opts.from ?? fromArg;
   let replacement;
   try {
-    replacement = !from || from === "-" ? await readStream(io.stdin ?? process.stdin) : readFileSync11(resolve8(cwd, from), "utf8");
+    replacement = !from || from === "-" ? await readStream(io.stdin ?? process.stdin) : readFileSync12(resolve8(cwd, from), "utf8");
   } catch (e) {
     fail(`\u2717 Cannot read the new panel draft: ${e.message}`);
     return 2;
@@ -17839,7 +17985,7 @@ async function cmdVideo(src, opts, ctx, from) {
   }
   for (const format of ["mp4", "webm"]) {
     const subtitles = format === "mp4" && opts["soft-subtitles"] ? serializeSubtitles(result.timeline, "vtt") : void 0;
-    if (opts[format] && !await exportVideo(written, result.wav, format, ctx, subtitles)) return 1;
+    if (opts[format] && !await exportVideo(written, result, format, ctx, subtitles)) return 1;
   }
   return finish(written, opts, config, ctx);
 }
@@ -17889,11 +18035,11 @@ function voiceSummary(provider, captionsOnly = []) {
   if (!captionsOnly.length) return provider.name;
   return `${provider.name} (no ${captionsOnly.map((c) => c.language).join(", ")} voice installed: captions only for those lines)`;
 }
-async function exportVideo(file, wav2, format, { print, fail, env }, subtitles) {
+async function exportVideo(file, rendered, format, { print, fail, env }, subtitles) {
   const out = `${file.replace(/\.html?$/i, "")}.${format}`;
   const started = Date.now();
   try {
-    if (format === "mp4") await exportMp4(file, out, { wav: wav2, subtitles, env, onProgress: (i, n) => fail(`  Exporting MP4: frame ${i}/${n}`) });
+    if (format === "mp4") await exportMp4(file, out, { wav: rendered.wav, rendered, subtitles, env, onProgress: (i, n) => fail(`  Exporting MP4: frame ${i}/${n}`) });
     else await exportWebm(file, out, { env, onProgress: (i, n) => fail(`  Exporting WebM: frame ${i}/${n}`) });
   } catch (e) {
     if (!(e instanceof ExportError)) throw e;
@@ -17955,7 +18101,7 @@ function writePage(file, html, env, pages = join14(raaHome(env), "pages"), modeF
     renameOver(tmp, file);
   } finally {
     if (fd !== null) closeSync2(fd);
-    if (created) rmSync7(tmp, { force: true });
+    if (created) rmSync8(tmp, { force: true });
   }
 }
 function modeOf(path) {
@@ -17996,7 +18142,7 @@ function savePage(html, file, { fallback, inPlace, pages, modeFrom }, { fail, en
 }
 function removeEarlier(file, { fail }) {
   try {
-    rmSync7(file, { force: true });
+    rmSync8(file, { force: true });
   } catch (e) {
     if (!isDenied(e)) throw e;
     fail(`! Kept the earlier page ${file} (permission denied, ${e.code})`);
