@@ -1,3 +1,4 @@
+import { FALLBACK } from '../languages/registry.js';
 import { esc } from '../svg/text.js';
 import { ComponentError, contentLines, fields } from './error.js';
 
@@ -43,7 +44,7 @@ export default {
         if (kind === 'rank') return '<button type="button" class="raa-btn" aria-pressed="false" value="' + value + '"><b></b>' + value + '</button>';
         return '<label><input type="' + (kind === 'rate' ? 'radio' : 'checkbox') + '" name="' + id + '" value="' + value + '"> ' + value + '</label>';
       }).join('');
-      const hint = kind === 'rank' ? '<small>' + esc(ui.reply.rankHint) + '</small>' : '';
+      const hint = kind === 'rank' ? '<small>' + esc(ui?.reply?.rankHint ?? FALLBACK.ui.reply.rankHint) + '</small>' : '';
       const field = '<input type="text" autocomplete="off" maxlength="500" aria-label="' + esc(question) + '">';
       return '<fieldset data-kind="' + kind + '"' + rule + '><legend>' + esc(question) + '</legend>' + hint + '<div>' + (answers || field) + '</div></fieldset>';
     }).join('') + '</div>';
