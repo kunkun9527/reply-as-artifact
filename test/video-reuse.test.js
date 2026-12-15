@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { renderVideo } from '../src/video/render.js';
+import { BUILTIN } from '../src/themes/registry.js';
 import { createMp4FrameCache, installMp4PoseReader, markMp4Reuse, mp4BlocksHaveStaticResources, mp4ReuseSource } from '../src/video/mp4-reuse.js';
 
 const a = () => Buffer.from([0xff, 0xd8, 1, 0xff, 0xd9]);
@@ -112,4 +114,21 @@ test('MP4 proof rejects unavailable fonts and dynamic page elements; render fail
   assert.equal(window.__raaMp4Pose(5), null);
   fonts.status = 'loaded';
   assert.equal(window.__raaMp4Pose(6), null, 'unknown resource change stays invalid for the export');
+});
+
+
+test('video rendering marks the stock result and does not trust an identically named copied theme', async () => {
+  const draft = '---\ntitle: Still frames\n---\n## Scene\nA safe scene.\n> The scene is shown.\n';
+  const stock = await renderVideo(draft);
+  assert.equal(mp4ReuseSource(stock), stock.html);
+  const lookalike = await renderVideo(draft, { themes: {
+    ...BUILTIN, embedFor: (name, scope) => BUILTIN.embedFor(name, scope).map(theme => ({ ...theme })),
+  } });
+  assert.equal(lookalike.meta.theme, stock.meta.theme, 'matching theme names are not a provenance token');
+  assert.equal(mp4ReuseSource(lookalike), undefined);
+
+  for (const body of ['<p>Raw author content.</p>', '![image](data:image/gif;base64,AA==)']) {
+    const unsafe = await renderVideo(draft.replace('A safe scene.', body));
+    assert.equal(mp4ReuseSource(unsafe), undefined);
+  }
 });

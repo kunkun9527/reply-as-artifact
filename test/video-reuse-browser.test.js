@@ -58,3 +58,18 @@ test('e2e: unreviewed raw HTML always uses normal captures', { skip: SKIP, timeo
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+
+test('e2e: changed output bytes never inherit the original render proof', { skip: SKIP, timeout: 45000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'raa-mp4-changed-'));
+  try {
+    const path = join(dir, 'source.html');
+    const rendered = await renderVideo('---\ntitle: Still\n---\n## Scene\n> Notes.\n', { narrationRate: 4 });
+    await writeFile(path, rendered.html + '\n<!-- Any post-render modification invalidates proof. -->');
+    const run = await exportMp4(path, join(dir, 'out.mp4'), { rendered, env: { ...process.env, RAA_DISABLE_MP4_FRAME_REUSE: '0' } });
+    assert.equal(run.reused, 0);
+    assert.equal(run.captured, run.frames);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
