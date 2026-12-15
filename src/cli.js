@@ -886,7 +886,7 @@ function voiceSummary(provider, captionsOnly = []) {
 }
 
 // A video file next to the page: an MP4 through ffmpeg, or a WebM from the browser's own encoder. Both drive the page's
-// render(t) frame by frame, so the picture is the same either way. Each flag writes its own format and nothing else.
+// render(t) at each sampling time; the raster and encoder differ. Each flag only writes its own format.
 async function exportVideo(file, rendered, format, { print, fail, env }, subtitles) {
   const out = `${file.replace(/\.html?$/i, '')}.${format}`;
   const started = Date.now();

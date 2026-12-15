@@ -105,16 +105,11 @@ export async function exportMp4(htmlFile, mp4File, { wav, subtitles, rendered, e
       const time = i / info.fps;
       let same = false;
       if (canProve) {
-        try {
-          const proof = await evaluate(`window.__raaMp4Pose(${time})`);
-          same = proof === true;
-          if (proof !== true && proof !== false) canProve = false;
-        } catch {
-          // If the optional call failed, render by the normal path. A real
-          // render/protocol failure still propagates; never hide it with a cache.
-          canProve = false;
-          await evaluate(`render(${time})`);
-        }
+        // Optional proof failures are caught inside the pose reader, strictly
+        // after render. Actual render/CDP errors must still fail the export.
+        const proof = await evaluate(`typeof window.__raaMp4Pose === 'function' ? window.__raaMp4Pose(${time}) : (render(${time}), null)`);
+        same = proof === true;
+        if (proof !== true && proof !== false) canProve = false;
       } else await evaluate(`render(${time})`);
       let bytes = cache.get(same);
       if (bytes) reused++;

@@ -16000,14 +16000,9 @@ async function exportMp4(htmlFile, mp4File, { wav: wav2, subtitles, rendered, en
       const time = i / info.fps;
       let same = false;
       if (canProve) {
-        try {
-          const proof2 = await evaluate(`window.__raaMp4Pose(${time})`);
-          same = proof2 === true;
-          if (proof2 !== true && proof2 !== false) canProve = false;
-        } catch {
-          canProve = false;
-          await evaluate(`render(${time})`);
-        }
+        const proof2 = await evaluate(`typeof window.__raaMp4Pose === 'function' ? window.__raaMp4Pose(${time}) : (render(${time}), null)`);
+        same = proof2 === true;
+        if (proof2 !== true && proof2 !== false) canProve = false;
       } else await evaluate(`render(${time})`);
       let bytes = cache.get(same);
       if (bytes) reused++;
