@@ -330,6 +330,8 @@ B puts basic output and warning handling in the core and asks for brief syntax b
 
 ## Video renderer and encoder timing
 
+[Paired results and raw measurements / 三轮对照及原始数据](results/interactive-video-2026-12/README.md)
+
 On one machine, install dependencies in the base and candidate checkouts. Set `RAA_CHROME` to the local Chrome or Chromium executable if autodetection fails. Use Node 22+ and ffmpeg. The output folder must be new.
 
 ```sh

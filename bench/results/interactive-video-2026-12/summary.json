@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "baseline": "a6973f481482aec87cb36404aa758f6fba34fe79",
+    "videoCandidateVerifiedAt": "196463bfe8f397c5c63fe4d59b422fb4d9591c2d",
+    "parity": "All four candidate HTML outputs match the integrated checkout byte for byte; exporter and player sources match too.",
+    "environment": {
+      "platform": "Linux x86_64",
+      "node": "24.24.0",
+      "chromium": "158.0.8127.0",
+      "ffmpeg": "7.1.6-0+deb13u1"
+    },
+    "testDate": "2026-12-15",
+    "renderOptions": {
+      "voice": "off",
+      "width": 1920,
+      "height": 1080,
+      "pairOrder": [
+        "AB",
+        "BA",
+        "AB"
+      ]
+    },
+    "limitations": [
+      "FPS specified per sample in this report; production uses 30 fps.",
+      "Two matrices overlapped on the same machine during integration; wall-clock timings include shared load."
+    ]
+  },
+  "examples": {
+    "examples/video-tcp.en.md": {
+      "base": {
+        "fps": 12,
+        "pageBytes": 144814,
+        "duration": 53.469,
+        "renderMs": 25.579963999975007,
+        "mp4": {
+          "ms": 41650.123712,
+          "frames": 642
+        },
+        "webm": {
+          "ms": 65186.23774900002,
+          "frames": 642,
+          "codec": "vp09.00.31.08"
+        }
+      },
+      "next": {
+        "fps": 12,
+        "pageBytes": 151517,
+        "duration": 53.469,
+        "renderMs": 16.49094100005459,
+        "mp4": {
+          "ms": 40460.64177399999,
+          "frames": 642
+        },
+        "webm": {
+          "ms": 63511.18058399996,
+          "frames": 642,
+          "codec": "vp09.00.31.08"
+        }
+      }
+    },
+    "examples/video-tcp.md": {
+      "base": {
+        "fps": 4,
+        "pageBytes": 146087,
+        "duration": 87.315,
+        "renderMs": 15.947756000008667,
+        "mp4": {
+          "ms": 24871.953470000008,
+          "frames": 350
+        },
+        "webm": {
+          "ms": 30353.69143299997,
+          "frames": 350,
+          "codec": "vp09.00.31.08"
+        }
+      },
+      "next": {
+        "fps": 4,
+        "pageBytes": 152790,
+        "duration": 87.315,
+        "renderMs": 35.530460999987554,
+        "mp4": {
+          "ms": 22639.337720000003,
+          "frames": 350
+        },
+        "webm": {
+          "ms": 34094.10045299999,
+          "frames": 350,
+          "codec": "vp09.00.31.08"
+        }
+      }
+    },
+    "examples/video-artifact-tour.en.md": {
+      "base": {
+        "fps": 4,
+        "pageBytes": 160793,
+        "duration": 69.815,
+        "renderMs": 12.263114999979734,
+        "mp4": {
+          "ms": 20488.178961000056,
+          "frames": 280
+        },
+        "webm": {
+          "ms": 62944.96332099999,
+          "frames": 280,
+          "codec": "vp09.00.31.08"
+        }
+      },
+      "next": {
+        "fps": 4,
+        "pageBytes": 167572,
+        "duration": 69.815,
+        "renderMs": 28.805300000007264,
+        "mp4": {
+          "ms": 20616.287543999963,
+          "frames": 280
+        },
+        "webm": {
+          "ms": 89060.63022099994,
+          "frames": 280,
+          "codec": "vp09.00.31.08"
+        }
+      }
+    },
+    "examples/video-artifact-tour.md": {
+      "base": {
+        "fps": 4,
+        "pageBytes": 161142,
+        "duration": 88.076,
+        "renderMs": 16.549772000173107,
+        "mp4": {
+          "ms": 28499.06783500011,
+          "frames": 353
+        },
+        "webm": {
+          "ms": 67478.15055699996,
+          "frames": 353,
+          "codec": "vp09.00.31.08"
+        }
+      },
+      "next": {
+        "fps": 4,
+        "pageBytes": 167921,
+        "duration": 88.076,
+        "renderMs": 14.195689999964088,
+        "mp4": {
+          "ms": 26185.87570899981,
+          "frames": 353
+        },
+        "webm": {
+          "ms": 89461.25691200001,
+          "frames": 353,
+          "codec": "vp09.00.31.08"
+        }
+      }
+    }
+  }
+}

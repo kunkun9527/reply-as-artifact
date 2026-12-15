@@ -1,0 +1,558 @@
+{
+  "meta": {
+    "baseline": "a6973f481482aec87cb36404aa758f6fba34fe79",
+    "videoCandidateVerifiedAt": "196463bfe8f397c5c63fe4d59b422fb4d9591c2d",
+    "parity": "All four candidate HTML outputs match the integrated checkout byte for byte; exporter and player sources match too.",
+    "environment": {
+      "platform": "Linux x86_64",
+      "node": "24.24.0",
+      "chromium": "158.0.8127.0",
+      "ffmpeg": "7.1.6-0+deb13u1"
+    },
+    "testDate": "2026-12-15",
+    "renderOptions": {
+      "voice": "off",
+      "width": 1920,
+      "height": 1080,
+      "pairOrder": [
+        "AB",
+        "BA",
+        "AB"
+      ]
+    },
+    "limitations": [
+      "FPS specified per sample in this report; production uses 30 fps.",
+      "Two matrices overlapped on the same machine during integration; wall-clock timings include shared load."
+    ]
+  },
+  "samples": [
+    {
+      "input": "examples/video-tcp.en.md",
+      "round": 1,
+      "arm": "base",
+      "renderMs": 53.46489199999999,
+      "pageBytes": 144814,
+      "duration": 53.469,
+      "fps": 12,
+      "mp4": {
+        "ms": 41650.123712,
+        "frames": 642,
+        "size": 860464,
+        "ffprobeDurationSeconds": 53.5
+      },
+      "webm": {
+        "ms": 54071.534911999996,
+        "frames": 642,
+        "size": 2421631,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 53.469
+      }
+    },
+    {
+      "input": "examples/video-tcp.en.md",
+      "round": 1,
+      "arm": "next",
+      "renderMs": 41.852052000002004,
+      "pageBytes": 151517,
+      "duration": 53.469,
+      "fps": 12,
+      "mp4": {
+        "ms": 36568.30356500001,
+        "frames": 642,
+        "size": 856185,
+        "ffprobeDurationSeconds": 53.5
+      },
+      "webm": {
+        "ms": 60848.988970000006,
+        "frames": 642,
+        "size": 2436164,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 53.469
+      }
+    },
+    {
+      "input": "examples/video-tcp.en.md",
+      "round": 2,
+      "arm": "next",
+      "renderMs": 13.684298000007402,
+      "pageBytes": 151517,
+      "duration": 53.469,
+      "fps": 12,
+      "mp4": {
+        "ms": 40460.64177399999,
+        "frames": 642,
+        "size": 856210,
+        "ffprobeDurationSeconds": 53.5
+      },
+      "webm": {
+        "ms": 65940.60067599997,
+        "frames": 642,
+        "size": 2436164,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 53.469
+      }
+    },
+    {
+      "input": "examples/video-tcp.en.md",
+      "round": 2,
+      "arm": "base",
+      "renderMs": 25.579963999975007,
+      "pageBytes": 144814,
+      "duration": 53.469,
+      "fps": 12,
+      "mp4": {
+        "ms": 41291.408846999984,
+        "frames": 642,
+        "size": 860987,
+        "ffprobeDurationSeconds": 53.5
+      },
+      "webm": {
+        "ms": 65186.23774900002,
+        "frames": 642,
+        "size": 2421631,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 53.469
+      }
+    },
+    {
+      "input": "examples/video-tcp.en.md",
+      "round": 3,
+      "arm": "base",
+      "renderMs": 19.135297999950126,
+      "pageBytes": 144814,
+      "duration": 53.469,
+      "fps": 12,
+      "mp4": {
+        "ms": 45672.12745100004,
+        "frames": 642,
+        "size": 860464,
+        "ffprobeDurationSeconds": 53.5
+      },
+      "webm": {
+        "ms": 81288.10373199993,
+        "frames": 642,
+        "size": 2421631,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 53.469
+      }
+    },
+    {
+      "input": "examples/video-tcp.en.md",
+      "round": 3,
+      "arm": "next",
+      "renderMs": 16.49094100005459,
+      "pageBytes": 151517,
+      "duration": 53.469,
+      "fps": 12,
+      "mp4": {
+        "ms": 42229.358048000024,
+        "frames": 642,
+        "size": 856361,
+        "ffprobeDurationSeconds": 53.5
+      },
+      "webm": {
+        "ms": 63511.18058399996,
+        "frames": 642,
+        "size": 2436164,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 53.469
+      }
+    },
+    {
+      "input": "examples/video-tcp.md",
+      "round": 1,
+      "arm": "base",
+      "renderMs": 45.369448000000006,
+      "pageBytes": 146087,
+      "duration": 87.315,
+      "fps": 4,
+      "mp4": {
+        "ms": 21595.087740000003,
+        "frames": 350,
+        "size": 738070,
+        "ffprobeDurationSeconds": 87.5
+      },
+      "webm": {
+        "ms": 29065.09342,
+        "frames": 350,
+        "size": 2009664,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 87.315
+      }
+    },
+    {
+      "input": "examples/video-tcp.md",
+      "round": 1,
+      "arm": "next",
+      "renderMs": 41.76821800000471,
+      "pageBytes": 152790,
+      "duration": 87.315,
+      "fps": 4,
+      "mp4": {
+        "ms": 22639.337720000003,
+        "frames": 350,
+        "size": 753437,
+        "ffprobeDurationSeconds": 87.5
+      },
+      "webm": {
+        "ms": 34094.10045299999,
+        "frames": 350,
+        "size": 2008889,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 87.315
+      }
+    },
+    {
+      "input": "examples/video-tcp.md",
+      "round": 2,
+      "arm": "next",
+      "renderMs": 20.405501000001095,
+      "pageBytes": 152790,
+      "duration": 87.315,
+      "fps": 4,
+      "mp4": {
+        "ms": 21791.545156999986,
+        "frames": 350,
+        "size": 752577,
+        "ffprobeDurationSeconds": 87.5
+      },
+      "webm": {
+        "ms": 31582.301373999988,
+        "frames": 350,
+        "size": 2008889,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 87.315
+      }
+    },
+    {
+      "input": "examples/video-tcp.md",
+      "round": 2,
+      "arm": "base",
+      "renderMs": 15.947756000008667,
+      "pageBytes": 146087,
+      "duration": 87.315,
+      "fps": 4,
+      "mp4": {
+        "ms": 24871.953470000008,
+        "frames": 350,
+        "size": 738090,
+        "ffprobeDurationSeconds": 87.5
+      },
+      "webm": {
+        "ms": 34005.642305999994,
+        "frames": 350,
+        "size": 2009664,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 87.315
+      }
+    },
+    {
+      "input": "examples/video-tcp.md",
+      "round": 3,
+      "arm": "base",
+      "renderMs": 12.457418000005418,
+      "pageBytes": 146087,
+      "duration": 87.315,
+      "fps": 4,
+      "mp4": {
+        "ms": 25688.687598999997,
+        "frames": 350,
+        "size": 737109,
+        "ffprobeDurationSeconds": 87.5
+      },
+      "webm": {
+        "ms": 30353.69143299997,
+        "frames": 350,
+        "size": 2009664,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 87.315
+      }
+    },
+    {
+      "input": "examples/video-tcp.md",
+      "round": 3,
+      "arm": "next",
+      "renderMs": 35.530460999987554,
+      "pageBytes": 152790,
+      "duration": 87.315,
+      "fps": 4,
+      "mp4": {
+        "ms": 30759.730454000004,
+        "frames": 350,
+        "size": 752577,
+        "ffprobeDurationSeconds": 87.5
+      },
+      "webm": {
+        "ms": 49331.13620800001,
+        "frames": 350,
+        "size": 2008889,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 87.315
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.en.md",
+      "round": 1,
+      "arm": "base",
+      "renderMs": 25.322561000008136,
+      "pageBytes": 160793,
+      "duration": 69.815,
+      "fps": 4,
+      "mp4": {
+        "ms": 19716.417654999997,
+        "frames": 280,
+        "size": 930525,
+        "ffprobeDurationSeconds": 70.0
+      },
+      "webm": {
+        "ms": 58459.54363099998,
+        "frames": 280,
+        "size": 2150741,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 69.815
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.en.md",
+      "round": 1,
+      "arm": "next",
+      "renderMs": 28.805300000007264,
+      "pageBytes": 167572,
+      "duration": 69.815,
+      "fps": 4,
+      "mp4": {
+        "ms": 19530.595175000024,
+        "frames": 280,
+        "size": 941658,
+        "ffprobeDurationSeconds": 70.0
+      },
+      "webm": {
+        "ms": 83967.45367200003,
+        "frames": 280,
+        "size": 2158183,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 69.815
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.en.md",
+      "round": 2,
+      "arm": "next",
+      "renderMs": 30.784112000023015,
+      "pageBytes": 167572,
+      "duration": 69.815,
+      "fps": 4,
+      "mp4": {
+        "ms": 38648.66930900002,
+        "frames": 280,
+        "size": 941658,
+        "ffprobeDurationSeconds": 70.0
+      },
+      "webm": {
+        "ms": 89060.63022099994,
+        "frames": 280,
+        "size": 2158183,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 69.815
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.en.md",
+      "round": 2,
+      "arm": "base",
+      "renderMs": 11.209562000003643,
+      "pageBytes": 160793,
+      "duration": 69.815,
+      "fps": 4,
+      "mp4": {
+        "ms": 21718.20716500003,
+        "frames": 280,
+        "size": 930525,
+        "ffprobeDurationSeconds": 70.0
+      },
+      "webm": {
+        "ms": 62944.96332099999,
+        "frames": 280,
+        "size": 2150741,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 69.815
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.en.md",
+      "round": 3,
+      "arm": "base",
+      "renderMs": 12.263114999979734,
+      "pageBytes": 160793,
+      "duration": 69.815,
+      "fps": 4,
+      "mp4": {
+        "ms": 20488.178961000056,
+        "frames": 280,
+        "size": 930525,
+        "ffprobeDurationSeconds": 70.0
+      },
+      "webm": {
+        "ms": 68319.82646599994,
+        "frames": 280,
+        "size": 2150741,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 69.815
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.en.md",
+      "round": 3,
+      "arm": "next",
+      "renderMs": 24.901263000094332,
+      "pageBytes": 167572,
+      "duration": 69.815,
+      "fps": 4,
+      "mp4": {
+        "ms": 20616.287543999963,
+        "frames": 280,
+        "size": 941658,
+        "ffprobeDurationSeconds": 70.0
+      },
+      "webm": {
+        "ms": 147547.89846099995,
+        "frames": 280,
+        "size": 2158183,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 69.815
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.md",
+      "round": 1,
+      "arm": "base",
+      "renderMs": 18.46094300004188,
+      "pageBytes": 161142,
+      "duration": 88.076,
+      "fps": 4,
+      "mp4": {
+        "ms": 36075.25141099992,
+        "frames": 353,
+        "size": 1013832,
+        "ffprobeDurationSeconds": 88.25
+      },
+      "webm": {
+        "ms": 80510.89748500008,
+        "frames": 353,
+        "size": 2383607,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 88.076
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.md",
+      "round": 1,
+      "arm": "next",
+      "renderMs": 14.195689999964088,
+      "pageBytes": 167921,
+      "duration": 88.076,
+      "fps": 4,
+      "mp4": {
+        "ms": 26185.87570899981,
+        "frames": 353,
+        "size": 1011595,
+        "ffprobeDurationSeconds": 88.25
+      },
+      "webm": {
+        "ms": 99147.82491600001,
+        "frames": 353,
+        "size": 2374481,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 88.076
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.md",
+      "round": 2,
+      "arm": "next",
+      "renderMs": 18.34312400012277,
+      "pageBytes": 167921,
+      "duration": 88.076,
+      "fps": 4,
+      "mp4": {
+        "ms": 42333.52047200012,
+        "frames": 353,
+        "size": 1011595,
+        "ffprobeDurationSeconds": 88.25
+      },
+      "webm": {
+        "ms": 89461.25691200001,
+        "frames": 353,
+        "size": 2374481,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 88.076
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.md",
+      "round": 2,
+      "arm": "base",
+      "renderMs": 16.549772000173107,
+      "pageBytes": 161142,
+      "duration": 88.076,
+      "fps": 4,
+      "mp4": {
+        "ms": 28499.06783500011,
+        "frames": 353,
+        "size": 1013832,
+        "ffprobeDurationSeconds": 88.25
+      },
+      "webm": {
+        "ms": 67478.15055699996,
+        "frames": 353,
+        "size": 2383607,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 88.076
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.md",
+      "round": 3,
+      "arm": "base",
+      "renderMs": 14.694127999944612,
+      "pageBytes": 161142,
+      "duration": 88.076,
+      "fps": 4,
+      "mp4": {
+        "ms": 22645.470013999846,
+        "frames": 353,
+        "size": 1013832,
+        "ffprobeDurationSeconds": 88.25
+      },
+      "webm": {
+        "ms": 65826.37484100019,
+        "frames": 353,
+        "size": 2383607,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 88.076
+      }
+    },
+    {
+      "input": "examples/video-artifact-tour.md",
+      "round": 3,
+      "arm": "next",
+      "renderMs": 14.07148199994117,
+      "pageBytes": 167921,
+      "duration": 88.076,
+      "fps": 4,
+      "mp4": {
+        "ms": 22710.04997799988,
+        "frames": 353,
+        "size": 1011595,
+        "ffprobeDurationSeconds": 88.25
+      },
+      "webm": {
+        "ms": 67754.6793790001,
+        "frames": 353,
+        "size": 2374481,
+        "codec": "vp09.00.31.08",
+        "ffprobeDurationSeconds": 88.076
+      }
+    }
+  ]
+}
