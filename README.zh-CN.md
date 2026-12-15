@@ -2,15 +2,16 @@
 
 [English](README.md)
 
-**让 AI 的回答变成一页能打开、能批注、能分享的 HTML。**
+<div align="center">
+<strong>短草稿，变成可打开、可操作、可回复的离线页面。</strong>
+<br>
+<img src="https://img.shields.io/badge/Node.js-20%2B-316e42" alt="Node.js 20+">
+<img src="https://img.shields.io/badge/HTML-offline-5465be" alt="Offline HTML">
+</div>
 
-报告里的关键数字、方案之间的取舍、代码行旁的问题，都可以放在同一页。Agent 写简短的 Markdown，Reply as Artifact 负责画图、排版和交互。
+![演示：提问、生成页面、点选并回传选择和批注](docs/images/readme-workflow-zh.gif)
 
-[安装 skill](#安装) · [看实际生成的短片](#视频案例) · [浏览组件](#组件画廊) · [比较 Token 和费用](#模型少写多少)
-
-![工作流程：写 Markdown 草稿、渲染图表、分享可离线打开的 HTML](docs/images/readme-hero-zh.svg)
-
-打开成品只需要浏览器。下载后离线也能看。
+[安装](#安装) · [视频案例](#视频案例) · [组件画廊](#组件画廊)
 
 ## 安装
 
@@ -26,33 +27,15 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ## 模型少写多少
 
-**五道题实测，1.1 版平均每页少读 65.49% 的说明。** 做一张 Markdown 表格，Agent 读完核心说明就能动笔。要画图，再单独查图表写法。
+![六项配对任务的成本估算：充分命中缓存时，Reply as Artifact 约为每次 0.0093 美元；直接写 HTML 约为 0.0280 美元](docs/images/readme-api-cost-zh.svg)
 
-算上实际读过的指南和命令帮助，平均读取量从 3,800.8 降到 1,311.6 Token。草稿平均从 394.8 增至 439.2 Token（+11.25%）。两个版本的五份草稿都一次渲染成功。[查看草稿和验收结果](bench/README.md#on-demand-skill-reads-2026-12)。
-
-### 直接写 HTML 与两款 skill 的对比
-
-**六道题，三种写法，每次都用独立会话。** 下方两张图沿用 1.1 版精简前的数据，覆盖普通看板、长文档、架构浏览、字幕视频、报告和代码审查。
-
-![三组对照，平均读取和输出 Token。直接写 HTML 104.8 / 1,376.7，answer-me-with-html 8,692.7 / 383.7，本项目 4,521.7 / 399.5](docs/images/readme-token-comparison-zh.svg)
-
-在这组实验中，相比 answer-me-with-html，本项目**少读 48.0%**，草稿**多写 4.1%**。相比直接写 HTML，本项目**少写 71.0%**，但首次还要读 skill。
-
-读取包括题目、实际读到的说明和命令帮助；写出只算模型写的 HTML 或 Markdown。按 `o200k_base` 统计，不是 Claude 账单，也不把工具渲染出来的 HTML 算成模型输出。[逐题读写数据、18 份样本和验证记录](bench/results/artifact-2026-12/README.md)。
-
-### 换成美元是多少
-
-按 [Claude Opus 5.5 的标准 API 费率](https://www.anthropic.com/claude-opus-5-5)，每百万 Token：**普通输入 $4，输出 $20，写入 5 分钟缓存 $5，命中后读取 $0.20**。每个输出 Token 的单价是普通输入的 **5 倍**。图中用六道题的平均用量估算每次任务的美元成本。
-
-![Opus 5.5 每次任务估算：直接写 HTML 三种情况均为 $0.0280；answer-me-with-html 为 $0.0424、$0.0510、$0.0098；本项目为 $0.0261、$0.0305、$0.0093](docs/images/readme-api-cost-zh.svg)
-
-即使不走缓存，本项目虽然多读，估算费用仍比直接写 HTML **低约 7%**；可复用输入全命中时，**低约 67%**。续用不是免费：只有未变、未过期且符合条件的[提示前缀](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)按折扣价计费，新输入和新输出照常付费。续用情形假设实测的说明书和帮助内容全部命中，题目与输出规模不变。这是按实测文本量套用费率，不是 Opus 实跑账单，也没有测实际命中率。[计算方式与假设](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost)。
-
-### 另外两项工作流实测
-
-在新版 CLI 上，组件速查五组请求共读 **4,065 → 611** Token（−85.0%）；改单个面板的三个示例共读 **1,730 → 378**（−78.2%）。这两项只算对应操作的读取量，不算答案输出。[查看按需读取实测](bench/README.md#artifact-workflow-scoped-reads-2026-12)。
+这组早期样本中，充分命中缓存的估算成本比直接写 HTML 低约 67%；这不是实测账单。[完整样本、token 与按需读取测试](bench/README.md)。
 
 ## 示例
+
+| 纯文字 | 可批注、可交互的页面 |
+| --- | --- |
+| ![纯文字结论](docs/images/plain-answer-zh.png) | ![页面点选和回复](docs/images/readme-reply-zh.gif) |
 
 **结账新版能扩大灰度了吗？** 完成率提高了，但退款延迟没达标。这份交互报告把关键指标、设备对照图、发布门槛、备选方案和负责人放在同一页。打开成品可以继续看证据，也能收集评审批注。
 
@@ -62,11 +45,20 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 想看另一种用法？[跨文件代码审查](examples/workflows/queue-retry-review.md)把每条发现放到对应代码旁。[报告和审查版式](docs/fork/artifact-layouts.md)可以从同一份草稿切换。
 
+**同一个页面，四种主题**
+
+![Claude、Blueprint、shadcn 和 Paper 主题](docs/images/theme-sheet-zh.png)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-page-dark-zh.png">
+  <img src="docs/images/readme-page-light-zh.png" alt="随浏览器配色切换的技术讲解页面">
+</picture>
+
 ## 视频案例
 
 **结账新版该扩大灰度了吗？** 跟着一笔订单走完结账和退款流程，再看转化率提升了多少、退款入账超时了多久。六幕动画把 Markdown 草稿里的流程图、时序图、图表和时间线串成一次发布评审。
 
-**[播放或下载带配音的 MP4](docs/readme-media/artifact-tour-zh.mp4)** · 晓晓 · 1:10
+**[打开或下载带配音的 MP4](docs/readme-media/artifact-tour-zh.mp4)**
 
 [查看 Markdown 草稿](examples/video-artifact-tour.md) · [视频写法和音色设置](docs/video.zh-CN.md#选择在线配音)
 
@@ -84,7 +76,8 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 点击缩略图或组件名，查看高清渲染图、用法说明和完整 Markdown。
 
-### 数据与决策
+<details>
+<summary>数据与决策</summary>
 
 <table>
 <tr>
@@ -104,8 +97,10 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#ask">读者选择</a></strong> · <code>ask</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#ask"><img src="docs/images/gallery/ask-zh.png" width="400" alt="读者选择"></a><br>让读者选一个方案，用 Reply 收回答案。</td>
 </tr>
 </table>
+</details>
 
-### 系统与流程
+<details>
+<summary>系统与流程</summary>
 
 <table>
 <tr>
@@ -129,8 +124,10 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#changes">图中的变更标记</a></strong> · <code>changes</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#changes"><img src="docs/images/gallery/changes-zh.png" width="400" alt="图中的变更标记"></a><br>在支持的图里标记新增、删除和改动。</td>
 </tr>
 </table>
+</details>
 
-### 代码与证据
+<details>
+<summary>代码与证据</summary>
 
 <table>
 <tr>
@@ -150,8 +147,10 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#html-svg">自定义 HTML 或 SVG</a></strong> · <code>html/svg</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#html-svg"><img src="docs/images/gallery/html-svg-zh.png" width="400" alt="自定义 HTML 或 SVG"></a><br>内置组件不合适时可嵌入自定义标记；内嵌 HTML 脚本不会运行。</td>
 </tr>
 </table>
+</details>
 
-### 阅读与跟进
+<details>
+<summary>阅读与跟进</summary>
 
 <table>
 <tr>
@@ -167,6 +166,7 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#risk">风险标记</a></strong> · <code>risk</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#risk"><img src="docs/images/gallery/risk-zh.png" width="400" alt="风险标记"></a><br>在表格单元格里直接标出风险等级。</td>
 </tr>
 </table>
+</details>
 
 <!-- gallery-table:end -->
 

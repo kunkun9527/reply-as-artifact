@@ -83,6 +83,12 @@ A release is a version bump merged to `main`. `npx skills update` takes the late
 3. The release workflow (`.github/workflows/release.yml`) tags the merge commit and publishes the Release with `changelog/<x.y.z>.md`. It runs when `package.json` changes on `main` and the Release does not exist yet; when only the tag exists, it publishes from that tag. Check it with `gh release view v<x.y.z>`.
    If the workflow fails, do the same by hand: `git tag -a v<x.y.z> <sha> -m v<x.y.z> && git push origin v<x.y.z> && gh release create v<x.y.z> --verify-tag --notes-file changelog/<x.y.z>.md`.
 
+## Regenerating README media
+
+With Node.js 22+, Chrome and FFmpeg, run `node scripts/readme-media.mjs` for the images, looping interactions, checkout examples and component gallery. Set `RAA_CHROME` for a non-default Chrome path and `RAA_FFMPEG` for a non-default ffmpeg path. The looping demos record real selection and Reply in the rendered offline page.
+
+Run `node scripts/readme-media.mjs --narrated` to refresh the checked-in narrated videos too. This additionally needs `edge-tts` and network access because it asks the Edge service to read the repository's two public tour drafts. Without this flag the existing MP4s are untouched.
+
 ## README component gallery
 
 Each gallery row links to a distinct screenshot and the exact Markdown rendered to make it. Edit the corresponding fixture in `docs/fork/samples/gallery/`, then run `node scripts/readme-gallery.mjs` with Node.js 22+ and Chrome (`RAA_CHROME` selects the executable). The command captures the renderer and synchronizes both README tables and their full-size component guides. Run `node scripts/readme-gallery.mjs --check` and `node --test test/readme-languages.test.js` before committing. The short English and Chinese descriptions live in the gallery catalog.

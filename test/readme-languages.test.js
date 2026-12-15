@@ -168,8 +168,8 @@ test('README opens with the product and reserves the upstream credit for its lic
   for (const file of READMES) {
     const { prose } = splitFences(read(file));
     const firstImage = prose.match(/!\[[^\n]+\]\(([^)]+)\)/)?.[1];
-    assert.equal(firstImage, file.endsWith('zh-CN.md') ? 'docs/images/readme-hero-zh.svg' : 'docs/images/readme-hero.svg', file);
-    const comparison = prose.match(/docs\/images\/readme-token-comparison(?:-zh)?\.svg/);
+    assert.equal(firstImage, file.endsWith('zh-CN.md') ? 'docs/images/readme-workflow-zh.gif' : 'docs/images/readme-workflow.gif', file);
+    const comparison = prose.match(/docs\/images\/readme-api-cost(?:-zh)?\.svg/);
     assert.ok(comparison && comparison.index < prose.indexOf('docs/demo/'), file);
     const license = prose.lastIndexOf('\n## ');
     const credit = 'https://github.com/QingYunA/answer-me-with-html';
@@ -198,7 +198,7 @@ test('the gallery shows four two-column tables with a linked preview and descrip
     const details = read('docs/fork/samples/gallery/' + gallery);
     const keys = rows.map(r => r.match(/<code>([^<]+)<\/code>/)[1]);
     assert.deepEqual([...keys].sort(), checks, file);
-    assert.doesNotMatch(body, /<details>/i, file);
+    assert.equal([...body.matchAll(/<details>\n<summary>/g)].length, groups.length, file);
     for (const [i, id] of keys.entries()) {
       const key = id.replace('/', '-');
       const image = `${key}${lang ? '-zh' : ''}.png`;
@@ -233,7 +233,7 @@ test('the README comparison uses reproducible, localized SVGs without duplicatin
   for (const [index, file] of READMES.entries()) {
     const suffix = index ? '-zh' : '';
     const section = read(file).split(/^## /m)[2];
-    assert.ok(section.includes(`docs/images/readme-token-comparison${suffix}.svg`), file);
+    assert.equal([...section.matchAll(/<img |!\[/g)].length, 1, file);
     assert.ok(section.includes(`docs/images/readme-api-cost${suffix}.svg`), file);
     assert.doesNotMatch(section, /^\|/m, file);
   }

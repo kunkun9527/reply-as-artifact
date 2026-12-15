@@ -109,14 +109,14 @@ for (const [index, file] of readmeFiles.entries()) {
     for (let i = 0; i < cards.length; i += 2) {
       table.push('<tr>', cards[i], cards[i + 1] ?? '<td width="50%"></td>', '</tr>');
     }
-    table.push('</table>');
+    table.push('</table>', '</details>');
     cards = [];
   };
   for (const entry of catalog) {
     if (entry.group !== previousGroup) {
       if (!groups[entry.group]) throw new Error('Unknown gallery group');
       flushGroup();
-      table.push('', '### ' + groups[entry.group], '');
+      table.push('', '<details>', '<summary>' + groups[entry.group] + '</summary>', '');
       previousGroup = entry.group;
     }
     const {id} = entry;

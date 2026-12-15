@@ -2,15 +2,16 @@
 
 [简体中文](README.zh-CN.md)
 
-**Turn an AI answer into an interactive page you can open, annotate, and share.**
+<div align="center">
+<strong>Turn a short AI draft into an interactive page you can open, annotate and reply to offline.</strong>
+<br>
+<img src="https://img.shields.io/badge/Node.js-20%2B-316e42" alt="Node.js 20+">
+<img src="https://img.shields.io/badge/HTML-offline-5465be" alt="Offline HTML">
+</div>
 
-Keep the numbers behind a recommendation, the trade-offs between options, or code findings beside their lines. The agent writes a short Markdown draft. Reply as Artifact draws the visuals and builds the page.
+![Demo: ask, render an artifact, select an option, and send the choice and comment back](docs/images/readme-workflow.gif)
 
-[Install the skill](#install) · [Watch a generated video](#video-showcase) · [Browse the components](#component-gallery) · [Compare tokens and cost](#less-text-for-the-model-to-write)
-
-![The workflow: write a Markdown draft, render its chart, and share a standalone HTML page](docs/images/readme-hero.svg)
-
-Open the finished file in a browser. It works offline.
+[Install](#install) · [Video showcase](#video-showcase) · [Component gallery](#component-gallery)
 
 ## Install
 
@@ -26,33 +27,15 @@ Then ask your agent: **“Turn this rollout plan into an HTML artifact. Show wha
 
 ## Less text for the model to write
 
-**Version 1.1 cut instruction reads by 65.49%** in a five-question test. The agent can write a Markdown table from the core guide alone or look up just the syntax for a chart.
+![Illustrative cost for six matched tasks: $0.0093 for Reply as Artifact with a full cache hit vs $0.0280 for direct HTML](docs/images/readme-api-cost.svg)
 
-Including the guides and CLI help the agent opened, average reads fell from 3,800.8 to 1,311.6 tokens per page. Drafts grew from 394.8 to 439.2 tokens (+11.25%). Both versions rendered all five pages on the first try. [Compare the drafts and checks](bench/README.md#on-demand-skill-reads-2026-12).
-
-### Direct HTML vs. two skills
-
-**Six matched tasks, three approaches, fresh contexts.** The charts below use an earlier version of the skill, before the 1.1 changes. The tasks cover a board, a document, an architecture explorer, a captioned video, a report and a code review.
-
-![Mean read and written tokens: direct HTML 104.8 / 1,376.7, answer-me-with-html 8,692.7 / 383.7, Reply as Artifact 4,521.7 / 399.5](docs/images/readme-token-comparison.svg)
-
-In that study, Reply as Artifact read **48.0% less** and wrote **4.1% more** than answer-me-with-html. It wrote **71.0% less** than direct HTML but read the skill first.
-
-Read counts the prompt and the guide or command help actually read. Written counts only the HTML or Markdown the model authored. These are `o200k_base` text counts, not Claude billing or renderer output. [See every task, all 18 samples, and validation notes](bench/results/artifact-2026-12/README.md).
-
-### What those tokens cost
-
-At [Claude Opus 5.5 standard API rates](https://www.anthropic.com/claude-opus-5-5), one million tokens cost **$4 to read at full price, $20 to write, $5 to write into the five-minute cache, and $0.20 to read from cache**. Output costs **5×** regular input per token. The chart estimates USD per task from the six-task averages.
-
-![Estimated Opus 5.5 cost per task: direct HTML $0.0280 in all three scenarios; answer-me-with-html $0.0424, $0.0510, $0.0098; Reply as Artifact $0.0261, $0.0305, $0.0093](docs/images/readme-api-cost.svg)
-
-Without caching, Reply as Artifact costs about **7% less than direct HTML** in this estimate despite reading more. On a full hit it costs about **67% less**. Only an unchanged, eligible [prompt prefix](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) gets the discount; new input and output still cost their normal rates. The follow-up scenario assumes that all measured guide and help text hits the cache and that the task and output stay the same size. This is pricing applied to the measured text, not an Opus run or a measured hit rate. [Calculation and assumptions](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost).
-
-### Separate workflow measurements
-
-On the newer CLI, component syntax lookup read **4,065 → 611** tokens (−85.0% across five requests), and revising one panel read **1,730 → 378** (−78.2% across three pages). These measure the text read during those operations, not answer output. [See the scoped-read benchmark](bench/README.md#artifact-workflow-scoped-reads-2026-12).
+In this earlier sample, estimated cost with a full cache hit was about 67% below direct HTML; these are not measured API charges. [Samples, token counts, and scoped-read benchmarks](bench/README.md).
 
 ## Examples
+
+| Plain text | An interactive, annotatable page |
+| --- | --- |
+| ![Plain text recommendation](docs/images/plain-answer.png) | ![Choosing and replying in the rendered page](docs/images/readme-reply.gif) |
 
 **Should Checkout v2 go live?** Completion improved, but refund lag missed its limit. This interactive report puts key metrics, a device comparison, release gates, options, and owners on one page. Open it to inspect the evidence and leave review notes.
 
@@ -62,11 +45,20 @@ On the newer CLI, component syntax lookup read **4,065 → 611** tokens (−85.0
 
 For a different use case, the [cross-file code review](examples/workflows/queue-retry-review.md) places findings next to the lines they describe. Switch between [report and review layouts](docs/fork/artifact-layouts.md) without rewriting the draft.
 
+**One page, four themes**
+
+![Claude, Blueprint, shadcn and Paper themes](docs/images/theme-sheet.png)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-page-dark.png">
+  <img src="docs/images/readme-page-light.png" alt="A technical explainer in the browser color scheme">
+</picture>
+
 ## Video showcase
 
 **Should the checkout pilot expand?** Follow an order through checkout, trace a refund, then weigh higher conversion against refund delays. Six scenes turn the same Markdown format into animated diagrams, charts and a decision timeline.
 
-**[Play or download the narrated MP4](docs/readme-media/artifact-tour.mp4)** · Jenny · 1:01
+**[Open or download the narrated MP4](docs/readme-media/artifact-tour.mp4)**
 
 [Read the Markdown](examples/video-artifact-tour.en.md) · [Video format and voice settings](docs/video.md#choose-an-online-voice)
 
@@ -84,7 +76,8 @@ Use [brief help](docs/fork/brief-component-help.md) for a syntax reminder, and t
 
 Select an image or component name to see the full-size render, usage notes, and exact Markdown.
 
-### Evidence and decisions
+<details>
+<summary>Evidence and decisions</summary>
 
 <table>
 <tr>
@@ -104,8 +97,10 @@ Select an image or component name to see the full-size render, usage notes, and 
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#ask">Reader decisions</a></strong> · <code>ask</code><br><a href="docs/fork/samples/gallery/components.md#ask"><img src="docs/images/gallery/ask.png" width="400" alt="Reader decisions"></a><br>Ask the reader to pick an option; Reply collects the answer.</td>
 </tr>
 </table>
+</details>
 
-### Systems and time
+<details>
+<summary>Systems and time</summary>
 
 <table>
 <tr>
@@ -129,8 +124,10 @@ Select an image or component name to see the full-size render, usage notes, and 
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#changes">Diagram change markers</a></strong> · <code>changes</code><br><a href="docs/fork/samples/gallery/components.md#changes"><img src="docs/images/gallery/changes.png" width="400" alt="Diagram change markers"></a><br>Mark additions, removals, and changes inside supported diagrams.</td>
 </tr>
 </table>
+</details>
 
-### Code and evidence
+<details>
+<summary>Code and evidence</summary>
 
 <table>
 <tr>
@@ -150,8 +147,10 @@ Select an image or component name to see the full-size render, usage notes, and 
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#html-svg">Custom HTML or SVG</a></strong> · <code>html/svg</code><br><a href="docs/fork/samples/gallery/components.md#html-svg"><img src="docs/images/gallery/html-svg.png" width="400" alt="Custom HTML or SVG"></a><br>Embed the markup when a built-in component does not fit. Embedded HTML scripts do not run.</td>
 </tr>
 </table>
+</details>
 
-### Reading and follow-through
+<details>
+<summary>Reading and follow-through</summary>
 
 <table>
 <tr>
@@ -167,6 +166,7 @@ Select an image or component name to see the full-size render, usage notes, and 
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#risk">Risk markers</a></strong> · <code>risk</code><br><a href="docs/fork/samples/gallery/components.md#risk"><img src="docs/images/gallery/risk.png" width="400" alt="Risk markers"></a><br>Show the level of a risk in a table cell.</td>
 </tr>
 </table>
+</details>
 
 <!-- gallery-table:end -->
 
