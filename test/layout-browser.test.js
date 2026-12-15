@@ -673,7 +673,7 @@ test('e2e: scale 1.25 grows page text, keeps the toolbar fixed, and no panel ove
     assert.equal(fonts.th, '13.75px', `th at ${width}px`);
     assert.equal(fonts.toolbar, '12px', `toolbar button at ${width}px`);
     const diagram = await evaluate(`(() => {
-      const svg = document.querySelector('.raa-diagram > svg[role="img"]'); // the drawing, not the expand button's icon
+      const svg = document.querySelector('.raa-flow > svg[role="group"]'); // the drawing, not the expand button's icon
       const { width: w, height: h } = svg.viewBox.baseVal; // not a regex: in this template string a regex escape would lose its backslash
       return { width: Number(svg.getAttribute('width')), height: Number(svg.getAttribute('height')), w, h };
     })()`);

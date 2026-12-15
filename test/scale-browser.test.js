@@ -71,7 +71,7 @@ const STATE = `(() => {
   const root = document.documentElement;
   const down = document.querySelector('[data-raa="scale-down"]');
   const up = document.querySelector('[data-raa="scale-up"]');
-  const svg = document.querySelector('.raa-diagram > svg[role="img"]');
+  const svg = document.querySelector('.raa-flow > svg[role="group"]');
   const vb = svg?.viewBox?.baseVal;
   return {
     scale: parseFloat(getComputedStyle(root).getPropertyValue('--raa-scale')) || 1,
