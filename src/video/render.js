@@ -3,12 +3,13 @@
 import { renderBlocks, LintError, timestamp, hasDelta, hasChart, hasSubtitle } from '../render.js';
 import { resolveLanguage, detectLang } from '../language.js';
 import { videoCss } from '../themes/index.js';
-import { BUILTIN, AUTO, pickTheme } from '../themes/registry.js';
+import { BUILTIN, AUTO, getTheme, pickTheme } from '../themes/registry.js';
 import { lintDoc } from '../lint/ste.js';
 import { esc } from '../svg/text.js';
 import { VERSION, VIDEO_JS, VIDEO_EXPORT_JS, VIDEO_MUX_JS } from '../assets.js';
 import { rootTag, audioTag, sourceTag } from '../page.js';
 import { parseVideo, buildTimeline, estimateSeconds, allBeats } from './script.js';
+import { markMp4Reuse, mp4BlocksHaveStaticResources } from './mp4-reuse.js';
 import { CHOICES, ParseError, raiseAll, applyOverrides } from '../parse.js';
 import { cspMeta } from '../csp.js';
 import { synthAll, mixTrack, SAMPLE_RATE } from './tts.js';
@@ -46,8 +47,10 @@ export async function renderVideo(source, { provider = null, cacheDir, defaults 
   const errors = [];
   const scenesHtml = renderScenes(video, meta, timeline, { seq: 0, stats, errors, ui: language.ui, dir: language.dir, video: true }, language.videoUi);
   raiseAll(errors);
-  const html = shell({ meta, language, scenesHtml, narrationRate, burnSubtitles, data: playerData(video, meta, timeline, burnSubtitles), wav, voice: wav ? provider.voice : undefined, source, embedded: themes.embedFor(meta.theme, 'video') });
-  return { html, wav, warnings, stats, meta, language, duration: timeline.duration, beats: beats.length, captionsOnly, timeline };
+  const embedded = themes.embedFor(meta.theme, 'video');
+  const html = shell({ meta, language, scenesHtml, narrationRate, burnSubtitles, data: playerData(video, meta, timeline, burnSubtitles), wav, voice: wav ? provider.voice : undefined, source, embedded });
+  return markMp4Reuse({ html, wav, warnings, stats, meta, language, duration: timeline.duration, beats: beats.length, captionsOnly, timeline },
+    embedded.every((theme) => theme === getTheme(theme.name)) && mp4BlocksHaveStaticResources(video));
 }
 
 // With a voice-over each beat lasts as long as its audio; a beat the voice could not read lasts as long as its text suggests,

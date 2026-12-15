@@ -5,11 +5,13 @@
 //          player page carries (it drives the export button too). This module only starts it, watches it and writes the
 //          bytes it hands back. Needs Chrome only, no ffmpeg. VP9 video and Opus audio.
 import { spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { hasCommand } from '../sys.js';
 import { openPage, ExportError } from '../chrome.js';
+import { createMp4FrameCache, installMp4PoseReader, mp4ReuseSource } from './mp4-reuse.js';
 
 export { findChrome, devtoolsUrl, connect, ExportError } from '../chrome.js';
 
@@ -38,13 +40,36 @@ async function openPlayer(htmlFile, { env, startTimeoutMs }) {
   }
 }
 
-export async function exportMp4(htmlFile, mp4File, { wav, subtitles, env = process.env, onProgress = () => {}, startTimeoutMs = CHROME_START_TIMEOUT_MS } = {}) {
+export async function exportMp4(htmlFile, mp4File, { wav, subtitles, rendered, env = process.env, onProgress = () => {}, startTimeoutMs = CHROME_START_TIMEOUT_MS } = {}) {
   if (typeof WebSocket === 'undefined') throw new ExportError('MP4 export needs Node.js 22 or later (built-in WebSocket)');
   if (!hasCommand('ffmpeg')) throw new ExportError('MP4 export needs ffmpeg: on macOS run brew install ffmpeg; on Linux install it with the package manager');
 
-  const player = await openPlayer(htmlFile, { env, startTimeoutMs });
+  const proof = env.RAA_DISABLE_MP4_FRAME_REUSE === '1' ? undefined : mp4ReuseSource(rendered);
+  let path = htmlFile;
+  let copyDir;
+  if (proof !== undefined) {
+    // Open precisely the artifact the renderer certified. Don't make a decision
+    // from a mutable output path after another process could have replaced it.
+    try {
+      if (readFileSync(htmlFile, 'utf8') === proof) {
+        copyDir = mkdtempSync(join(tmpdir(), 'raa-mp4-source-'));
+        const exact = join(copyDir, 'video.html');
+        writeFileSync(exact, proof);
+        path = exact;
+      }
+    } catch {
+      // Copying is optional: the original path can still use the legacy loop.
+    }
+  }
+  let player;
   try {
+    player = await openPlayer(path, { env, startTimeoutMs });
     const { info, evaluate, screenshot, tmp } = player;
+    let canProve = false;
+    if (path !== htmlFile) {
+      try { canProve = await evaluate('(' + installMp4PoseReader.toString() + ')()') === true; }
+      catch { /* Probe unavailable: do not trust any pixels. */ }
+    }
     const wavFile = wav ? join(tmp, 'voice.wav') : null;
     if (wav) writeFileSync(wavFile, wav);
     const subsFile = subtitles ? join(tmp, 'subtitles.vtt') : null;
@@ -73,20 +98,48 @@ export async function exportMp4(htmlFile, mp4File, { wav, subtitles, env = proce
     done.catch(() => {}); // attach the handler first, so no unhandled rejection occurs during the frame loop
 
     const frames = Math.ceil(info.duration * info.fps);
+    const cache = createMp4FrameCache();
+    let captured = 0;
+    let reused = 0;
     for (let i = 0; i < frames && !exited; i++) {
-      await evaluate(`render(${i / info.fps})`);
-      const data = await screenshot();
+      const time = i / info.fps;
+      let same = false;
+      if (canProve) {
+        try {
+          const proof = await evaluate(`window.__raaMp4Pose(${time})`);
+          same = proof === true;
+          if (proof !== true && proof !== false) canProve = false;
+        } catch {
+          // If the optional call failed, render by the normal path. A real
+          // render/protocol failure still propagates; never hide it with a cache.
+          canProve = false;
+          await evaluate(`render(${time})`);
+        }
+      } else await evaluate(`render(${time})`);
+      let bytes = cache.get(same);
+      if (bytes) reused++;
+      else {
+        bytes = Buffer.from(await screenshot(), 'base64');
+        captured++;
+        cache.set(same, bytes);
+      }
       if (exited) break;
-      if (!ffmpeg.stdin.write(Buffer.from(data, 'base64'))) {
+      if (!ffmpeg.stdin.write(bytes)) {
         await Promise.race([new Promise((r) => ffmpeg.stdin.once('drain', r)), done.catch(() => {})]);
       }
       if (i % 30 === 0 || i === frames - 1) onProgress(i + 1, frames);
     }
     if (!exited) ffmpeg.stdin.end();
     await done;
-    return { frames, duration: info.duration };
+    return { frames, duration: info.duration, captured, reused };
   } finally {
-    await player.close();
+    try { await player?.close(); }
+    finally {
+      if (copyDir) {
+        try { rmSync(copyDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); }
+        catch { /* Match the browser's best-effort scratch cleanup. */ }
+      }
+    }
   }
 }
 

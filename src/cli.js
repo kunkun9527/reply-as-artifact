@@ -823,7 +823,7 @@ async function cmdVideo(src, opts, ctx, from) {
   }
   for (const format of ['mp4', 'webm']) {
     const subtitles = format === 'mp4' && opts['soft-subtitles'] ? serializeSubtitles(result.timeline, 'vtt') : undefined;
-    if (opts[format] && !(await exportVideo(written, result.wav, format, ctx, subtitles))) return 1;
+    if (opts[format] && !(await exportVideo(written, result, format, ctx, subtitles))) return 1;
   }
   return finish(written, opts, config, ctx);
 }
@@ -887,11 +887,11 @@ function voiceSummary(provider, captionsOnly = []) {
 
 // A video file next to the page: an MP4 through ffmpeg, or a WebM from the browser's own encoder. Both drive the page's
 // render(t) frame by frame, so the picture is the same either way. Each flag writes its own format and nothing else.
-async function exportVideo(file, wav, format, { print, fail, env }, subtitles) {
+async function exportVideo(file, rendered, format, { print, fail, env }, subtitles) {
   const out = `${file.replace(/\.html?$/i, '')}.${format}`;
   const started = Date.now();
   try {
-    if (format === 'mp4') await exportMp4(file, out, { wav, subtitles, env, onProgress: (i, n) => fail(`  Exporting MP4: frame ${i}/${n}`) });
+    if (format === 'mp4') await exportMp4(file, out, { wav: rendered.wav, rendered, subtitles, env, onProgress: (i, n) => fail(`  Exporting MP4: frame ${i}/${n}`) });
     else await exportWebm(file, out, { env, onProgress: (i, n) => fail(`  Exporting WebM: frame ${i}/${n}`) });
   } catch (e) {
     if (!(e instanceof ExportError)) throw e;
