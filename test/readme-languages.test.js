@@ -190,6 +190,7 @@ test('the gallery shows four two-column tables with a linked preview and descrip
     const groupSizes = new Map();
     for (const { group } of catalog) groupSizes.set(group, (groupSizes.get(group) ?? 0) + 1);
     const counts = [...groupSizes.values()].map(size => Math.ceil(size / 2) * 2);
+    assert.deepEqual([...groupSizes.values()], [11, 10, 8, 6]);
     assert.deepEqual(groups.map(group => [...group[1].matchAll(/<td /g)].length), counts, file);
     const rows = groups.flatMap(group => [...group[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)])
       .flatMap(row => {
