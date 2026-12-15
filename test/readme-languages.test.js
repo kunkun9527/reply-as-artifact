@@ -101,7 +101,7 @@ test('readme languages: both editions have the same structure, examples and link
   const [en, zh] = READMES.map((file) => splitFences(read(file)));
   assert.deepEqual(zh.code, en.code, 'code blocks');
   assert.deepEqual(inlineCode(zh.prose), inlineCode(en.prose), 'inline code spans');
-  const imageLocale = (target) => target.replace(/^docs\/video\.zh-CN\.md#选择在线配音$/, 'docs/video.md#choose-an-online-voice').replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/(video-artifact-tour|workflows\/checkout-launch)(?:\.en)?\.md$/, 'examples/$1.md');
+  const imageLocale = (target) => target.replace(/^docs\/video\.zh-CN\.md#选择在线配音$/, 'docs/video.md#choose-an-online-voice').replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/(video-artifact-tour|workflows\/(?:checkout-launch|spec-checkout))(?:\.en)?\.md$/, 'examples/$1.md');
   assert.deepEqual(linkTargets(zh.prose).map(imageLocale), linkTargets(en.prose).map(imageLocale), 'link targets');
   assert.deepEqual(headingLevels(zh.prose), headingLevels(en.prose), 'heading levels');
 });
@@ -178,7 +178,7 @@ test('README opens with the product and reserves the upstream credit for its lic
   }
 });
 
-test('the gallery shows four two-column tables with a linked preview and description for every component', () => {
+test('the gallery shows five headed two-column tables with a linked preview and description for every component', () => {
   const screenshots = new Set();
   const checks = Object.keys(JSON.parse(read('scripts/component-syntax.json')))
     .flatMap((key) => key === 'tasks' ? ['task', 'tag', 'risk'] : [key]).concat('html/svg').sort();
@@ -190,7 +190,7 @@ test('the gallery shows four two-column tables with a linked preview and descrip
     const groupSizes = new Map();
     for (const { group } of catalog) groupSizes.set(group, (groupSizes.get(group) ?? 0) + 1);
     const counts = [...groupSizes.values()].map(size => Math.ceil(size / 2) * 2);
-    assert.deepEqual([...groupSizes.values()], [11, 10, 8, 6]);
+    assert.deepEqual([...groupSizes.values()], [4, 7, 10, 8, 6]);
     assert.deepEqual(groups.map(group => [...group[1].matchAll(/<td /g)].length), counts, file);
     const rows = groups.flatMap(group => [...group[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)])
       .flatMap(row => {
@@ -203,7 +203,13 @@ test('the gallery shows four two-column tables with a linked preview and descrip
     const details = read('docs/fork/samples/gallery/' + gallery);
     const keys = rows.map(r => r.match(/<code>([^<]+)<\/code>/)[1]);
     assert.deepEqual([...keys].sort(), checks, file);
-    assert.equal([...body.matchAll(/<details>\n<summary>/g)].length, groups.length, file);
+    // Every group stays visible under its own heading, with an index line that links to each one.
+    assert.doesNotMatch(body, /<details>/i, file);
+    const headings = [...body.matchAll(/^### (.+)$/gm)].map(m => m[1]);
+    assert.equal(headings.length, groups.length, file);
+    for (const [g, name] of headings.entries()) {
+      assert.ok(body.includes(`[${name}](#${[...headingSlugs(`### ${name}`)][0]}) ${[...groupSizes.values()][g]}`), name);
+    }
     for (const [i, id] of keys.entries()) {
       const key = id.replace('/', '-');
       const image = `${key}${lang ? '-zh' : ''}.png`;
@@ -238,7 +244,8 @@ test('the README comparison uses reproducible, localized SVGs without duplicatin
   for (const [index, file] of READMES.entries()) {
     const suffix = index ? '-zh' : '';
     const section = read(file).split(/^## /m)[2];
-    assert.equal([...section.matchAll(/<img |!\[/g)].length, 1, file);
+    assert.equal([...section.matchAll(/<img |!\[/g)].length, 2, file);
+    assert.ok(section.includes(`docs/images/readme-token-comparison${suffix}.svg`), file);
     assert.ok(section.includes(`docs/images/readme-api-cost${suffix}.svg`), file);
     assert.doesNotMatch(section, /^\|/m, file);
   }

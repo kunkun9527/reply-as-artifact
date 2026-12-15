@@ -3,15 +3,24 @@
 [English](README.md)
 
 <div align="center">
-<strong>短草稿，变成可打开、可操作、可回复的离线页面。</strong>
-<br>
+
+**让 AI 的回答变成一页能打开、能操作、能回复的离线 HTML。**
+
+<a href="https://www.npmjs.com/package/reply-as-artifact"><img src="https://img.shields.io/npm/v/reply-as-artifact?color=c2410c" alt="npm 版本"></a>
+<a href="https://github.com/kunkun9527/reply-as-artifact/actions/workflows/ci.yml"><img src="https://github.com/kunkun9527/reply-as-artifact/actions/workflows/ci.yml/badge.svg" alt="CI 状态"></a>
 <img src="https://img.shields.io/badge/Node.js-20%2B-316e42" alt="Node.js 20+">
-<img src="https://img.shields.io/badge/HTML-offline-5465be" alt="Offline HTML">
+<img src="https://img.shields.io/badge/HTML-offline-5465be" alt="离线 HTML">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6b7280" alt="MIT 许可证"></a>
+
+[安装](#安装) · [Token 与费用](#模型少写多少) · [三个场景](#三个场景) · [视频案例](#视频案例) · [组件画廊](#组件画廊)
+
 </div>
 
 ![演示：提问、生成页面、点选并生成可回传的选择与批注](docs/images/readme-workflow-zh.gif)
 
-[安装](#安装) · [视频案例](#视频案例) · [组件画廊](#组件画廊)
+Agent 只写一份简短的 Markdown 草稿，Reply as Artifact 负责画图、排版和交互：关键数字、方案取舍、能点的原型、贴在代码行旁的审查意见，都放在同一页。读者在页面上选择、打分、批注，再点**回复**，把结果一次性发回 Agent。
+
+成品是单个 HTML 文件，只需浏览器，下载后离线也能打开。
 
 ## 安装
 
@@ -27,33 +36,47 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ## 模型少写多少
 
-![六项配对任务的成本估算：充分命中缓存时，Reply as Artifact 约为每次 0.0093 美元；直接写 HTML 约为 0.0280 美元](docs/images/readme-api-cost-zh.svg)
+**Agent 写 Markdown，不写 HTML。** 画图、样式和交互脚本都由渲染器生成，不占模型的输出 Token。
 
-重跑五条固定读取路径，平均每页读取 **1,304.6 个指令 token**；图中六个早期任务的成本是估算值，不是实测账单。[完整样本、token 与按需读取测试](bench/README.md)。
+1.1 版五道题实测，平均读取的说明从 3,800.8 降到 1,311.6 Token（−65.49%），五份草稿都一次渲染成功；加入交互组件后按同样路径复测为 1,304.6。[逐题草稿与验收](bench/README.md#on-demand-skill-reads-2026-12) · [本版复测](bench/README.md#interactive-spec-fixed-path-replay--固定路径复测)
 
-## 示例
+![三组对照，平均读取和输出 Token。直接写 HTML 104.8 / 1,376.7，answer-me-with-html 8,692.7 / 383.7，本项目 4,521.7 / 399.5](docs/images/readme-token-comparison-zh.svg)
 
-**准备做新产品？** 试着说：“先采访我，问清结账流程，写出验收条件，再给我两个能点的方案。” 在原型上批注并选好方案，把**回复**粘贴给 Agent，再请它[把确认的流程拆成任务](skills/reply-as-artifact/references/routes/spec.md)。
+六道题、三种写法、每次独立会话（数据来自 1.1 版精简前）：相比直接写 HTML，本项目**少写 71.0%**，但首次要先读 skill；相比 answer-me-with-html，**少读 48.0%**。按 `o200k_base` 统计文本量，不是账单。[18 份样本与验证记录](bench/results/artifact-2026-12/README.md)
 
-| 纯文字 | 可批注、可交互的页面 |
-| --- | --- |
-| ![纯文字结论](docs/images/plain-answer-zh.png) | ![页面点选和回复](docs/images/readme-reply-zh.gif) |
+![Opus 5.5 每次任务估算：直接写 HTML 三种情况均为 $0.0280；answer-me-with-html 为 $0.0424、$0.0510、$0.0098；本项目为 $0.0261、$0.0305、$0.0093](docs/images/readme-api-cost-zh.svg)
 
-**结账新版能扩大灰度了吗？** 完成率提高了，但退款延迟没达标。这份交互报告把关键指标、设备对照图、发布门槛、备选方案和负责人放在同一页。打开成品可以继续看证据，也能收集评审批注。
+按 [Claude Opus 5.5 标准 API 费率](https://www.anthropic.com/claude-opus-5-5)套用上述文本量估算：不走缓存时比直接写 HTML **低约 7%**，可复用的说明全部命中[提示缓存](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)时**低约 67%**。这是估算，不是实跑账单，也没有测实际命中率。[计算方式与假设](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost)
 
-[下载可离线打开的报告](docs/demo/checkout/) · [查看生成它的 Markdown](examples/workflows/checkout-launch.md)
+## 三个场景
+
+同一个结账功能，从对齐需求、审查代码到决定是否放量，每一步都能让 Agent 做成一页。
+
+### 对齐需求：先采访，再给能点的原型
+
+试着说：**“先采访我，问清结账流程，再给我两个能点的方案。”** 页面里有带追问的采访表单、两个可点击的原型和一组可拖动的试算。在原型上批注、选好方案后点**回复**，再请 Agent [把确认的流程拆成任务](skills/reply-as-artifact/references/routes/spec.md)。
+
+[![新版结账需求页的真实渲染图：采访表单、两个可点原型和收益试算](docs/images/readme-spec-zh.png)](docs/demo/checkout/)
+
+[下载可离线打开的需求页](docs/demo/checkout/) · [查看生成它的 Markdown](examples/workflows/spec-checkout.md)
+
+### 审查代码：发现贴在对应代码行旁
+
+跨文件审查从消息队列一路跟到账本写入，每条发现都挂在它所指的行上，验收测试放在标签页里。[报告和审查版式](docs/fork/artifact-layouts.md)可以从同一份草稿切换。
+
+[![跨文件代码审查：发现挂在对应代码行旁](docs/images/readme-review.png)](examples/workflows/queue-retry-review.md)
+
+[查看生成它的 Markdown](examples/workflows/queue-retry-review.md)
+
+### 发布评审：数字、门槛和方案放一页
+
+**结账新版能扩大灰度了吗？** 完成率提高了，但退款延迟没达标。关键指标、设备对照图、发布门槛、备选方案和负责人都在同一页，评审人可以直接留批注。
 
 [![结账新版发布评审的真实渲染图：试点结论、关键指标与对照图](docs/images/readme-checkout-zh.png)](docs/demo/checkout/)
 
-想看另一种用法？[跨文件代码审查](examples/workflows/queue-retry-review.md)把每条发现放到对应代码旁。[报告和审查版式](docs/fork/artifact-layouts.md)可以从同一份草稿切换。
+[下载可离线打开的报告](docs/demo/checkout/) · [查看生成它的 Markdown](examples/workflows/checkout-launch.md)
 
-**更多成品**
-
-| 跨文件审查 | 指标图表 | 方案比较 |
-| --- | --- | --- |
-| [![跨文件审查](docs/images/readme-review.png)](examples/workflows/queue-retry-review.md) | [![指标图表](docs/images/readme-chart.png)](docs/fork/samples/gallery/components.md#chart) | [![方案比较](docs/images/readme-compare.png)](docs/fork/samples/gallery/components.md#compare) |
-
-**同一个页面，四种主题**
+### 四种主题，自动跟随明暗
 
 ![Claude、Blueprint、卡片（shadcn）和 Paper 主题](docs/images/theme-sheet-zh.png)
 
@@ -64,30 +87,50 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ## 视频案例
 
-**结账新版该扩大灰度了吗？** 跟着一笔订单走完结账和退款流程，再看转化率提升了多少、退款入账超时了多久。六幕动画把 Markdown 草稿里的流程图、时序图、图表和时间线串成一次发布评审。
+**结账新版该扩大灰度了吗？** 跟着一笔订单走完结账和退款流程，再看转化率提升了多少、退款入账超时了多久。六幕动画把 Markdown 草稿里的流程图、时序图、图表和时间线串成一次发布评审，配音由在线语音自动生成。
 
 [![动图片段：结账流程与镜头移动](docs/images/readme-video-preview-zh.gif)](docs/readme-media/artifact-tour-zh.mp4)
 
-**[打开或下载带配音的 MP4](docs/readme-media/artifact-tour-zh.mp4)**
+**[打开或下载带配音的 MP4](docs/readme-media/artifact-tour-zh.mp4)** · 约 70 秒
 
 [查看 Markdown 草稿](examples/video-artifact-tour.md) · [视频写法和音色设置](docs/video.zh-CN.md#选择在线配音)
 
 ## 只改一处，其余保留
 
-页面自带 Markdown 草稿。读者可以用 Reply 按钮收集批注和选项，再发回 Agent。小改动时，[只读、只替换一个面板](docs/fork/panel-inspect.md)，不用重新生成整份草稿。
+纯文字回答只能整段重写；做成页面后，读者可以点选、批注，用**回复**按钮把意见一次发回 Agent。
+
+| 纯文字 | 可批注、可交互的页面 |
+| --- | --- |
+| ![纯文字结论](docs/images/plain-answer-zh.png) | ![页面点选和回复](docs/images/readme-reply-zh.gif) |
+
+页面自带 Markdown 草稿。小改动时，[只读、只替换一个面板](docs/fork/panel-inspect.md)，不用重新生成整份草稿：
 
 > 只改 B 面板，更新发布条件，其他面板原样保留。
 
-忘了写法可以用[组件速查](docs/fork/brief-component-help.md)，想看完整示例再翻语法手册。
+忘了写法可以用[组件速查](docs/fork/brief-component-help.md)，想看完整示例再翻语法手册。实测改单个面板的三个示例共读 **1,730 → 378** Token（−78.2%），五组组件速查共读 **4,065 → 611**（−85.0%）。[按需读取实测](bench/README.md#artifact-workflow-scoped-reads-2026-12)
 
 ## 组件画廊
 
 <!-- gallery-table:start -->
 
-点击缩略图或组件名，查看高清渲染图、用法说明和完整 Markdown。
+共 35 个组件。点击缩略图或组件名，查看高清渲染图、用法说明和完整 Markdown。
 
-<details>
-<summary>数据与决策</summary>
+[交互与反馈](#交互与反馈) 4 · [数据与决策](#数据与决策) 7 · [系统与流程](#系统与流程) 10 · [代码与证据](#代码与证据) 8 · [阅读与跟进](#阅读与跟进) 6
+
+### 交互与反馈
+
+<table>
+<tr>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#ask">读者选择</a></strong> · <code>ask</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#ask"><img src="docs/images/gallery/ask-zh.png" width="400" alt="读者选择"></a><br>让读者选一个方案，用 Reply 收回答案。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#mockup">可点原型</a></strong> · <code>mockup</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#mockup"><img src="docs/images/gallery/mockup-zh.png" width="400" alt="可点原型"></a><br>走一遍流程，并批注屏幕上的具体元素。</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#interview">采访表单</a></strong> · <code>interview</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#interview"><img src="docs/images/gallery/interview-zh.png" width="400" alt="采访表单"></a><br>收集排序、评分与有条件的追问答案。</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#what-if">假设推演</a></strong> · <code>what-if</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#what-if"><img src="docs/images/gallery/what-if-zh.png" width="400" alt="假设推演"></a><br>拖动输入滑块，立即查看公式结果。</td>
+</tr>
+</table>
+
+### 数据与决策
 
 <table>
 <tr>
@@ -104,21 +147,11 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 </tr>
 <tr>
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#compare">对比卡</a></strong> · <code>compare</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#compare"><img src="docs/images/gallery/compare-zh.png" width="400" alt="对比卡"></a><br>把推荐方案和其他选项的取舍摆在一起。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#ask">读者选择</a></strong> · <code>ask</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#ask"><img src="docs/images/gallery/ask-zh.png" width="400" alt="读者选择"></a><br>让读者选一个方案，用 Reply 收回答案。</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#mockup">可点原型</a></strong> · <code>mockup</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#mockup"><img src="docs/images/gallery/mockup-zh.png" width="400" alt="可点原型"></a><br>走一遍流程，并批注屏幕上的具体元素。</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#interview">采访表单</a></strong> · <code>interview</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#interview"><img src="docs/images/gallery/interview-zh.png" width="400" alt="采访表单"></a><br>收集排序、评分与有条件的追问答案。</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#what-if">假设推演</a></strong> · <code>what-if</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#what-if"><img src="docs/images/gallery/what-if-zh.png" width="400" alt="假设推演"></a><br>拖动输入滑块，立即查看公式结果。</td>
 <td width="50%"></td>
 </tr>
 </table>
-</details>
 
-<details>
-<summary>系统与流程</summary>
+### 系统与流程
 
 <table>
 <tr>
@@ -142,10 +175,8 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#changes">图中的变更标记</a></strong> · <code>changes</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#changes"><img src="docs/images/gallery/changes-zh.png" width="400" alt="图中的变更标记"></a><br>在支持的图里标记新增、删除和改动。</td>
 </tr>
 </table>
-</details>
 
-<details>
-<summary>代码与证据</summary>
+### 代码与证据
 
 <table>
 <tr>
@@ -165,10 +196,8 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#html-svg">自定义 HTML 或 SVG</a></strong> · <code>html/svg</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#html-svg"><img src="docs/images/gallery/html-svg-zh.png" width="400" alt="自定义 HTML 或 SVG"></a><br>内置组件不合适时可嵌入自定义标记；内嵌 HTML 脚本不会运行。</td>
 </tr>
 </table>
-</details>
 
-<details>
-<summary>阅读与跟进</summary>
+### 阅读与跟进
 
 <table>
 <tr>
@@ -184,7 +213,6 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.zh-CN.md#risk">风险标记</a></strong> · <code>risk</code><br><a href="docs/fork/samples/gallery/components.zh-CN.md#risk"><img src="docs/images/gallery/risk-zh.png" width="400" alt="风险标记"></a><br>在表格单元格里直接标出风险等级。</td>
 </tr>
 </table>
-</details>
 
 <!-- gallery-table:end -->
 

@@ -3,15 +3,24 @@
 [简体中文](README.zh-CN.md)
 
 <div align="center">
-<strong>Turn a short AI draft into an interactive page you can open, annotate and reply to offline.</strong>
-<br>
+
+**Turn an AI answer into an offline HTML page you can open, use and reply to.**
+
+<a href="https://www.npmjs.com/package/reply-as-artifact"><img src="https://img.shields.io/npm/v/reply-as-artifact?color=c2410c" alt="npm version"></a>
+<a href="https://github.com/kunkun9527/reply-as-artifact/actions/workflows/ci.yml"><img src="https://github.com/kunkun9527/reply-as-artifact/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
 <img src="https://img.shields.io/badge/Node.js-20%2B-316e42" alt="Node.js 20+">
 <img src="https://img.shields.io/badge/HTML-offline-5465be" alt="Offline HTML">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6b7280" alt="MIT license"></a>
+
+[Install](#install) · [Tokens and cost](#less-text-for-the-model-to-write) · [Three workflows](#three-workflows) · [Video](#video-showcase) · [Component gallery](#component-gallery)
+
 </div>
 
 ![Demo: ask, render an artifact, select an option, and prepare the reply for your agent](docs/images/readme-workflow.gif)
 
-[Install](#install) · [Video showcase](#video-showcase) · [Component gallery](#component-gallery)
+The agent writes a short Markdown draft. Reply as Artifact draws the visuals, lays out the page and wires up the interactions: key numbers, trade-offs, clickable prototypes and review notes beside the code lines they describe. Readers choose, rate and annotate on the page, then press **Reply** to send everything back to the agent at once.
+
+The result is a single HTML file. It needs only a browser and works offline.
 
 ## Install
 
@@ -27,33 +36,47 @@ Then ask your agent: **“Turn this rollout plan into an HTML artifact. Show wha
 
 ## Less text for the model to write
 
-![Illustrative cost for six matched tasks: $0.0093 for Reply as Artifact with a full cache hit vs $0.0280 for direct HTML](docs/images/readme-api-cost.svg)
+**The agent writes Markdown, not HTML.** The renderer produces the diagrams, styles and interaction scripts, so none of that costs model output tokens.
 
-Five fixed reading paths averaged **1,304.6 instruction tokens** per page; the earlier six-task chart estimates cost, not actual charges. [Samples, token counts, and scoped-read benchmarks](bench/README.md).
+In a five-question test, version 1.1 cut average instruction reads from 3,800.8 to 1,311.6 tokens (−65.49%), and all five drafts rendered on the first try. A replay of the same paths with the interactive components measured 1,304.6. [Drafts and checks](bench/README.md#on-demand-skill-reads-2026-12) · [This release’s replay](bench/README.md#interactive-spec-fixed-path-replay--固定路径复测)
 
-## Examples
+![Mean read and written tokens: direct HTML 104.8 / 1,376.7, answer-me-with-html 8,692.7 / 383.7, Reply as Artifact 4,521.7 / 399.5](docs/images/readme-token-comparison.svg)
 
-**Starting a new product?** Try “Interview me about checkout, write acceptance checks, then show me two clickable designs.” Annotate the screen, choose a design, and paste **Reply** into the agent before asking it to [split the approved flow into tasks](skills/reply-as-artifact/references/routes/spec.md).
+Six tasks, three approaches, fresh contexts each time (data from before the 1.1 changes): Reply as Artifact wrote **71.0% less** than direct HTML but read the skill first, and read **48.0% less** than answer-me-with-html. These are `o200k_base` text counts, not billing. [All 18 samples and validation notes](bench/results/artifact-2026-12/README.md)
 
-| Plain text | An interactive, annotatable page |
-| --- | --- |
-| ![Plain text recommendation](docs/images/plain-answer.png) | ![Choosing and replying in the rendered page](docs/images/readme-reply.gif) |
+![Estimated Opus 5.5 cost per task: direct HTML $0.0280 in all three scenarios; answer-me-with-html $0.0424, $0.0510, $0.0098; Reply as Artifact $0.0261, $0.0305, $0.0093](docs/images/readme-api-cost.svg)
 
-**Should Checkout v2 go live?** Completion improved, but refund lag missed its limit. This interactive report puts key metrics, a device comparison, release gates, options, and owners on one page. Open it to inspect the evidence and leave review notes.
+Applying [Claude Opus 5.5 standard API rates](https://www.anthropic.com/claude-opus-5-5) to that text: about **7% cheaper** than direct HTML without caching, and about **67% cheaper** when all reusable guide text hits the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). This is an estimate, not a measured bill or hit rate. [Calculation and assumptions](bench/results/artifact-2026-12/README.md#illustrative-claude-opus-55-api-cost)
 
-[Download the offline report](docs/demo/checkout/) · [Read the Markdown that made it](examples/workflows/checkout-launch.en.md)
+## Three workflows
+
+One checkout feature, from agreeing on requirements to reviewing code to deciding whether to expand: the agent can turn each step into a page.
+
+### Agree on requirements: interview first, then clickable prototypes
+
+Try: **“Interview me about checkout, then show me two clickable designs.”** The page holds an interview with follow-up questions, two clickable prototypes and sliders for a quick estimate. Annotate a screen, choose a design and press **Reply**, then ask the agent to [split the approved flow into tasks](skills/reply-as-artifact/references/routes/spec.md).
+
+[![Rendered checkout spec page: interview, two clickable prototypes and a revenue estimate](docs/images/readme-spec.png)](docs/demo/checkout/)
+
+[Download the offline spec page](docs/demo/checkout/) · [Read the Markdown that made it](examples/workflows/spec-checkout.en.md)
+
+### Review code: findings beside the lines they describe
+
+A cross-file review follows a job from the broker to the ledger. Each finding sits on the line it refers to, and the acceptance tests live in tabs. Switch between [report and review layouts](docs/fork/artifact-layouts.md) without rewriting the draft.
+
+[![Cross-file code review with findings beside their lines](docs/images/readme-review.png)](examples/workflows/queue-retry-review.md)
+
+[Read the Markdown that made it](examples/workflows/queue-retry-review.md)
+
+### Release review: numbers, gates and options on one page
+
+**Should Checkout v2 go live?** Completion improved, but refund lag missed its limit. Key metrics, a device comparison, release gates, options and owners share one page, and reviewers can leave notes in place.
 
 [![Rendered Checkout v2 review: pilot decision, key metrics and device comparison](docs/images/readme-checkout.png)](docs/demo/checkout/)
 
-For a different use case, the [cross-file code review](examples/workflows/queue-retry-review.md) places findings next to the lines they describe. Switch between [report and review layouts](docs/fork/artifact-layouts.md) without rewriting the draft.
+[Download the offline report](docs/demo/checkout/) · [Read the Markdown that made it](examples/workflows/checkout-launch.en.md)
 
-**More examples**
-
-| Cross-file review | Metric charts | Option comparison |
-| --- | --- | --- |
-| [![Cross-file review](docs/images/readme-review.png)](examples/workflows/queue-retry-review.md) | [![Metric charts](docs/images/readme-chart.png)](docs/fork/samples/gallery/components.md#chart) | [![Option comparison](docs/images/readme-compare.png)](docs/fork/samples/gallery/components.md#compare) |
-
-**One page, four themes**
+### Four themes, light and dark
 
 ![Claude, Blueprint, Cards (shadcn) and Paper themes](docs/images/theme-sheet.png)
 
@@ -64,30 +87,50 @@ For a different use case, the [cross-file code review](examples/workflows/queue-
 
 ## Video showcase
 
-**Should the checkout pilot expand?** Follow an order through checkout, trace a refund, then weigh higher conversion against refund delays. Six scenes turn the same Markdown format into animated diagrams, charts and a decision timeline.
+**Should the checkout pilot expand?** Follow an order through checkout, trace a refund, then weigh higher conversion against refund delays. Six scenes turn the same Markdown format into animated diagrams, charts and a decision timeline, with an automatically generated online voice-over.
 
 [![Video excerpt: animated checkout flow and camera movement](docs/images/readme-video-preview.gif)](docs/readme-media/artifact-tour.mp4)
 
-**[Open or download the narrated MP4](docs/readme-media/artifact-tour.mp4)**
+**[Open or download the narrated MP4](docs/readme-media/artifact-tour.mp4)** · about 1 minute
 
 [Read the Markdown](examples/video-artifact-tour.en.md) · [Video format and voice settings](docs/video.md#choose-an-online-voice)
 
 ## Change one part, keep the rest
 
-Each page carries its Markdown draft. Use the built-in Reply button to collect comments and choices, then send them back to your agent. For a small revision, [inspect and replace one panel](docs/fork/panel-inspect.md) instead of regenerating the whole draft.
+A plain-text answer can only be rewritten as a whole. On a page, readers pick and annotate, then use the **Reply** button to send all their feedback back to the agent at once.
+
+| Plain text | An interactive, annotatable page |
+| --- | --- |
+| ![Plain text recommendation](docs/images/plain-answer.png) | ![Choosing and replying in the rendered page](docs/images/readme-reply.gif) |
+
+Each page carries its Markdown draft. For a small revision, [inspect and replace one panel](docs/fork/panel-inspect.md) instead of regenerating the whole draft:
 
 > Revise panel B only. Update the rollout criteria and leave every other panel as it was.
 
-Use [brief help](docs/fork/brief-component-help.md) for a syntax reminder, and the full reference for worked examples.
+Use [brief help](docs/fork/brief-component-help.md) for a syntax reminder, and the full reference for worked examples. Revising one panel read **1,730 → 378** tokens across three pages (−78.2%), and five syntax lookups read **4,065 → 611** (−85.0%). [Scoped-read benchmark](bench/README.md#artifact-workflow-scoped-reads-2026-12)
 
 ## Component gallery
 
 <!-- gallery-table:start -->
 
-Select an image or component name to see the full-size render, usage notes, and exact Markdown.
+35 components. Select an image or name to see the full-size render, usage notes, and exact Markdown.
 
-<details>
-<summary>Evidence and decisions</summary>
+[Interaction and replies](#interaction-and-replies) 4 · [Data and decisions](#data-and-decisions) 7 · [Systems and time](#systems-and-time) 10 · [Code and evidence](#code-and-evidence) 8 · [Reading and follow-through](#reading-and-follow-through) 6
+
+### Interaction and replies
+
+<table>
+<tr>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#ask">Reader decisions</a></strong> · <code>ask</code><br><a href="docs/fork/samples/gallery/components.md#ask"><img src="docs/images/gallery/ask.png" width="400" alt="Reader decisions"></a><br>Ask the reader to pick an option; Reply collects the answer.</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#mockup">Clickable prototypes</a></strong> · <code>mockup</code><br><a href="docs/fork/samples/gallery/components.md#mockup"><img src="docs/images/gallery/mockup.png" width="400" alt="Clickable prototypes"></a><br>Try a flow and annotate a specific screen element.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#interview">Interviews</a></strong> · <code>interview</code><br><a href="docs/fork/samples/gallery/components.md#interview"><img src="docs/images/gallery/interview.png" width="400" alt="Interviews"></a><br>Collect ranked choices, scores and conditional follow-up answers.</td>
+<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#what-if">What-if sliders</a></strong> · <code>what-if</code><br><a href="docs/fork/samples/gallery/components.md#what-if"><img src="docs/images/gallery/what-if.png" width="400" alt="What-if sliders"></a><br>Change input values and see the formula result immediately.</td>
+</tr>
+</table>
+
+### Data and decisions
 
 <table>
 <tr>
@@ -104,21 +147,11 @@ Select an image or component name to see the full-size render, usage notes, and 
 </tr>
 <tr>
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#compare">Option cards</a></strong> · <code>compare</code><br><a href="docs/fork/samples/gallery/components.md#compare"><img src="docs/images/gallery/compare.png" width="400" alt="Option cards"></a><br>Give a recommendation and put each alternative’s trade-offs next to it.</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#ask">Reader decisions</a></strong> · <code>ask</code><br><a href="docs/fork/samples/gallery/components.md#ask"><img src="docs/images/gallery/ask.png" width="400" alt="Reader decisions"></a><br>Ask the reader to pick an option; Reply collects the answer.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#mockup">Clickable prototypes</a></strong> · <code>mockup</code><br><a href="docs/fork/samples/gallery/components.md#mockup"><img src="docs/images/gallery/mockup.png" width="400" alt="Clickable prototypes"></a><br>Try a flow and annotate a specific screen element.</td>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#interview">Interviews</a></strong> · <code>interview</code><br><a href="docs/fork/samples/gallery/components.md#interview"><img src="docs/images/gallery/interview.png" width="400" alt="Interviews"></a><br>Collect ranked choices, scores and conditional follow-up answers.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#what-if">What-if sliders</a></strong> · <code>what-if</code><br><a href="docs/fork/samples/gallery/components.md#what-if"><img src="docs/images/gallery/what-if.png" width="400" alt="What-if sliders"></a><br>Change input values and see the formula result immediately.</td>
 <td width="50%"></td>
 </tr>
 </table>
-</details>
 
-<details>
-<summary>Systems and time</summary>
+### Systems and time
 
 <table>
 <tr>
@@ -142,10 +175,8 @@ Select an image or component name to see the full-size render, usage notes, and 
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#changes">Diagram change markers</a></strong> · <code>changes</code><br><a href="docs/fork/samples/gallery/components.md#changes"><img src="docs/images/gallery/changes.png" width="400" alt="Diagram change markers"></a><br>Mark additions, removals, and changes inside supported diagrams.</td>
 </tr>
 </table>
-</details>
 
-<details>
-<summary>Code and evidence</summary>
+### Code and evidence
 
 <table>
 <tr>
@@ -165,10 +196,8 @@ Select an image or component name to see the full-size render, usage notes, and 
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#html-svg">Custom HTML or SVG</a></strong> · <code>html/svg</code><br><a href="docs/fork/samples/gallery/components.md#html-svg"><img src="docs/images/gallery/html-svg.png" width="400" alt="Custom HTML or SVG"></a><br>Embed the markup when a built-in component does not fit. Embedded HTML scripts do not run.</td>
 </tr>
 </table>
-</details>
 
-<details>
-<summary>Reading and follow-through</summary>
+### Reading and follow-through
 
 <table>
 <tr>
@@ -184,7 +213,6 @@ Select an image or component name to see the full-size render, usage notes, and 
 <td width="50%" valign="top"><strong><a href="docs/fork/samples/gallery/components.md#risk">Risk markers</a></strong> · <code>risk</code><br><a href="docs/fork/samples/gallery/components.md#risk"><img src="docs/images/gallery/risk.png" width="400" alt="Risk markers"></a><br>Show the level of a risk in a table cell.</td>
 </tr>
 </table>
-</details>
 
 <!-- gallery-table:end -->
 

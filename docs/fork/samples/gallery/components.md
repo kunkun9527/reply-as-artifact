@@ -4,6 +4,82 @@
 
 Every screenshot on this page was rendered from its matching Markdown. The source link opens the exact fixture.
 
+## ask
+
+**Reader decisions** · Ask the reader to pick an option; Reply collects the answer.
+
+![Rendered example: Reader decisions](../../../images/gallery/ask.png)
+
+**Markdown draft** · [Source file](ask.md)
+
+````markdown
+```ask cards
+What should happen after the next 15-minute check?
+* Hold at 5% | Keep observing if queue lag is stable.
+- Roll back | Disable retries if lag continues to grow.
+- Expand to 10% | Proceed only if every gate is clear.
+```
+````
+
+## mockup
+
+**Clickable prototypes** · Try a flow and annotate a specific screen element.
+
+![Rendered example: Clickable prototypes](../../../images/gallery/mockup.png)
+
+**Markdown draft** · [Source file](mockup.md)
+
+````markdown
+```mockup
+# Cart
+Noise-cancelling headphones × 1 · $129
+Ship to Seattle · free delivery
+Review order -> Review
+# Review
+Visa ending 4242
+Confirm and pay -> Done
+Back to cart -> Cart
+# Done
+Order placed · arrives Thursday
+Keep shopping -> Cart
+```
+````
+
+## interview
+
+**Interviews** · Collect ranked choices, scores and conditional follow-up answers.
+
+![Rendered example: Interviews](../../../images/gallery/interview.png)
+
+**Markdown draft** · [Source file](interview.md)
+
+````markdown
+```interview
+multi Which platforms ship first? | Web | iOS | Android
+if 1=iOS: text Oldest iOS version to support?
+rank Rank by importance | Conversion | Refund speed | Build cost
+rate How smooth is checkout today?
+```
+````
+
+## what-if
+
+**What-if sliders** · Change input values and see the formula result immediately.
+
+![Rendered example: What-if sliders](../../../images/gallery/what-if.png)
+
+**Markdown draft** · [Source file](what-if.md)
+
+````markdown
+```what-if
+visits: 2000..20000 = 8400
+rate: 60..90 = 74
+price: 10..200 = 45
+Orders = visits * rate / 100
+Revenue = visits * rate / 100 * price
+```
+````
+
 ## stats
 
 **Metric cards** · Key figures and changes in one strip.
@@ -125,73 +201,6 @@ Roll back | Fastest reset
 + Removes the new retry load at once.
 - Gives up live evidence until the next canary.
 ~ Use if the queue keeps growing.
-```
-````
-
-## ask
-
-**Reader decisions** · Ask the reader to pick an option; Reply collects the answer.
-
-![Rendered example: Reader decisions](../../../images/gallery/ask.png)
-
-**Markdown draft** · [Source file](ask.md)
-
-````markdown
-```ask cards
-What should happen after the next 15-minute check?
-* Hold at 5% | Keep observing if queue lag is stable.
-- Roll back | Disable retries if lag continues to grow.
-- Expand to 10% | Proceed only if every gate is clear.
-```
-````
-
-## mockup
-
-**Clickable prototypes** · Try a flow and annotate a specific screen element.
-
-![Rendered example: Clickable prototypes](../../../images/gallery/mockup.png)
-
-**Markdown draft** · [Source file](mockup.md)
-
-````markdown
-```mockup
-# Home
-Welcome
-Continue -> Done
-# Done
-Back -> Home
-```
-````
-
-## interview
-
-**Interviews** · Collect ranked choices, scores and conditional follow-up answers.
-
-![Rendered example: Interviews](../../../images/gallery/interview.png)
-
-**Markdown draft** · [Source file](interview.md)
-
-````markdown
-```interview
-multi Scope? | Web | API
-if 1=API: text Which?
-rank Priority | Cost | Speed
-rate Ease?
-```
-````
-
-## what-if
-
-**What-if sliders** · Change input values and see the formula result immediately.
-
-![Rendered example: What-if sliders](../../../images/gallery/what-if.png)
-
-**Markdown draft** · [Source file](what-if.md)
-
-````markdown
-```what-if
-units: 1..10 = 4
-Cost = units * 20
 ```
 ````
 

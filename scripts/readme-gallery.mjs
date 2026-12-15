@@ -98,9 +98,13 @@ for (const [index, file] of readmeFiles.entries()) {
   const detail = zh ? 'components.zh-CN.md' : 'components.md';
   const gallery = 'docs/fork/samples/gallery/' + detail;
   const copy = JSON.parse(readFileSync(join(samples, 'copy.json'), 'utf8'))[locale];
-  const table = [copy.intro];
-  const documentation = [copy.title, copy.back, copy.detailIntro];
   const {groups} = copy;
+  // GitHub heading anchors: lowercase, drop punctuation, spaces become hyphens.
+  const slug = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/ /g, '-');
+  const sizes = groups.map((_, g) => catalog.filter(e => e.group === g).length);
+  const groupIndex = groups.map((name, g) => `[${name}](#${slug(name)}) ${sizes[g]}`).join(' · ');
+  const table = [copy.intro.replace('{count}', () => String(catalog.length)), '', groupIndex];
+  const documentation = [copy.title, copy.back, copy.detailIntro];
   let previousGroup = -1;
   let cards = [];
   const flushGroup = () => {
@@ -109,14 +113,14 @@ for (const [index, file] of readmeFiles.entries()) {
     for (let i = 0; i < cards.length; i += 2) {
       table.push('<tr>', cards[i], cards[i + 1] ?? '<td width="50%"></td>', '</tr>');
     }
-    table.push('</table>', '</details>');
+    table.push('</table>');
     cards = [];
   };
   for (const entry of catalog) {
     if (entry.group !== previousGroup) {
       if (!groups[entry.group]) throw new Error('Unknown gallery group');
       flushGroup();
-      table.push('', '<details>', '<summary>' + groups[entry.group] + '</summary>', '');
+      table.push('', '### ' + groups[entry.group], '');
       previousGroup = entry.group;
     }
     const {id} = entry;

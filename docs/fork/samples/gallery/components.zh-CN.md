@@ -4,6 +4,82 @@
 
 这里的截图全部由对应的 Markdown 实际渲染。点“原始 Markdown”可以打开完整夹具。
 
+## ask
+
+**读者选择** · 让读者选一个方案，用 Reply 收回答案。
+
+![读者选择的实际渲染效果](../../../images/gallery/ask-zh.png)
+
+**Markdown 草稿** · [原始文件](zh-CN/ask.md)
+
+````markdown
+```ask cards
+下一轮 15 分钟检查后，该采取哪一步？
+* 保持 5% 灰度 | 积压稳定时继续观察。
+- 回滚 | 积压继续增加时停止重试。
+- 扩到 10% | 仅在所有发布门槛通过后执行。
+```
+````
+
+## mockup
+
+**可点原型** · 走一遍流程，并批注屏幕上的具体元素。
+
+![可点原型的实际渲染效果](../../../images/gallery/mockup-zh.png)
+
+**Markdown 草稿** · [原始文件](zh-CN/mockup.md)
+
+````markdown
+```mockup
+# 购物车
+降噪耳机 × 1 · ¥899
+配送至上海 · 包邮
+去核对 -> 核对
+# 核对
+招商银行卡 尾号 4242
+确认支付 -> 完成
+返回购物车 -> 购物车
+# 完成
+订单已提交 · 周四送达
+再逛逛 -> 购物车
+```
+````
+
+## interview
+
+**采访表单** · 收集排序、评分与有条件的追问答案。
+
+![采访表单的实际渲染效果](../../../images/gallery/interview-zh.png)
+
+**Markdown 草稿** · [原始文件](zh-CN/interview.md)
+
+````markdown
+```interview
+multi 这次要覆盖哪些端？ | 网页 | iOS | Android
+if 1=iOS: text 最低支持哪个 iOS 版本？
+rank 按重要程度排序 | 转化率 | 退款速度 | 开发成本
+rate 现在的结账流程有多顺畅？
+```
+````
+
+## what-if
+
+**假设推演** · 拖动输入滑块，立即查看公式结果。
+
+![假设推演的实际渲染效果](../../../images/gallery/what-if-zh.png)
+
+**Markdown 草稿** · [原始文件](zh-CN/what-if.md)
+
+````markdown
+```what-if
+visits: 2000..20000 = 8400
+rate: 60..90 = 74
+price: 100..900 = 180
+订单数 = visits * rate / 100
+成交额 = visits * rate / 100 * price
+```
+````
+
 ## stats
 
 **指标卡** · 把关键数字和变化并排放在一条里。
@@ -125,73 +201,6 @@
 + 立即撤下新的重试负载。
 - 下次试点前没有新的线上证据。
 ~ 队列继续积压时执行。
-```
-````
-
-## ask
-
-**读者选择** · 让读者选一个方案，用 Reply 收回答案。
-
-![读者选择的实际渲染效果](../../../images/gallery/ask-zh.png)
-
-**Markdown 草稿** · [原始文件](zh-CN/ask.md)
-
-````markdown
-```ask cards
-下一轮 15 分钟检查后，该采取哪一步？
-* 保持 5% 灰度 | 积压稳定时继续观察。
-- 回滚 | 积压继续增加时停止重试。
-- 扩到 10% | 仅在所有发布门槛通过后执行。
-```
-````
-
-## mockup
-
-**可点原型** · 走一遍流程，并批注屏幕上的具体元素。
-
-![可点原型的实际渲染效果](../../../images/gallery/mockup-zh.png)
-
-**Markdown 草稿** · [原始文件](zh-CN/mockup.md)
-
-````markdown
-```mockup
-# 首页
-欢迎
-继续 -> 完成
-# 完成
-返回 -> 首页
-```
-````
-
-## interview
-
-**采访表单** · 收集排序、评分与有条件的追问答案。
-
-![采访表单的实际渲染效果](../../../images/gallery/interview-zh.png)
-
-**Markdown 草稿** · [原始文件](zh-CN/interview.md)
-
-````markdown
-```interview
-multi 范围？ | 网页 | API
-if 1=API: text 哪个？
-rank 优先项 | 成本 | 速度
-rate 难易程度？
-```
-````
-
-## what-if
-
-**假设推演** · 拖动输入滑块，立即查看公式结果。
-
-![假设推演的实际渲染效果](../../../images/gallery/what-if-zh.png)
-
-**Markdown 草稿** · [原始文件](zh-CN/what-if.md)
-
-````markdown
-```what-if
-units: 1..10 = 4
-成本 = units * 20
 ```
 ````
 

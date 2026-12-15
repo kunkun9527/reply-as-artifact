@@ -1,4 +1,4 @@
-// Generate the standalone launch review and both README screenshots with the bundled CLI.
+// Generate the standalone checkout pages (spec interview and launch review) and their README screenshots with the bundled CLI.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -25,32 +25,56 @@ function render(source, html) {
   }
 }
 
-for (const { source, locale, suffix } of [
-  { source: 'checkout-launch.en.md', locale: 'en', suffix: '' },
-  { source: 'checkout-launch.md', locale: 'zh-CN', suffix: '-zh' },
-]) {
-  const html = new URL(`checkout.${locale}.html`, output);
-  render(source, html);
-  const page = await openPage(html.href, { width: 1320, height: 900, deviceScaleFactor: 2 });
-  try {
-    await page.evaluate(`(async () => {
-      await document.fonts.ready;
-      if (document.querySelectorAll('.raa-panel').length !== 7 ||
-          !document.querySelector('.raa-chart') || !document.querySelector('.raa-compare')) {
-        throw new Error('Missing demo panels or charts');
-      }
-      // The outline scroll marker transitions into place after layout.
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      await Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => {})));
-      await new Promise(resolve => requestAnimationFrame(resolve));
-    })()`);
-    const shot = await page.page('Page.captureScreenshot', { format: 'png' });
-    const png = Buffer.from(shot.data, 'base64');
-    const destination = new URL(`docs/images/readme-checkout${suffix}.png`, root);
-    if (png.length > 300_000) throw new Error(`Screenshot exceeds 300 KB: ${png.length}`);
-    writeFileSync(destination, png);
-  } finally {
-    await page.close();
+// Each page: its drafts, what must render, and the reader input to show before the screenshot.
+const demos = [
+  {
+    name: 'checkout', image: 'readme-checkout', drafts: ['checkout-launch.en.md', 'checkout-launch.md'],
+    check: `document.querySelectorAll('.raa-panel').length === 7 && document.querySelector('.raa-chart') && document.querySelector('.raa-compare')`,
+    act: '',
+  },
+  {
+    name: 'spec', image: 'readme-spec', width: 1200, height: 800, drafts: ['spec-checkout.en.md', 'spec-checkout.md'],
+    check: `document.querySelectorAll('.raa-panel').length === 3 && document.querySelector('.raa-interview') &&
+      document.querySelectorAll('.raa-mockup').length === 2 && document.querySelector('.raa-scenario')`,
+    // Answer part of the interview, pick the suggested flow and open the second screen of the other prototype.
+    act: `
+      const multi = document.querySelectorAll('.raa-interview fieldset[data-kind="multi"] input');
+      multi[0].click(); multi[1].click();
+      const text = document.querySelector('.raa-interview fieldset[data-kind="text"] input');
+      text.value = '16'; text.dispatchEvent(new Event('input', { bubbles: true }));
+      const rank = document.querySelectorAll('.raa-interview fieldset[data-kind="rank"] button');
+      rank[0].click(); rank[1].click();
+      document.querySelectorAll('.raa-interview fieldset[data-kind="rate"] input')[3].click();
+      document.querySelector('.raa-ask input[data-suggested]').click();
+      document.querySelectorAll('.raa-ask-card')[1].querySelector('[data-raa-go]').click();
+      document.activeElement?.blur();`,
+  },
+];
+
+for (const demo of demos) {
+  for (const [index, source] of demo.drafts.entries()) {
+    const locale = index ? 'zh-CN' : 'en';
+    const html = new URL(`${demo.name}.${locale}.html`, output);
+    render(source, html);
+    const page = await openPage(html.href, { width: demo.width ?? 1320, height: demo.height ?? 900, deviceScaleFactor: 2 });
+    try {
+      await page.evaluate(`(async () => {
+        await document.fonts.ready;
+        if (!(${demo.check})) throw new Error('Missing ${demo.name} panels or components');
+        ${demo.act}
+        // The outline scroll marker transitions into place after layout.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        await Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => {})));
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      })()`);
+      const shot = await page.page('Page.captureScreenshot', { format: 'png' });
+      const png = Buffer.from(shot.data, 'base64');
+      const destination = new URL(`docs/images/${demo.image}${index ? '-zh' : ''}.png`, root);
+      if (png.length > 300_000) throw new Error(`Screenshot exceeds 300 KB: ${png.length}`);
+      writeFileSync(destination, png);
+    } finally {
+      await page.close();
+    }
   }
 }

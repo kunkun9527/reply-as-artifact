@@ -1,11 +1,12 @@
 {
   "en": {
-    "intro": "Select an image or component name to see the full-size render, usage notes, and exact Markdown.",
+    "intro": "{count} components. Select an image or name to see the full-size render, usage notes, and exact Markdown.",
     "title": "# Component guide and examples",
     "back": "[Back to the README gallery](../../../../README.md#component-gallery)",
     "detailIntro": "Every screenshot on this page was rendered from its matching Markdown. The source link opens the exact fixture.",
     "groups": [
-      "Evidence and decisions",
+      "Interaction and replies",
+      "Data and decisions",
       "Systems and time",
       "Code and evidence",
       "Reading and follow-through"
@@ -14,11 +15,12 @@
     "source": "**Markdown draft** · [Source file]({key}.md)"
   },
   "zh": {
-    "intro": "点击缩略图或组件名，查看高清渲染图、用法说明和完整 Markdown。",
+    "intro": "共 {count} 个组件。点击缩略图或组件名，查看高清渲染图、用法说明和完整 Markdown。",
     "title": "# 组件用法与示例",
     "back": "[返回 README 组件画廊](../../../../README.zh-CN.md#组件画廊)",
     "detailIntro": "这里的截图全部由对应的 Markdown 实际渲染。点“原始 Markdown”可以打开完整夹具。",
     "groups": [
+      "交互与反馈",
       "数据与决策",
       "系统与流程",
       "代码与证据",
