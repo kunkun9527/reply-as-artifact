@@ -765,3 +765,13 @@ table.raa-mark { background: none; }
 .raa-risk--low .raa-risk-dot { color: var(--ok); }
 .raa-risk--med .raa-risk-dot { color: var(--raa-clay, var(--accent)); }
 .raa-risk--high .raa-risk-dot { color: var(--err); }
+
+/* Mockup remains an all-screen wireframe without scripts or in print. */
+.raa-mockup { display: grid; gap: .75em; margin-block: .75em; }
+.raa-mock-screen { min-width: 0; padding: .75em; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--fill); }
+.raa-mock-screen h3 { margin-block: 0 .5em; }
+.raa-mock-el { margin-block: .25em; padding: .35em .55em; border: 1px dashed var(--line-2); border-radius: .25em; overflow-wrap: anywhere; }
+.raa-mock-el button { color: var(--ink); background: var(--fill); border: 1px solid var(--accent); border-radius: .25em; padding: .25em .5em; font: inherit; cursor: pointer; }
+.raa-mock-to { color: var(--ink-2); }
+@media screen { .raa-mockup--live .raa-mock-to { display: none; } }
+@media print { .raa-mockup--live .raa-mock-screen[hidden] { display: block !important; } }

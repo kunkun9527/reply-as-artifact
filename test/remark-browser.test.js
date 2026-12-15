@@ -631,3 +631,27 @@ test('remark: a served page saves a mark and its note to the server and restores
     await srv.close();
   }
 });
+
+test('mockup previews navigate without voting and return element remarks', { skip: SKIP }, async () => {
+  const src = ['---', 'title: Prototype', '---', '## A Decision', '```ask cards', 'Which?', '* One', '  :::mockup',
+    '  # Home', '  Open -> Done', '  # Done', '  Back -> Home', '  :::', '- Two', '```'].join('\n');
+  await load(render('mockup', src));
+  const result = await evaluate(`(() => { ${PAGE_JS}
+    const proto = document.querySelector('[data-raa-mockup]');
+    const [home, done] = proto.children;
+    const go = home.querySelector('button');
+    const back = done.querySelector('button');
+    const start = !home.hidden && done.hidden;
+    go.click();
+    const navigated = home.hidden && !done.hidden && document.activeElement === done.querySelector('h3');
+    btn.click();
+    mark(back, 'question', 'Where does Back return?');
+    return { start, navigated, stillDone: !done.hidden,
+      noVote: !document.querySelector('.raa-ask input:checked'),
+      marks: window.__amRemarkData() };
+  })()`);
+  assert.deepEqual(await errors(), []);
+  assert.equal(result.start && result.navigated && result.stillDone && result.noVote, true);
+  assert.deepEqual(result.marks.map(({ quote, note }) => ({ quote, note })),
+    [{ quote: 'Done / Back', note: 'Where does Back return?' }]);
+});

@@ -46,10 +46,10 @@
   // The one definition of a block a reader can mark: the content under <main>. The page and panel titles are left out, because the
   // reply reads them as text; a panel has its Comment button.
   // A $$ block on its own is a div; a $$ formula inside a sentence is a span of its paragraph.
-  const BLOCK = 'main :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table,dd,dt,figure,div.raa-math-block):not(.raa-head *, .raa-panel-head *, .raa-toc *)';
+  const BLOCK = 'main :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table,dd,dt,figure,div.raa-math-block,[data-raa-mock-remark]):not(.raa-head *, .raa-panel-head *, .raa-toc *)';
   // A click on these does what it always did.
   const LIVE = '.raa-remark-pop, .raa-toolbar, a, button, input, textarea, select, label';
-  const blockAt = (target) => (target.closest(LIVE) ? null : target.closest(BLOCK));
+  const blockAt = (target) => (target.closest('[data-raa-mock-remark]') ?? (target.closest(LIVE) ? null : target.closest(BLOCK)));
 
   const WJ = new RegExp(String.fromCharCode(0x2060), 'g'); // word joiners of a right-to-left page (src/bidi.js); not part of the draft's text
   // A narrow horizontal timeline shows its date and title inline (src/themes/base.css). They stay parts of their own, so a block key
@@ -64,6 +64,7 @@
   // "2026" and "Ship" together), and the note chip is not part of it. A formula is one box and reads as the TeX the draft wrote
   // (src/runtime/math-text.js), not as the MathML tokens.
   const blockText = (el) => {
+    if (el.hasAttribute('data-raa-mock-remark')) return el.dataset.raaMockRemark;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let text = '';
     let last = null;

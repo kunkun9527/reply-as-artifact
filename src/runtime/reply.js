@@ -113,7 +113,7 @@ if (replyBtn) {
     // In cards the whole card looks clickable, so a click on its preview picks the option too. A control in the drawing is not the answer; an image with the viewer opens the viewer instead.
     ask.addEventListener('click', (e) => {
       if (!ask.classList.contains('raa-ask--cards')) return;
-      if (!e.target.closest?.('.raa-ask-preview') || e.target.closest('input, button, a, select, textarea, summary, label')) return;
+      if (!e.target.closest?.('.raa-ask-preview') || e.target.closest('input, button, a, select, textarea, summary, label, [data-raa-mockup]')) return;
       const input = e.target.closest('.raa-ask-card')?.querySelector('input');
       if (!input) return;
       const wasPicked = input.checked;
