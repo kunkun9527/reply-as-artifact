@@ -12,7 +12,7 @@
 <img src="https://img.shields.io/badge/HTML-offline-5465be" alt="离线 HTML">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6b7280" alt="MIT 许可证"></a>
 
-[成品展示](#成品展示) · [视频案例](#视频案例) · [安装](#安装) · [组件画廊](#组件画廊) · [Token 与费用](#模型少写多少)
+[成品展示](#成品展示) · [视频案例](#视频案例) · [安装](#安装) · [组件画廊](#组件画廊) · [主题](#主题) · [Token 与费用](#模型少写多少)
 
 </div>
 
@@ -193,6 +193,36 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 <!-- gallery-table:end -->
 
+## 主题
+
+每个页面都自带四种主题，每种都有浅色和深色。读者在页面工具栏里切换，草稿不用改。下面是同一页面在每种主题、每种明暗下的样子。
+
+<table>
+<tr><th width="16%"></th><th width="42%">浅色</th><th width="42%">深色</th></tr>
+<tr>
+<td valign="top"><strong>Claude</strong><br><code>claude</code><br>默认外观。</td>
+<td valign="top"><a href="docs/images/themes/claude-light-zh.png"><img src="docs/images/themes/claude-light-zh.png" width="400" alt="Claude 主题，浅色"></a></td>
+<td valign="top"><a href="docs/images/themes/claude-dark-zh.png"><img src="docs/images/themes/claude-dark-zh.png" width="400" alt="Claude 主题，深色"></a></td>
+</tr>
+<tr>
+<td valign="top"><strong>图纸</strong><br><code>blueprint</code><br>方正线条，像工程图纸。</td>
+<td valign="top"><a href="docs/images/themes/blueprint-light-zh.png"><img src="docs/images/themes/blueprint-light-zh.png" width="400" alt="图纸主题，浅色"></a></td>
+<td valign="top"><a href="docs/images/themes/blueprint-dark-zh.png"><img src="docs/images/themes/blueprint-dark-zh.png" width="400" alt="图纸主题，深色"></a></td>
+</tr>
+<tr>
+<td valign="top"><strong>卡片</strong><br><code>shadcn</code><br>shadcn/ui 风格的圆角卡片。</td>
+<td valign="top"><a href="docs/images/themes/shadcn-light-zh.png"><img src="docs/images/themes/shadcn-light-zh.png" width="400" alt="卡片主题，浅色"></a></td>
+<td valign="top"><a href="docs/images/themes/shadcn-dark-zh.png"><img src="docs/images/themes/shadcn-dark-zh.png" width="400" alt="卡片主题，深色"></a></td>
+</tr>
+<tr>
+<td valign="top"><strong>纸张</strong><br><code>paper</code><br>衬线字体，适合长文阅读。</td>
+<td valign="top"><a href="docs/images/themes/paper-light-zh.png"><img src="docs/images/themes/paper-light-zh.png" width="400" alt="纸张主题，浅色"></a></td>
+<td valign="top"><a href="docs/images/themes/paper-dark-zh.png"><img src="docs/images/themes/paper-dark-zh.png" width="400" alt="纸张主题，深色"></a></td>
+</tr>
+</table>
+
+想换默认主题，或者只让这一页用深色，直接告诉 Agent。也能写一份自己的[主题文件](docs/reference.md#your-own-theme)。
+
 ## 模型少写多少
 
 **Agent 写 Markdown，不写 HTML。** 画图、样式和交互脚本都由渲染器生成，不占模型的输出 Token。
@@ -209,9 +239,7 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ## 设置
 
-在页面工具栏切换主题和明暗。默认是 Claude 风格，另外内置图纸（Blueprint）、卡片（shadcn）和纸张（Paper），也能写一份自己的[主题文件](docs/reference.md#your-own-theme)。[查看四种主题的浅色和深色效果](docs/themes.zh-CN.md)。
-
-想换默认主题，或者只让这一页用深色，直接告诉 Agent。想从终端运行，请看[自带的 CLI 入口](INSTALL.md#run-the-bundled-cli)：安装 skill 不会同时安装全局命令。更新方式也写在[安装指南](INSTALL.md)里。
+想从终端运行，请看[自带的 CLI 入口](INSTALL.md#run-the-bundled-cli)：安装 skill 不会同时安装全局命令。更新方式也写在[安装指南](INSTALL.md)里。
 
 ## 开发
 

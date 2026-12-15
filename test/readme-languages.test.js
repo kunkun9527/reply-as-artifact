@@ -101,7 +101,7 @@ test('readme languages: both editions have the same structure, examples and link
   const [en, zh] = READMES.map((file) => splitFences(read(file)));
   assert.deepEqual(zh.code, en.code, 'code blocks');
   assert.deepEqual(inlineCode(zh.prose), inlineCode(en.prose), 'inline code spans');
-  const imageLocale = (target) => target.replace(/^docs\/video\.zh-CN\.md#选择在线配音$/, 'docs/video.md#choose-an-online-voice').replace(/^docs\/themes\.zh-CN\.md$/, 'docs/themes.md').replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/(video-artifact-tour|workflows\/(?:checkout-launch|spec-checkout))(?:\.en)?\.md$/, 'examples/$1.md');
+  const imageLocale = (target) => target.replace(/^docs\/video\.zh-CN\.md#选择在线配音$/, 'docs/video.md#choose-an-online-voice').replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/(video-artifact-tour|workflows\/(?:checkout-launch|spec-checkout))(?:\.en)?\.md$/, 'examples/$1.md');
   assert.deepEqual(linkTargets(zh.prose).map(imageLocale), linkTargets(en.prose).map(imageLocale), 'link targets');
   assert.deepEqual(headingLevels(zh.prose), headingLevels(en.prose), 'heading levels');
 });
@@ -274,8 +274,8 @@ test('README links directly to the narrated MP4 and its source in each language'
 
 test('the README shows finished pages and video first, then install, editing, the gallery and the evidence', () => {
   const paths = [
-    ['README.md', ['See it in action', 'Video showcase', 'Install', 'Change one part, keep the rest', 'Component gallery', 'Less text for the model to write']],
-    ['README.zh-CN.md', ['成品展示', '视频案例', '安装', '只改一处，其余保留', '组件画廊', '模型少写多少']],
+    ['README.md', ['See it in action', 'Video showcase', 'Install', 'Change one part, keep the rest', 'Component gallery', 'Themes', 'Less text for the model to write']],
+    ['README.zh-CN.md', ['成品展示', '视频案例', '安装', '只改一处，其余保留', '组件画廊', '主题', '模型少写多少']],
   ];
   for (const [file, expected] of paths) {
     const headings = [...read(file).matchAll(/^## (.+)$/gm)].map(match => match[1]);
@@ -283,13 +283,14 @@ test('the README shows finished pages and video first, then install, editing, th
   }
 });
 
-test('the themes page shows every built-in page theme in light and dark, in both languages', async () => {
+test('the README shows every built-in page theme in light and dark, in both languages', async () => {
   const { BUILTIN } = await import('../src/themes/registry.js');
   const names = BUILTIN.list('page').map((t) => t.name);
-  for (const [file, suffix] of [['docs/themes.md', ''], ['docs/themes.zh-CN.md', '-zh']]) {
-    const images = [...read(file).matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
-    const expected = names.flatMap((name) => ['light', 'dark'].map((mode) => `images/themes/${name}-${mode}${suffix}.png`));
+  for (const [index, file] of READMES.entries()) {
+    const suffix = index ? '-zh' : '';
+    const images = [...read(file).matchAll(/<img src="(docs\/images\/themes\/[^"]+)"/g)].map((m) => m[1]);
+    const expected = names.flatMap((name) => ['light', 'dark'].map((mode) => `docs/images/themes/${name}-${mode}${suffix}.png`));
     assert.deepEqual([...images].sort(), [...expected].sort(), file);
-    for (const image of images) assert.ok(existsSync(`${ROOT}/docs/${image}`), `${file} shows missing ${image}`);
+    for (const image of images) assert.ok(existsSync(`${ROOT}/${image}`), `${file} shows missing ${image}`);
   }
 });

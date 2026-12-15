@@ -1,4 +1,4 @@
-// Regenerate every README PNG and the docs/themes.md screenshots: node scripts/readme-shots.mjs
+// Regenerate every README PNG: node scripts/readme-shots.mjs
 // Use Node 22+ and an installed Chrome (RAA_CHROME selects the executable).
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ const output = join(root, 'docs/images');
 const work = mkdtempSync(join(tmpdir(), 'raa-readme-shots-'));
 const images = new Map();
 const siteImages = new Map();
-// docs/themes.md: every built-in page theme in light and dark.
+// docs/images/themes/: every built-in page theme in light and dark, for the Themes section of the README.
 const themeImages = new Map();
 const themes = ['claude', 'blueprint', 'shadcn', 'paper'];
 const draftPath = (file) => join(root, file);

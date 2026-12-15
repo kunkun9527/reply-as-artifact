@@ -12,7 +12,7 @@
 <img src="https://img.shields.io/badge/HTML-offline-5465be" alt="Offline HTML">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6b7280" alt="MIT license"></a>
 
-[Examples](#see-it-in-action) · [Video](#video-showcase) · [Install](#install) · [Component gallery](#component-gallery) · [Tokens and cost](#less-text-for-the-model-to-write)
+[Examples](#see-it-in-action) · [Video](#video-showcase) · [Install](#install) · [Component gallery](#component-gallery) · [Themes](#themes) · [Tokens and cost](#less-text-for-the-model-to-write)
 
 </div>
 
@@ -193,6 +193,36 @@ Use [brief help](docs/fork/brief-component-help.md) for a syntax reminder, and t
 
 <!-- gallery-table:end -->
 
+## Themes
+
+Every page ships with four built-in themes, each in light and dark. Readers switch both from the page toolbar; the draft does not change. Below, the same page in every theme and mode.
+
+<table>
+<tr><th width="16%"></th><th width="42%">Light</th><th width="42%">Dark</th></tr>
+<tr>
+<td valign="top"><strong>Claude</strong><br><code>claude</code><br>The default look.</td>
+<td valign="top"><a href="docs/images/themes/claude-light.png"><img src="docs/images/themes/claude-light.png" width="400" alt="Claude theme, light"></a></td>
+<td valign="top"><a href="docs/images/themes/claude-dark.png"><img src="docs/images/themes/claude-dark.png" width="400" alt="Claude theme, dark"></a></td>
+</tr>
+<tr>
+<td valign="top"><strong>Blueprint</strong><br><code>blueprint</code><br>Square lines, like a technical drawing.</td>
+<td valign="top"><a href="docs/images/themes/blueprint-light.png"><img src="docs/images/themes/blueprint-light.png" width="400" alt="Blueprint theme, light"></a></td>
+<td valign="top"><a href="docs/images/themes/blueprint-dark.png"><img src="docs/images/themes/blueprint-dark.png" width="400" alt="Blueprint theme, dark"></a></td>
+</tr>
+<tr>
+<td valign="top"><strong>Cards</strong><br><code>shadcn</code><br>Rounded cards in the shadcn/ui style.</td>
+<td valign="top"><a href="docs/images/themes/shadcn-light.png"><img src="docs/images/themes/shadcn-light.png" width="400" alt="Cards theme, light"></a></td>
+<td valign="top"><a href="docs/images/themes/shadcn-dark.png"><img src="docs/images/themes/shadcn-dark.png" width="400" alt="Cards theme, dark"></a></td>
+</tr>
+<tr>
+<td valign="top"><strong>Paper</strong><br><code>paper</code><br>Serif type for long reading.</td>
+<td valign="top"><a href="docs/images/themes/paper-light.png"><img src="docs/images/themes/paper-light.png" width="400" alt="Paper theme, light"></a></td>
+<td valign="top"><a href="docs/images/themes/paper-dark.png"><img src="docs/images/themes/paper-dark.png" width="400" alt="Paper theme, dark"></a></td>
+</tr>
+</table>
+
+Ask your agent to change the default theme or to render one page in dark mode. You can also write your own [theme file](docs/reference.md#your-own-theme).
+
 ## Less text for the model to write
 
 **The agent writes Markdown, not HTML.** The renderer produces the diagrams, styles and interaction scripts, so none of that costs model output tokens.
@@ -209,9 +239,7 @@ Applying [Claude Opus 5.5 standard API rates](https://www.anthropic.com/claude-o
 
 ## Settings
 
-Switch theme and light or dark mode in the page toolbar. Claude is the default look; Blueprint, Cards (shadcn) and Paper are built in, and you can create a [theme file](docs/reference.md#your-own-theme). [See all four themes in light and dark](docs/themes.md).
-
-Ask your agent to change the default theme or to render one page in dark mode. For terminal use, see the [bundled CLI entry point](INSTALL.md#run-the-bundled-cli): installing the skill does not install a global executable. The [installation guide](INSTALL.md) also explains how to update.
+For terminal use, see the [bundled CLI entry point](INSTALL.md#run-the-bundled-cli): installing the skill does not install a global executable. The [installation guide](INSTALL.md) also explains how to update.
 
 ## Develop
 

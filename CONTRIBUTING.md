@@ -85,7 +85,7 @@ A release is a version bump merged to `main`. `npx skills update` takes the late
 
 ## Regenerating README media
 
-With Node.js 22+, Chrome and FFmpeg, run `node scripts/readme-media.mjs` for the images, looping interactions, checkout examples, component gallery and the screenshots in `docs/themes.md`. Set `RAA_CHROME` for a non-default Chrome path and `RAA_FFMPEG` for a non-default ffmpeg path. The looping demos record real selection and Reply in the rendered offline page.
+With Node.js 22+, Chrome and FFmpeg, run `node scripts/readme-media.mjs` for the images, looping interactions, checkout examples, component gallery and the theme screenshots. Set `RAA_CHROME` for a non-default Chrome path and `RAA_FFMPEG` for a non-default ffmpeg path. The looping demos record real selection and Reply in the rendered offline page.
 
 Run `node scripts/readme-media.mjs --narrated` to refresh the checked-in narrated videos too. This additionally needs `edge-tts` and network access because it asks the Edge service to read the repository's two public tour drafts. Without this flag the existing MP4s are untouched.
 
