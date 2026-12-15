@@ -187,7 +187,9 @@ test('the gallery shows four two-column tables with a linked preview and descrip
     const body = readme.split('<!-- gallery-table:start -->')[1].split('<!-- gallery-table:end -->')[0];
     const groups = [...body.matchAll(/<table>([\s\S]*?)<\/table>/g)];
     const catalog = JSON.parse(read('docs/fork/samples/gallery/catalog.json'));
-    const counts = [...Map.groupBy(catalog, x => x.group).values()].map(items => Math.ceil(items.length / 2) * 2);
+    const groupSizes = new Map();
+    for (const { group } of catalog) groupSizes.set(group, (groupSizes.get(group) ?? 0) + 1);
+    const counts = [...groupSizes.values()].map(size => Math.ceil(size / 2) * 2);
     assert.deepEqual(groups.map(group => [...group[1].matchAll(/<td /g)].length), counts, file);
     const rows = groups.flatMap(group => [...group[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)])
       .flatMap(row => {
@@ -248,7 +250,8 @@ test('README links directly to the narrated MP4 and its source in each language'
     const targets = linkTargets(read(file));
     const media = `docs/readme-media/artifact-tour${suffix}`;
     assert.ok(!targets.includes(`${media}.gif`), file);
-    assert.deepEqual(targets.filter((t) => t.startsWith('docs/readme-media/')), [`${media}.mp4`], file);
+    assert.ok(targets.includes(`docs/images/readme-video-preview${suffix}.gif`), file);
+    assert.deepEqual(targets.filter((t) => t.startsWith('docs/readme-media/')), [`${media}.mp4`, `${media}.mp4`], file);
     assert.ok(targets.includes(`examples/video-artifact-tour${index ? '' : '.en'}.md`), file);
     const mp4 = readFileSync(`${ROOT}/${media}.mp4`);
     assert.equal(mp4.toString('ascii', 4, 8), 'ftyp', file);

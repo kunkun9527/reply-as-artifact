@@ -32,6 +32,7 @@ if (process.argv.includes('--narrated')) {
     for (const [, output] of cases) {
       copyFileSync(join(work, output + '.mp4'), join(root, 'docs/readme-media', output + '.mp4'));
     }
+    run(['scripts/readme-interaction.mjs', '--video-only']);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

@@ -45,6 +45,12 @@ In this earlier sample, estimated cost with a full cache hit was about 67% below
 
 For a different use case, the [cross-file code review](examples/workflows/queue-retry-review.md) places findings next to the lines they describe. Switch between [report and review layouts](docs/fork/artifact-layouts.md) without rewriting the draft.
 
+**More examples**
+
+| Cross-file review | Metric charts | Option comparison |
+| --- | --- | --- |
+| [![Cross-file review](docs/images/readme-review.png)](examples/workflows/queue-retry-review.md) | [![Metric charts](docs/images/readme-chart.png)](docs/fork/samples/gallery/components.md#chart) | [![Option comparison](docs/images/readme-compare.png)](docs/fork/samples/gallery/components.md#compare) |
+
 **One page, four themes**
 
 ![Claude, Blueprint, shadcn and Paper themes](docs/images/theme-sheet.png)
@@ -57,6 +63,8 @@ For a different use case, the [cross-file code review](examples/workflows/queue-
 ## Video showcase
 
 **Should the checkout pilot expand?** Follow an order through checkout, trace a refund, then weigh higher conversion against refund delays. Six scenes turn the same Markdown format into animated diagrams, charts and a decision timeline.
+
+[![Video excerpt: animated checkout flow and camera movement](docs/images/readme-video-preview.gif)](docs/readme-media/artifact-tour.mp4)
 
 **[Open or download the narrated MP4](docs/readme-media/artifact-tour.mp4)**
 

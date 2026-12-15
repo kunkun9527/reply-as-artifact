@@ -45,6 +45,12 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 想看另一种用法？[跨文件代码审查](examples/workflows/queue-retry-review.md)把每条发现放到对应代码旁。[报告和审查版式](docs/fork/artifact-layouts.md)可以从同一份草稿切换。
 
+**更多成品**
+
+| 跨文件审查 | 指标图表 | 方案比较 |
+| --- | --- | --- |
+| [![跨文件审查](docs/images/readme-review.png)](examples/workflows/queue-retry-review.md) | [![指标图表](docs/images/readme-chart.png)](docs/fork/samples/gallery/components.md#chart) | [![方案比较](docs/images/readme-compare.png)](docs/fork/samples/gallery/components.md#compare) |
+
 **同一个页面，四种主题**
 
 ![Claude、Blueprint、shadcn 和 Paper 主题](docs/images/theme-sheet-zh.png)
@@ -57,6 +63,8 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 ## 视频案例
 
 **结账新版该扩大灰度了吗？** 跟着一笔订单走完结账和退款流程，再看转化率提升了多少、退款入账超时了多久。六幕动画把 Markdown 草稿里的流程图、时序图、图表和时间线串成一次发布评审。
+
+[![动图片段：结账流程与镜头移动](docs/images/readme-video-preview-zh.gif)](docs/readme-media/artifact-tour-zh.mp4)
 
 **[打开或下载带配音的 MP4](docs/readme-media/artifact-tour-zh.mp4)**
 

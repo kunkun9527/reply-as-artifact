@@ -35,6 +35,19 @@ function gif(name, frames) {
   ffmpeg(['-f', 'concat', '-safe', '0', '-i', list, '-filter_complex', 'fps=8,split[x][y];[x]palettegen=max_colors=96[p];[y][p]paletteuse=dither=bayer', '-loop', '0', output]);
   if (statSync(output).size > 1_000_000) throw new Error(`${name}: exceeds 1 MB`);
 }
+function videoExcerpt(suffix) {
+  const input = join(root, 'docs/readme-media', 'artifact-tour' + suffix + '.mp4');
+  const output = join(images, 'readme-video-preview' + suffix + '.gif');
+  ffmpeg(['-ss', '6', '-i', input, '-t', '6', '-filter_complex',
+    'fps=8,scale=760:-1:flags=lanczos,split[x][y];[x]palettegen=max_colors=96[p];[y][p]paletteuse=dither=bayer',
+    '-loop', '0', output]);
+  if (statSync(output).size > 1_000_000) throw new Error('Video excerpt exceeds 1 MB');
+}
+if (process.argv.includes('--video-only')) {
+  for (const suffix of ['', '-zh']) videoExcerpt(suffix);
+  rmSync(work, { recursive: true, force: true });
+  process.exit(0);
+}
 const examples = {
   en: { suffix: '', headline: 'Should we expand the pilot?', prompt: 'Show the rollout options in an interactive page.', note: 'Check refunds again tomorrow.', plain: 'Keep the pilot at 5%. Check refunds tomorrow before expanding.' },
   zh: { suffix: '-zh', headline: '要扩大试点吗？', prompt: '请用可交互页面展示发布选项。', note: '明天再看一次退款。', plain: '先维持 5% 试点。明天核对退款再扩大。' }, // lang-ok: localized README media
@@ -66,6 +79,7 @@ try {
     });
     gif('readme-workflow' + copy.suffix, frames);
     gif('readme-reply' + copy.suffix, frames.slice(2));
+    videoExcerpt(copy.suffix);
     for (const theme of ['claude', 'blueprint', 'shadcn', 'paper']) {
       await capture(render(draft, theme), 560, 400, async (_, shot) => themeFrames.push(await shot()));
     }
