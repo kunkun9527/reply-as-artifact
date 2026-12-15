@@ -540,10 +540,11 @@ function layout(plain, rankdir, id, ui, pageDir = 'ltr', warn, link, interactive
     const data = g.edge({ v: key.get(e.from), w: key.get(e.to), name: `e${i}` });
     const pts = clipEnds(data.points, g.node(key.get(e.from)), nodes.get(e.from).shape, g.node(key.get(e.to)), nodes.get(e.to).shape);
     const head = e.state ? `${id}-arrow-${e.state}` : `${id}-arrow`;
-    const path = `<path class="raa-edge${e.dashed ? ' raa-edge--dashed' : ''}" d="${smoothPath(pts)}"${e.both ? ` marker-start="url(#${head})"` : ''} marker-end="url(#${head})"/>`;
+    const interaction = interactive ? ` data-raa-graph-from="${esc(e.from)}" data-raa-graph-to="${esc(e.to)}"` : '';
+    const path = `<path class="raa-edge${e.dashed ? ' raa-edge--dashed' : ''}" d="${smoothPath(pts)}"${e.both ? ` marker-start="url(#${head})"` : ''} marker-end="url(#${head})"${e.state ? interaction : ""}/>`;
     const ends = link ? link.ends(nodes.get(e.from).label, nodes.get(e.to).label) : '';
     const source = link?.explorer && e.label ? ` data-label="${esc(e.label)}"` : '';
-    const open = `<g data-step="${stepOf.get(e.line)}"${deltaAttr(e.state)}${ends}${source}${interactive ? ` data-raa-graph-from="${esc(e.from)}" data-raa-graph-to="${esc(e.to)}"` : ""}>`;
+    const open = `<g data-step="${stepOf.get(e.line)}"${deltaAttr(e.state)}${ends}${source}${e.state ? "" : interaction}>`;
     if (!e.label) return `${open}${path}</g>`;
     const { lines, width: w, height: h } = edgeText(e.label);
     return `${open}${path}<g class="raa-edge-label"><rect x="${f(data.x - w / 2)}" y="${f(data.y - h / 2)}" width="${f(w)}" height="${f(h)}" rx="3"/>${textLines(lines, data.x, data.y, LH, '', pageDir)}</g></g>`;
@@ -561,7 +562,7 @@ function layout(plain, rankdir, id, ui, pageDir = 'ltr', warn, link, interactive
     const stack = drill ? shapeSvg(n.shape, x + (rtl ? -STACK : STACK), y + STACK, w, h).replaceAll('raa-node-shape', 'raa-node-stack') : '';
     const attrs = `${drill ? ` data-drill="${esc(drill)}"` : ''}${link?.explorer && n.sub ? ` data-sub="${esc(n.sub)}"` : ''}`;
     const sub = subLines.length ? textLines(subLines, x, cy + (lines.length * LH) / 2, SUB_LH, ' class="raa-node-sub"', pageDir) : '';
-    return `<g class="raa-node raa-node--${n.shape}${n.hi ? ' raa-node--hi' : ''}" data-key="${esc(n.label)}"${interactive ? ` data-raa-graph-node="${esc(n.label)}"` : ""} data-step="${stepOf.get(n.line)}"${deltaAttr(n.state)}${step?.attrs ?? ''}${attrs}>${stack}${shapeSvg(n.shape, x, y, w, h)}${textLines(lines, x, cy - (subLines.length * SUB_LH) / 2, LH, ' class="raa-node-text"', pageDir)}${sub}${badge}${number}</g>`;
+    return `<g class="raa-node raa-node--${n.shape}${n.hi ? ' raa-node--hi' : ''}" data-key="${esc(n.label)}" data-step="${stepOf.get(n.line)}"${deltaAttr(n.state)}${interactive ? ` data-raa-graph-node="${esc(n.label)}"` : ""}${step?.attrs ?? ''}${attrs}>${stack}${shapeSvg(n.shape, x, y, w, h)}${textLines(lines, x, cy - (subLines.length * SUB_LH) / 2, LH, ' class="raa-node-text"', pageDir)}${sub}${badge}${number}</g>`;
   });
 
   const { width, height } = g.graph();

@@ -39,7 +39,12 @@
   for (const figure of all(document, '.raa-flow, .raa-state')) {
     if (linked(figure)) continue;
     const nodes = all(figure, '[data-raa-graph-node]');
-    const edges = all(figure, '[data-raa-graph-from]');
+    const edges = all(figure, '[data-raa-graph-from]').map((edge) => {
+      if (edge.tagName.toLowerCase() !== 'path') return edge;
+      const group = edge.parentElement;
+      for (const name of ['data-raa-graph-from', 'data-raa-graph-to']) group.setAttribute(name, edge.getAttribute(name));
+      return group;
+    });
     const visible = (n) => getComputedStyle(n).display !== 'none';
     const ends = (e) => [e.dataset.raaGraphFrom, e.dataset.raaGraphTo];
     const key = (n) => n.dataset.raaGraphNode;
@@ -110,7 +115,7 @@
       for (const n of nodes) activate(n, () => { current = current === n ? null : n; draw(); }, n.dataset.key);
       draw();
     }
-    figure.querySelector('.raa-delta-switch')?.addEventListener('click', () => bar.querySelector('button').click());
+    figure.addEventListener('raa:diagram-view', () => bar.querySelector('button').click());
   }
 
   for (const figure of all(document, '.raa-seq')) {

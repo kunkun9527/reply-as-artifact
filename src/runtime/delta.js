@@ -17,6 +17,7 @@
       const btn = e.target.closest('button[data-view]');
       if (!btn) return;
       setView(view, btn.dataset.view);
+      view.dispatchEvent(new Event('raa:diagram-view'));
       for (const b of group.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === btn));
     });
   }
