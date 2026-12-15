@@ -38,7 +38,7 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 **Agent 写 Markdown，不写 HTML。** 画图、样式和交互脚本都由渲染器生成，不占模型的输出 Token。
 
-1.1 版五道题实测，平均读取的说明从 3,800.8 降到 1,311.6 Token（−65.49%），五份草稿都一次渲染成功；加入交互组件后按同样路径复测为 1,304.6。[逐题草稿与验收](bench/README.md#on-demand-skill-reads-2026-12) · [本版复测](bench/README.md#interactive-spec-fixed-path-replay--固定路径复测)
+1.1 版五道题实测，平均读取的说明从 3,800.8 降到 1,311.6 Token（−65.49%），五份草稿都一次渲染成功；加入交互组件后按同样路径复测为 1,304.6；核心指引重排并加入阅读地图后为 1,371.6。[逐题草稿与验收](bench/README.md#on-demand-skill-reads-2026-12) · [交互组件复测](bench/README.md#interactive-spec-fixed-path-replay--固定路径复测) · [重排复测](bench/README.md#skill-reorganization-fixed-path-replay--技能重排复测)
 
 ![三组对照，平均读取和输出 Token。直接写 HTML 104.8 / 1,376.7，answer-me-with-html 8,692.7 / 383.7，本项目 4,521.7 / 399.5](docs/images/readme-token-comparison-zh.svg)
 

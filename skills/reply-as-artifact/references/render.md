@@ -1,5 +1,7 @@
 # Setup and render recovery
 
+Read this when setup fails or the render diagnostics leave a question open.
+
 ## Missing Node or script
 
 `raa` means `node "${CLAUDE_SKILL_DIR}/scripts/raa.mjs"` (bundled, no dependencies to install), or the global command if installed. Node.js 20+ only. If missing or older, show the exact LTS install command for the host (macOS `brew install node`; Windows `winget install OpenJS.NodeJS.LTS`; otherwise the relevant nvm install command, noting shell-profile changes). Run it only with consent and recheck `node --version`. If refused or still failing, stop and tell the user.

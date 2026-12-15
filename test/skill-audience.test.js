@@ -12,9 +12,9 @@ const section = (start, end) => {
   return SKILL.slice(from, to < 0 ? undefined : to);
 };
 
-const step1 = section('## 1. Decide:', '## 2. Workflow');
-const alwaysOn = section('**Always on:**', '## 2. Workflow');
-const step5 = section('5. Before replying', '\n\n');
+const step1 = section('## Decide: page or text', '\n## ');
+const alwaysOn = section('**Always on:**', '\n\n');
+const step5 = section('## Reply', '\n## ');
 
 // One test per acceptance scenario of #320.
 test('#320 scenario 1: a delegated research report returns findings and renders no page', () => {
@@ -39,7 +39,7 @@ test('#320 scenario 4: a page the parent asked for comes back with the verificat
 
 test('#320 scenario 5: delegation alone never starts a video', () => {
   assert.match(step1, /video always needs an explicit video request/);
-  assert.match(SKILL, /Only for an explicit explainer-video request, never automatically or just because a task was delegated/);
+  assert.match(SKILL, /only for an explicit explainer-video request, never automatically or just because a task was delegated/i);
 });
 
 test('#320: the audience is judged by recipient and request, and the description is for user replies', () => {

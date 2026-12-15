@@ -377,3 +377,19 @@ node bench/artifact-workflow.mjs "$enc"
 ```
 
 复用上方 12 月 B 组的读取路径和草稿。两个版本均实际读取文件、调用帮助、渲染 5 份归档草稿并执行 4 项边界操作。核心指引从 1,148 降到 1,141，五条固定路径平均从 1,311.6 降到 1,304.6。三种新组件合查简明帮助为 162，分查完整帮助共 244；仅按需读的规格指南为 411。这不是新一轮盲测，不代表真实账单，也不能说明模型选择路径或草稿质量有变化。
+
+## Skill reorganization: fixed-path replay / 技能重排复测
+
+The core skill now follows the order of the work (reading map, decide, run, draft, render, reply), and each optional guide states when to read it. Same method and commands as the replay above: fixed December B read lists, the same hash-checked drafts and CLI probes, js-tiktoken 1.0.21, `o200k_base`. Only instruction files changed; drafts, probe results, help output and the spec reads are identical.
+
+| Input | Base 66987ee | Reorganized skill |
+| --- | ---: | ---: |
+| Core skill | 1,141 | 1,208 |
+| TCP, cache, Git, database, retry | 1,201 / 1,779 / 1,141 / 1,186 / 1,216 | 1,268 / 1,846 / 1,208 / 1,253 / 1,283 |
+| Mean instruction read | 1,304.6 | 1,371.6 |
+| Mean archived draft | 439.2 | 439.2 |
+| Tour, video, edit, settings | 3,248 / 2,401 / 1,141 / 1,964 | 3,302 / 2,459 / 1,208 / 2,034 |
+
+Every path pays the 67 extra core tokens for the reading map and the plainer steps. The codebase and video guides lost 13 and 9 tokens of section-number pointers; the settings guide gained 3. The core stays under the 1,300-token limit.
+
+核心指引改为按工作顺序排列（阅读地图、判断、运行、起草、渲染、回复），每份选读文档开头写明何时读。方法和命令同上：固定 12 月 B 组读取路径、同一批哈希校验过的草稿和 CLI 探针；只改了说明文件，草稿、探针结果、帮助输出和规格路线读数都不变。核心从 1,141 增到 1,208 Token，五条固定路径平均从 1,304.6 增到 1,371.6。多出的 67 Token 换来阅读地图和更清楚的步骤；代码库与视频指南去掉章节号指针后各少 13 和 9，设置指南多 3。核心仍低于 1,300 的上限。

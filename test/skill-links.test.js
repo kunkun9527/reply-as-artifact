@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { replyLines } from '../src/reply.js';
 
 const skill = readFileSync(new URL('../skills/reply-as-artifact/SKILL.md', import.meta.url), 'utf8');
-const reply = skill.split('\n5. Before replying')[1]?.split('\n\n')[0] ?? '';
+const reply = skill.split('\n## Reply\n')[1]?.split('\n## ')[0] ?? '';
 
 test('page links: a served URL takes priority over host-specific local links', () => {
   const link = 'http://127.0.0.1:8765/p/test/page.html';

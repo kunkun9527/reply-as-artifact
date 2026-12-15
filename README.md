@@ -38,7 +38,7 @@ Then ask your agent: **“Turn this rollout plan into an HTML artifact. Show wha
 
 **The agent writes Markdown, not HTML.** The renderer produces the diagrams, styles and interaction scripts, so none of that costs model output tokens.
 
-In a five-question test, version 1.1 cut average instruction reads from 3,800.8 to 1,311.6 tokens (−65.49%), and all five drafts rendered on the first try. A replay of the same paths with the interactive components measured 1,304.6. [Drafts and checks](bench/README.md#on-demand-skill-reads-2026-12) · [This release’s replay](bench/README.md#interactive-spec-fixed-path-replay--固定路径复测)
+In a five-question test, version 1.1 cut average instruction reads from 3,800.8 to 1,311.6 tokens (−65.49%), and all five drafts rendered on the first try. A replay of the same paths with the interactive components measured 1,304.6; the reorganized core with its reading map measures 1,371.6. [Drafts and checks](bench/README.md#on-demand-skill-reads-2026-12) · [Interactive replay](bench/README.md#interactive-spec-fixed-path-replay--固定路径复测) · [Reorganization replay](bench/README.md#skill-reorganization-fixed-path-replay--技能重排复测)
 
 ![Mean read and written tokens: direct HTML 104.8 / 1,376.7, answer-me-with-html 8,692.7 / 383.7, Reply as Artifact 4,521.7 / 399.5](docs/images/readme-token-comparison.svg)
 

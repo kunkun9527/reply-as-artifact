@@ -1,6 +1,6 @@
 # Explainer videos (raa video)
 
-Read this when SKILL.md section 7 sends you here. `raa` means the full `node ".../scripts/raa.mjs"` command from SKILL.md section 2; write the path out in full, because `${CLAUDE_SKILL_DIR}` is not replaced in this file.
+Read this only for an explicit explainer-video request. `raa` means the full `node ".../scripts/raa.mjs"` command from SKILL.md; write the path out in full, because `${CLAUDE_SKILL_DIR}` is not replaced in this file.
 
 A video draft has the same format as a page draft, with one extra rule: lines starting with `>` are narration, one beat per line.
 
@@ -36,6 +36,6 @@ RAA_EOF
 - Command-line TTS: when the user has a command-line TTS installed (edge-tts, piper, a Kokoro CLI) or the sandbox cannot run a speech server, set `RAA_TTS_CMD` and use `--voice cmd`. raa splits the command into words and runs it without a shell; in each word `{out}` is where the command writes the audio (required), `{text_file}` a file with the line, `{text}` the line and `{lang}` its language tag, and the line is also on stdin. Prefer `{text_file}` to `{text}`. Non-WAV audio needs ffmpeg. edge-tts needs the network: `RAA_TTS_CMD='edge-tts --voice zh-CN-XiaoxiaoNeural --file {text_file} --write-media {out}' raa video draft.md --voice cmd`. Inside a macOS sandbox `say` writes only silence, so it fails there with a clear message.
 - Ready-made narration: `--audio-map lines.json` takes a JSON object from narration line to audio file, such as `{"First the client sends SYN.":"audio/01.mp3"}`. Relative audio paths start at the map file's folder; keys ignore `> `, `[ ]` markers and extra whitespace. Non-WAV files need ffmpeg. Every narration line needs a key and every file must exist. Use `--audio-map` without `--voice`: the two explicit options conflict, while a configured default voice is ignored when a map is given.
 - Output: one player HTML with embedded audio under `~/.reply-as-artifact/videos/`, chapter jumps, 0.5×–2× speed and in-browser export (WebCodecs needs a secure context: local file or localhost). To save a video alongside it, use `--mp4` with ffmpeg or `--webm` without it (VP9 + Opus); both need Chrome and Node.js 22+. Encoding time depends on the content and machine.
-- Full syntax: `raa help video`. In the terminal, reply with one sentence plus the player page link (and the MP4 link), written as in step 5 of section 2 of SKILL.md.
+- Full syntax: `raa help video`. In the terminal, reply with one sentence plus the player page link (and the MP4 link), written as in the Reply section of SKILL.md.
 
 For external dubbing, render a silent picture and aligned cues in one pass: `raa video draft.md --voice off --mp4 --srt --no-burn-subtitles`. Use `--vtt` for WebVTT, `--soft-subtitles` for a selectable MP4 track, or `--narration-rate 0.75` to allow more time on estimated beats.

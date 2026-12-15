@@ -1,6 +1,6 @@
 # Codebase architecture pages
 
-Read this when SKILL.md section 4 sends you here: the user asks you to explain a repository, draw its architecture, or show how its code is organized. `raa` means the full `node ".../scripts/raa.mjs"` command from SKILL.md section 2; write the path out in full.
+Read this when the user asks you to explain a repository, draw its architecture, or show how its code is organized. `raa` means the full `node ".../scripts/raa.mjs"` command from SKILL.md; write the path out in full.
 
 The page is worth its evidence. Explore the code first, record each claim with the lines that prove it, and draw only what you read. One question gets one page.
 

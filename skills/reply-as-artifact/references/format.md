@@ -1,5 +1,7 @@
 # Page format and embedding
 
+Read this before embedding images or files, quoting project code, or for layout details.
+
 - Frontmatter between `---` lines: `title`, optional `subtitle` and `eyebrow`; `template: sheet` (default board), `doc` (linear, outline with 3+ panels; `outline: left | right`, Claude defaults left), or `explorer` (see explain); `theme: auto` (Claude), `claude`, `blueprint`, `shadcn`, `paper` or a theme from `raa list`; `file` (short English filename for a title with few English letters), `cols` (whole number, sheet default 3). Other keys such as `source` appear in header metadata.
 - Write the optional 1–2 sentence lead as a plain paragraph before the first `##`; no label or special block. Use `## A Panel title {span=2 meta="top right"}` or `## B {bare}` (no title bar). IDs can be automatic; a capital letter before a capitalized word looks like an ID. Write `## B A Miss Goes Unseen` to keep the title intact.
 - Only set `span` to emphasize a panel, not to make a wide table or diagram fit; the sheet sizes panels and fills rows. `span=cols` takes a full row. Both `span` and `rows` are integers; `rows` only affects the plain grid (print, narrow screens, no JavaScript).

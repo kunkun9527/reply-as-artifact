@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const SKILL = readFileSync(fileURLToPath(new URL('../skills/reply-as-artifact/SKILL.md', import.meta.url)), 'utf8');
 const compare = readFileSync(new URL('../skills/reply-as-artifact/references/routes/compare.md', import.meta.url), 'utf8');
-const step = SKILL.split('\n5. Before replying')[1]?.split('\n\n')[0] ?? '';
+const step = SKILL.split('\n## Reply\n')[1]?.split('\n## ')[0] ?? '';
 const always = SKILL.split('**Always on:**')[1]?.split('\n\n')[0] ?? '';
 const choice = compare.split("\n").find((line) => line.includes("choice tool")) ?? '';
 
@@ -18,13 +18,13 @@ test('ask rule: the choice tool is scoped to hosts that can ask questions', () =
   assert.match(choice, /If the host has a choice tool/);
 });
 
-test('step 5: that choice tool is the one call allowed after the reply, on those hosts only', () => {
+test('reply: that choice tool is the one call allowed after the reply, on those hosts only', () => {
   assert.match(step, /link printed on `reply:` on the last line/);
-  assert.match(step, /if the host has a choice tool .*call it \*\*after\*\* the reply/);
+  assert.match(step, /if the host has a choice tool,? .*call it \*\*after\*\* the reply/);
   assert.match(step, /No other tool call follows the reply/);
 });
 
 test('always-on ordering bullet names the same condition', () => {
-  assert.match(always, /Render first, reply last with the link, then call the choice tool if needed \(see workflow\)/);
+  assert.match(always, /Render first, reply last with the link, then call the choice tool if needed \(see Reply\)/);
   assert.match(step, /if the host has a choice tool/);
 });

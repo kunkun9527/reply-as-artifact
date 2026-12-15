@@ -6,16 +6,17 @@ import { fileURLToPath } from 'node:url';
 const skill = readFileSync(fileURLToPath(new URL('../skills/reply-as-artifact/SKILL.md', import.meta.url)), 'utf8');
 const render = readFileSync(new URL('../skills/reply-as-artifact/references/render.md', import.meta.url), 'utf8');
 const corrections = render.split('## Corrections and warnings')[1]?.split('## Editing an existing panel')[0] ?? '';
-const workflow = skill.split('## 2. Workflow')[1]?.split('## 3. Draft format')[0];
+const workflow = skill.split('\n## Render and fix\n')[1]?.split('\n## ')[0];
+const readingMap = skill.split('\n## Reading map\n')[1]?.split('\n## ')[0] ?? '';
 
 test('skill: keep the default output, fall back to the temporary folder, and use -o only when asked or refused', () => {
-  assert.ok(workflow, 'workflow section exists');
+  assert.ok(workflow, 'render section exists');
   const firstRender = workflow.indexOf('render - <<');
   const outputChoice = workflow.indexOf('Keep the default output');
   assert.ok(outputChoice >= 0 && outputChoice < firstRender, 'output guidance precedes the first render example');
 
   assert.match(workflow.slice(outputChoice, firstRender), /Use `-o "\/absolute\/page\.html"` only if requested or writing fails/);
-  assert.match(workflow, /Read `references\/render\.md` only if setup fails or diagnostics don't suffice/);
+  assert.match(readingMap, /Setup fails or render diagnostics don't suffice: `references\/render\.md`/);
   const guidance = render.split('## Output location')[1]?.split('## Corrections and warnings')[0] ?? '';
   assert.match(guidance, /Keep the default output/);
   assert.match(guidance, /sandbox denies `~\/\.reply-as-artifact\/pages`/);
@@ -31,8 +32,8 @@ test('skill: keep the default output, fall back to the temporary folder, and use
 });
 
 test('skill: errors are read all at once and fixed in the saved draft, not in a new heredoc', () => {
-  const core = skill.split('4. Read the output:')[1]?.split('\n5. Before replying')[0] ?? '';
-  assert.match(core, /Fix flagged lines in saved `draft:` or original. Render that file, never another heredoc/);
+  const core = skill.split('Read the output:')[1]?.split('\n## ')[0] ?? '';
+  assert.match(core, /fix the flagged lines in the saved `draft:` file \(or your original file\) and render that file, never another heredoc/);
   assert.match(core, /Split long sentences. Retry STE at most twice; disclose remaining warnings/);
   const read = corrections;
   assert.match(read, /Read all line-ordered errors and their `Correct example:` blocks; fix every flagged line/);

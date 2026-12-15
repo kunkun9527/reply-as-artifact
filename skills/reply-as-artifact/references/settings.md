@@ -1,8 +1,8 @@
 # Settings, clean-up and updates
 
-Read this when SKILL.md section 0 sends you here.
+Read this when the skill arguments start with config, clean or update, or the user asks to change settings, clean up or update.
 
-When the arguments for this call (shown in section 0 of SKILL.md) start with `config` (for example `/reply-as-artifact config open off`), this turn handles settings only and produces no page:
+When the arguments for this call start with `config` (for example `/reply-as-artifact config open off`), this turn handles settings only and produces no page:
 
 - `config`: run `raa config` to show the current settings, then let the user choose. Where the agent has a choice tool such as AskUserQuestion, use it: at most 4 settings at a time, these first: `open`, `theme`, `mode`, `style`, with the current value marked in the options. Otherwise ask in plain text.
 - `config <key> <value>`: run `raa config set <key> <value>`.
