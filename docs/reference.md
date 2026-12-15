@@ -157,6 +157,49 @@ Which cache do we use?
 
 Full syntax: `raa help ask`.
 
+## Interview, spec and prototype
+
+For a new feature, collect the missing constraints, summarize them as acceptance checks, try the flow and split the approved design into tasks. See the [spec guide](../skills/reply-as-artifact/references/routes/spec.md). Put the following page-only blocks inside a panel.
+
+````markdown
+```interview
+multi Ship where? | Web | API
+if 1=API: text Which endpoint?
+rank First? | Cost | Speed
+rate Ease of use?
+```
+
+```ask cards
+How should checkout work?
+* Direct
+  :::mockup
+  # Cart
+  Pay -> Done
+  # Done
+  Back -> Cart
+  :::
+- With review
+  :::mockup
+  # Cart
+  Review -> Confirm
+  # Confirm
+  Pay -> Done
+  # Done
+  Back -> Cart
+  :::
+```
+
+```what-if
+units: 1..10 = 4
+price: 0.5..5 = 2
+Cost = units * price
+```
+````
+
+- `interview`: use one question per line. `multi` accepts several choices. In `rank`, pick in priority order and pick again to remove; Reply reports only the ranks given. `rate` is 1–5. `text` accepts up to 500 characters. Prefix any question with `if N=answer:` to match an earlier question (1-based in this block; exact choice or trimmed text; first place for rank). A newly hidden answer is cleared and excluded from Reply, including nested follow-ups. Only answered rows appear, quoted under Interview. Avoid `:` or `|` in condition values.
+- `mockup` starts at the first `# Screen`. Plain lines draw elements; `Label -> Screen` navigates to a uniquely named screen. Use it alone or as an indented preview as above. Navigation does not vote. Turn on Remark to mark an element instead of following it; the screen and element accompany the note. Print or disable scripts to see all screens.
+- `what-if` uses ASCII identifiers and a range with its initial value; the number of decimal places sets the step (up to six). Write inputs first, then one or more labeled results using those inputs, numeric constants, parentheses and `+ - * /`. The renderer accepts no functions, object access or scripts. Results use JavaScript numbers with 12 significant digits for display. A dash means an undefined or non-finite calculation. Sliders explore a scenario, not a Reply decision.
+
 ## Code blocks
 
 Quote code that exists in the project instead of typing it:

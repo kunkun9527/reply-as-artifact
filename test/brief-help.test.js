@@ -50,3 +50,11 @@ test('CLI keeps full examples distinct from brief component syntax', () => {
   assert.match(brief.stdout, /\`A -> B: request\`/);
   assert.ok(brief.stdout.length < full.stdout.length);
 });
+
+test('spec components have compact canonical help and full examples only on request', () => {
+  const names = ['interview', 'mockup', 'what-if'];
+  const brief = run(['help', 'brief', ...names]);
+  assert.equal(brief.status, 0, brief.stderr);
+  assert.deepEqual(brief.stdout.trimEnd().split('\n').slice(2), names.map((k) => syntax[k]));
+  for (const name of names) assert.match(run(['help', name]).stdout, /Example:/);
+});

@@ -27,5 +27,8 @@
   "diff": "| A change to code | diff block | ```` ```diff file=path/to/file.ts ```` and the unified diff inside |",
   "code": "| Code that does not exist yet, or a command | code block | ```` ```ts title=\"name · sketch\" ```` with the code inside |",
   "math": "| Math in text | inline or display math | `$x^2$` inline; `$$` on its own line before and after a block. `\\$` is a literal dollar sign. No math in diagrams or video. |",
-  "tableOptions": "| Sort or filter a table | table options | After the table: `{table sort}`, `{table filter}`, or `{table sort filter}` |"
+  "tableOptions": "| Sort or filter a table | table options | After the table: `{table sort}`, `{table filter}`, or `{table sort filter}` |",
+  "interview": "| Interview and follow-ups | `interview` | `multi Ship? \\| Web \\| API`, `if 1=API: text Which?`, `rank First? \\| Cost \\| Speed`, `rate Ease?` (1–5); one per line |",
+  "mockup": "| Clickable screens | `mockup` | `# Home`, `Pay -> Done`, `# Done`, `Paid` on separate lines; also as an indented `:::mockup` preview in `ask cards` |",
+  "what-if": "| Explore numbers | `what-if` | `units: 1..10 = 4` then `Cost = units * 20`; inputs first, + - * / and parentheses |"
 }

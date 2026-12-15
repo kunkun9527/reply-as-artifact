@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { projectSyntax, skillDocs } from '../scripts/route-syntax.mjs';
 
-test('on-demand format reference and the five route guides contain the canonical component syntax verbatim', () => {
-  assert.equal(skillDocs.length, 6);
+test('on-demand format reference and the six route guides contain the canonical component syntax verbatim', () => {
+  assert.equal(skillDocs.length, 7);
   assert.match(skillDocs[0].pathname, /\/references\/format\.md$/);
   assert.match(readFileSync(skillDocs[0], 'utf8'), /^<!-- component-syntax: core -->$/m);
   for (const file of skillDocs) {
@@ -32,7 +32,7 @@ test('core routes and copied-page replies point to installed reference files', (
   const base = new URL('../skills/reply-as-artifact/', import.meta.url);
   const core = readFileSync(new URL('SKILL.md', base), 'utf8');
   const routes = [...core.matchAll(/^\|[^\n]+ \| `(references\/[^\n`]+\.md)` \|$/gm)].map((m) => m[1]);
-  assert.deepEqual(routes, ['explain', 'compare', 'review', 'report', 'plan'].map((name) => `references/routes/${name}.md`).concat('references/codebase.md'));
+  assert.deepEqual(routes, ['explain', 'compare', 'review', 'report', 'plan', 'spec'].map((name) => `references/routes/${name}.md`).concat('references/codebase.md'));
   for (const path of routes.concat(['references/settings.md', 'references/reply.md', 'references/video.md', 'references/format.md', 'references/render.md'])) {
     assert.ok(core.includes(path), `missing installed guide reference: ${path}`);
     assert.match(readFileSync(new URL(path, base), 'utf8'), /^# /);

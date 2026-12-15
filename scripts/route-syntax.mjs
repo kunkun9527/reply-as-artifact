@@ -11,6 +11,7 @@ export const routeComponents = Object.freeze({
   review: 'quote diff review annot tasks',
   report: 'stats chart limits tableOptions tasks timeline',
   plan: 'changes er class api diff tasks',
+  spec: 'interview mockup what-if',
 });
 const routes = { ...routeComponents, core };
 export const skillDocs = [
