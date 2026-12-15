@@ -53,9 +53,9 @@
   const typed = (e) => { if (!e.target.closest?.('.raa-toolbar') && !inPreview(e.target)) input = true; };
   document.addEventListener('input', typed, true);
   document.addEventListener('change', typed, true);
-  // A click on the option that is already picked confirms the suggestion (src/runtime/reply.js) without a change event.
+  // A click on the option that is already picked confirms the suggestion (src/runtime/reply.js) without a change event. Interview rank buttons likewise only emit click.
   document.addEventListener('click', (e) => {
-    if (e.target.closest?.('.raa-ask input') && !inPreview(e.target)) input = true;
+    if (e.target.closest?.('.raa-ask input, .raa-interview fieldset[data-kind="rank"] > div > button') && !inPreview(e.target)) input = true;
     // In cards the preview picks its option too (src/runtime/reply.js); a control in the drawing does not.
     else if (e.target.closest?.('.raa-ask--cards .raa-ask-preview') && !inPreview(e.target) && !e.target.closest('input, button, a, select, textarea, summary, label')) input = true;
   }, true);

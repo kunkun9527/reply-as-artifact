@@ -30,6 +30,10 @@ Which cache?
 ## B Notes
 Version ${version}.
 
+\`\`\`interview
+rank Priority? | Cost | Speed
+\`\`\`
+
 ## C Sketch
 \`\`\`ask cards
 Which look?
@@ -91,6 +95,7 @@ const renderTo = (name, version) => {
 const render = (version) => renderTo('live', version);
 const renderSketch = (version) => renderTo('sketch', version);
 const renderNested = (version) => renderTo('nested', version);
+const renderRank = (version) => renderTo('rank', version);
 
 before(async () => {
   if (SKIP) return;
@@ -100,6 +105,7 @@ before(async () => {
   render(1);
   renderSketch(1);
   renderNested(1);
+  renderRank(1);
   srv = await startServer({ home, port: 0 });
   chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profile')}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   cdp = await connect(await devtoolsUrl(chrome));
@@ -187,4 +193,19 @@ test('live: a nested cards preview inside another preview is not reader input', 
   renderNested(2);
   assert.equal(await until('document.body.textContent.includes("Version 2")'), true, 'the page reloads by itself');
   assert.equal(await evaluate('Boolean(document.querySelector(\'[role="status"]\'))'), false, 'no notice');
+});
+
+test('live: rank-only interview input stays visible when the served page updates', { skip: SKIP }, async () => {
+  const loaded = cdp.once('Page.loadEventFired');
+  await send('Page.navigate', { url: pageLink(srv, 'pages', 'rank.html') });
+  await loaded;
+  assert.equal(await until('window.__amStreams > 0'), true, 'the page listens for changes');
+  const rank = '.raa-interview button[value="Speed"]';
+  await evaluate(`document.querySelector(${JSON.stringify(rank)}).click()`);
+  assert.equal(await evaluate(`document.querySelector(${JSON.stringify(rank)}).getAttribute("aria-pressed")`), 'true');
+  renderRank(2);
+  const milestone = await until(`Boolean(document.querySelector('[role="status"]')) || document.body.textContent.includes("Version 2")`);
+  assert.equal(milestone, true, 'the live update arrived');
+  assert.equal(await evaluate(`Boolean(document.querySelector('[role="status"]'))`), true, 'the notice shows instead of reloading');
+  assert.equal(await evaluate(`document.querySelector(${JSON.stringify(rank)}).getAttribute("aria-pressed")`), 'true', 'the reader keeps the rank');
 });
