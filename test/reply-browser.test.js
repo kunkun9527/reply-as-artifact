@@ -619,3 +619,22 @@ test('interview: ordered picks, follow-ups, restoration and hidden answer remova
   assert.equal(await evaluate("document.querySelectorAll('.raa-interview fieldset[hidden]').length"), 2);
   assert.doesNotMatch(await read(), /Endpoint|Nested|\/v1/);
 });
+
+test('what-if: two sliders update both formulas without changing answers', { skip: SKIP }, async () => {
+  const draft = join(tmp, 'scenario.md');
+  const path = join(tmp, 'scenario.html');
+  writeFileSync(draft, ['---', 'title: Estimate', '---', '## A Details', '```what-if',
+    'x: -2..10 = 1', 'y: 1..10 = 3', 'Cost = x * y', 'Rate = y / x', '```'].join('\n'));
+  execFileSync(process.execPath, [join(ROOT, 'bin/raa.js'), 'render', draft, '-o', path, '--no-open'], {
+    env: { ...process.env, RAA_NO_UPDATE_CHECK: '1', RAA_HOME: join(tmp, 'home') }, stdio: 'pipe',
+  });
+  await load(path);
+  const slide = (x, y) => evaluate(`(() => {
+    const [a,b] = document.querySelectorAll('.raa-scenario input');
+    a.value = ${x}; b.value = ${y}; a.dispatchEvent(new Event('input', { bubbles: true }));
+    return [...document.querySelectorAll('.raa-scenario output')].map(o => o.value);
+  })()`);
+  assert.deepEqual(await slide(0, 5), ['0', '—']);
+  assert.deepEqual(await slide(-2, 8), ['-16', '-4']);
+  assert.equal(await evaluate("document.querySelector('.raa-reply-bar').hidden"), true);
+});

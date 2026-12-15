@@ -785,3 +785,10 @@ table.raa-mark { background: none; }
 .raa-interview input[type="text"] { width: 100%; padding: 6px; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--ink); background: var(--paper); font: inherit; }
 .raa-interview button { white-space: normal; }
 .raa-interview button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+.raa-scenario { margin-block: 10px; font-variant-numeric: tabular-nums; }
+.raa-scenario label, .raa-scenario > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; overflow-wrap: anywhere; }
+.raa-scenario > div { border-top: 1px solid var(--line-2); }
+.raa-scenario input { flex: 1 1 6em; min-width: 0; accent-color: var(--accent); }
+.raa-scenario code { font-size: var(--raa-fs-small); color: var(--ink-2); }
+.raa-scenario output { color: var(--accent); font-size: var(--raa-fs-heading); font-weight: 600; }

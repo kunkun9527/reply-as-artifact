@@ -12,6 +12,7 @@ import er from './er.js';
 import classDiagram from './class.js';
 import api from './api.js';
 import ask from './ask.js';
+import whatIf from './what-if.js';
 import interview from './interview.js';
 import mockup from './mockup.js';
 import chart from './chart.js';
@@ -22,7 +23,7 @@ import review from './review.js';
 
 export { ComponentError } from './error.js';
 
-const ALL = [callout, kv, timeline, annot, tree, limits, chart, sequence, flow, state, er, classDiagram, api, ask, interview, mockup, steps, stats, compare, review];
+const ALL = [callout, kv, timeline, annot, tree, limits, chart, sequence, flow, state, er, classDiagram, api, ask, whatIf, interview, mockup, steps, stats, compare, review];
 
 export const COMPONENTS = new Map(ALL.map((c) => [c.name, c]));
 export const RAW_LANGS = new Set(['html', 'svg']);
