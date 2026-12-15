@@ -1,4 +1,4 @@
-// Regenerate every README PNG: node scripts/readme-shots.mjs
+// Regenerate every README PNG and the docs/themes.md screenshots: node scripts/readme-shots.mjs
 // Use Node 22+ and an installed Chrome (RAA_CHROME selects the executable).
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,6 +13,9 @@ const output = join(root, 'docs/images');
 const work = mkdtempSync(join(tmpdir(), 'raa-readme-shots-'));
 const images = new Map();
 const siteImages = new Map();
+// docs/themes.md: every built-in page theme in light and dark.
+const themeImages = new Map();
+const themes = ['claude', 'blueprint', 'shadcn', 'paper'];
 const draftPath = (file) => join(root, file);
 const env = { ...process.env, RAA_HOME: work };
 function render(command, input, output, ...options) {
@@ -44,15 +47,15 @@ async function capture(player, name, clip, target = images) {
     format: 'png', captureBeyondViewport: true, clip,
   });
   const png = Buffer.from(data, 'base64');
-  const budget = target === images ? 300_000 : 750_000;
+  const budget = target === siteImages ? 750_000 : 300_000;
   if (png.byteLength > budget) throw new Error(`${name}.png exceeds ${budget} bytes`);
   target.set(`${target === images ? 'readme-' : ''}${name}.png`, png);
 }
 
-async function pageShots(file, suffix) {
-  for (const mode of ['light', 'dark']) {
-    const name = `page-${mode}${suffix}`;
-    const html = render('render', file, `${name}.html`, '--template', 'doc', '--theme', 'claude', '--mode', mode);
+async function themeShots(file, suffix) {
+  for (const theme of themes) for (const mode of ['light', 'dark']) {
+    const name = `${theme}-${mode}${suffix}`;
+    const html = render('render', file, `${name}.html`, '--template', 'doc', '--theme', theme, '--mode', mode);
     await withPage(`${name}.html`, html, 1120, 920, async (page) => {
       // End after the complete first panel, before any part of the next heading.
       const clip = await page.evaluate(`(() => {
@@ -74,7 +77,7 @@ async function pageShots(file, suffix) {
         const bottom = Math.min(firstBottom + 30, nextTop - 1);
         return { x, y, width: right - x, height: bottom - y, scale: 1 };
       })()`);
-      await capture(page, name, clip);
+      await capture(page, name, clip, themeImages);
     });
   }
 }
@@ -185,8 +188,8 @@ async function siteVideoSheet(file, lang) {
 
 try {
   writeFileSync(join(work, 'config.json'), JSON.stringify({ colophon: false, update_check: false }));
-  await pageShots('examples/tcp.en.md', '');
-  await pageShots('examples/tcp.md', '-zh');
+  await themeShots('examples/tcp.en.md', '');
+  await themeShots('examples/tcp.md', '-zh');
   await galleryShots();
   await videoShots('examples/video-tcp.en.md', '');
   await videoShots('examples/video-tcp.md', '-zh');
@@ -199,6 +202,11 @@ try {
   for (const [name, png] of [...images, ...siteImages]) {
     writeFileSync(join(output, name), png);
     console.log(`${name}: ${png.byteLength} bytes`);
+  }
+  mkdirSync(join(output, 'themes'), { recursive: true });
+  for (const [name, png] of themeImages) {
+    writeFileSync(join(output, 'themes', name), png);
+    console.log(`themes/${name}: ${png.byteLength} bytes`);
   }
   console.log(`${images.size} README and ${siteImages.size} site screenshots; ${bytes} README bytes`);
 } finally {

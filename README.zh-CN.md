@@ -50,15 +50,6 @@ Agent 只写一份简短的 Markdown 草稿，画图、排版和交互都由 Rep
 
 [下载可离线打开的报告](docs/demo/checkout/) · [查看生成它的 Markdown](examples/workflows/checkout-launch.md)
 
-### 四种主题，自动跟随明暗
-
-![Claude、Blueprint、卡片（shadcn）和 Paper 主题](docs/images/theme-sheet-zh.png)
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-page-dark-zh.png">
-  <img src="docs/images/readme-page-light-zh.png" alt="随浏览器配色切换的技术讲解页面">
-</picture>
-
 ## 视频案例
 
 **结账新版该扩大灰度了吗？** 跟着一笔订单走完结账和退款流程，再看转化率提升了多少、退款入账超时了多久。六幕动画把 Markdown 草稿里的流程图、时序图、图表和时间线串成一次发布评审，配音由在线语音自动生成。
@@ -218,7 +209,7 @@ npx -y skills add kunkun9527/reply-as-artifact -g -y
 
 ## 设置
 
-在页面工具栏切换浅色和深色。默认是 Claude 风格，也能选 Blueprint、shadcn、Paper，或写一份自己的[主题文件](docs/reference.md#your-own-theme)。
+在页面工具栏切换主题和明暗。默认是 Claude 风格，另外内置图纸（Blueprint）、卡片（shadcn）和纸张（Paper），也能写一份自己的[主题文件](docs/reference.md#your-own-theme)。[查看四种主题的浅色和深色效果](docs/themes.zh-CN.md)。
 
 想换默认主题，或者只让这一页用深色，直接告诉 Agent。想从终端运行，请看[自带的 CLI 入口](INSTALL.md#run-the-bundled-cli)：安装 skill 不会同时安装全局命令。更新方式也写在[安装指南](INSTALL.md)里。
 

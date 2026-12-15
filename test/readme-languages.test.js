@@ -101,7 +101,7 @@ test('readme languages: both editions have the same structure, examples and link
   const [en, zh] = READMES.map((file) => splitFences(read(file)));
   assert.deepEqual(zh.code, en.code, 'code blocks');
   assert.deepEqual(inlineCode(zh.prose), inlineCode(en.prose), 'inline code spans');
-  const imageLocale = (target) => target.replace(/^docs\/video\.zh-CN\.md#选择在线配音$/, 'docs/video.md#choose-an-online-voice').replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/(video-artifact-tour|workflows\/(?:checkout-launch|spec-checkout))(?:\.en)?\.md$/, 'examples/$1.md');
+  const imageLocale = (target) => target.replace(/^docs\/video\.zh-CN\.md#选择在线配音$/, 'docs/video.md#choose-an-online-voice').replace(/^docs\/themes\.zh-CN\.md$/, 'docs/themes.md').replace(/-zh(?=\.(?:png|svg|gif|mp4)$)/, '').replace(/(?<=gallery\/components)\.zh-CN(?=\.md#)/, '').replace(/^examples\/(video-artifact-tour|workflows\/(?:checkout-launch|spec-checkout))(?:\.en)?\.md$/, 'examples/$1.md');
   assert.deepEqual(linkTargets(zh.prose).map(imageLocale), linkTargets(en.prose).map(imageLocale), 'link targets');
   assert.deepEqual(headingLevels(zh.prose), headingLevels(en.prose), 'heading levels');
 });
@@ -280,5 +280,16 @@ test('the README shows finished pages and video first, then install, editing, th
   for (const [file, expected] of paths) {
     const headings = [...read(file).matchAll(/^## (.+)$/gm)].map(match => match[1]);
     assert.deepEqual(headings.slice(0, expected.length), expected, file);
+  }
+});
+
+test('the themes page shows every built-in page theme in light and dark, in both languages', async () => {
+  const { BUILTIN } = await import('../src/themes/registry.js');
+  const names = BUILTIN.list('page').map((t) => t.name);
+  for (const [file, suffix] of [['docs/themes.md', ''], ['docs/themes.zh-CN.md', '-zh']]) {
+    const images = [...read(file).matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
+    const expected = names.flatMap((name) => ['light', 'dark'].map((mode) => `images/themes/${name}-${mode}${suffix}.png`));
+    assert.deepEqual([...images].sort(), [...expected].sort(), file);
+    for (const image of images) assert.ok(existsSync(`${ROOT}/docs/${image}`), `${file} shows missing ${image}`);
   }
 });

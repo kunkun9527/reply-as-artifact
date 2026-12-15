@@ -50,15 +50,6 @@ A cross-file review follows a job from the broker to the ledger. Each finding si
 
 [Download the offline report](docs/demo/checkout/) · [Read the Markdown that made it](examples/workflows/checkout-launch.en.md)
 
-### Four themes, light and dark
-
-![Claude, Blueprint, Cards (shadcn) and Paper themes](docs/images/theme-sheet.png)
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-page-dark.png">
-  <img src="docs/images/readme-page-light.png" alt="A technical explainer in the browser color scheme">
-</picture>
-
 ## Video showcase
 
 **Should the checkout pilot expand?** Follow an order through checkout, trace a refund, then weigh higher conversion against refund delays. Six scenes turn the same Markdown format into animated diagrams, charts and a decision timeline, with an automatically generated online voice-over.
@@ -218,7 +209,7 @@ Applying [Claude Opus 5.5 standard API rates](https://www.anthropic.com/claude-o
 
 ## Settings
 
-Switch between light and dark in the page toolbar. Claude is the default look; choose Blueprint, shadcn, or Paper, or create a [theme file](docs/reference.md#your-own-theme).
+Switch theme and light or dark mode in the page toolbar. Claude is the default look; Blueprint, Cards (shadcn) and Paper are built in, and you can create a [theme file](docs/reference.md#your-own-theme). [See all four themes in light and dark](docs/themes.md).
 
 Ask your agent to change the default theme or to render one page in dark mode. For terminal use, see the [bundled CLI entry point](INSTALL.md#run-the-bundled-cli): installing the skill does not install a global executable. The [installation guide](INSTALL.md) also explains how to update.
 
