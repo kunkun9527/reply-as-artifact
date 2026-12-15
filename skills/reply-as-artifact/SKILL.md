@@ -26,7 +26,7 @@ When a parent or coordinator asks for research, implementation, review or progre
 
 ## 2. Workflow
 
-`raa` means `node "${CLAUDE_SKILL_DIR}/scripts/raa.mjs"` (Node 20+). Other hosts: first replace Claude's placeholder throughout with the absolute skill directory. Verify: `test -f "<that directory>/scripts/raa.mjs"`. Avoid shell variables: later commands and reads may not share them.
+`raa` means `node "${CLAUDE_SKILL_DIR}/scripts/raa.mjs"` (Node 20+). On other hosts, before the first command, replace Claude's placeholder with this skill's absolute directory throughout. Verify: `test -f "<that directory>/scripts/raa.mjs"`. Do not put the path in a shell variable: later Bash calls and file reads do not share it.
 
 1. Answer first. Preserve every section, row and fact unless asked to cut. Name summary omissions in a callout. Above eight panels use `template: doc`.
 2. Ordinary Markdown needs no lookup. For unfamiliar syntax run `raa help brief <component> ...` first. Skip guides and full help unless details are still missing.
@@ -55,10 +55,10 @@ Use guides only for unresolved questions (at most two for mixed tasks). Follow t
 
 | Need | Guide |
 |---|---|
-| Messages: sequence; states: state; paths: flow; hierarchy: tree; history: timeline | `references/routes/explain.md` |
-| Table or compare; recommend with exceptions. Use `ask` only when a choice changes your next action | `references/routes/compare.md` |
+| Messages: sequence; state, flow, tree, timeline | `references/routes/explain.md` |
+| Compare with exceptions; `ask` only for choices affecting your next action | `references/routes/compare.md` |
 | Code + review or table; include a fix or check | `references/routes/review.md` |
-| Chart real numbers; limits for one bound. Never invent data. Label illustrations | `references/routes/report.md` |
+| Real data: chart; one bound: limits. Never invent data. Label illustrations | `references/routes/report.md` |
 | Plans, changes, APIs, schemas | `references/routes/plan.md` |
 | Interview, spec, prototype, tasks | `references/routes/spec.md` |
 | Repository architecture | `references/codebase.md` |
