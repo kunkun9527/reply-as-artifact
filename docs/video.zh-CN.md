@@ -36,6 +36,18 @@ RAA_EDGE_VOICE=zh-CN-YunxiNeural node skills/reply-as-artifact/scripts/raa.mjs v
 
 在 PowerShell 中先运行 `$env:RAA_EDGE_VOICE = 'zh-CN-YunxiNeural'`，再运行视频命令。想以后都用 Edge 配音，可用内置 CLI 执行 `config set voice edge`；用 `config set voice auto` 恢复原来的默认设置。Edge 会把旁白文字发给微软的在线服务，`auto` 不会自行选用它。想离线配音用 `--voice system`，只要字幕用 `--voice off`。
 
+## MP4 复用静止画面
+
+命令行导出 MP4 仍按 1920 × 1080、每秒 30 帧逐个时刻绘制。新生成的视频若采用内置主题和已审查的静态组件，可能复用上一张 JPEG。导出器检查画面状态不变、没有待加载的资源或字体、没有动画正在运行，并在静止段开始时多截一次；连续两张 JPEG 完全一致后才复用。动画和过渡中、含原始 HTML 或 SVG、图片、自定义主题、未识别组件或无法证明不变时，仍正常截图。画面变化频繁的视频可能省不了几张。
+
+它不跳帧，不改变画面或音频编码、旁白和字幕时序，也不改变播放器导出按钮或 `--webm`。如需逐帧截图做对照，给该命令设置 `RAA_DISABLE_MP4_FRAME_REUSE=1`：
+
+```bash
+RAA_DISABLE_MP4_FRAME_REUSE=1 raa video draft.md --mp4 --no-open
+```
+
+PowerShell 中先运行 `$env:RAA_DISABLE_MP4_FRAME_REUSE = '1'`，对照结束后运行 `Remove-Item Env:RAA_DISABLE_MP4_FRAME_REUSE`。没有新增帧率选项或 GPU 编码器。
+
 ## 字幕与外部配音
 
 ```bash

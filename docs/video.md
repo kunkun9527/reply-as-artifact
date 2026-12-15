@@ -36,6 +36,18 @@ RAA_EDGE_VOICE=en-US-GuyNeural node skills/reply-as-artifact/scripts/raa.mjs vid
 
 In PowerShell, run `$env:RAA_EDGE_VOICE = 'en-US-GuyNeural'` before the video command. To save Edge as your own default provider, run `config set voice edge` with the bundled CLI. Restore the usual default with `config set voice auto`. Edge sends narration lines to Microsoft's online service. `auto` never selects Edge. For an installed offline voice, use `--voice system`; for captions alone, use `--voice off`.
 
+## Reusing still frames in MP4 exports
+
+The CLI's MP4 export still renders each sampling time at 1920 × 1080, 30 frames per second. For a newly generated video with a built-in theme and reviewed static components, it may reuse the previous JPEG. It checks that the screen state is unchanged, no resource or font is pending, and no animation is running. It captures an extra frame at the start of a hold and only starts reusing after two JPEGs agree exactly. Animated transitions, raw HTML or SVG, images, custom themes, unrecognized components, and unproven states use regular captures. Dynamic videos may save few captures.
+
+This does not drop frames, change picture or audio encoding, reschedule narration or subtitles, or change the browser's export button or `--webm`. To force a fresh screenshot at every time when comparing outputs, set `RAA_DISABLE_MP4_FRAME_REUSE=1` for the command:
+
+```bash
+RAA_DISABLE_MP4_FRAME_REUSE=1 raa video draft.md --mp4 --no-open
+```
+
+In PowerShell, set `$env:RAA_DISABLE_MP4_FRAME_REUSE = '1'` for the test and remove it afterward with `Remove-Item Env:RAA_DISABLE_MP4_FRAME_REUSE`. No FPS flag or GPU encoder is added.
+
 ## Subtitles and external dubbing
 
 ```bash
