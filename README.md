@@ -18,7 +18,7 @@
 
 ![Demo: ask, render an artifact, select an option, and prepare the reply for your agent](docs/images/readme-workflow.gif)
 
-<p align="center"><b>One offline HTML file</b> · <b>35 components</b> · <b><a href="#less-text-for-the-model-to-write">71% less writing than raw HTML</a></b> · <b>Narrated explainer videos</b></p>
+<p align="center"><a href="#less-text-for-the-model-to-write"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-highlights-dark.png"><img src="docs/images/readme-highlights-light.png" width="820" alt="One offline HTML file · 35 components · 71% fewer tokens written than raw HTML · Narrated explainer videos"></picture></a></p>
 
 Your agent writes a short Markdown draft. Reply as Artifact draws the visuals, lays out the page and wires up the interactions. Readers choose, annotate and press **Reply** to send everything back at once.
 

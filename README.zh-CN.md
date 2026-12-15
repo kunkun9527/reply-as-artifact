@@ -18,7 +18,7 @@
 
 ![演示：提问、生成页面、点选并生成可回传的选择与批注](docs/images/readme-workflow-zh.gif)
 
-<p align="center"><b>单个离线 HTML 文件</b> · <b>35 种组件</b> · <b><a href="#模型少写多少">比直接写 HTML 少写 71%</a></b> · <b>带配音的讲解视频</b></p>
+<p align="center"><a href="#模型少写多少"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-highlights-dark-zh.png"><img src="docs/images/readme-highlights-light-zh.png" width="820" alt="单个离线 HTML 文件 · 35 种组件 · 比直接写 HTML 少写 71% Token · 带配音的讲解视频"></picture></a></p>
 
 Agent 只写一份简短的 Markdown 草稿，画图、排版和交互都由 Reply as Artifact 完成。读者在页面上选择、批注，再点**回复**，把结果一次性发回 Agent。
 

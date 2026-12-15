@@ -121,6 +121,26 @@ async function galleryShots() {
   });
 }
 
+// The highlight strip under the README demo is itself a stats component.
+async function highlightShots() {
+  for (const [suffix, file] of [['', 'docs/fork/samples/readme-highlights.en.md'], ['-zh', 'docs/fork/samples/readme-highlights.md']]) {
+    for (const mode of ['light', 'dark']) {
+      const name = `highlights-${mode}${suffix}`;
+      const html = render('render', file, `${name}.html`, '--template', 'doc', '--theme', 'claude', '--mode', mode);
+      await withPage(`${name}.html`, html, 1120, 600, async (player) => {
+        const clip = await player.evaluate(`(() => {
+          const box = document.querySelector('.raa-stats').getBoundingClientRect();
+          if (box.height < 40) throw new Error('Highlight cards are not laid out');
+          const pad = 12;
+          return { x: Math.floor(box.left - pad), y: Math.floor(box.top + scrollY - pad),
+            width: Math.ceil(box.width + 2 * pad), height: Math.ceil(box.height + 2 * pad), scale: 1 };
+        })()`);
+        await capture(player, name, clip);
+      });
+    }
+  }
+}
+
 async function videoShots(file, suffix) {
   const html = render('video', file, `video${suffix}.html`, '--theme', 'claude', '--mode', 'light', '--voice', 'off');
   await withPage(`video${suffix}.html`, html, 1920, 1080, async (player) => {
@@ -191,6 +211,7 @@ try {
   await themeShots('examples/tcp.en.md', '');
   await themeShots('examples/tcp.md', '-zh');
   await galleryShots();
+  await highlightShots();
   await videoShots('examples/video-tcp.en.md', '');
   await videoShots('examples/video-tcp.md', '-zh');
   await sitePageShots();
