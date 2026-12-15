@@ -18,7 +18,7 @@ const PLOT_W = 420;
 const CAT_WIDTH = 180; // the label column of a horizontal chart
 
 // data: { series: [name] | null, rows: [{ label, values, hi }] }; unit is added to the ticks and the value labels.
-export function drawBars(data, { horizontal = false, unit = '', dir = 'ltr', label }) {
+export function drawBars(data, { horizontal = false, unit = '', dir = 'ltr', label, video }) {
   const { rows } = data;
   const count = rows[0].values.length;
   const m = {
@@ -28,6 +28,7 @@ export function drawBars(data, { horizontal = false, unit = '', dir = 'ltr', lab
     range: niceRange(rows.flatMap((r) => r.values)),
     labels: rows.length * count <= MAX_VALUE_LABELS,
     unit,
+    video,
     rtl: dir === 'rtl',
     dir,
     anyHi: rows.some((r) => r.hi),
@@ -94,7 +95,8 @@ function verticalBars(m) {
       const x = gx + k * (bw + GAP);
       const h = Math.max(Math.abs(y(v) - y0), v === 0 ? 0 : 1);
       const top = v >= 0 ? y0 - h : y0;
-      const bar = `<rect class="${barClass(m, row, k)}" x="${f(rectX(x, bw))}" y="${f(top)}" width="${bw}" height="${f(h)}" rx="2"/>`;
+      const origin = m.video ? ` data-amv-bar="y:${v < 0 ? 0 : 100}"` : '';
+      const bar = `<rect class="${barClass(m, row, k)}"${origin} x="${f(rectX(x, bw))}" y="${f(top)}" width="${bw}" height="${f(h)}" rx="2"/>`;
       if (!labels) return bar;
       const at = v >= 0 ? top - 4 : top + h + FS.val + 1;
       return bar + text('raa-ch-val', X(x + bw / 2), at, m.tick(v), dir, ' text-anchor="middle"');
@@ -144,7 +146,8 @@ function horizontalBars(m) {
       const by = gy + k * (bh + GAP);
       const [from, to] = [Math.min(x0, x(v)), Math.max(x0, x(v))];
       const w = Math.max(to - from, v === 0 ? 0 : 1);
-      const bar = `<rect class="${barClass(m, row, k)}" x="${f(rtl ? W - from - w : from)}" y="${f(by)}" width="${f(w)}" height="${bh}" rx="2"/>`;
+      const origin = m.video ? ` data-amv-bar="x:${m.rtl === (v >= 0) ? 100 : 0}"` : '';
+      const bar = `<rect class="${barClass(m, row, k)}"${origin} x="${f(rtl ? W - from - w : from)}" y="${f(by)}" width="${f(w)}" height="${bh}" rx="2"/>`;
       if (!labels) return bar;
       const end = v >= 0 ? x(v) + 4 : x(v) - 4;
       return bar + text('raa-ch-val', X(end), by + bh / 2, m.tick(v), dir, ` text-anchor="${v >= 0 ? 'start' : 'end'}" dominant-baseline="central"`);

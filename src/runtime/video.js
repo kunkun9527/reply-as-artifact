@@ -19,7 +19,7 @@
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ease = (x) => { const v = clamp(x); return v < 0.5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2; };
   const lerp = (a, b, p) => a + (b - a) * p;
-  const STEP_SEL = '.raa-tl-item, .raa-lim, .raa-seg, tbody tr, .raa-kv-cell, .raa-md > ul > li, .raa-md > ol > li, .raa-md > p, .raa-md > blockquote, .raa-callout';
+  const STEP_SEL = '.raa-tl-item, .raa-lim, .raa-stat, .raa-ln, .raa-seg, tbody tr, .raa-kv-cell, .raa-md > ul > li, .raa-md > ol > li, .raa-md > p, .raa-md > blockquote, .raa-callout';
 
   // ── 1. Fit each scene's content to the frame ──
   for (const sc of scenes) {
@@ -180,6 +180,98 @@
     });
   });
   const hlTargets = new Set(camEvents.map((e) => e.hl).filter(Boolean));
+  const dimTargets = new Map([...hlTargets].map((el) => [el, [...el.closest('.amv-scene').querySelectorAll('[data-key]')]
+    .filter((n) => n !== el && !n.contains(el) && !el.contains(n) && !n.parentElement.closest('[data-key]'))]));
+  let dimmed = [];
+
+  // All motion is derived from the requested time, not CSS transitions, frame counters or wall time.
+  // Cache the authored geometry once. Draws can go backwards or repeat without carrying an earlier frame's state.
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const motion = items.map((it) => {
+    const all = (sel) => it.el.matches(sel) ? [it.el] : [...it.el.querySelectorAll(sel)];
+    const bars = all('[data-amv-bar]').map((node) => {
+      const [axis, origin] = node.dataset.amvBar.split(':');
+      node.style.transformBox = 'fill-box';
+      node.style.transformOrigin = axis === 'x' ? `${origin}% center` : `center ${origin}%`;
+      return { node, axis };
+    });
+    const lines = all('path.raa-ch-line').map((node) => ({ node, length: node.getTotalLength() }));
+    const slices = all('[data-amv-arc]').map((node) => ({ node, full: node.getAttribute('d'), arc: node.dataset.amvArc.split(' ').map(Number) }));
+    const meters = all('.raa-lim-fill');
+    const warning = it.el.matches('.raa-lim.is-over');
+    const counter = all('.raa-stat-value').map((node) => {
+      const full = node.textContent;
+      // Count simple values only; ranges, products, exotic formats and compound units stay unchanged.
+      const parts = full.match(/^([+$€£−-]?)(\d{1,12})(?:\.(\d{1,4}))?(\s*(?:%|[a-zA-Z]+)?)$/);
+      if (!parts) return null;
+      const [, prefix, integer, decimal = '', suffix] = parts;
+      return { node, full, prefix, suffix, n: Number(`${integer}.${decimal}`), digits: decimal.length };
+    }).filter(Boolean);
+    const packets = it.paths.filter(({ el }) => el.closest('.raa-flow, .raa-seq')).map(({ el, len }) => {
+      const dot = document.createElementNS(svgNS, 'circle');
+      dot.setAttribute('r', '3.5');
+      dot.setAttribute('aria-hidden', 'true');
+      dot.setAttribute('class', 'amv-packet');
+      el.after(dot);
+      return { dot, path: el, len };
+    });
+    return { it, bars, lines, slices, meters, warning, counter, packets };
+  }).filter(({ it, bars, lines, slices, meters, counter, packets }) =>
+    bars.length || lines.length || slices.length || meters.length || counter.length || packets.length || it.el.matches('.raa-ln'));
+
+  function sweep([cx, cy, outer, inner, start, span, direction], p) {
+    const end = start + span * p;
+    const mid = (start + end) / 2;
+    const point = (r, turn) => {
+      const a = turn * 2 * Math.PI;
+      return `${cx + direction * r * Math.sin(a)},${cy - r * Math.cos(a)}`;
+    };
+    const arc = (r, a, b, cw) => `A${r},${r} 0 0 ${cw} ${point(r, a)} A${r},${r} 0 0 ${cw} ${point(r, b)}`;
+    const cw = direction > 0 ? 1 : 0;
+    return `M${point(outer, start)} ${arc(outer, mid, end, cw)} L${point(inner, end)} ${arc(inner, mid, start, 1 - cw)} Z`;
+  }
+
+  function drawMotion(t) {
+    for (const { it, bars, lines, slices, meters, warning, counter, packets } of motion) {
+      const dt = t - it.at;
+      const p = ease(dt / 0.72);
+      // Skip redundant DOM writes before and after the active effect. A reverse seek changes the pose key again.
+      const packetPhase = dt > 0 && dt < 1.04 ? dt : 0;
+      const accent = dt > 0 && dt < 0.9 ? Math.sin(Math.PI * dt / 0.9) ** 2 : 0;
+      const key = `${p}|${packetPhase}|${accent}`;
+      if (it.motionKey === key) continue;
+      it.motionKey = key;
+      for (const { node, axis } of bars) node.style.transform = p === 1 ? '' : `scale${axis.toUpperCase()}(${p})`;
+      for (const { node, length } of lines) {
+        node.style.strokeDasharray = p < 1 ? `${length}` : '';
+        node.style.strokeDashoffset = p < 1 ? `${length * (1 - p)}` : '';
+      }
+      for (const { node, full, arc } of slices) node.setAttribute('d', p === 1 ? full : sweep(arc, p));
+      for (const node of meters) node.style.transform = p === 1 ? '' : `scaleX(${p})`;
+      for (const { node, full, prefix, suffix, n, digits } of counter)
+        node.textContent = p === 1 ? full : `${prefix}${(n * p).toFixed(digits)}${suffix}`;
+      if (warning) it.el.style.setProperty('--amv-warning', accent * 0.45);
+      if (it.el.matches('.raa-ln')) {
+        it.el.style.clipPath = p === 1 ? '' : `inset(0 ${100 * (1 - p)}% 0 0)`;
+        it.el.style.setProperty('--amv-code-accent', accent * 0.17);
+      }
+      const travel = clamp(packetPhase / 1.04);
+      for (const { dot, path, len } of packets) {
+        dot.style.opacity = travel > 0 ? Math.sin(Math.PI * travel) * 0.95 : 0;
+        if (!travel) {
+          dot.removeAttribute('cx');
+          dot.removeAttribute('cy');
+          continue;
+        }
+        // Never lead the line that is still being drawn.
+        const pos = path.getPointAtLength(len * Math.min(ease(dt / R), travel));
+        dot.setAttribute('cx', pos.x);
+        dot.setAttribute('cy', pos.y);
+      }
+    }
+  }
+
+  const title = scenes[0].querySelector('.amv-title');
 
   // Scene and title fades. Titles never overlap: the old one fades out in the first half of the transition, the new one fades in in the second half.
   const show = (el, op) => {
@@ -187,12 +279,15 @@
     el.style.visibility = op > 0 ? 'visible' : 'hidden';
   };
   function drawScenes(t) {
+    if (title) title.style.transform = `translateY(${16 * (1 - ease(t / 0.8))}px)`;
     scenes.forEach((sc, i) => {
       const seg = segs[i];
       const next = segs[i + 1];
       const before = t < seg.start;
       const fadeIn = i === 0 ? ease(t / 0.8) : ease((t - seg.start) / T);
       const fadeOut = next ? 1 - ease((t - next.start) / T) : 1;
+      // Slide headers, not the diagram: the latter's positions anchor morphs and focus bounds.
+      if (heads[i]) heads[i].style.transform = `translateX(${18 * (1 - fadeIn)}px)`;
       show(sc, before ? 0 : Math.min(fadeIn, fadeOut));
       if (!heads[i]) return;
       const hin = ease((t - seg.start - T / 2) / (T / 2));
@@ -247,7 +342,20 @@
     const p = e ? ease((t - e.t) / CAM) : 0;
     const to = e ? e.cam : IDENT;
     camera.style.transform = `translate(${lerp(prev.x, to.x, p)}px, ${lerp(prev.y, to.y, p)}px) scale(${lerp(prev.s, to.s, p)})`;
-    for (const el of hlTargets) el.classList.toggle('amv-hl', el === e?.hl);
+    for (const el of hlTargets) {
+      const active = el === e?.hl;
+      el.classList.toggle('amv-hl', active);
+      if (active) {
+        const pulse = clamp((t - e.t) / 0.9);
+        el.style.setProperty('--amv-pulse', `${(1 - pulse) * (2 + 5 * Math.sin(Math.PI * pulse))}px`);
+      } else el.style.removeProperty('--amv-pulse');
+    }
+    const nextDim = dimTargets.get(e?.hl) ?? [];
+    if (nextDim !== dimmed) {
+      for (const el of dimmed) el.classList.remove('amv-dim');
+      for (const el of nextDim) el.classList.add('amv-dim');
+      dimmed = nextDim;
+    }
   }
 
   function drawCaption(t) {
@@ -267,6 +375,7 @@
     const t = clamp(time, 0, D.duration);
     drawScenes(t);
     drawSteps(t);
+    drawMotion(t);
     drawMorphs(t);
     drawCamera(t);
     drawCaption(t);

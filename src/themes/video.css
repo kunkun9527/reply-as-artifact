@@ -100,6 +100,22 @@ html[data-video] .raa-diagram .amv-hl text, html[data-video] .raa-diagram text.a
   color: var(--accent); outline: 2.5px solid var(--accent); outline-offset: 4px; border-radius: 4px;
 }
 
+/* Analytic motion poses are written by render(t), including both export paths. */
+.amv-packet { fill: var(--accent); stroke: var(--paper); stroke-width: 0.8px; pointer-events: none; }
+.amv-dim { filter: opacity(0.56); }
+.amv-hl .raa-node-shape, .amv-hl .raa-actor {
+  stroke-width: calc(3px + 0.25 * var(--amv-pulse, 0px));
+}
+.amv-fit .raa-lim-fill { transform-origin: left center; }
+[dir="rtl"] .amv-fit .raa-lim-fill { transform-origin: right center; }
+.amv-fit .raa-lim.is-over {
+  outline: 2px solid color-mix(in srgb, var(--error, var(--accent)) calc(100% * var(--amv-warning, 0)), transparent);
+  outline-offset: 2px;
+}
+.amv-fit .raa-ln:not(.raa-ln--hl) {
+  box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--accent) calc(100% * var(--amv-code-accent, 0)), transparent);
+}
+
 /* ── Player controls (outside the picture) ── */
 .amv-bigplay {
   position: absolute; left: 50%; top: 50%; width: 132px; height: 132px; margin: -66px 0 0 -66px; border-radius: 50%;
