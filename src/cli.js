@@ -704,7 +704,7 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
   let result;
   try {
     if (video) {
-      if (!validAudioMap(opts, fail)) return 2;
+      if (!validAudioMap(opts, fail) || !validRate(opts['narration-rate'], fail)) return 2;
       // A voiced page keeps its original voice (data-voice; config when an old page has none); a silent video made with --voice off stays silent.
       // An explicit --voice or --audio-map from the user wins. A mapped page needs its map again unless the user picks another source.
       const voice = opts.voice ?? (page.voiced ? page.voice ?? config.values.voice : 'off');
@@ -714,7 +714,11 @@ async function cmdPatch(htmlArg, fromArg, opts, ctx) {
       }
       if (opts['audio-map'] === undefined && !validVoice(voice, fail)) return 2;
       // Video pages also keep the original page's theme, mode and STE strictness (e.g. 3b1b / --style off); this command's arguments win.
-      result = await buildVideo(patched, voice, { ...opts, theme: overrides.theme, mode: overrides.mode, style: overrides.style, previousLanguage: page.lang }, config, ctx);
+      result = await buildVideo(patched, voice, {
+        ...opts, theme: overrides.theme, mode: overrides.mode, style: overrides.style, previousLanguage: page.lang,
+        'narration-rate': opts['narration-rate'] ?? page.narrationRate,
+        'no-burn-subtitles': opts['no-burn-subtitles'] || page.burnSubtitles === false,
+      }, config, ctx);
     } else {
       const fixed = fixPageDraft(patched, { theme, mode, style }, overrides.style, ctx, page.lang, range);
       result = renderDoc(fixed, overrides, { theme, mode, style }, { themes: ctx.themes, previousLanguage: page.lang, baseDir: cwd, codeDir: cwd, knownImages: readEmbeddedImages(html), knownCode: readEmbeddedCode(html), update: updateFor(config, ctx), closeAfter: config.values.close_after_reply, commentsOpen: config.values.comments_open, colophon: config.values.colophon, scale: page.scale });
@@ -770,17 +774,21 @@ async function cmdExport(arg, opts, ctx) {
   }
 }
 
+function validRate(rate, fail) {
+  if (rate !== undefined && (!/^\d+(?:\.\d+)?$/.test(rate) || Number(rate) < 0.25 || Number(rate) > 4)) {
+    fail('✗ --narration-rate must be between 0.25 and 4');
+    return false;
+  }
+  return true;
+}
+
 async function cmdVideo(src, opts, ctx, from) {
   const { fail, print } = ctx;
   if (opts['soft-subtitles'] && !opts.mp4) {
     fail('✗ --soft-subtitles requires --mp4');
     return 2;
   }
-  const rate = opts['narration-rate'];
-  if (rate !== undefined && (!/^\d+(?:\.\d+)?$/.test(rate) || Number(rate) < 0.25 || Number(rate) > 4)) {
-    fail('✗ --narration-rate must be between 0.25 and 4');
-    return 2;
-  }
+  if (!validRate(opts['narration-rate'], fail)) return 2;
   if (!validAudioMap(opts, fail)) return 2;
   const config = loadConfig(ctx);
   const voice = opts.voice ?? config.values.voice;

@@ -1014,3 +1014,23 @@ test('WebVTT escapes cue delimiters but keeps literal narration quotes', async (
   assert.equal(serializeSubtitles(timeline, 'vtt'), `WEBVTT\n\n1\n00:59:59.999 --> 01:00:00.001\n"A" &amp; 'B' --&gt; &lt;i&gt;X&lt;/i&gt;\n`);
   assert.ok(serializeSubtitles(timeline, 'srt').includes(text));
 });
+
+test('patch retains external dubbing settings without silently replacing cue files', async () => {
+  const file = join(dir, 'dubbing.html');
+  const draft = '## Pilot\n- Plan\n> Sales rose.\n';
+  const args = ['video', '-', '-o', file, '--voice', 'off', '--srt', '--narration-rate', '0.5', '--no-burn-subtitles'];
+  const shape = () => JSON.parse(readFileSync(file, 'utf8').match(/id="amv-data"[^>]*>(.*?)<\/script>/s)[1]);
+  const initial = await run(args, { stdin: draft });
+  assert.equal(initial.code, 0, initial.err);
+  const before = shape();
+  const srt = readFileSync(join(dir, 'dubbing.srt'), 'utf8');
+  const edit = ['patch', file, '--panel', 'Pilot', '--no-open'];
+  const changed = await run(edit, { stdin: '- New plan\n> Sales rose.\n' });
+  assert.equal(changed.code, 0, changed.err);
+  assert.equal(shape().duration, before.duration);
+  assert.equal(shape().burnSubtitles, false);
+  assert.equal(readFileSync(join(dir, 'dubbing.srt'), 'utf8'), srt);
+  const invalid = await run([...edit, '--narration-rate', '5'], { stdin: '- Plan\n> New.\n' });
+  assert.equal(invalid.code, 2);
+  assert.deepEqual(shape(), before);
+});

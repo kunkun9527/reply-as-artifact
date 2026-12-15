@@ -46,7 +46,7 @@ export async function renderVideo(source, { provider = null, cacheDir, defaults 
   const errors = [];
   const scenesHtml = renderScenes(video, meta, timeline, { seq: 0, stats, errors, ui: language.ui, dir: language.dir, video: true }, language.videoUi);
   raiseAll(errors);
-  const html = shell({ meta, language, scenesHtml, data: playerData(video, meta, timeline, burnSubtitles), wav, voice: wav ? provider.voice : undefined, source, embedded: themes.embedFor(meta.theme, 'video') });
+  const html = shell({ meta, language, scenesHtml, narrationRate, burnSubtitles, data: playerData(video, meta, timeline, burnSubtitles), wav, voice: wav ? provider.voice : undefined, source, embedded: themes.embedFor(meta.theme, 'video') });
   return { html, wav, warnings, stats, meta, language, duration: timeline.duration, beats: beats.length, captionsOnly, timeline };
 }
 
@@ -140,11 +140,11 @@ const MUX_SCRIPT = `\n${VIDEO_MUX_JS}`;
 const EXPORT_SCRIPT = `\n${VIDEO_EXPORT_JS}`;
 const PLAYER_SCRIPT = `\n${VIDEO_JS}`;
 
-function shell({ meta, language, scenesHtml, data, wav, voice, source, embedded }) {
+function shell({ meta, language, scenesHtml, narrationRate, burnSubtitles, data, wav, voice, source, embedded }) {
   const ui = language.videoUi;
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
   return `<!doctype html>
-${rootTag({ lang: language.htmlLang, dir: language.dir, theme: meta.theme, mode: embedded.find((t) => t.name === meta.theme).mode ?? (meta.mode === 'dark' ? 'dark' : 'light'), style: meta.style, voice, video: true })}
+${rootTag({ lang: language.htmlLang, dir: language.dir, theme: meta.theme, mode: embedded.find((t) => t.name === meta.theme).mode ?? (meta.mode === 'dark' ? 'dark' : 'light'), style: meta.style, voice, video: true, narrationRate, burnSubtitles })}
 <head>
 <meta charset="utf-8">
 ${cspMeta([MUX_SCRIPT, EXPORT_SCRIPT, PLAYER_SCRIPT])}

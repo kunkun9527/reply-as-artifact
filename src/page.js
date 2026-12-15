@@ -11,8 +11,10 @@ const AUDIO_OPEN = '<audio id="amv-audio"';
 // a left-to-right page keeps the root tag it always had.
 // voice is written only on voiced video pages (elevenlabs / local / cmd / system / audio-map); patch keeps the same voice.
 // scale is the reader's text size (src/themes/type-scale.js); 1 is the default, so the tag carries it only when it differs.
-export function rootTag({ lang, dir, theme, mode, style, scale = 1, voice, video = false }) {
-  return `<html lang="${lang}"${dirAttr(dir)} data-theme="${esc(theme)}" data-mode="${esc(mode)}" data-style="${esc(style)}"${scale === 1 ? '' : ` data-scale="${scale}"`}${voice ? ` data-voice="${esc(voice)}"` : ''}${video ? ' data-video' : ''}>`;
+export function rootTag({ lang, dir, theme, mode, style, scale = 1, voice, video = false, narrationRate = 1, burnSubtitles = true }) {
+  const dubbing = video ? (narrationRate === 1 ? '' : ` data-narration-rate="${esc(narrationRate)}"`) +
+    (burnSubtitles ? '' : ' data-burn-subtitles="off"') : '';
+  return `<html lang="${lang}"${dirAttr(dir)} data-theme="${esc(theme)}" data-mode="${esc(mode)}" data-style="${esc(style)}"${scale === 1 ? '' : ` data-scale="${scale}"`}${voice ? ` data-voice="${esc(voice)}"` : ''}${dubbing}${video ? ' data-video' : ''}>`;
 }
 
 // Copies of the root settings, written on the toolbar. A host that serves the page inside its own document leaves the real <html>
@@ -41,6 +43,7 @@ export function readPage(html) {
   const root = s.match(/<html\b[^>]*>/)?.[0] ?? '';
   const attr = (name) => root.match(new RegExp(`\\s${name}="([^"]+)"`))?.[1];
   const video = /\sdata-video\b/.test(root);
+  const rate = Number(attr('data-narration-rate'));
   const open = s.lastIndexOf(SOURCE_OPEN);
   const m = open === -1 ? null : s.slice(open).match(SOURCE_RE);
   const before = open === -1 ? '' : s.slice(0, open).trimEnd();
@@ -55,6 +58,8 @@ export function readPage(html) {
     scale: readScale(attr('data-scale')),
     lang: attr('lang'),
     voice: attr('data-voice'),
+    ...(video && rate >= 0.25 && rate <= 4 ? { narrationRate: rate } : {}),
+    ...(video && attr('data-burn-subtitles') === 'off' ? { burnSubtitles: false } : {}),
     voiced: video && before.endsWith('</audio>') && before.lastIndexOf(AUDIO_OPEN) > before.lastIndexOf('<textarea'),
   };
 }
