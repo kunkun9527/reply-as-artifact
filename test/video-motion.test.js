@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+import { openPage } from '../src/chrome.js';
 import { pathToFileURL } from 'node:url';
 import { renderVideo } from '../src/video/render.js';
 import { renderDoc } from '../src/render.js';
@@ -114,5 +116,39 @@ test('e2e: analytic motion restores authored geometry and the same frame after r
     });
     try { rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); }
     catch (e) { console.warn(`Could not remove ${dir}: ${e.message}`); }
+  }
+});
+
+test('e2e: the player button downloads a caption-free WebM and clears the progress overlay', { skip: SKIP, timeout: 120000 }, async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'raa-webm-button-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'offline.html');
+  const { html } = await renderVideo('---\ntitle: Offline\n---\n## Pilot\n```chart bar\nA | 4\nB | 7\n```\n> Sales rose.', { burnSubtitles: false });
+  writeFileSync(file, html);
+  const browser = await openPage(pathToFileURL(file).href, { width: 1280, height: 720 });
+  try {
+    await browser.page('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
+    const button = '[data-amv="export"]';
+    const result = await browser.evaluate(`(() => {
+      const beat = JSON.parse(document.getElementById('amv-data').textContent).segments[1].beats[0];
+      window.render(beat.start + 0.5);
+      const caption = document.querySelector('.amv-caption span');
+      const label = document.title;
+      document.querySelector('${button}').click();
+      return [caption.textContent, getComputedStyle(caption).opacity, label];
+    })()`);
+    assert.deepEqual(result.slice(0, 2), ['Sales rose.', '0']);
+    const output = join(dir, result[2] + '.webm');
+    for (let i = 0; i < 400 && !existsSync(output); i++) {
+      await wait(250);
+      const error = await browser.evaluate('window.__amvEnc.progress().error');
+      assert.ok(!error, error);
+    }
+    const bytes = readFileSync(output);
+    assert.equal(bytes.subarray(0, 4).toString('hex'), '1a45dfa3');
+    assert.match(bytes.subarray(0, 64).toString('latin1'), /webm/);
+    assert.equal(await browser.evaluate('document.querySelector(".amv-exporting") === null'), true);
+  } finally {
+    await browser.close();
   }
 });
