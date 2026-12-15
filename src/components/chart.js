@@ -39,7 +39,7 @@ Memcached  | 9   | 31
     const data = parseChart(text, options.type);
     const words = { ...EN_WORDS, ...ui?.chart };
     const label = diagramLabel({ ...ui, chart: words.name }, 'chart', data.rows.map((r) => r.label));
-    const svg = draw(options, data, { dir, label, video });
+    const svg = draw(options, data, { dir, label, video, interactive: !video });
     // A video has no use for a collapsed table: nobody opens it.
     return `<figure class="raa-diagram raa-chart">${svg}${video ? '' : dataTable(data, options, words)}</figure>`;
   },

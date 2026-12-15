@@ -11,7 +11,7 @@ import { lintDoc } from './lint/ste.js';
 import { esc } from './svg/text.js';
 import { scaleSvgBoxes } from './svg/shapes.js';
 import { SCALE } from './themes/type-scale.js';
-import { VERSION, RUNTIME_JS, SPEC_CSS, SPEC_JS, FOLD_JS, FOLD_CSS, TABS_JS, TABS_CSS, TABLE_JS, PRESET_CSS, DELTA_JS, IMAGE_LIGHTBOX_JS, STEPS_JS, EXPLORER_JS, UPDATE_JS, CLOSE_AFTER_JS } from './assets.js';
+import { VERSION, RUNTIME_JS, SPEC_CSS, SPEC_JS, FOLD_JS, FOLD_CSS, TABS_JS, TABS_CSS, TABLE_JS, DIAGRAM_JS, DIAGRAM_CSS, PRESET_CSS, DELTA_JS, IMAGE_LIGHTBOX_JS, STEPS_JS, EXPLORER_JS, UPDATE_JS, CLOSE_AFTER_JS } from './assets.js';
 import { rootTag, rootCarrierAttrs, sourceTag } from './page.js';
 import { resolveLanguage } from './language.js';
 import { inlineImages, remoteImages, ImageError, IMAGE_EXAMPLE } from './images.js';
@@ -429,9 +429,10 @@ function shell({ meta, language, body, source, embedded, update, closeAfter, com
   const hasFolds = body.includes('<details class="raa-fold"');
   const isExplorer = body.includes('<main class="raa-doc raa-explorer"');
   const imageAttrs = hasImages ? ` data-raa-image-open="${esc(ui.image.open)}" data-raa-image-close="${esc(ui.image.close)}" data-raa-image-sep="${esc(ui.colon)}"` : '';
+  const diagramTools = /class="raa-(?:diagram raa-(?:flow|state|seq|chart)|tree)"/.test(body);
   const spec = /class="raa-(?:interview|mockup|scenario)"/.test(body);
   const runtime = spec ? `(() => {\n${SPEC_JS}\n${RUNTIME_JS}})();\n` : RUNTIME_JS;
-  const script = `\n${runtime}${hasFolds ? FOLD_JS : ''}${hasTabs ? TABS_JS : ''}${interactiveTable ? TABLE_JS : ''}${hasDelta(body) ? DELTA_JS : ''}${hasSteps(body) ? STEPS_JS : ''}${isExplorer ? EXPLORER_JS : ''}${hasImages ? IMAGE_LIGHTBOX_JS : ''}${update ? UPDATE_JS : ''}${closeAfter ? CLOSE_AFTER_JS : ''}`;
+  const script = `\n${runtime}${hasFolds ? FOLD_JS : ''}${hasTabs ? TABS_JS : ''}${interactiveTable ? TABLE_JS : ''}${diagramTools ? DIAGRAM_JS : ''}${hasDelta(body) ? DELTA_JS : ''}${hasSteps(body) ? STEPS_JS : ''}${isExplorer ? EXPLORER_JS : ''}${hasImages ? IMAGE_LIGHTBOX_JS : ''}${update ? UPDATE_JS : ''}${closeAfter ? CLOSE_AFTER_JS : ''}`;
   return `<!doctype html>
 ${rootTag(root)}
 <head>
@@ -441,7 +442,7 @@ ${cspMeta([script], { live: true })}
 <meta name="generator" content="Reply as Artifact ${VERSION}">
 <title>${esc(meta.title || 'Reply as Artifact')}</title>
 <style>
-${pageCss(embedded, { compare: body.includes('class="raa-compare"'), review: body.includes(' data-raa-review>'), diff: body.includes('class="raa-codeblock raa-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}${spec ? `\n${SPEC_CSS}` : ''}${hasFolds ? `\n${FOLD_CSS}` : ''}${hasTabs ? `\n${TABS_CSS}` : ''}${meta.layout ? `\n${PRESET_CSS}` : ''}
+${pageCss(embedded, { compare: body.includes('class="raa-compare"'), review: body.includes(' data-raa-review>'), diff: body.includes('class="raa-codeblock raa-codeblock--diff"'), delta: hasDelta(body), rtl: language.dir === 'rtl', math: hasMath(body), chart: hasChart(body), subtitle: hasSubtitle(body), steps: hasSteps(body), explorer: isExplorer, image: hasImages, table: interactiveTable, update: Boolean(update), closeAfter, scale })}${spec ? `\n${SPEC_CSS}` : ''}${hasFolds ? `\n${FOLD_CSS}` : ''}${hasTabs ? `\n${TABS_CSS}` : ''}${diagramTools ? DIAGRAM_CSS : ''}${meta.layout ? `\n${PRESET_CSS}` : ''}
 </style>
 </head>
 <body>

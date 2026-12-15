@@ -202,9 +202,10 @@ function layout(model, rankdir, id, ui, pageDir = 'ltr', video = false, link) {
   });
   // The start and end dots are not states a step can name, so an edge to one of them has no step at that end.
   const endsOf = (e) => {
-    if (!link) return '';
+    const interaction = video ? "" : ` data-raa-graph-from="${key.get(e.from)}" data-raa-graph-to="${key.get(e.to)}" data-raa-graph-event="${esc(e.label || nodes.get(e.to).label)}"`;
+    if (!link) return interaction;
     const label = (id) => (nodes.get(id).kind === 'state' ? nodes.get(id).label : null);
-    return link.ends(label(e.from), label(e.to));
+    return interaction + link.ends(label(e.from), label(e.to));
   };
   const edgeSvg = drawn.map(({ e, data, points }) => {
     const head = e.state ? `${id}-arrow-${e.state}` : `${id}-arrow`;
@@ -243,7 +244,7 @@ function layout(model, rankdir, id, ui, pageDir = 'ltr', video = false, link) {
     const badge = badgeSvg(n.state, rtl ? x - box.width / 2 : x + box.width / 2, y - box.height / 2, badgeStep);
     const keyAttr = n.kind === 'state' ? ` data-key="${esc(n.label)}"` : '';
     const step = n.kind === 'state' ? link?.node(n.label) : null;
-    const open = `<g class="raa-node raa-node--state${n.kind === 'state' ? '' : ` raa-node--${n.kind}`}"${keyAttr} data-step="${stepOf.get(n.line)}"${deltaAttr(n.state)}${step?.attrs ?? ''}>`;
+    const open = `<g class="raa-node raa-node--state${n.kind === 'state' ? '' : ` raa-node--${n.kind}`}"${keyAttr} data-step="${stepOf.get(n.line)}"${deltaAttr(n.state)}${video ? "" : ` data-raa-graph-node="${key.get(n.id)}"`}${step?.attrs ?? ''}>`;
     // The step number takes the corner opposite the change badge.
     const number = step ? stepBadgeSvg(step.n, rtl ? x + box.width / 2 : x - box.width / 2, y - box.height / 2) : '';
     if (n.kind === 'initial') return `${open}<circle class="raa-state-dot" cx="${f(x)}" cy="${f(y)}" r="${DOT_R}"/>${badge}</g>`;

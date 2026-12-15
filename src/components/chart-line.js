@@ -1,7 +1,7 @@
 // Line charts, drawn as a static svg like the bars: the rows are the positions on the category axis, each series is a polyline with a dot
 // on every point. The layout runs left to right; a right-to-left page draws the mirror image (the first row on the right).
 // Each row is one step group (the points of the row, the segments that lead to them and the value labels), so a video grows the lines row by row.
-import { measure, wrap } from '../svg/text.js';
+import { esc, measure, wrap } from '../svg/text.js';
 import { f, svgOpen, mirror } from '../svg/shapes.js';
 import { lineRange, fmt } from './chart-scale.js';
 import {
@@ -18,12 +18,13 @@ const LABEL_SIDE = 8; // between a dot and its label in the column
 const COLUMN_END = 0.8; // a guide further along than this share of the plot has its column on the inline-start side
 
 // data: { series: [name] | null, rows: [{ label, values, hi }] }; unit is added to the ticks and the value labels.
-export function drawLines(data, { unit = '', dir = 'ltr', label }) {
+export function drawLines(data, { unit = '', dir = 'ltr', label, interactive = false }) {
   const { rows } = data;
   const count = rows[0].values.length;
   const m = {
     rows,
     count,
+    interactive,
     names: data.series ?? [],
     range: lineRange(rows.flatMap((r) => r.values)),
     unit,
@@ -128,7 +129,7 @@ function lineChart(m) {
     // The guide marks the highlighted row; it is drawn first, so the dots and lines run over it.
     if (row.hi) parts.push(`<line class="raa-ch-guide" x1="${f(X(cx(i)))}" y1="${f(plotTop)}" x2="${f(X(cx(i)))}" y2="${f(plotBottom)}"/>`);
     if (i > 0) parts.push(...row.values.map((v, k) => segment(X, [cx(i - 1), y(rows[i - 1].values[k])], [cx(i), y(v)], [rows[i - 1].hi, row.hi], k)));
-    parts.push(...row.values.map((v, k) => `<circle class="raa-ch-dot raa-ch-s${k + 1}" cx="${f(X(cx(i)))}" cy="${f(y(v))}" r="${row.hi ? DOT_HI : DOT}"/>`));
+    parts.push(...row.values.map((v, k) => `<circle class="raa-ch-dot raa-ch-s${k + 1}" cx="${f(X(cx(i)))}" cy="${f(y(v))}" r="${row.hi ? DOT_HI : DOT}"${m.interactive ? `><title>${esc(m.tick(v))}</title></circle>` : "/>"}`));
     if (labelled[i]) {
       const around = (j, k) => rows[j]?.values[k];
       const valleys = row.values.map((v, k) => i > 0 && i < n - 1 && around(i - 1, k) > v && around(i + 1, k) > v);

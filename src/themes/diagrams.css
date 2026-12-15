@@ -1,0 +1,11 @@
+.raa-diagram-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .35em; margin-block: .35em; }
+.raa-tree-toggle { margin-inline-start: .35em; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: .2em; cursor: pointer; }
+.raa-diagram-trigger { cursor: pointer; }
+.raa-diagram-trigger:focus-visible { outline: 2px solid currentColor; }
+@media screen {
+  html:not([data-raa-exporting]) [data-raa-diagram-hidden] { display: none !important; }
+  html:not([data-raa-exporting]) [data-raa-diagram-dim] { opacity: .25; }
+  html:not([data-raa-exporting]) [data-raa-diagram-selected] { filter: drop-shadow(0 0 2px currentColor); }
+}
+[data-raa-exporting] :is(.raa-diagram-tools, .raa-tree-toggle) { display: none; }
+@media print { .raa-diagram-tools, .raa-tree-toggle { display: none; } }

@@ -1,7 +1,7 @@
 // Pie charts, drawn as a donut with a legend list beside it, as a static svg like the bars. The slices start at 12 o'clock and go clockwise
 // in the order written; a right-to-left page draws the mirror image (counterclockwise, the donut on the right, the legend on its left).
 // Each slice and its legend row are one step group, so a video adds the slices one by one.
-import { measure } from '../svg/text.js';
+import { esc, measure } from '../svg/text.js';
 import { f, svgOpen, mirror } from '../svg/shapes.js';
 import { fmt, percent } from './chart-scale.js';
 import { PAD, FS, LH, text, fitLines, shorten, stepGroup, tooltip } from './chart-parts.js';
@@ -17,7 +17,7 @@ const ROW_PAD = 10;
 const TAU = Math.PI * 2;
 
 // data: { series: [name] | null, rows: [{ label, values: [number], hi }] }; unit is added to the values and the total.
-export function drawPie(data, { unit = '', dir = 'ltr', label, video }) {
+export function drawPie(data, { unit = '', dir = 'ltr', label, video, interactive = false }) {
   const { rows } = data;
   const rtl = dir === 'rtl';
   const values = rows.map((r) => r.values[0]);
@@ -62,7 +62,7 @@ export function drawPie(data, { unit = '', dir = 'ltr', label, video }) {
     const first = mid - ((lines[i].length - 1) * LH) / 2;
     const parts = [];
     const arc = video ? ` data-amv-arc="${[X(cx), cy, R, R_IN, turn, span, rtl ? -1 : 1].join(' ')}"` : '';
-    if (span > 0) parts.push(`<path class="raa-ch-slice raa-ch-s${i + 1}"${arc} d="${slice(turn, turn + span)}"/>`);
+    if (span > 0) parts.push(`<path class="raa-ch-slice raa-ch-s${i + 1}"${arc} d="${slice(turn, turn + span)}"${interactive ? `><title>${esc(row.label)}: ${esc(shown[i])}</title></path>` : "/>"}`);
     parts.push(`<rect class="raa-ch-sw raa-ch-s${i + 1}" x="${f(rtl ? W - lx - 10 : lx)}" y="${f(mid - 5)}" width="10" height="10" rx="2"/>`);
     parts.push(...lines[i].map((l, j) => text('raa-ch-leg', X(lx + SW), first + j * LH, l, dir, ' dominant-baseline="central"')));
     parts.push(text('raa-ch-num', X(valueX), mid, shown[i], dir, ' text-anchor="end" dominant-baseline="central"'));

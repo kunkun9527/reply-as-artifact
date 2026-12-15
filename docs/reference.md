@@ -20,6 +20,11 @@ source: RFC 9293       # any other field shows under the title, unless its value
 ---
 A sentence or two with the main point.
 
+### Diagram interactions
+
+Existing drafts need no changes. Select a flow or architecture node to highlight its incoming and outgoing paths. In state diagrams, activate an event from the current state to follow its transition; Reset clears the trail. Hover over chart marks for their values and select a legend series to toggle it. Tree branches expand and collapse; sequences step through the messages in order. Tab and Enter or Space operate the controls. Print, PNG, PDF and pages without scripts keep the static view.
+
+
 ## A Panel title {span=2 meta="small text, top right"}
 Plain Markdown: paragraphs, lists, tables.
 

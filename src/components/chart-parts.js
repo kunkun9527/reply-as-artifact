@@ -52,10 +52,10 @@ export function legendLayout(names, maxWidth) {
   return { items, height: y + LEGEND_LH + 6, width: Math.max(...items.map((i) => i.x + i.w)) };
 }
 
-export function legendSvg({ items }, left, top, { rtl, dir }, W) {
+export function legendSvg({ items }, left, top, { rtl, dir, interactive }, W) {
   return items.map(({ k, name, x, y, w }) => {
     const sw = rtl ? W - (left + x) - 10 : left + x;
-    return `<rect class="raa-ch-sw raa-ch-s${k + 1}" x="${f(sw)}" y="${f(top + y + 2)}" width="10" height="10" rx="2"/>${text('raa-ch-leg', rtl ? W - (left + x + 16) : left + x + 16, top + y + 7, name, dir, ' dominant-baseline="central"')}`;
+    return `${interactive ? `<g data-raa-legend="raa-ch-s${k + 1}">` : ""}<rect class="raa-ch-sw raa-ch-s${k + 1}" x="${f(sw)}" y="${f(top + y + 2)}" width="10" height="10" rx="2"/>${text('raa-ch-leg', rtl ? W - (left + x + 16) : left + x + 16, top + y + 7, name, dir, ' dominant-baseline="central"')}${interactive ? '</g>' : ''}`;
   }).join('');
 }
 
