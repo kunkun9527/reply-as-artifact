@@ -19,6 +19,7 @@ import { checkColors, externalResourceWarnings, COLOR_TOKENS } from './themes/ch
 import { FONT_NAMES } from './themes/font-list.js';
 import { THEME_SELECTORS } from './themes/selectors.js';
 import { renderVideo } from './video/render.js';
+import { serializeSubtitles } from './video/subtitles.js';
 import { pickProvider, audioMapProvider, TtsError } from './video/tts.js';
 import { exportMp4, exportWebm, ExportError } from './video/export.js';
 import { exportPage, isHtmlPage } from './export.js';
@@ -249,6 +250,8 @@ Client -> Server: ACK
 - Output goes to ~/.reply-as-artifact/videos/. The player carries a chapter strip (a chip jumps into that scene), a
   speed button (0.5x to 2x) and an export button that saves the same video through the browser, without a terminal.
 - --mp4 also saves a 1080p .mp4 next to the page (H.264 + AAC; needs ffmpeg; about 1.3 times the video length).
+  --srt / --vtt write cue files; --soft-subtitles embeds a selectable track in --mp4.
+  --no-burn-subtitles hides the picture captions. --narration-rate 0.75 slows the estimated beats (use --voice off for silent dubbing).
   --webm saves a 1080p .webm that the page encodes itself (VP9 + Opus; no ffmpeg; the time follows how much of the page moves).
   Both need Chrome and Node 22+; give both to save both. The export button needs a secure context (a local file or
   localhost): WebCodecs is not available to a page served over plain HTTP.`;
@@ -276,6 +279,11 @@ export async function main(argv, io = {}) {
         mode: { type: 'string' },
         voice: { type: 'string' },
         'audio-map': { type: 'string' },
+        srt: { type: 'boolean' },
+        vtt: { type: 'boolean' },
+        'soft-subtitles': { type: 'boolean' },
+        'no-burn-subtitles': { type: 'boolean' },
+        'narration-rate': { type: 'string' },
         mp4: { type: 'boolean' },
         webm: { type: 'boolean' },
         pdf: { type: 'string' },
@@ -764,6 +772,15 @@ async function cmdExport(arg, opts, ctx) {
 
 async function cmdVideo(src, opts, ctx, from) {
   const { fail, print } = ctx;
+  if (opts['soft-subtitles'] && !opts.mp4) {
+    fail('✗ --soft-subtitles requires --mp4');
+    return 2;
+  }
+  const rate = opts['narration-rate'];
+  if (rate !== undefined && (!/^\d+(?:\.\d+)?$/.test(rate) || Number(rate) < 0.25 || Number(rate) > 4)) {
+    fail('✗ --narration-rate must be between 0.25 and 4');
+    return 2;
+  }
   if (!validAudioMap(opts, fail)) return 2;
   const config = loadConfig(ctx);
   const voice = opts.voice ?? config.values.voice;
@@ -784,8 +801,21 @@ async function cmdVideo(src, opts, ctx, from) {
   if (!written) return 1;
   if (opts.out && !extname(file)) print('! -o names a file without an extension; use .html for an HTML page');
   keepDraft(result, src, from, ctx);
+  const stem = written.replace(/\.html?$/i, '');
+  for (const format of ['srt', 'vtt']) {
+    if (!opts[format]) continue;
+    const out = stem + '.' + format;
+    try {
+      writeFileSync(out, serializeSubtitles(result.timeline, format));
+    } catch (e) {
+      fail('✗ Could not write subtitles: ' + e.message);
+      return 1;
+    }
+    print('✓ ' + out);
+  }
   for (const format of ['mp4', 'webm']) {
-    if (opts[format] && !(await exportVideo(written, result.wav, format, ctx))) return 1;
+    const subtitles = format === 'mp4' && opts['soft-subtitles'] ? serializeSubtitles(result.timeline, 'vtt') : undefined;
+    if (opts[format] && !(await exportVideo(written, result.wav, format, ctx, subtitles))) return 1;
   }
   return finish(written, opts, config, ctx);
 }
@@ -819,6 +849,8 @@ async function buildVideo(src, voice, opts, config, { fail, env, io, themes }) {
     defaults: { style: config.values.style, theme: config.values.theme, mode: config.values.mode },
     overrides: { style: opts.style, theme: opts.theme, mode: opts.mode },
     previousLanguage: opts.previousLanguage,
+    narrationRate: Number(opts['narration-rate'] ?? 1),
+    burnSubtitles: !opts['no-burn-subtitles'],
     onProgress: (msg) => fail(`  ${msg}`),
     themes,
   });
@@ -847,11 +879,11 @@ function voiceSummary(provider, captionsOnly = []) {
 
 // A video file next to the page: an MP4 through ffmpeg, or a WebM from the browser's own encoder. Both drive the page's
 // render(t) frame by frame, so the picture is the same either way. Each flag writes its own format and nothing else.
-async function exportVideo(file, wav, format, { print, fail, env }) {
+async function exportVideo(file, wav, format, { print, fail, env }, subtitles) {
   const out = `${file.replace(/\.html?$/i, '')}.${format}`;
   const started = Date.now();
   try {
-    if (format === 'mp4') await exportMp4(file, out, { wav, env, onProgress: (i, n) => fail(`  Exporting MP4: frame ${i}/${n}`) });
+    if (format === 'mp4') await exportMp4(file, out, { wav, subtitles, env, onProgress: (i, n) => fail(`  Exporting MP4: frame ${i}/${n}`) });
     else await exportWebm(file, out, { env, onProgress: (i, n) => fail(`  Exporting WebM: frame ${i}/${n}`) });
   } catch (e) {
     if (!(e instanceof ExportError)) throw e;

@@ -35,3 +35,17 @@ RAA_EDGE_VOICE=zh-CN-YunxiNeural node skills/reply-as-artifact/scripts/raa.mjs v
 ```
 
 在 PowerShell 中先运行 `$env:RAA_EDGE_VOICE = 'zh-CN-YunxiNeural'`，再运行视频命令。想以后都用 Edge 配音，可用内置 CLI 执行 `config set voice edge`；用 `config set voice auto` 恢复原来的默认设置。Edge 会把旁白文字发给微软的在线服务，`auto` 不会自行选用它。想离线配音用 `--voice system`，只要字幕用 `--voice off`。
+
+## 字幕与外部配音
+
+```bash
+raa video draft.md --voice off --narration-rate 0.75 --mp4 --srt --vtt --no-burn-subtitles
+```
+
+把 SRT 导入配音编辑器，再按字幕时间轴将音频片段放入无声 MP4。每行旁白对应一条字幕，行首和聚焦方括号去掉，聚焦词保留。字幕与播放器和视频共用毫秒精度的旁白起止时间，视频画面按每秒 30 帧采样。改过文字或时长后请一起重导视频和字幕；只更新播放器不会刷新导出的文件。
+
+`--narration-rate` 的范围是 0.25 至 4（默认 1），只影响估算时长，不影响已有音频。减小该值能给外部配音留出更多时间。`--no-burn-subtitles` 隐藏播放器及 MP4 / WebM（含播放器导出按钮）的画面内字幕，不删除字幕文本。需要可开关的 MP4 字幕轨时，同时传入 `--soft-subtitles` 和 `--mp4`。该轨道不受画面内字幕开关影响。SRT、VTT 保存在 HTML 旁。
+
+## 草稿不变的自动动效
+
+柱状图从零点长出，折线和环图按草稿定义的顺序绘制；简单数值滚动计数，限值条填充并短暂强调超限。消息线和图中的连线有沿线移动的圆点；聚焦节点突出，周围淡化。代码逐行显现并扫过高亮行，片头和标题缓入。拖动进度和导出时，同一时间点都使用同样的画面。旁白音频不提供逐字时间，因此不声称逐字精确同步。

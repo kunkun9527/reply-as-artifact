@@ -35,3 +35,17 @@ RAA_EDGE_VOICE=en-US-GuyNeural node skills/reply-as-artifact/scripts/raa.mjs vid
 ```
 
 In PowerShell, run `$env:RAA_EDGE_VOICE = 'en-US-GuyNeural'` before the video command. To save Edge as your own default provider, run `config set voice edge` with the bundled CLI. Restore the usual default with `config set voice auto`. Edge sends narration lines to Microsoft's online service. `auto` never selects Edge. For an installed offline voice, use `--voice system`; for captions alone, use `--voice off`.
+
+## Subtitles and external dubbing
+
+```bash
+raa video draft.md --voice off --narration-rate 0.75 --mp4 --srt --vtt --no-burn-subtitles
+```
+
+Import the SRT into a dubbing editor and place the clips on the cue timeline of the silent MP4. Each narration line produces one cue. The line marker and focus brackets are stripped, but the focused words remain. Sidecars use the same millisecond beat boundaries as the rendered player and video; the encoded picture is sampled at 30 frames per second. Render the video and cue files together after changing text or timing: patching only the player does not refresh exported files.
+
+`--narration-rate` is a multiplier from 0.25 to 4 (default 1), applied only to estimated beats, never to existing audio. Lower it to give external speech more time. `--no-burn-subtitles` hides on-picture captions in the player and in MP4/WebM exports, including the player’s export button; it does not remove cue text. If you want a selectable MP4 subtitle track, add `--soft-subtitles` with `--mp4`. The track is independent of on-picture captions. SRT and VTT are written beside the HTML.
+
+## Motion without extra draft text
+
+Chart bars grow from zero; lines and donut wedges draw in authored order. Simple metric numbers count up, limit bars fill and briefly emphasize an exceeded limit, and messages and diagram edges carry a moving dot. A focused node brightens as its surroundings dim. Code rows and the highlighted line reveal in sequence; titles and headers ease into view. Every pose is a function of the timeline, including when seeking or exporting. Narration audio has no word-level timing, so the player does not claim exact word-by-word synchronization.

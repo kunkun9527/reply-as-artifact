@@ -259,7 +259,7 @@
       caption.innerHTML = html;
       caption.dataset.html = html;
     }
-    caption.style.opacity = b ? clamp((t - b.start) / 0.2) : 0;
+    caption.style.opacity = D.burnSubtitles !== false && b ? clamp((t - b.start) / 0.2) : 0;
   }
 
   // ── 5. Deterministic rendering: the same time always draws the same frame ──

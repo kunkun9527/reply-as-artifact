@@ -954,3 +954,55 @@ test(`e2e: the chapter strip of a ${name}-language video scrolls to the active c
   }
 });
 }
+
+test('subtitle sidecars use the same timeline and strip focus markers', async () => {
+  const args = ['video', '-', '-o', 'captions.html', '--srt', '--vtt', '--no-burn-subtitles', '--narration-rate', '0.75'];
+  const r = await run(args, { stdin: SRC });
+  assert.equal(r.code, 0, r.err);
+  const html = readFileSync(join(dir, 'captions.html'), 'utf8');
+  const data = JSON.parse(html.match(/id="amv-data"[^>]*>(.*?)<\/script>/s)[1]);
+  assert.equal(data.burnSubtitles, false);
+  const srt = readFileSync(join(dir, 'captions.srt'), 'utf8');
+  const vtt = readFileSync(join(dir, 'captions.vtt'), 'utf8');
+  assert.equal(vtt, 'WEBVTT\n\n' + srt.replace(/(\d\d:\d\d:\d\d),(\d\d\d)/g, '$1.$2'));
+  const beats = data.segments.flatMap((seg) => seg.beats);
+  assert.equal(beats.length, 4);
+  for (const [i, block] of srt.trim().split('\n\n').entries()) {
+    const [n, stamp, caption] = block.split('\n');
+    const seconds = (x) => x.split(':').map((v) => Number(v.replace(',', '.'))).reduce((a, b) => a * 60 + b);
+    assert.equal(Number(n), i + 1);
+    assert.deepEqual(stamp.split(' --> ').map(seconds), [beats[i].start, beats[i].end]);
+    assert.equal(caption, beats[i].text);
+  }
+  assert.match(srt, /B 回 ACK/);
+  assert.doesNotMatch(srt, /\[B\]/);
+  const normal = await renderVideo(SRC);
+  assert.ok(data.duration > normal.duration);
+});
+
+test('subtitle CLI validation rejects invalid options before writing', async () => {
+  for (const extra of [['--soft-subtitles'], ['--narration-rate', '0'], ['--narration-rate', 'NaN'], ['--narration-rate', '5']]) {
+    const r = await run(['video', '-', '-o', 'invalid-cues.html', ...extra], { stdin: SRC });
+    assert.equal(r.code, 2);
+    assert.equal(existsSync(join(dir, 'invalid-cues.html')), false);
+  }
+});
+
+test('subtitle estimation leaves voiced beats unchanged', async () => {
+  const provider = fakeProvider();
+  assert.deepEqual((await renderVideo(SRC, { provider, narrationRate: 0.5 })).timeline, (await renderVideo(SRC, { provider })).timeline);
+});
+
+test('e2e: silent MP4 has a selectable subtitle track with matching cues', { skip: !E2E, timeout: 120000 }, async () => {
+  const r = await run(['video', '-', '-o', 'silent-cues.html', '--mp4', '--srt', '--soft-subtitles', '--no-burn-subtitles'], {
+    stdin: '## Cue\n> [Server] is ready.\n',
+  });
+  assert.equal(r.code, 0, r.err);
+  const { execFileSync } = await import('node:child_process');
+  const mp4 = join(dir, 'silent-cues.mp4');
+  const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,codec_name', '-of', 'json', mp4], { encoding: 'utf8' }));
+  assert.deepEqual(probe.streams.map((s) => s.codec_type), ['video', 'subtitle']);
+  assert.equal(probe.streams[1].codec_name, 'mov_text');
+  const cues = execFileSync('ffmpeg', ['-v', 'error', '-i', mp4, '-map', '0:s:0', '-f', 'srt', '-'], { encoding: 'utf8' });
+  assert.equal(cues.trim(), readFileSync(join(dir, 'silent-cues.srt'), 'utf8').trim());
+});

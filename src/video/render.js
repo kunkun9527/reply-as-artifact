@@ -17,7 +17,10 @@ import { synthAll, mixTrack, SAMPLE_RATE } from './tts.js';
 // voice has no voice for keeps its caption the same way (captionsOnly says which languages those were).
 // themes: the theme set to pick from (the CLI passes the built-in themes plus the user's theme files).
 // previousLanguage: the language the page had before (a patched video keeps it unless the draft declares one).
-export async function renderVideo(source, { provider = null, cacheDir, defaults = {}, overrides = {}, onProgress, themes = BUILTIN, previousLanguage } = {}) {
+export async function renderVideo(source, { provider = null, cacheDir, defaults = {}, overrides = {}, onProgress, themes = BUILTIN, previousLanguage, narrationRate = 1, burnSubtitles = true } = {}) {
+  if (!Number.isFinite(narrationRate) || narrationRate < 0.25 || narrationRate > 4) {
+    throw new RangeError('Narration rate must be between 0.25 and 4');
+  }
   const themeChoices = themes.choices('video');
   const video = parseVideo(source, { defaults, themeChoices });
   const picked = applyOverrides(video.meta, overrides, { ...CHOICES, theme: themeChoices });
@@ -34,7 +37,7 @@ export async function renderVideo(source, { provider = null, cacheDir, defaults 
   // A declared language applies to every line; otherwise each line is read in the language of its own text. The tag keeps the
   // script it resolved to, so a Traditional Chinese line asks for a Traditional Chinese voice and not the Simplified one.
   const languageOf = (text) => (language.declared ? language.tag : detectLang(text));
-  const { clips, durations, captionsOnly } = await voiceBeats(beats, provider, cacheDir, onProgress, languageOf);
+  const { clips, durations, captionsOnly } = await voiceBeats(beats, provider, cacheDir, onProgress, languageOf, narrationRate);
   const timeline = buildTimeline(video, durations);
   const flat = [...timeline.title.beats, ...timeline.scenes.flatMap((s) => s.beats)];
   const wav = clips?.some(Boolean) ? mixTrack(clips, flat.map((b) => b.start), timeline.duration) : null;
@@ -43,14 +46,14 @@ export async function renderVideo(source, { provider = null, cacheDir, defaults 
   const errors = [];
   const scenesHtml = renderScenes(video, meta, timeline, { seq: 0, stats, errors, ui: language.ui, dir: language.dir, video: true }, language.videoUi);
   raiseAll(errors);
-  const html = shell({ meta, language, scenesHtml, data: playerData(video, meta, timeline), wav, voice: wav ? provider.voice : undefined, source, embedded: themes.embedFor(meta.theme, 'video') });
-  return { html, wav, warnings, stats, meta, language, duration: timeline.duration, beats: beats.length, captionsOnly };
+  const html = shell({ meta, language, scenesHtml, data: playerData(video, meta, timeline, burnSubtitles), wav, voice: wav ? provider.voice : undefined, source, embedded: themes.embedFor(meta.theme, 'video') });
+  return { html, wav, warnings, stats, meta, language, duration: timeline.duration, beats: beats.length, captionsOnly, timeline };
 }
 
 // With a voice-over each beat lasts as long as its audio; a beat the voice could not read lasts as long as its text suggests,
 // and its language is reported so the caller can say why.
-async function voiceBeats(beats, provider, cacheDir, onProgress, languageOf) {
-  if (!provider) return { clips: null, captionsOnly: [], durations: beats.map((b) => estimateSeconds(b.text)) };
+async function voiceBeats(beats, provider, cacheDir, onProgress, languageOf, narrationRate) {
+  if (!provider) return { clips: null, captionsOnly: [], durations: beats.map((b) => estimateSeconds(b.text) / narrationRate) };
   onProgress?.(`Voice-over: ${provider.name}, ${beats.length} line${beats.length === 1 ? '' : 's'}`);
   const clips = await synthAll(beats.map((b) => b.text), provider, { cacheDir, languageOf });
   const silent = new Map();
@@ -64,11 +67,12 @@ async function voiceBeats(beats, provider, cacheDir, onProgress, languageOf) {
     const n = `${lines} line${lines === 1 ? '' : 's'}`;
     onProgress?.(`No ${language} voice on this machine: captions only for ${n}`);
   }
-  return { clips, captionsOnly, durations: clips.map((c, i) => (c ? c.length / SAMPLE_RATE : estimateSeconds(beats[i].text))) };
+  return { clips, captionsOnly, durations: clips.map((c, i) => (c ? c.length / SAMPLE_RATE : estimateSeconds(beats[i].text) / narrationRate)) };
 }
 
-function playerData(video, meta, timeline) {
+function playerData(video, meta, timeline, burnSubtitles) {
   return {
+    ...(burnSubtitles ? {} : { burnSubtitles: false }),
     duration: timeline.duration,
     fps: 30,
     segments: [timeline.title, ...timeline.scenes].map((s, i) => ({

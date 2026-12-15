@@ -38,7 +38,7 @@ async function openPlayer(htmlFile, { env, startTimeoutMs }) {
   }
 }
 
-export async function exportMp4(htmlFile, mp4File, { wav, env = process.env, onProgress = () => {}, startTimeoutMs = CHROME_START_TIMEOUT_MS } = {}) {
+export async function exportMp4(htmlFile, mp4File, { wav, subtitles, env = process.env, onProgress = () => {}, startTimeoutMs = CHROME_START_TIMEOUT_MS } = {}) {
   if (typeof WebSocket === 'undefined') throw new ExportError('MP4 export needs Node.js 22 or later (built-in WebSocket)');
   if (!hasCommand('ffmpeg')) throw new ExportError('MP4 export needs ffmpeg: on macOS run brew install ffmpeg; on Linux install it with the package manager');
 
@@ -47,11 +47,14 @@ export async function exportMp4(htmlFile, mp4File, { wav, env = process.env, onP
     const { info, evaluate, screenshot, tmp } = player;
     const wavFile = wav ? join(tmp, 'voice.wav') : null;
     if (wav) writeFileSync(wavFile, wav);
+    const subsFile = subtitles ? join(tmp, 'subtitles.vtt') : null;
+    if (subsFile) writeFileSync(subsFile, subtitles);
     const ffmpeg = spawn('ffmpeg', [
       '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(info.fps), '-c:v', 'mjpeg', '-i', '-',
       ...(wavFile ? ['-i', wavFile] : []),
+      ...(subsFile ? ['-i', subsFile, '-map', '0:v:0', ...(wavFile ? ['-map', '1:a:0'] : []), '-map', (wavFile ? '2' : '1') + ':s:0', '-c:s', 'mov_text', '-disposition:s:0', '0'] : []),
       '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-preset', 'medium',
-      ...(wavFile ? ['-c:a', 'aac', '-b:a', '160k', '-shortest'] : []),
+      ...(wavFile ? ['-c:a', 'aac', '-b:a', '160k', ...(subsFile ? [] : ['-shortest'])] : []),
       '-movflags', '+faststart', mp4File,
     ], { stdio: ['pipe', 'ignore', 'pipe'] });
     let ffErr = '';
