@@ -1,0 +1,1885 @@
+{
+  "machine": {
+    "platform": "linux",
+    "release": "6.18.64",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCpus": 9,
+    "node": "v24.24.0",
+    "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "revisions": {
+    "A": "466be0e9762a51a643bee9153d63ff887e811cf5",
+    "B": "f49de253cfdbcc661d9e44c917da4309eca2acc8"
+  },
+  "disableOnA": false,
+  "order": [
+    "AB",
+    "BA",
+    "AB"
+  ],
+  "cases": {
+    "dynamic": {
+      "sourceSha256": "4406661bb68aa44c2b00963df3e85374f2d9236b50fbd6d6538e570a0c4d5b39",
+      "runs": [
+        {
+          "round": 1,
+          "arm": "A",
+          "bytes": 881036,
+          "elapsedMs": 32511.675436,
+          "prepareMs": 35.26755400000002,
+          "frames": 554,
+          "duration": 18.45
+        },
+        {
+          "round": 1,
+          "arm": "B",
+          "bytes": 880244,
+          "elapsedMs": 30208.454557999998,
+          "prepareMs": 35.17500700000001,
+          "frames": 554,
+          "duration": 18.45,
+          "captured": 503,
+          "reused": 51
+        },
+        {
+          "round": 2,
+          "arm": "B",
+          "bytes": 880244,
+          "elapsedMs": 30421.720851000002,
+          "prepareMs": 46.51941400000001,
+          "frames": 554,
+          "duration": 18.45,
+          "captured": 503,
+          "reused": 51
+        },
+        {
+          "round": 2,
+          "arm": "A",
+          "bytes": 880244,
+          "elapsedMs": 31857.047107,
+          "prepareMs": 36.51870099999999,
+          "frames": 554,
+          "duration": 18.45
+        },
+        {
+          "round": 3,
+          "arm": "A",
+          "bytes": 880244,
+          "elapsedMs": 31736.094125,
+          "prepareMs": 32.530210999999994,
+          "frames": 554,
+          "duration": 18.45
+        },
+        {
+          "round": 3,
+          "arm": "B",
+          "bytes": 881036,
+          "elapsedMs": 30429.227265999998,
+          "prepareMs": 37.396822,
+          "frames": 554,
+          "duration": 18.45,
+          "captured": 503,
+          "reused": 51
+        }
+      ],
+      "sidecars": {
+        "vtt": "f269e2dd292ac3e1c82a2c73d68329f5c58abbd82d2459fdeb1622f139e2cbba",
+        "srt": "7b8bf91be13e1d3e1f83ee18467eff54160bab3470ce5c97cacf8af54836cacb"
+      },
+      "signatures": [
+        {
+          "audio": null,
+          "frames": "02b57024e80bdbc4cfebc3d7b6c5c23c8cb87e38207fa5b8967250e83ed922a4",
+          "frameCount": 554,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "time_base": "1/15360",
+              "r_frame_rate": "30/1",
+              "avg_frame_rate": "30/1",
+              "start_pts": 0,
+              "duration_ts": 283648,
+              "nb_frames": "554",
+              "width": 1920,
+              "height": 1080,
+              "pix_fmt": "yuvj420p"
+            },
+            {
+              "codec_name": "mov_text",
+              "codec_type": "subtitle",
+              "time_base": "1/1000000",
+              "r_frame_rate": "0/0",
+              "avg_frame_rate": "0/0",
+              "start_pts": 0,
+              "duration_ts": 16150000,
+              "nb_frames": "38"
+            }
+          ],
+          "subtitlePackets": [
+            {
+              "pts": 0,
+              "dts": 0,
+              "duration": 400000,
+              "data_hash": "SHA256:dfeca80504a35c38d63e4bcef147bba02205eb04956955b37c0d59a23ba8efb8"
+            },
+            {
+              "pts": 400000,
+              "dts": 400000,
+              "duration": 1250000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 1650000,
+              "dts": 1650000,
+              "duration": 400000,
+              "data_hash": "SHA256:8c89f4b5b0c856f990b34baacdb4cc1fe30453879767c7c79cf0aa642355419e"
+            },
+            {
+              "pts": 2050000,
+              "dts": 2050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 2400000,
+              "dts": 2400000,
+              "duration": 400000,
+              "data_hash": "SHA256:6685cd48b4e916ccd00f90ae770188c3b33a7f8610caddf233e1fb957efa0060"
+            },
+            {
+              "pts": 2800000,
+              "dts": 2800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3150000,
+              "dts": 3150000,
+              "duration": 400000,
+              "data_hash": "SHA256:b6bb05a139553390fc422ca8cb2590a5e85313fa9e71d62a048558ffe496ee7f"
+            },
+            {
+              "pts": 3550000,
+              "dts": 3550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3900000,
+              "dts": 3900000,
+              "duration": 400000,
+              "data_hash": "SHA256:7b47ba6569b8f12e4203972e2c3f7601771b6cfff519268180b0b6daef87f139"
+            },
+            {
+              "pts": 4300000,
+              "dts": 4300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 4650000,
+              "dts": 4650000,
+              "duration": 400000,
+              "data_hash": "SHA256:015ba3aaf5a269b8d7684a4ddaca99d619795bcec0845eb21af55244903b5f81"
+            },
+            {
+              "pts": 5050000,
+              "dts": 5050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 5400000,
+              "dts": 5400000,
+              "duration": 400000,
+              "data_hash": "SHA256:3d6097c49c298042d566924643b74954f183720f5710515228414d186fb2cf8c"
+            },
+            {
+              "pts": 5800000,
+              "dts": 5800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6150000,
+              "dts": 6150000,
+              "duration": 400000,
+              "data_hash": "SHA256:08fef39124d4c16a8e1595fc6ebc6739f12ea532584f9ca454e5381014eb9c9a"
+            },
+            {
+              "pts": 6550000,
+              "dts": 6550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6900000,
+              "dts": 6900000,
+              "duration": 400000,
+              "data_hash": "SHA256:e5009e771878a059ffabae429f93ccf0f91bc36ad319df702919210227271edf"
+            },
+            {
+              "pts": 7300000,
+              "dts": 7300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 7650000,
+              "dts": 7650000,
+              "duration": 400000,
+              "data_hash": "SHA256:b5a0dac132242f18336cc32625e7214eddc0238088e989bba9e051abff49c968"
+            },
+            {
+              "pts": 8050000,
+              "dts": 8050000,
+              "duration": 1700000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 9750000,
+              "dts": 9750000,
+              "duration": 400000,
+              "data_hash": "SHA256:5d9d619defdb9af64013a589c90c658dac69a5100c40b0defa4e41e74c6e4465"
+            },
+            {
+              "pts": 10150000,
+              "dts": 10150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 10500000,
+              "dts": 10500000,
+              "duration": 400000,
+              "data_hash": "SHA256:b4571f18790ea655b6b3a166bef48d63da4c26b70f3541b9d1dbc0efd4428198"
+            },
+            {
+              "pts": 10900000,
+              "dts": 10900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 11250000,
+              "dts": 11250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0969b40dfe75f56dc3e045db841c296c8f1b3fee26a6bebf63854eafdbd01c2"
+            },
+            {
+              "pts": 11650000,
+              "dts": 11650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12000000,
+              "dts": 12000000,
+              "duration": 400000,
+              "data_hash": "SHA256:e389a45d01c8f6fe7cbd4f4358b286b8ae70c1eeca8a3e41c84f860efb69343a"
+            },
+            {
+              "pts": 12400000,
+              "dts": 12400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12750000,
+              "dts": 12750000,
+              "duration": 400000,
+              "data_hash": "SHA256:ef0268789119f23b67531f0c8025b637ca3d0cd2854952d7b9e1ac4950d60fe5"
+            },
+            {
+              "pts": 13150000,
+              "dts": 13150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 13500000,
+              "dts": 13500000,
+              "duration": 400000,
+              "data_hash": "SHA256:dbdc5e5c22861d77fa78f70f4f0fd40ce3f1f676908d817e2c55c115ed30611d"
+            },
+            {
+              "pts": 13900000,
+              "dts": 13900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 14250000,
+              "dts": 14250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0082e7a311d989ecfb1ed01571e89a584c2d598b8d949bfea88addb694eba47"
+            },
+            {
+              "pts": 14650000,
+              "dts": 14650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15000000,
+              "dts": 15000000,
+              "duration": 400000,
+              "data_hash": "SHA256:ea78f3f492aff7d02800f69d91ba8ccb0c5c8b63519832c164e3e3b896182658"
+            },
+            {
+              "pts": 15400000,
+              "dts": 15400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15750000,
+              "dts": 15750000,
+              "duration": 400000,
+              "data_hash": "SHA256:208cfe8b51fbf91d7ad0c55b807ad9b474b8dc432dfbcfc404aeac339fb9d194"
+            }
+          ]
+        },
+        {
+          "audio": null,
+          "frames": "fdc6088da53088e82c28f401e2e6103334909649d9e05b78181fd18a7829813c",
+          "frameCount": 554,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "time_base": "1/15360",
+              "r_frame_rate": "30/1",
+              "avg_frame_rate": "30/1",
+              "start_pts": 0,
+              "duration_ts": 283648,
+              "nb_frames": "554",
+              "width": 1920,
+              "height": 1080,
+              "pix_fmt": "yuvj420p"
+            },
+            {
+              "codec_name": "mov_text",
+              "codec_type": "subtitle",
+              "time_base": "1/1000000",
+              "r_frame_rate": "0/0",
+              "avg_frame_rate": "0/0",
+              "start_pts": 0,
+              "duration_ts": 16150000,
+              "nb_frames": "38"
+            }
+          ],
+          "subtitlePackets": [
+            {
+              "pts": 0,
+              "dts": 0,
+              "duration": 400000,
+              "data_hash": "SHA256:dfeca80504a35c38d63e4bcef147bba02205eb04956955b37c0d59a23ba8efb8"
+            },
+            {
+              "pts": 400000,
+              "dts": 400000,
+              "duration": 1250000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 1650000,
+              "dts": 1650000,
+              "duration": 400000,
+              "data_hash": "SHA256:8c89f4b5b0c856f990b34baacdb4cc1fe30453879767c7c79cf0aa642355419e"
+            },
+            {
+              "pts": 2050000,
+              "dts": 2050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 2400000,
+              "dts": 2400000,
+              "duration": 400000,
+              "data_hash": "SHA256:6685cd48b4e916ccd00f90ae770188c3b33a7f8610caddf233e1fb957efa0060"
+            },
+            {
+              "pts": 2800000,
+              "dts": 2800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3150000,
+              "dts": 3150000,
+              "duration": 400000,
+              "data_hash": "SHA256:b6bb05a139553390fc422ca8cb2590a5e85313fa9e71d62a048558ffe496ee7f"
+            },
+            {
+              "pts": 3550000,
+              "dts": 3550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3900000,
+              "dts": 3900000,
+              "duration": 400000,
+              "data_hash": "SHA256:7b47ba6569b8f12e4203972e2c3f7601771b6cfff519268180b0b6daef87f139"
+            },
+            {
+              "pts": 4300000,
+              "dts": 4300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 4650000,
+              "dts": 4650000,
+              "duration": 400000,
+              "data_hash": "SHA256:015ba3aaf5a269b8d7684a4ddaca99d619795bcec0845eb21af55244903b5f81"
+            },
+            {
+              "pts": 5050000,
+              "dts": 5050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 5400000,
+              "dts": 5400000,
+              "duration": 400000,
+              "data_hash": "SHA256:3d6097c49c298042d566924643b74954f183720f5710515228414d186fb2cf8c"
+            },
+            {
+              "pts": 5800000,
+              "dts": 5800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6150000,
+              "dts": 6150000,
+              "duration": 400000,
+              "data_hash": "SHA256:08fef39124d4c16a8e1595fc6ebc6739f12ea532584f9ca454e5381014eb9c9a"
+            },
+            {
+              "pts": 6550000,
+              "dts": 6550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6900000,
+              "dts": 6900000,
+              "duration": 400000,
+              "data_hash": "SHA256:e5009e771878a059ffabae429f93ccf0f91bc36ad319df702919210227271edf"
+            },
+            {
+              "pts": 7300000,
+              "dts": 7300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 7650000,
+              "dts": 7650000,
+              "duration": 400000,
+              "data_hash": "SHA256:b5a0dac132242f18336cc32625e7214eddc0238088e989bba9e051abff49c968"
+            },
+            {
+              "pts": 8050000,
+              "dts": 8050000,
+              "duration": 1700000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 9750000,
+              "dts": 9750000,
+              "duration": 400000,
+              "data_hash": "SHA256:5d9d619defdb9af64013a589c90c658dac69a5100c40b0defa4e41e74c6e4465"
+            },
+            {
+              "pts": 10150000,
+              "dts": 10150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 10500000,
+              "dts": 10500000,
+              "duration": 400000,
+              "data_hash": "SHA256:b4571f18790ea655b6b3a166bef48d63da4c26b70f3541b9d1dbc0efd4428198"
+            },
+            {
+              "pts": 10900000,
+              "dts": 10900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 11250000,
+              "dts": 11250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0969b40dfe75f56dc3e045db841c296c8f1b3fee26a6bebf63854eafdbd01c2"
+            },
+            {
+              "pts": 11650000,
+              "dts": 11650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12000000,
+              "dts": 12000000,
+              "duration": 400000,
+              "data_hash": "SHA256:e389a45d01c8f6fe7cbd4f4358b286b8ae70c1eeca8a3e41c84f860efb69343a"
+            },
+            {
+              "pts": 12400000,
+              "dts": 12400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12750000,
+              "dts": 12750000,
+              "duration": 400000,
+              "data_hash": "SHA256:ef0268789119f23b67531f0c8025b637ca3d0cd2854952d7b9e1ac4950d60fe5"
+            },
+            {
+              "pts": 13150000,
+              "dts": 13150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 13500000,
+              "dts": 13500000,
+              "duration": 400000,
+              "data_hash": "SHA256:dbdc5e5c22861d77fa78f70f4f0fd40ce3f1f676908d817e2c55c115ed30611d"
+            },
+            {
+              "pts": 13900000,
+              "dts": 13900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 14250000,
+              "dts": 14250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0082e7a311d989ecfb1ed01571e89a584c2d598b8d949bfea88addb694eba47"
+            },
+            {
+              "pts": 14650000,
+              "dts": 14650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15000000,
+              "dts": 15000000,
+              "duration": 400000,
+              "data_hash": "SHA256:ea78f3f492aff7d02800f69d91ba8ccb0c5c8b63519832c164e3e3b896182658"
+            },
+            {
+              "pts": 15400000,
+              "dts": 15400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15750000,
+              "dts": 15750000,
+              "duration": 400000,
+              "data_hash": "SHA256:208cfe8b51fbf91d7ad0c55b807ad9b474b8dc432dfbcfc404aeac339fb9d194"
+            }
+          ]
+        },
+        {
+          "audio": null,
+          "frames": "fdc6088da53088e82c28f401e2e6103334909649d9e05b78181fd18a7829813c",
+          "frameCount": 554,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "time_base": "1/15360",
+              "r_frame_rate": "30/1",
+              "avg_frame_rate": "30/1",
+              "start_pts": 0,
+              "duration_ts": 283648,
+              "nb_frames": "554",
+              "width": 1920,
+              "height": 1080,
+              "pix_fmt": "yuvj420p"
+            },
+            {
+              "codec_name": "mov_text",
+              "codec_type": "subtitle",
+              "time_base": "1/1000000",
+              "r_frame_rate": "0/0",
+              "avg_frame_rate": "0/0",
+              "start_pts": 0,
+              "duration_ts": 16150000,
+              "nb_frames": "38"
+            }
+          ],
+          "subtitlePackets": [
+            {
+              "pts": 0,
+              "dts": 0,
+              "duration": 400000,
+              "data_hash": "SHA256:dfeca80504a35c38d63e4bcef147bba02205eb04956955b37c0d59a23ba8efb8"
+            },
+            {
+              "pts": 400000,
+              "dts": 400000,
+              "duration": 1250000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 1650000,
+              "dts": 1650000,
+              "duration": 400000,
+              "data_hash": "SHA256:8c89f4b5b0c856f990b34baacdb4cc1fe30453879767c7c79cf0aa642355419e"
+            },
+            {
+              "pts": 2050000,
+              "dts": 2050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 2400000,
+              "dts": 2400000,
+              "duration": 400000,
+              "data_hash": "SHA256:6685cd48b4e916ccd00f90ae770188c3b33a7f8610caddf233e1fb957efa0060"
+            },
+            {
+              "pts": 2800000,
+              "dts": 2800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3150000,
+              "dts": 3150000,
+              "duration": 400000,
+              "data_hash": "SHA256:b6bb05a139553390fc422ca8cb2590a5e85313fa9e71d62a048558ffe496ee7f"
+            },
+            {
+              "pts": 3550000,
+              "dts": 3550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3900000,
+              "dts": 3900000,
+              "duration": 400000,
+              "data_hash": "SHA256:7b47ba6569b8f12e4203972e2c3f7601771b6cfff519268180b0b6daef87f139"
+            },
+            {
+              "pts": 4300000,
+              "dts": 4300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 4650000,
+              "dts": 4650000,
+              "duration": 400000,
+              "data_hash": "SHA256:015ba3aaf5a269b8d7684a4ddaca99d619795bcec0845eb21af55244903b5f81"
+            },
+            {
+              "pts": 5050000,
+              "dts": 5050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 5400000,
+              "dts": 5400000,
+              "duration": 400000,
+              "data_hash": "SHA256:3d6097c49c298042d566924643b74954f183720f5710515228414d186fb2cf8c"
+            },
+            {
+              "pts": 5800000,
+              "dts": 5800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6150000,
+              "dts": 6150000,
+              "duration": 400000,
+              "data_hash": "SHA256:08fef39124d4c16a8e1595fc6ebc6739f12ea532584f9ca454e5381014eb9c9a"
+            },
+            {
+              "pts": 6550000,
+              "dts": 6550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6900000,
+              "dts": 6900000,
+              "duration": 400000,
+              "data_hash": "SHA256:e5009e771878a059ffabae429f93ccf0f91bc36ad319df702919210227271edf"
+            },
+            {
+              "pts": 7300000,
+              "dts": 7300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 7650000,
+              "dts": 7650000,
+              "duration": 400000,
+              "data_hash": "SHA256:b5a0dac132242f18336cc32625e7214eddc0238088e989bba9e051abff49c968"
+            },
+            {
+              "pts": 8050000,
+              "dts": 8050000,
+              "duration": 1700000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 9750000,
+              "dts": 9750000,
+              "duration": 400000,
+              "data_hash": "SHA256:5d9d619defdb9af64013a589c90c658dac69a5100c40b0defa4e41e74c6e4465"
+            },
+            {
+              "pts": 10150000,
+              "dts": 10150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 10500000,
+              "dts": 10500000,
+              "duration": 400000,
+              "data_hash": "SHA256:b4571f18790ea655b6b3a166bef48d63da4c26b70f3541b9d1dbc0efd4428198"
+            },
+            {
+              "pts": 10900000,
+              "dts": 10900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 11250000,
+              "dts": 11250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0969b40dfe75f56dc3e045db841c296c8f1b3fee26a6bebf63854eafdbd01c2"
+            },
+            {
+              "pts": 11650000,
+              "dts": 11650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12000000,
+              "dts": 12000000,
+              "duration": 400000,
+              "data_hash": "SHA256:e389a45d01c8f6fe7cbd4f4358b286b8ae70c1eeca8a3e41c84f860efb69343a"
+            },
+            {
+              "pts": 12400000,
+              "dts": 12400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12750000,
+              "dts": 12750000,
+              "duration": 400000,
+              "data_hash": "SHA256:ef0268789119f23b67531f0c8025b637ca3d0cd2854952d7b9e1ac4950d60fe5"
+            },
+            {
+              "pts": 13150000,
+              "dts": 13150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 13500000,
+              "dts": 13500000,
+              "duration": 400000,
+              "data_hash": "SHA256:dbdc5e5c22861d77fa78f70f4f0fd40ce3f1f676908d817e2c55c115ed30611d"
+            },
+            {
+              "pts": 13900000,
+              "dts": 13900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 14250000,
+              "dts": 14250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0082e7a311d989ecfb1ed01571e89a584c2d598b8d949bfea88addb694eba47"
+            },
+            {
+              "pts": 14650000,
+              "dts": 14650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15000000,
+              "dts": 15000000,
+              "duration": 400000,
+              "data_hash": "SHA256:ea78f3f492aff7d02800f69d91ba8ccb0c5c8b63519832c164e3e3b896182658"
+            },
+            {
+              "pts": 15400000,
+              "dts": 15400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15750000,
+              "dts": 15750000,
+              "duration": 400000,
+              "data_hash": "SHA256:208cfe8b51fbf91d7ad0c55b807ad9b474b8dc432dfbcfc404aeac339fb9d194"
+            }
+          ]
+        },
+        {
+          "audio": null,
+          "frames": "fdc6088da53088e82c28f401e2e6103334909649d9e05b78181fd18a7829813c",
+          "frameCount": 554,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "time_base": "1/15360",
+              "r_frame_rate": "30/1",
+              "avg_frame_rate": "30/1",
+              "start_pts": 0,
+              "duration_ts": 283648,
+              "nb_frames": "554",
+              "width": 1920,
+              "height": 1080,
+              "pix_fmt": "yuvj420p"
+            },
+            {
+              "codec_name": "mov_text",
+              "codec_type": "subtitle",
+              "time_base": "1/1000000",
+              "r_frame_rate": "0/0",
+              "avg_frame_rate": "0/0",
+              "start_pts": 0,
+              "duration_ts": 16150000,
+              "nb_frames": "38"
+            }
+          ],
+          "subtitlePackets": [
+            {
+              "pts": 0,
+              "dts": 0,
+              "duration": 400000,
+              "data_hash": "SHA256:dfeca80504a35c38d63e4bcef147bba02205eb04956955b37c0d59a23ba8efb8"
+            },
+            {
+              "pts": 400000,
+              "dts": 400000,
+              "duration": 1250000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 1650000,
+              "dts": 1650000,
+              "duration": 400000,
+              "data_hash": "SHA256:8c89f4b5b0c856f990b34baacdb4cc1fe30453879767c7c79cf0aa642355419e"
+            },
+            {
+              "pts": 2050000,
+              "dts": 2050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 2400000,
+              "dts": 2400000,
+              "duration": 400000,
+              "data_hash": "SHA256:6685cd48b4e916ccd00f90ae770188c3b33a7f8610caddf233e1fb957efa0060"
+            },
+            {
+              "pts": 2800000,
+              "dts": 2800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3150000,
+              "dts": 3150000,
+              "duration": 400000,
+              "data_hash": "SHA256:b6bb05a139553390fc422ca8cb2590a5e85313fa9e71d62a048558ffe496ee7f"
+            },
+            {
+              "pts": 3550000,
+              "dts": 3550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3900000,
+              "dts": 3900000,
+              "duration": 400000,
+              "data_hash": "SHA256:7b47ba6569b8f12e4203972e2c3f7601771b6cfff519268180b0b6daef87f139"
+            },
+            {
+              "pts": 4300000,
+              "dts": 4300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 4650000,
+              "dts": 4650000,
+              "duration": 400000,
+              "data_hash": "SHA256:015ba3aaf5a269b8d7684a4ddaca99d619795bcec0845eb21af55244903b5f81"
+            },
+            {
+              "pts": 5050000,
+              "dts": 5050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 5400000,
+              "dts": 5400000,
+              "duration": 400000,
+              "data_hash": "SHA256:3d6097c49c298042d566924643b74954f183720f5710515228414d186fb2cf8c"
+            },
+            {
+              "pts": 5800000,
+              "dts": 5800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6150000,
+              "dts": 6150000,
+              "duration": 400000,
+              "data_hash": "SHA256:08fef39124d4c16a8e1595fc6ebc6739f12ea532584f9ca454e5381014eb9c9a"
+            },
+            {
+              "pts": 6550000,
+              "dts": 6550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6900000,
+              "dts": 6900000,
+              "duration": 400000,
+              "data_hash": "SHA256:e5009e771878a059ffabae429f93ccf0f91bc36ad319df702919210227271edf"
+            },
+            {
+              "pts": 7300000,
+              "dts": 7300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 7650000,
+              "dts": 7650000,
+              "duration": 400000,
+              "data_hash": "SHA256:b5a0dac132242f18336cc32625e7214eddc0238088e989bba9e051abff49c968"
+            },
+            {
+              "pts": 8050000,
+              "dts": 8050000,
+              "duration": 1700000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 9750000,
+              "dts": 9750000,
+              "duration": 400000,
+              "data_hash": "SHA256:5d9d619defdb9af64013a589c90c658dac69a5100c40b0defa4e41e74c6e4465"
+            },
+            {
+              "pts": 10150000,
+              "dts": 10150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 10500000,
+              "dts": 10500000,
+              "duration": 400000,
+              "data_hash": "SHA256:b4571f18790ea655b6b3a166bef48d63da4c26b70f3541b9d1dbc0efd4428198"
+            },
+            {
+              "pts": 10900000,
+              "dts": 10900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 11250000,
+              "dts": 11250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0969b40dfe75f56dc3e045db841c296c8f1b3fee26a6bebf63854eafdbd01c2"
+            },
+            {
+              "pts": 11650000,
+              "dts": 11650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12000000,
+              "dts": 12000000,
+              "duration": 400000,
+              "data_hash": "SHA256:e389a45d01c8f6fe7cbd4f4358b286b8ae70c1eeca8a3e41c84f860efb69343a"
+            },
+            {
+              "pts": 12400000,
+              "dts": 12400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12750000,
+              "dts": 12750000,
+              "duration": 400000,
+              "data_hash": "SHA256:ef0268789119f23b67531f0c8025b637ca3d0cd2854952d7b9e1ac4950d60fe5"
+            },
+            {
+              "pts": 13150000,
+              "dts": 13150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 13500000,
+              "dts": 13500000,
+              "duration": 400000,
+              "data_hash": "SHA256:dbdc5e5c22861d77fa78f70f4f0fd40ce3f1f676908d817e2c55c115ed30611d"
+            },
+            {
+              "pts": 13900000,
+              "dts": 13900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 14250000,
+              "dts": 14250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0082e7a311d989ecfb1ed01571e89a584c2d598b8d949bfea88addb694eba47"
+            },
+            {
+              "pts": 14650000,
+              "dts": 14650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15000000,
+              "dts": 15000000,
+              "duration": 400000,
+              "data_hash": "SHA256:ea78f3f492aff7d02800f69d91ba8ccb0c5c8b63519832c164e3e3b896182658"
+            },
+            {
+              "pts": 15400000,
+              "dts": 15400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15750000,
+              "dts": 15750000,
+              "duration": 400000,
+              "data_hash": "SHA256:208cfe8b51fbf91d7ad0c55b807ad9b474b8dc432dfbcfc404aeac339fb9d194"
+            }
+          ]
+        },
+        {
+          "audio": null,
+          "frames": "fdc6088da53088e82c28f401e2e6103334909649d9e05b78181fd18a7829813c",
+          "frameCount": 554,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "time_base": "1/15360",
+              "r_frame_rate": "30/1",
+              "avg_frame_rate": "30/1",
+              "start_pts": 0,
+              "duration_ts": 283648,
+              "nb_frames": "554",
+              "width": 1920,
+              "height": 1080,
+              "pix_fmt": "yuvj420p"
+            },
+            {
+              "codec_name": "mov_text",
+              "codec_type": "subtitle",
+              "time_base": "1/1000000",
+              "r_frame_rate": "0/0",
+              "avg_frame_rate": "0/0",
+              "start_pts": 0,
+              "duration_ts": 16150000,
+              "nb_frames": "38"
+            }
+          ],
+          "subtitlePackets": [
+            {
+              "pts": 0,
+              "dts": 0,
+              "duration": 400000,
+              "data_hash": "SHA256:dfeca80504a35c38d63e4bcef147bba02205eb04956955b37c0d59a23ba8efb8"
+            },
+            {
+              "pts": 400000,
+              "dts": 400000,
+              "duration": 1250000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 1650000,
+              "dts": 1650000,
+              "duration": 400000,
+              "data_hash": "SHA256:8c89f4b5b0c856f990b34baacdb4cc1fe30453879767c7c79cf0aa642355419e"
+            },
+            {
+              "pts": 2050000,
+              "dts": 2050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 2400000,
+              "dts": 2400000,
+              "duration": 400000,
+              "data_hash": "SHA256:6685cd48b4e916ccd00f90ae770188c3b33a7f8610caddf233e1fb957efa0060"
+            },
+            {
+              "pts": 2800000,
+              "dts": 2800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3150000,
+              "dts": 3150000,
+              "duration": 400000,
+              "data_hash": "SHA256:b6bb05a139553390fc422ca8cb2590a5e85313fa9e71d62a048558ffe496ee7f"
+            },
+            {
+              "pts": 3550000,
+              "dts": 3550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3900000,
+              "dts": 3900000,
+              "duration": 400000,
+              "data_hash": "SHA256:7b47ba6569b8f12e4203972e2c3f7601771b6cfff519268180b0b6daef87f139"
+            },
+            {
+              "pts": 4300000,
+              "dts": 4300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 4650000,
+              "dts": 4650000,
+              "duration": 400000,
+              "data_hash": "SHA256:015ba3aaf5a269b8d7684a4ddaca99d619795bcec0845eb21af55244903b5f81"
+            },
+            {
+              "pts": 5050000,
+              "dts": 5050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 5400000,
+              "dts": 5400000,
+              "duration": 400000,
+              "data_hash": "SHA256:3d6097c49c298042d566924643b74954f183720f5710515228414d186fb2cf8c"
+            },
+            {
+              "pts": 5800000,
+              "dts": 5800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6150000,
+              "dts": 6150000,
+              "duration": 400000,
+              "data_hash": "SHA256:08fef39124d4c16a8e1595fc6ebc6739f12ea532584f9ca454e5381014eb9c9a"
+            },
+            {
+              "pts": 6550000,
+              "dts": 6550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6900000,
+              "dts": 6900000,
+              "duration": 400000,
+              "data_hash": "SHA256:e5009e771878a059ffabae429f93ccf0f91bc36ad319df702919210227271edf"
+            },
+            {
+              "pts": 7300000,
+              "dts": 7300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 7650000,
+              "dts": 7650000,
+              "duration": 400000,
+              "data_hash": "SHA256:b5a0dac132242f18336cc32625e7214eddc0238088e989bba9e051abff49c968"
+            },
+            {
+              "pts": 8050000,
+              "dts": 8050000,
+              "duration": 1700000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 9750000,
+              "dts": 9750000,
+              "duration": 400000,
+              "data_hash": "SHA256:5d9d619defdb9af64013a589c90c658dac69a5100c40b0defa4e41e74c6e4465"
+            },
+            {
+              "pts": 10150000,
+              "dts": 10150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 10500000,
+              "dts": 10500000,
+              "duration": 400000,
+              "data_hash": "SHA256:b4571f18790ea655b6b3a166bef48d63da4c26b70f3541b9d1dbc0efd4428198"
+            },
+            {
+              "pts": 10900000,
+              "dts": 10900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 11250000,
+              "dts": 11250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0969b40dfe75f56dc3e045db841c296c8f1b3fee26a6bebf63854eafdbd01c2"
+            },
+            {
+              "pts": 11650000,
+              "dts": 11650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12000000,
+              "dts": 12000000,
+              "duration": 400000,
+              "data_hash": "SHA256:e389a45d01c8f6fe7cbd4f4358b286b8ae70c1eeca8a3e41c84f860efb69343a"
+            },
+            {
+              "pts": 12400000,
+              "dts": 12400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12750000,
+              "dts": 12750000,
+              "duration": 400000,
+              "data_hash": "SHA256:ef0268789119f23b67531f0c8025b637ca3d0cd2854952d7b9e1ac4950d60fe5"
+            },
+            {
+              "pts": 13150000,
+              "dts": 13150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 13500000,
+              "dts": 13500000,
+              "duration": 400000,
+              "data_hash": "SHA256:dbdc5e5c22861d77fa78f70f4f0fd40ce3f1f676908d817e2c55c115ed30611d"
+            },
+            {
+              "pts": 13900000,
+              "dts": 13900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 14250000,
+              "dts": 14250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0082e7a311d989ecfb1ed01571e89a584c2d598b8d949bfea88addb694eba47"
+            },
+            {
+              "pts": 14650000,
+              "dts": 14650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15000000,
+              "dts": 15000000,
+              "duration": 400000,
+              "data_hash": "SHA256:ea78f3f492aff7d02800f69d91ba8ccb0c5c8b63519832c164e3e3b896182658"
+            },
+            {
+              "pts": 15400000,
+              "dts": 15400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15750000,
+              "dts": 15750000,
+              "duration": 400000,
+              "data_hash": "SHA256:208cfe8b51fbf91d7ad0c55b807ad9b474b8dc432dfbcfc404aeac339fb9d194"
+            }
+          ]
+        },
+        {
+          "audio": null,
+          "frames": "02b57024e80bdbc4cfebc3d7b6c5c23c8cb87e38207fa5b8967250e83ed922a4",
+          "frameCount": 554,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "time_base": "1/15360",
+              "r_frame_rate": "30/1",
+              "avg_frame_rate": "30/1",
+              "start_pts": 0,
+              "duration_ts": 283648,
+              "nb_frames": "554",
+              "width": 1920,
+              "height": 1080,
+              "pix_fmt": "yuvj420p"
+            },
+            {
+              "codec_name": "mov_text",
+              "codec_type": "subtitle",
+              "time_base": "1/1000000",
+              "r_frame_rate": "0/0",
+              "avg_frame_rate": "0/0",
+              "start_pts": 0,
+              "duration_ts": 16150000,
+              "nb_frames": "38"
+            }
+          ],
+          "subtitlePackets": [
+            {
+              "pts": 0,
+              "dts": 0,
+              "duration": 400000,
+              "data_hash": "SHA256:dfeca80504a35c38d63e4bcef147bba02205eb04956955b37c0d59a23ba8efb8"
+            },
+            {
+              "pts": 400000,
+              "dts": 400000,
+              "duration": 1250000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 1650000,
+              "dts": 1650000,
+              "duration": 400000,
+              "data_hash": "SHA256:8c89f4b5b0c856f990b34baacdb4cc1fe30453879767c7c79cf0aa642355419e"
+            },
+            {
+              "pts": 2050000,
+              "dts": 2050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 2400000,
+              "dts": 2400000,
+              "duration": 400000,
+              "data_hash": "SHA256:6685cd48b4e916ccd00f90ae770188c3b33a7f8610caddf233e1fb957efa0060"
+            },
+            {
+              "pts": 2800000,
+              "dts": 2800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3150000,
+              "dts": 3150000,
+              "duration": 400000,
+              "data_hash": "SHA256:b6bb05a139553390fc422ca8cb2590a5e85313fa9e71d62a048558ffe496ee7f"
+            },
+            {
+              "pts": 3550000,
+              "dts": 3550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3900000,
+              "dts": 3900000,
+              "duration": 400000,
+              "data_hash": "SHA256:7b47ba6569b8f12e4203972e2c3f7601771b6cfff519268180b0b6daef87f139"
+            },
+            {
+              "pts": 4300000,
+              "dts": 4300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 4650000,
+              "dts": 4650000,
+              "duration": 400000,
+              "data_hash": "SHA256:015ba3aaf5a269b8d7684a4ddaca99d619795bcec0845eb21af55244903b5f81"
+            },
+            {
+              "pts": 5050000,
+              "dts": 5050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 5400000,
+              "dts": 5400000,
+              "duration": 400000,
+              "data_hash": "SHA256:3d6097c49c298042d566924643b74954f183720f5710515228414d186fb2cf8c"
+            },
+            {
+              "pts": 5800000,
+              "dts": 5800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6150000,
+              "dts": 6150000,
+              "duration": 400000,
+              "data_hash": "SHA256:08fef39124d4c16a8e1595fc6ebc6739f12ea532584f9ca454e5381014eb9c9a"
+            },
+            {
+              "pts": 6550000,
+              "dts": 6550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6900000,
+              "dts": 6900000,
+              "duration": 400000,
+              "data_hash": "SHA256:e5009e771878a059ffabae429f93ccf0f91bc36ad319df702919210227271edf"
+            },
+            {
+              "pts": 7300000,
+              "dts": 7300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 7650000,
+              "dts": 7650000,
+              "duration": 400000,
+              "data_hash": "SHA256:b5a0dac132242f18336cc32625e7214eddc0238088e989bba9e051abff49c968"
+            },
+            {
+              "pts": 8050000,
+              "dts": 8050000,
+              "duration": 1700000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 9750000,
+              "dts": 9750000,
+              "duration": 400000,
+              "data_hash": "SHA256:5d9d619defdb9af64013a589c90c658dac69a5100c40b0defa4e41e74c6e4465"
+            },
+            {
+              "pts": 10150000,
+              "dts": 10150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 10500000,
+              "dts": 10500000,
+              "duration": 400000,
+              "data_hash": "SHA256:b4571f18790ea655b6b3a166bef48d63da4c26b70f3541b9d1dbc0efd4428198"
+            },
+            {
+              "pts": 10900000,
+              "dts": 10900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 11250000,
+              "dts": 11250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0969b40dfe75f56dc3e045db841c296c8f1b3fee26a6bebf63854eafdbd01c2"
+            },
+            {
+              "pts": 11650000,
+              "dts": 11650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12000000,
+              "dts": 12000000,
+              "duration": 400000,
+              "data_hash": "SHA256:e389a45d01c8f6fe7cbd4f4358b286b8ae70c1eeca8a3e41c84f860efb69343a"
+            },
+            {
+              "pts": 12400000,
+              "dts": 12400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12750000,
+              "dts": 12750000,
+              "duration": 400000,
+              "data_hash": "SHA256:ef0268789119f23b67531f0c8025b637ca3d0cd2854952d7b9e1ac4950d60fe5"
+            },
+            {
+              "pts": 13150000,
+              "dts": 13150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 13500000,
+              "dts": 13500000,
+              "duration": 400000,
+              "data_hash": "SHA256:dbdc5e5c22861d77fa78f70f4f0fd40ce3f1f676908d817e2c55c115ed30611d"
+            },
+            {
+              "pts": 13900000,
+              "dts": 13900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 14250000,
+              "dts": 14250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0082e7a311d989ecfb1ed01571e89a584c2d598b8d949bfea88addb694eba47"
+            },
+            {
+              "pts": 14650000,
+              "dts": 14650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15000000,
+              "dts": 15000000,
+              "duration": 400000,
+              "data_hash": "SHA256:ea78f3f492aff7d02800f69d91ba8ccb0c5c8b63519832c164e3e3b896182658"
+            },
+            {
+              "pts": 15400000,
+              "dts": 15400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15750000,
+              "dts": 15750000,
+              "duration": 400000,
+              "data_hash": "SHA256:208cfe8b51fbf91d7ad0c55b807ad9b474b8dc432dfbcfc404aeac339fb9d194"
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "baseMs": 31857.047107,
+        "candidateMs": 30421.720851000002,
+        "candidateToBase": 0.954944780312529,
+        "signature": {
+          "audio": null,
+          "frames": "02b57024e80bdbc4cfebc3d7b6c5c23c8cb87e38207fa5b8967250e83ed922a4",
+          "frameCount": 554,
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "time_base": "1/15360",
+              "r_frame_rate": "30/1",
+              "avg_frame_rate": "30/1",
+              "start_pts": 0,
+              "duration_ts": 283648,
+              "nb_frames": "554",
+              "width": 1920,
+              "height": 1080,
+              "pix_fmt": "yuvj420p"
+            },
+            {
+              "codec_name": "mov_text",
+              "codec_type": "subtitle",
+              "time_base": "1/1000000",
+              "r_frame_rate": "0/0",
+              "avg_frame_rate": "0/0",
+              "start_pts": 0,
+              "duration_ts": 16150000,
+              "nb_frames": "38"
+            }
+          ],
+          "subtitlePackets": [
+            {
+              "pts": 0,
+              "dts": 0,
+              "duration": 400000,
+              "data_hash": "SHA256:dfeca80504a35c38d63e4bcef147bba02205eb04956955b37c0d59a23ba8efb8"
+            },
+            {
+              "pts": 400000,
+              "dts": 400000,
+              "duration": 1250000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 1650000,
+              "dts": 1650000,
+              "duration": 400000,
+              "data_hash": "SHA256:8c89f4b5b0c856f990b34baacdb4cc1fe30453879767c7c79cf0aa642355419e"
+            },
+            {
+              "pts": 2050000,
+              "dts": 2050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 2400000,
+              "dts": 2400000,
+              "duration": 400000,
+              "data_hash": "SHA256:6685cd48b4e916ccd00f90ae770188c3b33a7f8610caddf233e1fb957efa0060"
+            },
+            {
+              "pts": 2800000,
+              "dts": 2800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3150000,
+              "dts": 3150000,
+              "duration": 400000,
+              "data_hash": "SHA256:b6bb05a139553390fc422ca8cb2590a5e85313fa9e71d62a048558ffe496ee7f"
+            },
+            {
+              "pts": 3550000,
+              "dts": 3550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 3900000,
+              "dts": 3900000,
+              "duration": 400000,
+              "data_hash": "SHA256:7b47ba6569b8f12e4203972e2c3f7601771b6cfff519268180b0b6daef87f139"
+            },
+            {
+              "pts": 4300000,
+              "dts": 4300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 4650000,
+              "dts": 4650000,
+              "duration": 400000,
+              "data_hash": "SHA256:015ba3aaf5a269b8d7684a4ddaca99d619795bcec0845eb21af55244903b5f81"
+            },
+            {
+              "pts": 5050000,
+              "dts": 5050000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 5400000,
+              "dts": 5400000,
+              "duration": 400000,
+              "data_hash": "SHA256:3d6097c49c298042d566924643b74954f183720f5710515228414d186fb2cf8c"
+            },
+            {
+              "pts": 5800000,
+              "dts": 5800000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6150000,
+              "dts": 6150000,
+              "duration": 400000,
+              "data_hash": "SHA256:08fef39124d4c16a8e1595fc6ebc6739f12ea532584f9ca454e5381014eb9c9a"
+            },
+            {
+              "pts": 6550000,
+              "dts": 6550000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 6900000,
+              "dts": 6900000,
+              "duration": 400000,
+              "data_hash": "SHA256:e5009e771878a059ffabae429f93ccf0f91bc36ad319df702919210227271edf"
+            },
+            {
+              "pts": 7300000,
+              "dts": 7300000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 7650000,
+              "dts": 7650000,
+              "duration": 400000,
+              "data_hash": "SHA256:b5a0dac132242f18336cc32625e7214eddc0238088e989bba9e051abff49c968"
+            },
+            {
+              "pts": 8050000,
+              "dts": 8050000,
+              "duration": 1700000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 9750000,
+              "dts": 9750000,
+              "duration": 400000,
+              "data_hash": "SHA256:5d9d619defdb9af64013a589c90c658dac69a5100c40b0defa4e41e74c6e4465"
+            },
+            {
+              "pts": 10150000,
+              "dts": 10150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 10500000,
+              "dts": 10500000,
+              "duration": 400000,
+              "data_hash": "SHA256:b4571f18790ea655b6b3a166bef48d63da4c26b70f3541b9d1dbc0efd4428198"
+            },
+            {
+              "pts": 10900000,
+              "dts": 10900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 11250000,
+              "dts": 11250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0969b40dfe75f56dc3e045db841c296c8f1b3fee26a6bebf63854eafdbd01c2"
+            },
+            {
+              "pts": 11650000,
+              "dts": 11650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12000000,
+              "dts": 12000000,
+              "duration": 400000,
+              "data_hash": "SHA256:e389a45d01c8f6fe7cbd4f4358b286b8ae70c1eeca8a3e41c84f860efb69343a"
+            },
+            {
+              "pts": 12400000,
+              "dts": 12400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 12750000,
+              "dts": 12750000,
+              "duration": 400000,
+              "data_hash": "SHA256:ef0268789119f23b67531f0c8025b637ca3d0cd2854952d7b9e1ac4950d60fe5"
+            },
+            {
+              "pts": 13150000,
+              "dts": 13150000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 13500000,
+              "dts": 13500000,
+              "duration": 400000,
+              "data_hash": "SHA256:dbdc5e5c22861d77fa78f70f4f0fd40ce3f1f676908d817e2c55c115ed30611d"
+            },
+            {
+              "pts": 13900000,
+              "dts": 13900000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 14250000,
+              "dts": 14250000,
+              "duration": 400000,
+              "data_hash": "SHA256:a0082e7a311d989ecfb1ed01571e89a584c2d598b8d949bfea88addb694eba47"
+            },
+            {
+              "pts": 14650000,
+              "dts": 14650000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15000000,
+              "dts": 15000000,
+              "duration": 400000,
+              "data_hash": "SHA256:ea78f3f492aff7d02800f69d91ba8ccb0c5c8b63519832c164e3e3b896182658"
+            },
+            {
+              "pts": 15400000,
+              "dts": 15400000,
+              "duration": 350000,
+              "data_hash": "SHA256:96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+            },
+            {
+              "pts": 15750000,
+              "dts": 15750000,
+              "duration": 400000,
+              "data_hash": "SHA256:208cfe8b51fbf91d7ad0c55b807ad9b474b8dc432dfbcfc404aeac339fb9d194"
+            }
+          ]
+        },
+        "reused": 51,
+        "checkedRuns": 6,
+        "parityErrors": [
+          "dynamic-1-B.mp4",
+          "dynamic-2-B.mp4",
+          "dynamic-2-A.mp4",
+          "dynamic-3-A.mp4"
+        ]
+      }
+    }
+  }
+}

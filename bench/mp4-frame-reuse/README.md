@@ -54,3 +54,22 @@ printf 'Independent audio-smoke exit code: %s\n' "$rc"
 ~~~
 
 回传 `environment.txt`、`matrix/summary.json`、`tcp-oracle.json`、`dense-oracle.json`、`voice/summary.json`，以及任何失败的完整首个报错。无需上传原视频、WAV 或 HTML。若作者机旧版两次也出现独立位流/解码差异，保留差异数据，并查同目标 JPEG 原始输入；不能把“独立 MP4 不一致”统计成“已一致”。
+
+## Linux measurements at the implementation gate
+
+Cloud test computer: Linux x86-64, AMD EPYC 9V74 with 9 available logical CPUs, Node 24.24.0, Chrome for Testing 159.0.8154.59 and FFmpeg 7.1.6. Both drafts were captions-only, 1920×1080 at 30 fps, same encoder and soft subtitle options, three alternating AB/BA/AB rounds. A uses the pinned main release; B uses the exact candidate MP4 exporter. Source API timing is separate from the end-user CLI wiring, which is covered by the certified-result regression and real local bundled CLI parity.
+
+| Draft | Frames | Reuse | Before → after median | Time reduction |
+|---|---:|---:|---:|---:|
+| TCP English (53.469 s) | 1,605 | 1,200 / 1,605 = 74.77% | 86.603 → 29.204 s | 66.28% |
+| Animation pressure (18.450 s) | 554 | 51 / 554 = 9.21% | 31.857 → 30.422 s | 4.51% |
+
+- TCP measures *output ready*, from the final SRT write immediately before export to the final MP4 write, and excludes final Chrome cleanup. Raw A: 88.011/86.603/85.382 s; B: 29.610/28.914/29.204 s. The first benchmarking driver stopped on its independent-artifact comparison before publishing its in-memory wall timings; therefore these filesystem timing points are retained and accurately labelled, not passed off as elapsed times from that driver. The actual production reuse count was verified in a separate full export; its elapsed time is not comparative. [Timing](results/tcp-timing.json) · [capture count](results/tcp-capture-count.json).
+- Animation pressure at the existing narration-rate setting 4: 18 short alternating focus beats overlap the motion intervals. A observed 32.512/31.857/31.736 s, B 30.208/30.422/30.429 s. Elapsed source API wall time includes closing Chromium. [Timings and signatures](results/dense-timing.json). Unlike an artificially ineligible raw page, this benchmark exercises the proof even while the picture is changing.
+- **Independent re-exports are not always byte-identical on this browser.** TCP native YUV decoded differences were all restricted to zero-based frames 1134–1249 around/after the third-scene transition. Old/old differed by 113–116 frames; matched A/B rounds by 115, 109 and 115; B/B by 114–116. No differences outside the range. All pairs matched frame count, both SRT/VTT sidecars and extracted soft-subtitle packet timestamps/duration/payload. [All comparisons](results/tcp-independent-decode.json). We did not change the old renderer to hide this variance or introduce a pixel tolerance. In the dense case the independent decoded outputs separated into two *cross-arm* groups: A1=B3 and A2=A3=B1=B2. Both groups have 554 frames and the same metadata, sidecars and all 37 soft subtitle packets.
+- **Complete byte-level frame-input oracle:** 0 differences for the TCP 1,605-frame input JPEG stream and for the dense 554-frame input JPEG stream, against the fresh-screenshot choice at every temporal sample in the same target. This tests *all* eligible frames, not a subset or SSIM approximation. See [TCP](results/raa-reuse-tcp-oracle.json) and [dense](results/raa-reuse-dense-oracle.json).
+- A real separate voiced fixture supplied three synthetic WAV clips via the existing offline audio map. Authenticated reuse retained 118/242 frames and captured 124. Both output MP4s, native decoded 242 video / 174 audio hashes and timing, ffprobe stream metadata, SRT/VTT and three mov_text cue times were checked. No single/unpaired wall time in that verification entered the performance medians.
+
+## Limits and existing mismatches
+
+MP4 and WebM sample the same pose clock, but not the same compositor/raster/codec, so there was already no cross-format pixel-equivalence guarantee. The existing header comment in `src/runtime/video-export.js` refers to the CLI as `--mp4` even though that encoder is for `--webm`. This file and its hash-pinned browser script are untouched. The older claim that MP4 takes about 1.3× the video length is removed from help and bilingual video docs because timing is content- and machine-dependent. No release note/version was written into the historical release ledger. Real Windows Edge, macOS and restored-font variations remain to be validated with the commands above. No hardware encoders, higher FPS, or browser architecture changes were implemented.

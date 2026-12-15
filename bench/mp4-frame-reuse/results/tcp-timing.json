@@ -1,0 +1,65 @@
+{
+  "machine": {
+    "os": "Linux x86_64",
+    "cpu": "AMD EPYC 9V74",
+    "logicalCpus": 9,
+    "node": "24.24.0",
+    "browser": "Chrome for Testing 159.0.8154.59",
+    "ffmpeg": "7.1.6"
+  },
+  "input": "examples/video-tcp.en.md",
+  "outputFps": 30,
+  "durationSecs": 53.469,
+  "timing": "filesystem: MP4 last write minus completed SRT write, before exporter starts; excludes final Chromium close",
+  "order": [
+    "AB",
+    "BA",
+    "AB"
+  ],
+  "runs": [
+    {
+      "arm": "A",
+      "round": 1,
+      "frames": 1605,
+      "elapsedOutputReadyMs": 88010.74975585938,
+      "bytes": 1279257
+    },
+    {
+      "arm": "B",
+      "round": 1,
+      "frames": 1605,
+      "elapsedOutputReadyMs": 29610.07958984375,
+      "bytes": 1279897
+    },
+    {
+      "arm": "B",
+      "round": 2,
+      "frames": 1605,
+      "elapsedOutputReadyMs": 28913.809814453125,
+      "bytes": 1280322
+    },
+    {
+      "arm": "A",
+      "round": 2,
+      "frames": 1605,
+      "elapsedOutputReadyMs": 86603.13256835938,
+      "bytes": 1280467
+    },
+    {
+      "arm": "A",
+      "round": 3,
+      "frames": 1605,
+      "elapsedOutputReadyMs": 85382.24340820312,
+      "bytes": 1279721
+    },
+    {
+      "arm": "B",
+      "round": 3,
+      "frames": 1605,
+      "elapsedOutputReadyMs": 29203.946044921875,
+      "bytes": 1279828
+    }
+  ],
+  "baselineMedianMs": 86603.13256835938,
+  "candidateMedianMs": 29203.946044921875
+}

@@ -1,0 +1,10 @@
+{
+  "frames": 1605,
+  "fps": 30,
+  "duration": 53.469,
+  "narrationRate": 1,
+  "candidateReused": 1200,
+  "exactJpegCandidateSha256": "8617af8037ce2666a3f49250b0d30c26d6b5b3a166428a85eb615e85c6fcb54d",
+  "exactJpegFreshSha256": "8617af8037ce2666a3f49250b0d30c26d6b5b3a166428a85eb615e85c6fcb54d",
+  "mismatchFrames": []
+}
