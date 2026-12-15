@@ -1,33 +1,33 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "en": [
-    "Interviews, clickable prototypes and what-if sliders, all sent back with Reply.",
-    "Explore diagrams and charts on existing pages; your drafts stay the same.",
-    "Video exports SRT and WebVTT subtitles and silent cuts for dubbing."
+    "MP4 export reuses still frames instead of capturing them again.",
+    "Calm videos export up to about 3× faster; moving scenes are captured as before.",
+    "Audio, subtitles, timing and image quality are unchanged."
   ],
   "zh": [
-    "新增访谈、可点击原型和假设试算，点「回复」一次带回。",
-    "现有页面的示意图和图表可以直接探索，草稿不用改。",
-    "视频可导出 SRT、WebVTT 字幕和供配音用的无声版本。"
+    "MP4 导出时，静止画面复用上一帧，不再重复截图。",
+    "画面少变的视频导出最多快约 3 倍；动画仍逐帧截图。",
+    "音频、字幕、时序和画质保持不变。"
   ],
   "zh-Hant": [
-    "新增訪談、可點擊原型和假設試算，按「回覆」一次帶回。",
-    "現有頁面的示意圖和圖表可以直接探索，草稿不用改。",
-    "影片可匯出 SRT、WebVTT 字幕和供配音用的無聲版本。"
+    "MP4 匯出時，靜止畫面沿用上一幀，不再重複截圖。",
+    "畫面少變的影片匯出最多快約 3 倍；動畫仍逐幀截圖。",
+    "音訊、字幕、時序和畫質維持不變。"
   ],
   "ja": [
-    "インタビュー、クリックできる試作、仮定の試算を追加。返信でまとめて送れます。",
-    "既存ページの図やグラフを操作して探れます。原稿はそのままです。",
-    "動画は SRT・WebVTT 字幕と、吹き替え用の無音版を書き出せます。"
+    "MP4 書き出しで、止まっている画面は前のフレームを再利用します。",
+    "動きの少ない動画は最大約 3 倍速く書き出せます。動く場面は従来どおり撮影します。",
+    "音声、字幕、タイミング、画質は変わりません。"
   ],
   "he": [
-    "ראיונות, אבות־טיפוס לחיצים ומחווני ״מה אם״, והכול חוזר בלחיצה על תגובה.",
-    "אפשר לחקור דיאגרמות ותרשימים בדפים קיימים, בלי לשנות טיוטות.",
-    "הסרטון מייצא כתוביות SRT ו־WebVTT וגרסה שקטה לדיבוב."
+    "ייצוא MP4 משתמש שוב בפריימים סטטיים במקום לצלם אותם מחדש.",
+    "סרטונים רגועים מיוצאים מהר עד פי 3 בערך; סצנות בתנועה מצולמות כרגיל.",
+    "השמע, הכתוביות, התזמון ואיכות התמונה לא משתנים."
   ],
   "tr": [
-    "Görüşme, tıklanabilir prototip ve varsayım kaydırıcıları; Yanıtla ile döner.",
-    "Mevcut sayfalardaki diyagram ve grafikleri keşfedin; taslaklar değişmez.",
-    "Video, SRT ve WebVTT altyazıları ile dublaj için sessiz sürüm dışa aktarır."
+    "MP4 dışa aktarımı sabit kareleri yeniden yakalamak yerine tekrar kullanır.",
+    "Sakin videolar yaklaşık 3 kata kadar hızlı çıkar; hareketli sahneler aynı kalır.",
+    "Ses, altyazı, zamanlama ve görüntü kalitesi değişmez."
   ]
 }
