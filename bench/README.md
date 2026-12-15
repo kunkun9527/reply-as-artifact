@@ -327,3 +327,15 @@ B puts basic output and warning handling in the core and asks for brief syntax b
 **Other workflows.** Four separate prompt pairs completed their target operation on the first attempt. Instruction reads fell from 4,373 to 3,255 for a repository tour, 4,528 to 2,465 for a silent video, 3,872 to 1,148 for a one-panel edit and 4,034 to 1,971 for a settings change. These tasks sit outside the five-page mean. The repository tour and video still need specialist guides.
 
 [Inspect the prompts, reads and validation results](results/reading-budget-2026-12/results.json) or compare the [1.0](results/reading-budget-2026-12/before/), [trial A](results/reading-budget-2026-12/trial/) and [B](results/reading-budget-2026-12/after/) drafts. To run the four fixed CLI checks without a model, execute `node bench/results/reading-budget-2026-12/edge.mjs .` from the repository root.
+
+## Video renderer and encoder timing
+
+On one machine, install dependencies in the base and candidate checkouts. Set `RAA_CHROME` to the local Chrome or Chromium executable if autodetection fails. Use Node 22+ and ffmpeg. The output folder must be new.
+
+```sh
+node bench/video-perf.mjs /path/to/before /path/to/after /path/to/new-results
+```
+
+The four existing sample drafts run in AB, BA and AB order with captions only. `raw.json` records each arm and `summary.json` gives medians for HTML rendering, MP4 encoding and WebM encoding, plus page bytes and frame counts. The benchmark starts each export in a new headless player and measures it separately from HTML rendering; it does not measure TTS or command startup. The optional FPS argument defaults to 30; for a shorter diagnostic, pass e.g. `12 examples/video-tcp.en.md`. This edits only the player data of the temporary HTML used for benchmark exports, keeps 1920×1080 and the full timeline, and does not change the measured page size or production output. Do not compare results measured at different FPS. Set `RAA_PERF_MODES=` for HTML only. For best comparisons, close other encoders or tests before starting.
+
+**视频渲染与编码测速：** 在同一台机器的两个检出目录分别安装依赖，使用 Node 22+、Chrome/Chromium 和 ffmpeg，按上面的命令运行（输出目录必须不存在）。四个现有示例各跑 AB、BA、AB 三轮，无配音；原始数据在 `raw.json`，中位数、页体积、帧数见 `summary.json`。可选参数 `12 examples/video-tcp.en.md` 仅修改临时测速页的帧率，不改 1920×1080、原始页体积、完整时间轴或生产默认值。不要跨帧率比较速度；尽量避免并行的编码和测试。
