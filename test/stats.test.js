@@ -34,7 +34,7 @@ test('stats CLI reports the source and a correct example for each bad row', () =
   const broken = draft('a |\n\n2 | B | rising {blue}\n3 | C | D | E\n4 | D | {ok}\n5 | E |\n6 | F', 'blueprint', ' bad');
   const dir = mkdtempSync(join(tmpdir(), 'raa-stats-'));
   try {
-    const run = (source) => spawnSync(process.execPath, ['bin/raa.js', 'render', '-', '--out', join(dir, 'page.html')], { input: source, encoding: 'utf8', env: { ...process.env, RAA_HOME: dir } });
+    const run = (source) => spawnSync(process.execPath, ['bin/raa.js', 'render', '-', '--no-open', '--out', join(dir, 'page.html')], { input: source, encoding: 'utf8', env: { ...process.env, RAA_HOME: dir } });
     const { stderr, status } = run(broken);
     assert.notEqual(status, 0);
     for (const line of [7, 8, 10, 11, 12, 13]) assert.match(stderr, new RegExp(`✗ L${line} \\[stats\\]`));
